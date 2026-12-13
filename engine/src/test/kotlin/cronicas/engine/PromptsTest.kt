@@ -38,3 +38,10 @@ Tarefas:
         assertFalse(Prompts.conveys("Seus vizinhos são como as almas dos marinheiros mortos. Não sei de forasteiro nenhum.", answer))
     }
 }
+
+class SpeakerTest {
+    @org.junit.Test fun tiraNomeEAspasDaFala() {
+        org.junit.Assert.assertEquals("Sim, vi. São uns seis de casaco pardo.", Prompts.stripSpeaker("Joca Ferrugem: \"Sim, vi. São uns seis de casaco pardo.", "Joca Ferrugem"))
+        org.junit.Assert.assertEquals("Demoraram.", Prompts.stripSpeaker("Ilda: “Demoraram.”", "Ilda Maresia"))
+    }
+}

@@ -194,7 +194,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Sem aspas e sem narração."
-        val fala = Prompts.polish(gen(user2, null, 140, 0.6f, onPartial), emptyList())
+        val fala = Prompts.stripSpeaker(Prompts.polish(gen(user2, null, 140, 0.6f, onPartial), emptyList()), npc.name)
         // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
         if (topic != null && !Prompts.conveys(fala, topic.answer)) {
             lastError = "a fala gerada não transmitia a informação oficial"
@@ -316,6 +316,15 @@ ${cronicas.engine.campaign.World.WORLD_BRIEF}"""
         }
         if (t.length < 25) throw IllegalStateException("texto gerado ficou vazio após a limpeza")
         return t
+    }
+
+    /** Tira "Nome:" e aspas que o modelo às vezes põe antes da fala. */
+    fun stripSpeaker(fala: String, name: String): String {
+        var t = fala.trim()
+        val first = name.substringBefore(' ')
+        for (n in listOf(name, first)) if (t.startsWith("$n:", ignoreCase = true)) { t = t.substring(n.length + 1).trim(); break }
+        t = t.trim('"', '“', '”', ' ')
+        return t.ifBlank { fala }
     }
 
     /** A fala transmite a informação oficial? (palavras-chave da resposta presentes na fala) */

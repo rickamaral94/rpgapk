@@ -39,6 +39,9 @@ fun Rule.clickInScene(tag: String) {
     waitTag("lista_cena")
     onNodeWithTag("lista_cena").performScrollToNode(hasTestTag(tag))
     waitForIdle()
+    // o painel de ações é um item alto: garante que o próprio botão esteja visível antes de clicar
+    runCatching { onNodeWithTag(tag).performScrollTo() }
+    waitForIdle()
     onNodeWithTag(tag).performClick()
     waitForIdle()
 }
@@ -71,8 +74,9 @@ fun Rule.playByUi(maxSteps: Int, stop: () -> Boolean) {
     var steps = 0
     while (!stop() && steps++ < maxSteps) {
         idle(); dismissPass(); dismissLevelUps()
-        if (stop()) return
+        if (stop()) { say("playByUi: condição de parada atingida (passo $steps)"); return }
         val v = vm.view ?: return
+        say("passo $steps: fase ${v.phase}, cena ${v.sceneId}, combate=${v.combat?.let { "r${it.round} vez=${vm.engine.combat.current(v)?.id} fim=${it.outcome}" }}")
         when (v.phase) {
             Phase.TESTE_PENDENTE -> { clickInScene("rolar_app"); idle() }
             Phase.COMBATE -> combatStepUi(v)
@@ -91,6 +95,7 @@ fun Rule.playByUi(maxSteps: Int, stop: () -> Boolean) {
             Phase.FIM -> return
         }
     }
+    say("playByUi: saiu após $steps passos (stop=${stop()})")
 }
 
 fun Rule.combatStepUi(v: CampaignState) {
@@ -105,6 +110,6 @@ fun Rule.combatStepUi(v: CampaignState) {
             say("${c.name} avança até ${e.name}")
             clickInScene("mover_perto"); click("escolha_${e.uid}"); idle()
         }
-        else -> { clickInScene("encerrar_turno"); idle() }
+        else -> { say("${c.name} encerra o turno"); clickInScene("encerrar_turno"); idle() }
     }
 }

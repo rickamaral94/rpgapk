@@ -1,6 +1,9 @@
 package cronicas.app
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import cronicas.engine.*
@@ -73,6 +76,8 @@ class A1_CriacaoEJogoTest {
         rule.clickInScene("rolar_app"); rule.idle()
         val r1 = rule.vm.view!!.lastCheck!!
         assertFalse(r1.manual)
+        // o cartão do dado (valor, bônus, total, CD e explicação) aparece no diário da cena
+        rule.onNodeWithTag("lista_cena").performScrollToNode(hasTestTag("resultado_dado"))
         assertTrue(rule.has("resultado_dado"))
         say("rolagem no app: ${r1.explain()}")
         rule.dismissPass()

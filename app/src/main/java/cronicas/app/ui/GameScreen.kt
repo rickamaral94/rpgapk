@@ -161,9 +161,15 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     val entries = remember(v.logSeq) { v.log.takeLast(60) }
     val listState = rememberLazyListState()
     val lastRollId = remember(v.logSeq) { v.log.lastOrNull { it.kind == LogKind.ROLAGEM }?.id }
-    LaunchedEffect(vm.uiTick, vm.streaming.length / 80) {
-        val n = listState.layoutInfo.totalItemsCount
-        if (n > 0) listState.animateScrollToItem(n - 1)
+    // Rola até o primeiro texto novo (para ler a narração desde o começo); ao abrir, até a última narração.
+    var lastSeen by remember { mutableLongStateOf(-1L) }
+    LaunchedEffect(v.logSeq) {
+        val idx = if (lastSeen < 0) entries.indexOfLast { it.kind == LogKind.NARRACAO } else entries.indexOfFirst { it.id > lastSeen }
+        lastSeen = v.logSeq
+        if (idx >= 0) listState.animateScrollToItem(1 + idx)
+    }
+    LaunchedEffect(vm.streaming.isNotBlank(), vm.streaming.length / 120) {
+        if (vm.streaming.isNotBlank()) listState.animateScrollToItem(1 + entries.size)
     }
     LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {

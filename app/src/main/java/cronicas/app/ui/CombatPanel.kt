@@ -93,6 +93,9 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
     InfoCard(Modifier.padding(top = 8.dp).testTag("acoes_combate")) {
         Text("Turno de ${c.name} (${c.playerName})", fontWeight = FontWeight.Bold, color = Lamp, fontSize = 17.sp)
         Text("Neste turno: 1 movimento ${if (cs.moved) "(usado)" else ""}, 1 ação ${if (cs.acted) "(usada)" else ""}, 1 ação bônus ${if (cs.bonusUsed) "(usada)" else ""}.", fontSize = 12.sp)
+        // sempre no topo do painel, para não precisar rolar depois de agir
+        Button(onClick = { perform(CombatAction.EndTurn) }, Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("encerrar_turno"),
+            colors = if (cs.acted) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors()) { Text(if (cs.acted) "Encerrar turno" else "Encerrar turno sem agir") }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(physical, { physical = it }, Modifier.testTag("combate_dado_fisico")); Spacer(Modifier.width(6.dp)); Text("Usar dado físico nas rolagens", fontSize = 13.sp)
         }
@@ -163,7 +166,6 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
             if (enc.canFlee) OutlinedButton(onClick = { perform(CombatAction.Flee) }, enabled = !cs.acted, modifier = Modifier.testTag("fugir")) { Text("Fugir (CD ${enc.fleeDc})") }
             if (enc.canSurrender) OutlinedButton(onClick = { picker = Picker.Surrender }, modifier = Modifier.testTag("render")) { Text("Render-se") }
         }
-        Button(onClick = { perform(CombatAction.EndTurn) }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("encerrar_turno")) { Text("Encerrar turno") }
     }
 
     picker?.let { p ->
