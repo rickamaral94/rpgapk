@@ -71,8 +71,21 @@ class A2_ReabrirEBackupTest {
         say("backup exportado e conferido pelo app")
 
         // ---------- restaurar
+        // a mensagem "Backup salvo e conferido" fica alguns segundos no rodapé, por cima dos botões: espera sumir
+        rule.waitUntil(60_000) { runCatching { !rule.hasText("conferido") }.getOrDefault(false) }
         rule.clickInList("home", "importar")
-        val file = dev.findPastAnr(By.textStartsWith("cronicas-teste-de-aceite"), 180_000)
+        var file = dev.findPastAnr(By.textStartsWith("cronicas-teste-de-aceite"), 60_000)
+        if (file == null) {
+            // o seletor pode abrir em "Recentes" sem o arquivo: vai até a pasta Downloads pelo menu lateral
+            say("arquivo não visível; abrindo Downloads no seletor")
+            dev.findPastAnr(By.desc(Pattern.compile("(?i)(show roots|mostrar raízes|menu.*)")), 20_000)?.click()
+            dev.findPastAnr(By.text(Pattern.compile("(?i)(downloads|transferências|downloads)")), 20_000)?.click()
+            file = dev.findPastAnr(By.textStartsWith("cronicas-teste-de-aceite"), 120_000)
+        }
+        if (file == null) {
+            val out = java.io.ByteArrayOutputStream(); dev.dumpWindowHierarchy(out)
+            Regex("text=\"([^\"]+)\"").findAll(out.toString()).map { it.groupValues[1] }.toList().let { say("textos na tela: $it") }
+        }
         assertNotNull("arquivo de backup aparece no seletor", file)
         file!!.click()
         val fim2 = System.currentTimeMillis() + 240_000

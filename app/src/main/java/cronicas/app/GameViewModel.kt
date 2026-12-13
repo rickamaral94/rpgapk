@@ -36,7 +36,7 @@ sealed interface AiStatus {
     data object Installed : AiStatus { override val text = "Modelo instalado (carrega ao usar)" }
     data object Loading : AiStatus { override val text = "Carregando o modelo…" }
     data class Ready(val name: String, val loadMs: Long, val tokensPerSec: Double?) : AiStatus {
-        override val text = "Mestre IA pronto · ${name}" + (tokensPerSec?.let { String.format(java.util.Locale("pt", "BR"), " · %.1f tokens/s", it) } ?: "")
+        override val text = "Mestre IA pronto · ${name}" + (tokensPerSec?.let { " · ${speedText(it)}" } ?: "")
     }
     data class Failed(val reason: String) : AiStatus { override val text = "Mestre IA falhou: $reason" }
 }
@@ -253,7 +253,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val secs = (System.nanoTime() - t0) / 1e9
         val tps = pieces / secs
         ai = (ai as? AiStatus.Ready)?.copy(tokensPerSec = tps) ?: ai
-        modelTest = out.trim() + String.format(java.util.Locale("pt", "BR"), "\n\n(%.1f s · ~%.1f tokens/s, gerado no aparelho)", secs, tps)
+        modelTest = out.trim() + String.format(java.util.Locale("pt", "BR"), "\n\n(%.1f s · ~%s, gerado no aparelho)", secs, speedText(tps)) +
+            if (tps < 1.0) "\nEste aparelho é lento demais para o Mestre IA (cada resposta levaria minutos). Prefira o mestre guiado." else ""
     }
 
     fun startDownload(allowMobile: Boolean) {
@@ -314,3 +315,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         worker.close()
     }
 }
+
+/** Velocidade legível também em aparelhos muito lentos (ex.: "0,02 tokens/s"). */
+fun speedText(tps: Double): String = String.format(java.util.Locale("pt", "BR"), if (tps < 1.0) "%.2f tokens/s" else "%.1f tokens/s", tps)

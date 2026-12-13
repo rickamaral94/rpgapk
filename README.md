@@ -14,7 +14,8 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 
 ## Instalar
 
-1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório.
+1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório
+   (SHA-256 do APK 1.0.0: `ad0e74997a330a11caea95a249232beb30fd06f684b210f87b306328f5627e2b`).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 
@@ -112,7 +113,10 @@ Certificado da versão 1.0.0 (SHA-256):
 |---|---|
 | Regras, combate, progressão, saves, backup, campanhas completas no modo guiado (vários finais, falhando tudo, 80 partidas aleatórias) | `./gradlew :engine:test` |
 | Mestre IA com o modelo real, **sem rede**, numa campanha completa | `tools/test-ai-host.sh /caminho/modelo.gguf` |
-| Aceite no Android (ficha, troca de jogador, dado no app e físico, combate, nível, reabrir, backup pelo seletor de arquivos, campanhas guiadas até o fim) | `./gradlew :app:connectedDebugAndroidTest` (ou `tools/emulator-tests.sh`) |
+| Aceite no Android (ficha, troca de jogador, dado no app e físico, combate, nível, reabrir, backup pelo seletor de arquivos, campanhas guiadas até o fim) | `tools/emulator-tests.sh A` e `tools/emulator-tests.sh B` (com os APKs de debug e de teste instalados) |
+| Mestre IA dentro do app, sem rede | `adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /data/local/tmp/` e `tools/emulator-tests.sh C` |
+
+Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](docs/RELATORIO.md).
 
 ## Estrutura
 

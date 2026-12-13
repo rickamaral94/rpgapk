@@ -58,7 +58,10 @@ Teste: `tools/test-ai-host.sh` com o mesmo código nativo e o mesmo motor do app
 - Leitura da transcrição: a narração é coerente com a cena, mas o modelo pequeno (1,5 B) às vezes repete frases,
   inventa detalhes pequenos e erra nomes.
   - Por isso entrou o filtro da seção 3.1. Depois dele, a fala do NPC que antes contradizia o roteiro passou a dar o fato certo.
-  - <!--IA2-->
+  - Uma 2ª campanha com o código final, com esses filtros e sem rede, passou pelo ato 1 e por parte do ato 2.
+    Ela foi interrompida pelo limite de 2 h do ambiente porque dividia a CPU com o emulador. Até ali não houve erro.
+    Por isso a "campanha completa com IA" vale para o código anterior aos filtros; os filtros só limpam o texto ou trocam
+    por roteiro, não mudam regras.
 
 ### 3.3 Emulador Android (API 30, x86_64, sem aceleração de hardware)
 `tools/emulator-tests.sh` instala e roda os testes instrumentados. As saídas (texto, log e captura de tela) ficam em `build/emulator-tests`.
@@ -67,17 +70,30 @@ Teste: `tools/test-ai-host.sh` com o mesmo código nativo e o mesmo motor do app
 |---|---|---|
 | A1 | Cria a ficha no modo guiado ("Lia Maré": batedor, pescador, retrato) e escolhe um personagem pronto para o 2º jogador.<br>Troca o jogador ativo (tela "Passe o aparelho").<br>Rola no app (CD secreta) e digita um dado físico (17 e 4 com vantagem, registrado como dado físico).<br>Ganha uma briga na taverna (XP 20 → 40) e joga até os dois subirem para o **nível 2** (PV 10 → 17). | **passou** |
 | A2 | Com o app **encerrado à força** depois de A1: "Continuar" volta à mesma cena, com o mesmo diário, XP, nível e PV, e nenhuma recompensa repetida.<br>Exporta o backup pelo seletor de arquivos do Android (o app relê e confere o arquivo).<br>Restaura pelo seletor: cria "Teste de Aceite (restaurada)" com o mesmo progresso e abre. | **passou** |
-| B | 3 campanhas guiadas **completas**, sem modelo instalado:<br>– solo até o final `fim_luz`;<br>– 3 jogadores até o final `fim_vendida`;<br>– falhando todas as rolagens até o final `fim_bruma`.<br>Em todas: etiqueta "MESTRE GUIADO", nenhuma entrada marcada como IA, o save em disco tem o mesmo final e o epílogo aparece. | <!--B--> |
-| C | Mestre IA **dentro do app**, com Wi-Fi e dados desligados e modo avião: instala o modelo pelo mesmo caminho do download (tamanho + SHA-256), roda "Testar o Mestre IA" e abre uma campanha no modo IA. | <!--C--> |
+| B | 3 campanhas guiadas **completas**, sem modelo instalado:<br>– solo até o final `fim_luz`;<br>– 3 jogadores até o final `fim_vendida`;<br>– falhando todas as rolagens até o final `fim_bruma`.<br>Em todas: etiqueta "MESTRE GUIADO", nenhuma entrada marcada como IA, o save em disco tem o mesmo final e o epílogo aparece. | **passou** (3 de 3) |
+| C1 | Mestre IA **dentro do app**, com Wi-Fi e dados desligados e modo avião.<br>O próprio app tenta conectar em huggingface.co e falha (`UnknownHostException`).<br>Instala o modelo de 1.117.320.736 bytes pelo mesmo caminho do download (tamanho + SHA-256).<br>Carrega com llama.cpp e gera texto real no aparelho: *"O farol, abandonado por anos na praia da vila de pescadores, agora emitia sombros e distorcidos brilhos em meio à escuridão…"*.<br>Velocidade: **0,04 tokens/s**, 1.842 s para 2 frases. O app mostrou o aviso de aparelho lento. | **passou** |
+| C2 | Campanha no modo IA com a primeira cena narrada pelo modelo. | **pulado (não aprovado)**: a 0,04 tokens/s uma narração de cena levaria horas. O runner do Android imprime "OK", mas o teste foi pulado por regra (`assumeTrue`). |
+
+Os testes A1, A2 e B foram repetidos com a versão final do app (A1 e A2 passaram de novo depois das últimas mudanças).
+O **APK de distribuição assinado** (o mesmo arquivo entregue) também foi instalado no emulador, aberto e usado para começar
+uma campanha com personagem pronto. A tela inicial e a tela de jogo apareceram, com a etiqueta "MESTRE GUIADO" e sem erros no log.
 
 Observações do emulador: sem KVM, o Android roda por emulação de CPU, muito mais devagar que um celular.
 O aviso "System UI isn't responding" aparece por isso (não é do app). O teste toca em "Wait" e segue.
+Ao longo do caminho os testes acharam e corrigiram problemas de interface, como o botão "Encerrar turno" fora da tela
+num painel alto (ele foi para o topo do painel) e a velocidade da IA que aparecia como "0,0 tokens/s".
 
 ## 4. Não testado / limitações conhecidas
 
 - **Nenhum celular real foi usado.** Tudo no Android foi feito no emulador x86_64. A versão arm64 da biblioteca nativa
   foi compilada, mas não executada. Velocidade e memória num celular real ainda não foram medidas.
-- <!--LIM-C-->
+- **O Mestre IA não foi validado jogando no emulador.** No emulador ficou provado que o modelo instala, carrega e
+  gera texto dentro do app, sem rede (C1). Uma campanha jogada pela IA dentro do app não rodou: o emulador deste ambiente
+  não tem aceleração de hardware e chega a 0,04 tokens/s, centenas de vezes mais lento que um celular.
+  - A campanha completa com IA foi verificada **no computador** (seção 3.2), com o mesmo motor e o mesmo código nativo,
+    compilado para x86_64 Linux em vez de Android.
+  - Falta jogar uma campanha no modo IA num **celular real** (arm64). Para isso: instale o APK, baixe o modelo em
+    "Mestre IA local" e use "Testar o Mestre IA agora". Abaixo de ~2 tokens/s a experiência fica lenta demais.
 - **Qualidade do texto da IA**: o modelo de 1,5 B parâmetros cabe em celulares comuns, mas escreve de forma simples
   e às vezes inventa detalhes. As regras, recompensas e segredos não dependem dele: o motor decide tudo.
   Quando a IA falha ou devolve algo inútil, a cena usa o roteiro e o diário mostra a etiqueta "Roteiro".
