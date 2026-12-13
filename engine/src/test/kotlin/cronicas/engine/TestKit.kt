@@ -1,21 +1,23 @@
 package cronicas.engine
 
+import cronicas.engine.campaign.Campaigns
 import cronicas.engine.campaign.FarolCampaign
 import java.io.File
 import java.nio.file.Files
 
 object TestKit {
     val content = FarolCampaign.content
+    val all = Campaigns.all
 
-    fun party(n: Int): List<Character> = (0 until n).map { i ->
-        CharacterDraft.pregen(i, "Jogador ${i + 1}").build(solo = n == 1, id = "pc$i")
+    fun party(n: Int, content: CampaignContent = this.content): List<Character> = (0 until n).map { i ->
+        CharacterDraft.pregen(i, "Jogador ${i + 1}", content).build(solo = n == 1, id = "pc$i")
     }
 
     fun tempDir(): File = Files.createTempDirectory("cronicas").toFile()
 
-    fun newSession(n: Int = 2, seed: Long = 1, master: GameMaster = GuidedMaster(), store: SaveStore? = null): GameSession {
+    fun newSession(n: Int = 2, seed: Long = 1, master: GameMaster = GuidedMaster(), store: SaveStore? = null, content: CampaignContent = this.content): GameSession {
         val engine = GameEngine(content, DefaultRng(seed))
-        val (state, ev) = engine.newCampaign("Teste", party(n), master.mode, id = "camp-$seed-$n")
+        val (state, ev) = engine.newCampaign("Teste", party(n, content), master.mode, id = "camp-$seed-$n")
         val session = GameSession(engine, state, master) { st -> store?.save(st) }
         session.start(ev)
         return session
@@ -103,7 +105,8 @@ class Bot(
             when {
                 down != null && "toque_restaurador" in abil && (c.resources[Resource.GRACA] ?: 0) > 0 && !cs.acted ->
                     act(CombatAction.UseAbility("toque_restaurador", listOf(down.id)))
-                c.clazz == "arcanista" && !cs.acted -> act(CombatAction.UseAbility("dardo_arcano", listOf(enemy.uid)))
+                (c.clazz == "arcanista" || c.clazz == "mago") && !cs.acted -> act(CombatAction.UseAbility("dardo_arcano", listOf(enemy.uid)))
+                c.clazz == "feiticeiro" && !cs.acted -> act(CombatAction.UseAbility("raio_de_fogo", listOf(enemy.uid)))
                 else -> {
                     val w = Rules.item(c.weapon)
                     if (w.arma == WeaponKind.CORPO && !cs.moved && (e.combat.zoneOf(cs, c) != Zone.PERTO || cs.enemies.none { it.active && it.zone == Zone.PERTO }))

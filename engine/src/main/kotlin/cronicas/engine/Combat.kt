@@ -268,7 +268,7 @@ class CombatEngine(private val g: GameEngine) {
             is CombatAction.Attack -> planWeaponAttack(s, c, action.targetUid, action.weaponId).let { if (it.error != null) 0 else per(it) * attacksPerAction(c) }
             is CombatAction.UseAbility -> {
                 val a = Rules.abilities[action.abilityId] ?: return 0
-                if (a.id == "passo_sombrio") return skillD20(c, Skill.FURTIVIDADE)
+                if (a.id in Calc.HIDE) return skillD20(c, Skill.FURTIVIDADE)
                 val t = action.targets.firstOrNull() ?: return 0
                 when (a.efeitos.firstOrNull()) {
                     is AbilityEffect.WeaponAttack -> planWeaponAttack(s, c, t, null).let { if (it.error != null) 0 else per(it) }
@@ -284,7 +284,7 @@ class CombatEngine(private val g: GameEngine) {
     private fun skillD20(c: Character, @Suppress("UNUSED_PARAMETER") skill: Skill?): Int =
         if (c.has(Condition.ENVENENADO) || c.has(Condition.EXAUSTO)) 2 else 1
 
-    private fun attacksPerAction(c: Character) = if (Calc.abilities(c).any { it.id == "furia_ondas" }) 2 else 1
+    private fun attacksPerAction(c: Character) = if (Calc.hasExtraAttack(c)) 2 else 1
 
     fun act(s: CampaignState, action: CombatAction, manual: List<Int>? = null): List<GameEvent> {
         val cs = s.combat ?: throw RuleViolation("Não há combate em andamento.")
@@ -490,7 +490,7 @@ class CombatEngine(private val g: GameEngine) {
             var dmg = base.total
             var detail = "${w.dano}${Text.signed(attrMod)}: ${base.describe()}"
             if (extraDice.isNotBlank()) { val x = Dice.roll(rng, extraDice, critical = crit); dmg += x.total; detail += " + $extraDice: ${x.total}" }
-            if (c.clazz == "batedor" && !cs.sneakUsed) {
+            if (Calc.hasSneakAttack(c) && !cs.sneakUsed) {
                 val allyNear = s.characters.any { it.id != c.id && !it.isDown && zoneOf(cs, it) == Zone.PERTO } && e.zone == Zone.PERTO
                 val advantage = plan.advantage.isNotEmpty() && plan.disadvantage.isEmpty()
                 if (advantage || wasHidden || allyNear) {
@@ -541,14 +541,14 @@ class CombatEngine(private val g: GameEngine) {
             is AbilityEffect.Heal -> if (a.alvo == TargetType.ALLY && allies.isEmpty()) throw RuleViolation("Escolha um aliado.")
             else -> {}
         }
-        if (a.id == "passo_sombrio") {
+        if (a.id in Calc.HIDE) {
             if (zoneOf(cs, c) == Zone.PERTO) throw RuleViolation("Para se esconder, fique Longe ou atrás de cobertura.")
         }
         a.custo?.let { (res, n) -> c.resources[res] = (c.resources[res] ?: 0) - n }
         if (a.uso == AbilityUse.ACAO) cs.acted = true else cs.bonusUsed = true
         val costTxt = a.custo?.let { " (gasta ${it.second} ${it.first.nome}; restam ${c.resources[it.first]})" } ?: ""
         say(s, cs, ev, "${c.name} usa ${a.nome}$costTxt.")
-        if (a.id == "passo_sombrio") { hide(s, cs, c, d20, ev); return }
+        if (a.id in Calc.HIDE) { hide(s, cs, c, d20, ev); return }
         val dc = Calc.spellDc(c)
         when (eff) {
             is AbilityEffect.WeaponAttack -> {
@@ -571,7 +571,11 @@ class CombatEngine(private val g: GameEngine) {
                 say(s, cs, ev, line, manual)
             }
             is AbilityEffect.SaveDamage -> {
-                val ts = if (a.alvo == TargetType.ALL_ENEMIES_NEAR) cs.enemies.filter { it.active && it.zone == Zone.PERTO } else enemies.take(1)
+                val ts = when (a.alvo) {
+                    TargetType.ALL_ENEMIES_NEAR -> cs.enemies.filter { it.active && it.zone == Zone.PERTO }
+                    TargetType.ENEMY_GROUP -> enemies.take(eff.maxTargets)
+                    else -> enemies.take(1)
+                }
                 if (ts.isEmpty()) say(s, cs, ev, "Nenhum inimigo ao alcance.")
                 val dmgRoll = Dice.roll(rng, eff.dice)
                 for (t in ts) {

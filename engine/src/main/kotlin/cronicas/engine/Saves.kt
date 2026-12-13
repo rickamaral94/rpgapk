@@ -13,6 +13,7 @@ val GameJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; allowStru
 data class CampaignSummary(
     val id: String, val name: String, val updatedAt: Long, val sceneTitle: String, val act: Int,
     val characters: List<String>, val ended: Boolean, val dm: DmMode,
+    val contentId: String = "", val adventure: String = "",
 )
 
 @Serializable
@@ -35,8 +36,12 @@ class BackupException(msg: String) : Exception(msg)
  * Armazenamento das campanhas em arquivos JSON (um por campanha), com gravação atômica e cópia de segurança.
  * Puro Kotlin/JVM: usado pelo app Android e pelos testes.
  */
-class SaveStore(private val dir: File, private val content: CampaignContent) {
+class SaveStore(private val dir: File, private val contents: List<CampaignContent>) {
+    constructor(dir: File, content: CampaignContent) : this(dir, listOf(content))
     init { dir.mkdirs() }
+
+    private fun contentOf(s: CampaignState): CampaignContent =
+        contents.firstOrNull { it.id == s.contentId } ?: throw BackupException("Este save é de uma aventura que esta versão do app não conhece (${s.contentId}).")
 
     private fun file(id: String) = File(dir, "campanha_$id.json")
     private fun bak(id: String) = File(dir, "campanha_$id.json.bak")
@@ -68,13 +73,14 @@ class SaveStore(private val dir: File, private val content: CampaignContent) {
         .orEmpty().mapNotNull { f ->
             runCatching {
                 val s = GameJson.decodeFromString<CampaignState>(f.readText())
-                val sc = content.scene(s.sceneId)
-                CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.phase == Phase.FIM, s.dmPreference)
+                val c = contentOf(s)
+                val sc = c.scene(s.sceneId)
+                CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.phase == Phase.FIM, s.dmPreference, c.id, c.title)
             }.getOrNull()
         }.sortedByDescending { it.updatedAt }
 
     private fun validate(s: CampaignState) {
-        if (s.contentId != content.id) throw BackupException("Este save é de outra aventura (${s.contentId}).")
+        val content = contentOf(s)
         if (!content.hasScene(s.sceneId)) throw BackupException("Save inválido: cena desconhecida ${s.sceneId}.")
         if (s.characters.isEmpty()) throw BackupException("Save inválido: sem personagens.")
     }

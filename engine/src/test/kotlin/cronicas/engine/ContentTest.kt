@@ -3,9 +3,16 @@ package cronicas.engine
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Valida a aventura: referências, alcance de cenas e ausência de becos sem saída no grafo. */
+/** Valida todas as aventuras: referências, alcance de cenas e ausência de becos sem saída no grafo. */
 class ContentTest {
-    private val c = TestKit.content
+    private var c: CampaignContent = TestKit.content
+
+    private fun forEachCampaign(block: () -> Unit) {
+        for (camp in TestKit.all) {
+            c = camp
+            try { block() } catch (e: AssertionError) { throw AssertionError("[${camp.id}] ${e.message}", e) }
+        }
+    }
 
     private fun effectsOf(o: Outcome?): List<Effect> = o?.effects.orEmpty().flatMap { if (it is Effect.If) listOf(it) + it.then + it.otherwise else listOf(it) }
 
@@ -13,7 +20,7 @@ class ContentTest {
         c.scenes.flatMap { sc -> sc.choices.flatMap { ch -> listOfNotNull(ch.success, ch.failure).map { "${sc.id}/${ch.id}" to it } } } +
             c.encounters.flatMap { en -> en.outcomes.map { "${en.id}/${it.key}" to it.value } }
 
-    @Test fun referenciasExistem() {
+    @Test fun referenciasExistem() = forEachCampaign {
         for ((where, o) in allOutcomes()) {
             o.next?.let { assertTrue("$where -> cena $it", c.hasScene(it)) }
             o.combat?.let { c.encounter(it) }
@@ -63,7 +70,7 @@ class ContentTest {
         }.toSet()
     }
 
-    @Test fun todasAsCenasAlcancaveisEDesembocamEmFinal() {
+    @Test fun todasAsCenasAlcancaveisEDesembocamEmFinal() = forEachCampaign {
         val g = edges()
         val reach = mutableSetOf(c.startScene)
         val q = ArrayDeque(listOf(c.startScene))
@@ -79,8 +86,34 @@ class ContentTest {
         }
     }
 
-    @Test fun cincoFinaisDistintos() {
+    @Test fun cincoFinaisDistintos() = forEachCampaign {
         assertEquals(5, c.endings.size)
         assertEquals(3, c.scenes.map { it.act }.distinct().size)
+    }
+
+    @Test fun aventurasTemIdsUnicosEPersonagensProntosValidos() {
+        assertEquals(TestKit.all.size, TestKit.all.map { it.id }.toSet().size)
+        for (camp in TestKit.all) {
+            assertTrue(camp.id, camp.pregens.size >= 4)
+            for (p in camp.pregens) {
+                assertTrue("${camp.id}: ${p.clazz}", p.clazz in camp.classIds)
+                assertTrue("${camp.id}: ${p.origin}", p.origin in camp.originIds)
+                assertTrue("${camp.id}: ${p.portrait}", camp.portraits.any { it.first == p.portrait })
+            }
+            assertTrue(camp.id, camp.coverImage.isNotBlank() && camp.mapImage.isNotBlank())
+            // toda pista secreta existe
+            camp.secretTerms.keys.forEach { camp.clue(it) }
+            // personagens prontos constroem fichas válidas, em grupo e sozinhos
+            for (n in 1..4) TestKit.party(n, camp).forEach { ch -> assertTrue(ch.hp > 0 && ch.maxHp == ch.hp) }
+        }
+    }
+
+    @Test fun habilidadesDasClassesExistem() {
+        for (cl in Rules.classes.values) {
+            cl.habilidadesPorNivel.values.flatten().forEach { Rules.ability(it) }
+            cl.magiasOpcoes.forEach { Rules.ability(it) }
+            (cl.equipamento + cl.armaInicial + listOfNotNull(cl.armaduraInicial)).forEach { Rules.item(it) }
+        }
+        Rules.origins.values.forEach { o -> Rules.item(o.item) }
     }
 }

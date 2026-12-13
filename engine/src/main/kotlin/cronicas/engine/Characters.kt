@@ -55,6 +55,12 @@ object Calc {
     }
 
     fun sneakDice(c: Character) = if (c.level >= 3) "3d6" else "2d6"
+
+    /** Mecânicas especiais ligadas a habilidades (não a nomes de classe), para valerem em qualquer aventura. */
+    val EXTRA_ATTACK = setOf("furia_ondas", "ataque_extra", "disparo_duplo")
+    val HIDE = setOf("passo_sombrio", "camuflagem")
+    fun hasSneakAttack(c: Character) = abilities(c).any { it.id == "ataque_furtivo" }
+    fun hasExtraAttack(c: Character) = abilities(c).any { it.id in EXTRA_ATTACK }
 }
 
 /** Escolhas feitas na criação de personagem (modo guiado ou livre). */
@@ -139,17 +145,16 @@ data class CharacterDraft(
     }
 
     companion object {
-        /** Personagens prontos para quem quer começar rápido. */
-        fun pregen(index: Int, playerName: String): CharacterDraft {
-            val presets = listOf(
-                Triple("Marta Salgueiro", "guardiao", "pescador") to "retrato_03",
-                Triple("Ilan Corvo", "batedor", "contrabandista") to "retrato_04",
-                Triple("Teodora Lume", "arcanista", "erudito") to "retrato_02",
-                Triple("Irmã Celeste", "vigia", "novico") to "retrato_05",
-            )
-            val (t, p) = presets[index % presets.size]
-            return CharacterDraft(playerName = playerName, name = t.first, portrait = p, origin = t.third, clazz = t.second).also { it.applyClassDefaults() }
+        /** Personagem pronto da aventura, para quem quer começar rápido. */
+        fun pregen(index: Int, playerName: String, content: CampaignContent = cronicas.engine.campaign.Campaigns.all.first()): CharacterDraft {
+            val p = content.pregens[index % content.pregens.size]
+            return CharacterDraft(playerName = playerName, name = p.name, portrait = p.portrait, origin = p.origin, clazz = p.clazz).also { it.applyClassDefaults() }
         }
+
+        /** Ficha em branco com a primeira classe/origem/retrato da aventura. */
+        fun blank(content: CampaignContent, playerName: String = ""): CharacterDraft =
+            CharacterDraft(playerName = playerName, portrait = content.portraits.firstOrNull()?.first ?: Rules.portraits.first().first,
+                origin = content.originIds.first(), clazz = content.classIds.first()).also { it.applyClassDefaults() }
     }
 }
 
@@ -186,7 +191,7 @@ object Progression {
             val a = Rules.ability(it)
             benefits += "Nova habilidade — ${a.nome}: ${a.oQueFaz} (${a.uso.nome}; ${a.custoTexto()})"
         }
-        if (c.clazz == "batedor" && c.level == 3) benefits += "Ataque Furtivo agora causa 3d6."
+        if (Calc.hasSneakAttack(c) && c.level == 3) benefits += "Ataque Furtivo agora causa 3d6."
         if (Calc.prof(c) > oldProf) benefits += "Bônus de proficiência sobe para ${Text.signed(Calc.prof(c))}."
         if (c.level == 4) { c.pendingAttrPoints += 2; benefits += "Você ganha 2 pontos para distribuir nos atributos (máximo 18)." }
         return LevelUpReport(c.name, c.level, gain, benefits)

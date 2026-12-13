@@ -350,11 +350,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             }
             is Effect.Gold -> if (once(s, "gold:$key")) {
                 if (e.amount >= 0) {
-                    s.activeCharacter.gold += e.amount; reward("${s.activeCharacter.name} recebeu ${e.amount} moedas de sal.")
+                    s.activeCharacter.gold += e.amount; reward("${s.activeCharacter.name} recebeu ${e.amount} ${content.currency}.")
                 } else {
                     var left = -e.amount
                     for (c in s.characters.sortedByDescending { it.gold }) { val p = minOf(left, c.gold); c.gold -= p; left -= p }
-                    reward("O grupo perdeu ${-e.amount - left} moedas de sal.")
+                    reward("O grupo perdeu ${-e.amount - left} ${content.currency}.")
                 }
             }
             is Effect.Damage -> for (c in targets(s, e.target)) {
@@ -423,7 +423,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         return buildString {
             append(end.text)
             if (frags.isNotEmpty()) { append("\n\n"); append(frags.joinToString("\n\n")) }
-            append("\n\nHeróis de Brisaleira:\n"); append(party)
+            append("\n\n${content.heroesLabel}:\n"); append(party)
         }
     }
 

@@ -237,6 +237,8 @@ data class Faction(val id: String, val nome: String, val descricao: String)
 data class MilestoneDef(val id: String, val resumo: String)
 data class EndingDef(val id: String, val title: String, val image: String, val text: String)
 data class EpilogueFragment(val cond: Cond, val text: String)
+/** Personagem pronto para quem quer começar rápido. */
+data class Pregen(val name: String, val clazz: String, val origin: String, val portrait: String)
 
 class CampaignContent(
     val id: String,
@@ -258,7 +260,29 @@ class CampaignContent(
     val epilogue: List<EpilogueFragment>,
     val flagNames: Map<String, String>,
     val actTitles: Map<Int, String>,
+    /** Título da lista de heróis no epílogo (ex.: "Heróis de Brisaleira"). */
+    val heroesLabel: String = "Heróis",
+    /** Frase curta para o cartão da aventura. */
+    val tagline: String = "",
+    /** Imagem de capa (tela inicial e escolha de aventura) e imagem de fundo do mapa. */
+    val coverImage: String = "",
+    val mapImage: String = "mapa_base",
+    /** Classes, origens e retratos oferecidos na criação de personagem desta aventura. */
+    val classIds: List<String> = Rules.classes.keys.toList(),
+    val originIds: List<String> = Rules.origins.keys.toList(),
+    val portraits: List<Pair<String, String>> = emptyList(),
+    val pregens: List<Pregen> = emptyList(),
+    /** Termos que a IA não pode citar enquanto a pista correspondente não foi descoberta. */
+    val secretTerms: Map<String, List<String>> = emptyMap(),
+    /** Nome da moeda no plural, por extenso (ex.: "moedas de sal"). */
+    val currency: String = "moedas",
 ) {
+    init {
+        require(classIds.all { it in Rules.classes }) { "Classe inexistente em $id" }
+        require(originIds.all { it in Rules.origins }) { "Origem inexistente em $id" }
+    }
+    val classes: List<ClassDef> get() = classIds.map { Rules.clazz(it) }
+    val origins: List<OriginDef> get() = originIds.map { Rules.origin(it) }
     private val sceneMap = scenes.associateBy { it.id }
     private val encMap = encounters.associateBy { it.id }
     private val enemyMap = enemies.associateBy { it.id }

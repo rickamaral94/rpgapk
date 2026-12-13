@@ -1,6 +1,7 @@
 package cronicas.engine.campaign
 
 import cronicas.engine.CampaignContent
+import cronicas.engine.Pregen
 
 object FarolCampaign {
     const val ID = "luz_de_brisaleira"
@@ -28,6 +29,41 @@ object FarolCampaign {
             epilogue = World.epilogue,
             flagNames = World.flagNames,
             actTitles = World.actTitles,
+            heroesLabel = "Heróis de Brisaleira",
+            tagline = "Mistério costeiro · farol, bruma e espíritos do mar",
+            coverImage = "cena_farol",
+            mapImage = "mapa_base",
+            classIds = listOf("guardiao", "batedor", "arcanista", "vigia"),
+            originIds = listOf("pescador", "erudito", "contrabandista", "novico", "ex_guarda"),
+            portraits = listOf(
+                "retrato_01" to "Marinheira de lenço vermelho", "retrato_02" to "Erudito de óculos redondos",
+                "retrato_03" to "Guerreira de trança", "retrato_04" to "Batedor encapuzado",
+                "retrato_05" to "Sacerdotisa de véu azul", "retrato_06" to "Velho lobo-do-mar",
+                "retrato_07" to "Jovem de cabelo cacheado", "retrato_08" to "Mercenária de cicatriz",
+            ),
+            pregens = listOf(
+                Pregen("Marta Salgueiro", "guardiao", "pescador", "retrato_03"),
+                Pregen("Ilan Corvo", "batedor", "contrabandista", "retrato_04"),
+                Pregen("Teodora Lume", "arcanista", "erudito", "retrato_02"),
+                Pregen("Irmã Celeste", "vigia", "novico", "retrato_05"),
+            ),
+            secretTerms = mapOf(
+                "lanternas_falsas" to listOf("lanternas falsas", "afundaram a estrela", "aurélio brisa"),
+                "coracao_recife" to listOf("coração do recife"),
+                "local_pedra" to listOf("gruta do eco"),
+                "nome_quina" to listOf("quina"),
+                "benedita_acordo" to listOf("vendeu o farol", "venda do farol"),
+                "plano_quina" to listOf("porto aurífero"),
+                "rachadura" to listOf("rachando", "rachadura"),
+            ),
+            currency = "moedas de sal",
         )
     }
+}
+
+/** Todas as aventuras do app. A primeira é a padrão (saves antigos sem id caem nela). */
+object Campaigns {
+    val all: List<CampaignContent> by lazy { listOf(FarolCampaign.content, CoroaCampaign.content) }
+    fun byId(id: String): CampaignContent? = all.firstOrNull { it.id == id }
+    fun get(id: String): CampaignContent = byId(id) ?: error("Aventura desconhecida: $id")
 }

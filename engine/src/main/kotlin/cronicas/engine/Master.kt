@@ -125,7 +125,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n${e.scene(s).aiBrief}\n$facts\n\n" +
             "TAREFA: Descreva esta cena para os jogadores em um único parágrafo de 3 a 5 frases, com sons, cheiros e luz. " +
             "Se houver personagens, mostre o que estão fazendo. Termine perguntando o que o grupo faz. Não liste opções."
-        val out = gen(user, null, 220, 0.75f, onPartial)
+        val out = gen(e, user, null, 220, 0.75f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
 
@@ -138,7 +138,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             (if (facts.freeAction) "FATOS: a tentativa ${if (facts.success == true) "funciona" else "não funciona"}. Ela não revela pistas novas nem dá itens.\n"
             else "FATOS DO RESULTADO (obrigatórios, não contradiga):\n${facts.text}\n") +
             "\nTAREFA: Narre o que acontece em 2 a 4 frases, fiel aos fatos e ao resultado. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
-        val out = gen(user, null, 160, 0.7f, onPartial)
+        val out = gen(e, user, null, 160, 0.7f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts.text + " " + e.sceneText(s)), Source.IA)
     }, { fallback.outcomeNarration(e, s, facts, roll) })
 
@@ -160,7 +160,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "Exemplos: \"pergunto ao guarda onde fica o porto\" → conversa com o guarda; \"tento pular o muro\" → teste ATLETISMO media; " +
             "\"procuro marcas no chão\" → teste INVESTIGACAO; \"abraço meu amigo\" → narrar; uma frase igual a uma opção → opcao.\n" +
             "Em \"narracao\", escreva 1 ou 2 frases descrevendo a TENTATIVA, sem dizer se deu certo."
-        val raw = gen(user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, 0.2f, null)
+        val raw = gen(e, user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, 0.2f, null)
         val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
             ?: throw IllegalStateException("resposta fora do formato")
         lastError = null
@@ -186,7 +186,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             val user1 = Prompts.context(e, s) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
                 topics.joinToString("\n") { "- ${it.id}: ${it.question}" } + "\n\n" + said +
                 "\nTAREFA: A fala do jogador pergunta ou toca em algum desses assuntos? Responda só com JSON: o id do assunto mais próximo, ou \"nenhum\" se não tiver relação."
-            val raw1 = gen(user1, Prompts.topicGrammar(topics.map { it.id }), 24, 0.1f, null)
+            val raw1 = gen(e, user1, Prompts.topicGrammar(topics.map { it.id }), 24, 0.1f, null)
             topic = Prompts.field(raw1, "assunto")?.let { id -> topics.firstOrNull { it.id == id } }
         }
         // Etapa 2: a fala, baseada apenas no fato oficial escolhido.
@@ -194,7 +194,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Sem aspas e sem narração."
-        val fala = Prompts.stripSpeaker(Prompts.polish(gen(user2, null, 140, 0.6f, onPartial), emptyList()), npc.name)
+        val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList()), npc.name)
         // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
         if (topic != null && !Prompts.conveys(fala, topic.answer)) {
             lastError = "a fala gerada não transmitia a informação oficial"
@@ -208,9 +208,9 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         fallback.npcReply(e, s, npcId, playerText).copy(fallbackReason = lastError)
     }
 
-    private fun gen(user: String, grammar: String?, maxTokens: Int, temp: Float, onPartial: ((String) -> Unit)?): String {
+    private fun gen(e: GameEngine, user: String, grammar: String?, maxTokens: Int, temp: Float, onPartial: ((String) -> Unit)?): String {
         val sb = StringBuilder()
-        val out = llm.generate(Prompts.system(), user, grammar, maxTokens, temp, if (onPartial != null) { chunk -> sb.append(chunk); onPartial(sb.toString()); true } else null)
+        val out = llm.generate(Prompts.system(e.content), user, grammar, maxTokens, temp, if (onPartial != null) { chunk -> sb.append(chunk); onPartial(sb.toString()); true } else null)
         if (out.isBlank()) throw IllegalStateException("resposta vazia")
         return out
     }
@@ -218,20 +218,10 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
 
 /** Impede que a IA cite segredos de pistas ainda não descobertas (proteção extra; o prompt já não os contém). */
 object SpoilerGuard {
-    val secretTerms = mapOf(
-        "lanternas_falsas" to listOf("lanternas falsas", "afundaram a estrela", "aurélio brisa"),
-        "coracao_recife" to listOf("coração do recife"),
-        "local_pedra" to listOf("gruta do eco"),
-        "nome_quina" to listOf("quina"),
-        "benedita_acordo" to listOf("vendeu o farol", "venda do farol"),
-        "plano_quina" to listOf("porto aurífero"),
-        "rachadura" to listOf("rachando", "rachadura"),
-    )
-
     fun check(e: GameEngine, s: CampaignState, text: String, facts: String): String {
         val t = Text.fold(text)
         val f = Text.fold(facts)
-        for ((clue, terms) in secretTerms) {
+        for ((clue, terms) in e.content.secretTerms) {
             if (clue in s.clues) continue
             for (term in terms) {
                 val ft = Text.fold(term)
@@ -243,7 +233,7 @@ object SpoilerGuard {
 }
 
 object Prompts {
-    fun system(): String = """Você é o Mestre de Jogo de um RPG de mesa de fantasia, narrando em português do Brasil para um grupo de jogadores.
+    fun system(c: CampaignContent): String = """Você é o Mestre de Jogo de um RPG de mesa de fantasia, narrando em português do Brasil para um grupo de jogadores.
 Regras do Mestre:
 - Narre em segunda pessoa do plural ("vocês") ou falando com o personagem pelo nome, com frases vivas e curtas.
 - Use apenas os FATOS fornecidos. Não invente pistas, segredos, itens, recompensas, nomes de lugares ou personagens novos importantes.
@@ -251,7 +241,7 @@ Regras do Mestre:
 - Nunca decida nem mude o resultado de dados: o motor de regras já decidiu.
 - Não fale de mecânicas, números, pontos de vida ou XP: o aplicativo mostra isso.
 - Mantenha a continuidade com o que já aconteceu.
-${cronicas.engine.campaign.World.WORLD_BRIEF}"""
+${c.worldBrief}"""
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
     fun context(e: GameEngine, s: CampaignState): String = buildString {
