@@ -52,8 +52,9 @@ class A2_ReabrirEBackupTest {
 
         // ---------- exportar pelo seletor de arquivos (SAF)
         val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        rule.waitUntil(30_000) { rule.onAllNodesWithText("Exportar").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText("Exportar").onFirst().performClick()
+        // o cartão da campanha pode ficar só em parte na tela (o botão "Exportar" abaixo da borda): rola até o botão antes de tocar
+        val nome = rule.vm.campaigns.first { it.id == id }.name
+        rule.clickInList("home", "exportar_$nome")
         val save = dev.findPastAnr(By.text(Pattern.compile("(?i)(save|salvar)")), 180_000)
         assertNotNull("seletor de arquivos abriu", save)
         save!!.click()

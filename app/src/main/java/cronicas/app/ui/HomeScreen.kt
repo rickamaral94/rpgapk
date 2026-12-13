@@ -126,7 +126,7 @@ private fun CampaignCard(c: CampaignSummary, onOpen: () -> Unit, onExport: () ->
         }
         Row {
             TextButton(onClick = onOpen) { Text(if (c.ended) "Ver epílogo" else "Jogar") }
-            TextButton(onClick = onExport) { Text("Exportar") }
+            TextButton(onClick = onExport, Modifier.testTag("exportar_${c.name}")) { Text("Exportar") }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onDelete) { Text("Excluir", color = Coral) }
         }
