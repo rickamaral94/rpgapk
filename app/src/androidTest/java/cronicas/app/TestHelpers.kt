@@ -29,14 +29,30 @@ fun Rule.idle(timeout: Long = 300_000) {
  */
 fun Rule.withoutDiceAnimation(block: () -> Unit) {
     val a = vm.audio
-    val was = Triple(a.diceAnimation, a.musicOn, a.effectsOn)
-    runOnUiThread { a.updateDiceAnimation(false); a.updateMusicOn(false); a.updateEffectsOn(false) }
-    try { block() } finally {
-        runOnUiThread { a.updateDiceAnimation(was.first); a.updateMusicOn(was.second); a.updateEffectsOn(was.third) }
-    }
+    val was = a.diceAnimation
+    runOnUiThread { a.updateDiceAnimation(false) }
+    try { withoutMusic(block) } finally { runOnUiThread { a.updateDiceAnimation(was) } }
 }
 
-fun Rule.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+/** Desliga música e efeitos durante [block] e religa no fim (o dado animado continua como estava). */
+fun Rule.withoutMusic(block: () -> Unit) {
+    val a = vm.audio
+    val was = a.musicOn to a.effectsOn
+    runOnUiThread { a.updateMusicOn(false); a.updateEffectsOn(false) }
+    try { block() } finally { runOnUiThread { a.updateMusicOn(was.first); a.updateEffectsOn(was.second) } }
+}
+
+/**
+ * O elemento está na tela? Se o Compose não fica ocioso dentro do prazo do Espresso (emulador lento, tela ocupada),
+ * responde "ainda não" e deixa o waitUntil de quem chamou decidir quanto esperar: um travamento de verdade
+ * ainda falha no fim desse prazo.
+ */
+fun Rule.has(tag: String) = try {
+    onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+} catch (e: androidx.compose.ui.test.junit4.android.ComposeNotIdleException) {
+    Log.i("CronicasTeste", "tela ainda ocupada esperando '$tag'")
+    false
+}
 fun Rule.hasText(t: String) = onAllNodes(androidx.compose.ui.test.hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
 fun Rule.waitTag(tag: String, timeout: Long = 120_000) = waitUntil(timeout) { has(tag) }

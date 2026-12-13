@@ -177,8 +177,10 @@ class AudioDirector(private val ctx: Context) {
 
     // ------------------------------------------------------------------ ajustes
     fun updateMusicOn(on: Boolean) {
+        val was = musicOn
         musicOn = on; prefs.edit().putBoolean("musica", on).apply()
-        if (on) startTrack(currentTrack) else { player?.let { fadeOut(it) }; player = null; playingTrack = null }
+        if (on) { if (!was && foreground) startTrack(currentTrack) }
+        else { player?.let { fadeOut(it) }; player = null; playingTrack = null }
     }
     fun updateEffectsOn(on: Boolean) { effectsOn = on; prefs.edit().putBoolean("efeitos", on).apply() }
     fun updateMusicVolume(v: Float) { musicVolume = v; prefs.edit().putFloat("vol_musica", v).apply(); applyVolume() }

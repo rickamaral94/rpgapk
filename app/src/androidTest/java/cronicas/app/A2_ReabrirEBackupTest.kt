@@ -26,7 +26,11 @@ import java.util.regex.Pattern
 class A2_ReabrirEBackupTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    @Test fun reabrirSemPerderProgressoEExportarRestaurarBackup() {
+    // estes testes de aceite não testam o som: música e efeitos desligados (o emulador sem aceleração decodifica
+    // o áudio em software e fica lento demais); o som é testado em E_DadoMusicaSomTest
+    @Test fun reabrirSemPerderProgressoEExportarRestaurarBackup() = rule.withoutMusic { reabrirSemPerderProgressoEExportarRestaurarBackupCorpo() }
+
+    private fun reabrirSemPerderProgressoEExportarRestaurarBackupCorpo() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val exp = File(ctx.filesDir, "esperado_teste.txt").readLines()
         val (id, scene, logSeq, ledger) = exp

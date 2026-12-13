@@ -22,7 +22,11 @@ import java.io.File
 class A1_CriacaoEJogoTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    @Test fun criarFichaTrocarJogadorRolarCombaterEsubirDeNivel() {
+    // estes testes de aceite não testam o som: música e efeitos desligados (o emulador sem aceleração decodifica
+    // o áudio em software e fica lento demais); o som é testado em E_DadoMusicaSomTest
+    @Test fun criarFichaTrocarJogadorRolarCombaterEsubirDeNivel() = rule.withoutMusic { criarFichaTrocarJogadorRolarCombaterEsubirDeNivelCorpo() }
+
+    private fun criarFichaTrocarJogadorRolarCombaterEsubirDeNivelCorpo() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         // começa do zero
         File(ctx.filesDir, "campanhas").listFiles()?.forEach { it.delete() }
