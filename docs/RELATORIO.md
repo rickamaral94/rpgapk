@@ -1,4 +1,61 @@
-# Relatório da versão 1.0.0
+# Relatório das versões 1.1.0 e 1.0.0
+
+A seção **1.1.0** (abaixo) diz o que mudou e o que foi testado nesta versão. O relatório da 1.0.0 vem depois, sem mudanças:
+continua valendo para tudo que a 1.1.0 não alterou.
+
+# Versão 1.1.0
+
+## Entregáveis
+| Item | Onde |
+|---|---|
+| APK `CronicasDaMare-1.1.0.apk` (assinado; SHA-256 `5b885144…29570a4443`) | entregue ao dono do projeto; notas em `docs/release-1.1.0.md` |
+| Código-fonte | branch `claude/sharp-albattani-42s4cn` |
+
+- Mesmo pacote (`io.github.rickamaral94.cronicasdamare`), versão `1.1.0` (versionCode 2).
+- **Mesma chave da 1.0.0.** `apksigner verify --print-certs` mostra o certificado SHA-256 `DE:28:BB:A0:…:D4:35:62:88`, o mesmo da 1.0.0.
+  A chave continua fora do repositório.
+
+## O que mudou
+1. **Nova aventura "A Coroa de Brasa"** (fantasia medieval clássica):
+   - 3 atos, 30 cenas (5 delas são os finais), 12 locais, 16 encontros e 21 tipos de inimigo.
+   - 6 classes (guerreiro, arqueiro, ladino, mago, feiticeiro, clérigo), 6 origens e 6 personagens prontos.
+   - Monstros escolhidos do folclore europeu (goblins, orcs, esqueletos, carniçais, lobos, aranhas gigantes, troll,
+     armaduras animadas, dragão). Ficaram de fora, de propósito, as criaturas exclusivas de jogos comerciais.
+2. **O motor passou a aceitar várias aventuras**. Cada save guarda a sua (`contentId`), e o backup recusa uma aventura que o app não conhece.
+3. **Voz**:
+   - Escolha automática da melhor voz pt offline e divisão em frases com pausas.
+   - Segunda voz (ou outro tom) para falas de NPCs; termos de regra lidos por extenso.
+   - Painel de ajustes: voz, velocidade, tom, mecanismo, exemplo e instalar vozes.
+4. **Arte**: 63 imagens novas (cenas, retratos, criaturas, mapa e uma capa nova com as duas aventuras), geradas pelo
+   programa `tools/art/generate-art-medieval.js`.
+
+## Testado na 1.1.0
+### Motor (JVM, `./gradlew :engine:test`): 57 testes, 0 falhas
+Os 2 testes da IA real só rodam com o modelo (ver abaixo).
+- As validações de conteúdo (referências, cenas alcançáveis, sem beco sem saída) agora rodam para **as duas aventuras**.
+  - Um teste novo exige que toda imagem citada exista no APK.
+  - Outro confere que cada classe e cada origem só usa habilidades e itens que existem.
+- **A Coroa de Brasa no modo guiado**:
+  - Campanhas completas até 4 finais diferentes:
+    - `fim_sono` com 2 jogadores;
+    - `fim_pacto_fogo` com 4;
+    - `fim_dragao` solo pela ponte;
+    - `fim_chamas` fugindo do dragão.
+  - Falhando **todas** as rolagens com 1 e com 3 jogadores: termina em `fim_sombrio` sem travar.
+  - 120 partidas com escolhas aleatórias, todas chegando a um final, com os cinco finais aparecendo.
+  - Save e backup guardam e reabrem a aventura certa.
+- **Voz** (`SpeechTest`, 4 testes): leitura de dados e siglas, separação de falas entre aspas e travessões, divisão em
+  frases e pausas.
+- Todos os testes da 1.0.0 (A Luz de Brisaleira) continuam passando.
+
+### Atualização por cima da 1.0.0 (emulador, APKs de distribuição)
+- O emulador tinha a 1.0.0 assinada instalada, com uma campanha salva. A 1.1.0 foi instalada por cima (`adb install -r`).
+- O Android aceitou a atualização, o que confirma a mesma assinatura, e o pacote passou a `versionCode=2`.
+- Ao abrir, a campanha salva na 1.0.0 continuou na lista e em "Continuar".
+- A tela inicial mostra "2 aventuras" e o cartão "Voz do narrador".
+
+
+# Versão 1.0.0
 
 O que foi **compilado**, o que foi **testado** (e onde) e o que **falta**, sem misturar os três.
 Quando algo foi verificado só fora do Android, isso está escrito.
