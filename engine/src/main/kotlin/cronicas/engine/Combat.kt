@@ -174,6 +174,7 @@ class CombatEngine(private val g: GameEngine) {
         for (t in targets) {
             val r = rng.roll(20); val m = Calc.mod(t, sp.save)
             val ok = r + m >= sp.dc
+            s.recordDice { DiceEvent(it, t.name, "resiste a ${sp.nome}", listOf(r), r, r + m, sp.dc, ok, DiceKind.RESISTENCIA) }
             var line = "${t.name}: d20 $r ${Text.signed(m)} = ${r + m} → ${if (ok) "resiste" else "falha"}"
             if (sp.areaDamage.isNotBlank()) {
                 val dmg = Dice.roll(rng, sp.areaDamage).total.let { if (ok) it / 2 else it }
@@ -214,6 +215,7 @@ class CombatEngine(private val g: GameEngine) {
         val crit = roll == 20
         val hit = crit || (roll != 1 && total >= def)
         val rollText = if (adv != dis) "d20 $a/$b→$roll" else "d20 $roll"
+        val hpBefore = t.hp
         var line = "${e.name} ataca ${t.name}: $rollText ${Text.signed(d.attackBonus)} = $total contra Defesa $def"
         if (notes.isNotEmpty()) line += " (${notes.joinToString()})"
         if (hit) {
@@ -227,6 +229,8 @@ class CombatEngine(private val g: GameEngine) {
             line += " ${t.name}: ${t.hp}/${t.maxHp} PV."
             if (t.isDown) line += " ${t.name} cai inconsciente!"
         } else line += if (roll == 1) " → falha crítica." else " → erra."
+        s.recordDice { DiceEvent(it, e.name, "ataca ${t.name}", if (adv != dis) listOf(a, b) else listOf(a), roll, total, def, hit, DiceKind.ATAQUE,
+            byEnemy = true, critical = crit, fumble = roll == 1, damage = if (hit) hpBefore - t.hp else null, ranged = !melee) }
         say(s, cs, ev, line)
     }
 
@@ -370,7 +374,7 @@ class CombatEngine(private val g: GameEngine) {
                 needAction(cs)
                 val ally = s.char(action.allyId)
                 if (!ally.isDown) throw RuleViolation("${ally.name} não está caído.")
-                val (r, line) = skillRoll(c, Skill.MEDICINA, 10, d20)
+                val (r, line) = skillRoll(s, c, Skill.MEDICINA, 10, d20)
                 if (r) heal(ally, 1)
                 say(s, cs, ev, "Estabilizar ${ally.name} — $line" + if (r) " ${ally.name} volta com 1 PV." else "", manual = manualFlag(manual))
                 cs.acted = true
@@ -385,7 +389,7 @@ class CombatEngine(private val g: GameEngine) {
                 val down = cs.enemies.count { !it.active }
                 val dc = if (down * 2 >= cs.enemies.size) n.dc - 2 else n.dc
                 cs.negotiationTried = true
-                val (ok, line) = skillRoll(c, action.skill, dc, d20)
+                val (ok, line) = skillRoll(s, c, action.skill, dc, d20)
                 say(s, cs, ev, "Negociar (${n.pitch}) — $line" + if (dc < n.dc) " [CD reduzida: metade dos inimigos fora de combate]" else "", manual = manualFlag(manual))
                 cs.acted = true
                 if (ok) { end(s, cs, CombatOutcome.NEGOCIACAO, ev); return ev }
@@ -395,7 +399,7 @@ class CombatEngine(private val g: GameEngine) {
                 val enc = content.encounter(cs.encounterId)
                 if (!enc.canFlee) throw RuleViolation("Não há como fugir daqui.")
                 val skill = if (Calc.skillBonus(c, Skill.ACROBACIA) > Calc.skillBonus(c, Skill.ATLETISMO)) Skill.ACROBACIA else Skill.ATLETISMO
-                val (ok, line) = skillRoll(c, skill, enc.fleeDc, d20)
+                val (ok, line) = skillRoll(s, c, skill, enc.fleeDc, d20)
                 say(s, cs, ev, "Fuga do grupo — $line", manual = manualFlag(manual))
                 cs.acted = true
                 if (ok) { end(s, cs, CombatOutcome.FUGA, ev); return ev }
@@ -438,7 +442,7 @@ class CombatEngine(private val g: GameEngine) {
         t.hp = (t.hp + amount).coerceAtMost(t.maxHp)
     }
 
-    private fun skillRoll(c: Character, skill: Skill, dc: Int, d20: D20Source): Pair<Boolean, String> {
+    private fun skillRoll(s: CampaignState, c: Character, skill: Skill, dc: Int, d20: D20Source): Pair<Boolean, String> {
         val dis = c.has(Condition.ENVENENADO) || c.has(Condition.EXAUSTO)
         val r1 = d20.next(); val r2 = if (dis) d20.next() else null
         val kept = if (r2 != null) minOf(r1.first, r2.first) else r1.first
@@ -448,29 +452,33 @@ class CombatEngine(private val g: GameEngine) {
         val total = kept + bonus
         val ok = total >= dc
         val dice = if (r2 != null) "d20 ${r1.first}/${r2.first}→$kept (desvantagem)" else "d20 $kept"
+        s.recordDice { DiceEvent(it, c.name, skill.nome, listOfNotNull(r1.first, r2?.first), kept, total, dc, ok, DiceKind.TESTE, r1.second) }
         return ok to "${c.name}, ${skill.nome}: $dice ${Text.signed(bonus)}$extra = $total contra CD $dc → ${if (ok) "sucesso" else "falha"}${if (r1.second) " [dado físico]" else ""}."
     }
 
     private fun hide(s: CampaignState, cs: CombatState, c: Character, d20: D20Source, ev: MutableList<GameEvent>) {
         if (zoneOf(cs, c) == Zone.PERTO) throw RuleViolation("Para se esconder, fique Longe ou atrás de cobertura.")
-        val (ok, line) = skillRoll(c, Skill.FURTIVIDADE, 12, d20)
+        val (ok, line) = skillRoll(s, c, Skill.FURTIVIDADE, 12, d20)
         if (ok) c.add(Condition.ESCONDIDO, -1)
         say(s, cs, ev, "Esconder-se — $line" + if (ok) " ${c.name} está Escondido." else "")
     }
 
-    private fun rollAttackD20(plan: AttackPlan, d20: D20Source): Triple<Int, String, Boolean> {
+    private data class AttackRoll(val kept: Int, val text: String, val manual: Boolean, val rolls: List<Int>)
+
+    private fun rollAttackD20(plan: AttackPlan, d20: D20Source): AttackRoll {
         val adv = plan.advantage.isNotEmpty() && plan.disadvantage.isEmpty()
         val dis = plan.disadvantage.isNotEmpty() && plan.advantage.isEmpty()
         val a = d20.next()
-        if (!adv && !dis) return Triple(a.first, "d20 ${a.first}", a.second)
+        if (!adv && !dis) return AttackRoll(a.first, "d20 ${a.first}", a.second, listOf(a.first))
         val b = d20.next()
         val k = if (adv) maxOf(a.first, b.first) else minOf(a.first, b.first)
-        return Triple(k, "d20 ${a.first}/${b.first}→$k (${if (adv) "vantagem" else "desvantagem"})", a.second)
+        return AttackRoll(k, "d20 ${a.first}/${b.first}→$k (${if (adv) "vantagem" else "desvantagem"})", a.second, listOf(a.first, b.first))
     }
 
     private fun weaponAttack(s: CampaignState, cs: CombatState, c: Character, e: EnemyState, w: ItemDef, plan: AttackPlan, extraDice: String, d20: D20Source, ev: MutableList<GameEvent>) {
         val d = content.enemy(e.defId)
-        val (roll, rollText, manual) = rollAttackD20(plan, d20)
+        val ar = rollAttackD20(plan, d20)
+        val (roll, rollText, manual) = Triple(ar.kept, ar.text, ar.manual)
         var bonus = Calc.attackBonus(c, w)
         var blessTxt = ""
         if (c.has(Condition.ABENCOADO)) { val b = rng.roll(4); bonus += b; blessTxt = " (bênção +$b)" }
@@ -503,7 +511,11 @@ class CombatEngine(private val g: GameEngine) {
             line += "$dmg de dano ($detail)."
             damageEnemy(e, dmg)
             line += enemyStatus(e)
-        } else line += if (roll == 1) " → falha crítica." else " → erra."
+            s.recordDice { DiceEvent(it, c.name, "${w.nome} contra ${e.name}", ar.rolls, roll, total, def, true, DiceKind.ATAQUE, manual, critical = crit, damage = dmg, ranged = !plan.melee) }
+        } else {
+            line += if (roll == 1) " → falha crítica." else " → erra."
+            s.recordDice { DiceEvent(it, c.name, "${w.nome} contra ${e.name}", ar.rolls, roll, total, def, false, DiceKind.ATAQUE, manual, fumble = roll == 1, ranged = !plan.melee) }
+        }
         say(s, cs, ev, line, manual)
     }
 
@@ -558,7 +570,8 @@ class CombatEngine(private val g: GameEngine) {
             is AbilityEffect.SpellAttack -> {
                 val t = enemies.first()
                 val plan = planCommon(s, c, t, false, 1)
-                val (roll, rollText, manual) = rollAttackD20(plan, d20)
+                val ar = rollAttackD20(plan, d20)
+                val (roll, rollText, manual) = Triple(ar.kept, ar.text, ar.manual)
                 val bonus = Calc.spellAttack(c, eff.attr)
                 var def = content.enemy(t.defId).defense
                 if (t.zone == Zone.COBERTURA) def += 3
@@ -566,8 +579,10 @@ class CombatEngine(private val g: GameEngine) {
                 val crit = roll == 20
                 val hit = crit || (roll != 1 && roll + bonus >= def)
                 var line = "${a.nome} contra ${t.name}: $rollText ${Text.signed(bonus)} = ${roll + bonus} contra Defesa $def"
-                if (hit) { val r = Dice.roll(rng, eff.dice, critical = crit); damageEnemy(t, r.total); line += " → acerta: ${r.total} de dano (${r.describe()}).${enemyStatus(t)}" }
+                var dealt: Int? = null
+                if (hit) { val r = Dice.roll(rng, eff.dice, critical = crit); damageEnemy(t, r.total); dealt = r.total; line += " → acerta: ${r.total} de dano (${r.describe()}).${enemyStatus(t)}" }
                 else line += " → erra."
+                s.recordDice { DiceEvent(it, c.name, "${a.nome} contra ${t.name}", ar.rolls, roll, roll + bonus, def, hit, DiceKind.MAGIA, manual, critical = crit, fumble = roll == 1, damage = dealt) }
                 say(s, cs, ev, line, manual)
             }
             is AbilityEffect.SaveDamage -> {
@@ -580,8 +595,9 @@ class CombatEngine(private val g: GameEngine) {
                 val dmgRoll = Dice.roll(rng, eff.dice)
                 for (t in ts) {
                     val ed = content.enemy(t.defId)
-                    val sv = rng.roll(20) + (ed.saves[eff.save] ?: 1)
+                    val nat = rng.roll(20); val sv = nat + (ed.saves[eff.save] ?: 1)
                     val saved = sv >= dc
+                    s.recordDice { DiceEvent(it, t.name, "resiste a ${a.nome}", listOf(nat), nat, sv, dc, saved, DiceKind.RESISTENCIA, byEnemy = true) }
                     val dmg = if (saved) (if (eff.halfOnSave) dmgRoll.total / 2 else 0) else dmgRoll.total
                     damageEnemy(t, dmg)
                     var line = "${t.name} — teste de ${eff.save.nome}: $sv contra CD $dc → ${if (saved) "resiste" else "falha"}; sofre $dmg de dano (${dmgRoll.describe()})."
@@ -592,8 +608,9 @@ class CombatEngine(private val g: GameEngine) {
             is AbilityEffect.SaveCondition -> {
                 for (t in enemies.take(eff.maxTargets)) {
                     val ed = content.enemy(t.defId)
-                    val sv = rng.roll(20) + (ed.saves[eff.save] ?: 1)
+                    val nat = rng.roll(20); val sv = nat + (ed.saves[eff.save] ?: 1)
                     val saved = sv >= dc
+                    s.recordDice { DiceEvent(it, t.name, "resiste a ${a.nome}", listOf(nat), nat, sv, dc, saved, DiceKind.RESISTENCIA, byEnemy = true) }
                     if (!saved) t.add(eff.condition, eff.rounds)
                     say(s, cs, ev, "${t.name} — teste de ${eff.save.nome}: $sv contra CD $dc → ${if (saved) "resiste" else "fica ${eff.condition.nome}"}.")
                 }

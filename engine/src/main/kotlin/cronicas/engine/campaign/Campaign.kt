@@ -57,6 +57,12 @@ object FarolCampaign {
                 "rachadura" to listOf("rachando", "rachadura"),
             ),
             currency = "moedas de sal",
+            locationMusic = mapOf(
+                "vila" to "mar", "docas" to "mar", "passadico" to "mar", "casa_ilda" to "tensao", "templo" to "castelo",
+                "farol" to "tensao", "gruta_eco" to "caverna", "estrada" to "vila", "salinas" to "vila", "gruta_conchas" to "caverna",
+            ),
+            sceneMusic = mapOf("a1_taverna" to "taverna"),
+            encounterMusic = mapOf("e_duelo_taren" to "chefe", "e_final_quina" to "chefe", "e_final_taren" to "chefe"),
         )
     }
 }

@@ -30,6 +30,7 @@ fun HomeScreen(vm: GameViewModel) {
     var exportId by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf<CampaignSummary?>(null) }
     var voiceDialog by remember { mutableStateOf(false) }
+    var soundDialog by remember { mutableStateOf(false) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val id = exportId
         if (uri != null && id != null) vm.exportBackup(id, uri)
@@ -80,6 +81,16 @@ fun HomeScreen(vm: GameViewModel) {
                         TextButton(onClick = { voiceDialog = true }, Modifier.testTag("abrir_voz_home")) { Text("Ajustar") }
                     }
                 }
+                InfoCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Música e efeitos", fontWeight = FontWeight.Bold)
+                            Text(listOfNotNull(if (vm.audio.musicOn) "música ligada" else "música desligada", if (vm.audio.effectsOn) "efeitos ligados" else "efeitos desligados",
+                                if (vm.audio.diceAnimation) "dado animado" else null).joinToString(" · "), fontSize = 12.sp, color = Mist)
+                        }
+                        TextButton(onClick = { soundDialog = true }, Modifier.testTag("abrir_som_home")) { Text("Ajustar") }
+                    }
+                }
                 SectionTitle("Campanhas salvas")
                 if (vm.campaigns.isEmpty()) Text("Nenhuma campanha ainda. Crie uma nova para começar.", color = Mist)
             }
@@ -108,6 +119,7 @@ fun HomeScreen(vm: GameViewModel) {
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancelar") } })
     }
     if (voiceDialog) VoiceSettingsDialog(vm.narrator) { voiceDialog = false }
+    if (soundDialog) SoundSettingsDialog(vm.audio) { soundDialog = false }
     BusyOverlay(vm)
 }
 

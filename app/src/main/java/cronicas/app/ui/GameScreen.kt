@@ -127,6 +127,7 @@ fun ModeTag(vm: GameViewModel) {
 @Composable
 private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> Unit) {
     var voice by remember { mutableStateOf(false) }
+    var sound by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = onClose, title = { Text("Ajustes da mesa") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text("Mestre", fontWeight = FontWeight.Bold)
@@ -152,9 +153,11 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
             }
             Text(vm.narrator.statusText, fontSize = 12.sp, color = Mist)
             TextButton(onClick = { voice = true }, Modifier.testTag("abrir_voz")) { Text("Ajustar voz, velocidade e tom…") }
+            TextButton(onClick = { sound = true }, Modifier.testTag("abrir_som")) { Text("Música, efeitos e dado animado…") }
         }
     }, confirmButton = { TextButton(onClick = onClose, Modifier.testTag("fechar_ajustes")) { Text("Fechar") } })
     if (voice) VoiceSettingsDialog(vm.narrator) { voice = false }
+    if (sound) SoundSettingsDialog(vm.audio) { sound = false }
 }
 
 // ======================================================================================= Cena

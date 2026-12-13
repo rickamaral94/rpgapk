@@ -68,6 +68,20 @@ class ContentTest {
         assertTrue("Imagens ausentes: $missing", missing.isEmpty())
     }
 
+    /** Toda trilha citada existe em assets/audio/musica, e os mapas de música só citam locais, cenas e encontros reais. */
+    @Test fun musicasExistem() {
+        val dir = listOf(java.io.File("../app/src/main/assets/audio/musica"), java.io.File("app/src/main/assets/audio/musica")).firstOrNull { it.isDirectory }
+            ?: return
+        val have = dir.list().orEmpty().map { it.substringBeforeLast('.') }.toSet()
+        for (t in listOf("final", "combate", "vila")) assertTrue("trilha padrão $t", t in have)
+        forEachCampaign {
+            c.locationMusic.forEach { (k, v) -> c.location(k); assertTrue("$k -> $v", v in have) }
+            c.sceneMusic.forEach { (k, v) -> assertTrue("cena $k", c.hasScene(k)); assertTrue("$k -> $v", v in have) }
+            c.encounterMusic.forEach { (k, v) -> c.encounter(k); assertTrue("$k -> $v", v in have) }
+            for (l in c.locations) assertTrue("local ${l.id} sem trilha", l.id in c.locationMusic)
+        }
+    }
+
     private fun checkEffect(where: String, e: Effect) {
         when (e) {
             is Effect.AddClue -> c.clue(e.id)

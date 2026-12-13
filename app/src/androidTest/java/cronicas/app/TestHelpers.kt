@@ -17,7 +17,16 @@ val Rule.vm: GameViewModel get() = ViewModelProvider(activity)[GameViewModel::cl
 /** Espera o motor terminar (o emulador sem aceleração é lento). */
 fun Rule.idle(timeout: Long = 300_000) {
     waitUntil(timeout) { vm.busy == null }
+    // o dado animado se fecha sozinho em ~2 s; os testes esperam ele sumir antes do próximo toque
+    waitUntil(timeout) { vm.diceQueue.isEmpty() }
     waitForIdle()
+}
+
+/** Desliga o dado animado durante [block] (campanhas inteiras jogadas pelo ViewModel) e religa no fim. */
+fun Rule.withoutDiceAnimation(block: () -> Unit) {
+    val was = vm.audio.diceAnimation
+    runOnUiThread { vm.audio.updateDiceAnimation(false) }
+    try { block() } finally { runOnUiThread { vm.audio.updateDiceAnimation(was) } }
 }
 
 fun Rule.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

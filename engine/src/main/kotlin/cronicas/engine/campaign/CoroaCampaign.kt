@@ -58,6 +58,19 @@ object CoroaCampaign {
                 "passagem_minas" to listOf("túnel secreto"),
             ),
             currency = "coroas de prata",
+            locationMusic = mapOf(
+                "pedravau" to "vila", "moinho" to "vila", "estrada" to "floresta", "toca_funda" to "caverna", "castelo" to "castelo",
+                "encruzilhada" to "vila", "torre" to "castelo", "bosque" to "tensao", "acampamento" to "tensao", "ponte" to "tensao",
+                "monte" to "caverna", "covil" to "chefe",
+            ),
+            sceneMusic = mapOf(
+                "c1_javali" to "taverna", "c1_noite" to "tensao", "c1_convocacao" to "castelo", "c2_cripta" to "caverna",
+                "c2_conselho" to "castelo", "c3_sope" to "tensao",
+            ),
+            encounterMusic = mapOf(
+                "e_dragao" to "chefe", "e_dragao_aliados" to "chefe", "e_morvan" to "chefe", "e_morvan_aliados" to "chefe",
+                "e_troll" to "chefe", "e_ugra" to "chefe", "e_rodrigo" to "chefe",
+            ),
         )
     }
 }

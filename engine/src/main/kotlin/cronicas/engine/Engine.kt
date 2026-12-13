@@ -213,6 +213,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val label = pc.skill?.nome ?: "Teste de ${pc.attr.nome}"
         val result = CheckResult(pc.id, roller.name, label, rolls, kept, bonus, parts, total, pc.dc, pc.dcRevealed, total >= pc.dc, manualUsed, adv, dis)
         s.lastCheck = result
+        s.recordDice { DiceEvent(it, roller.name, label, rolls, kept, total, if (pc.dcRevealed) pc.dc else null, result.success, DiceKind.TESTE, manualUsed) }
         s.pendingCheck = null
         s.phase = Phase.CENA
         val extras = (advL.map { "vantagem: $it" } + disL.map { "desvantagem: $it" }).joinToString("; ")

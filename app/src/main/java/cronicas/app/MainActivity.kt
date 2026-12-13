@@ -26,6 +26,9 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStart() { super.onStart(); vm.audio.setForeground(true) }
+    override fun onStop() { vm.audio.setForeground(false); super.onStop() }
 }
 
 @Composable
@@ -34,6 +37,11 @@ fun AppRoot(vm: GameViewModel) {
     LaunchedEffect(vm.message) {
         vm.message?.let { snackbar.showSnackbar(it, withDismissAction = true, duration = SnackbarDuration.Long); vm.message = null }
     }
+    // música da tela atual: tema principal fora do jogo; no jogo, a do local, da cena, do combate ou do final
+    val track = if (vm.screen == Screen.Game) vm.view?.let { vm.content.musicFor(it) } else "final"
+    LaunchedEffect(track) { vm.audio.music(track) }
+    // abaixa a música enquanto o narrador fala
+    LaunchedEffect(Unit) { snapshotFlow { vm.narrator.speaking }.collect { vm.audio.duck(it) } }
     BackHandler(enabled = vm.screen != Screen.Home) {
         when (vm.screen) {
             Screen.Game -> vm.closeCampaign()
@@ -48,6 +56,7 @@ fun AppRoot(vm: GameViewModel) {
                 Screen.NewCampaign -> NewCampaignScreen(vm)
                 Screen.Game -> GameScreen(vm)
             }
+            if (vm.screen == Screen.Game) DiceOverlay(vm)
         }
     }
 }

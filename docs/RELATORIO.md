@@ -83,6 +83,19 @@ O teste passou a rolar até o botão (que ganhou uma etiqueta de teste), e A1 e 
 - As mesmas limitações da 1.0.0 continuam: nenhum celular real foi usado; o Mestre IA não foi jogado dentro do app
   (só no computador, ver abaixo).
 
+### Mestre IA na aventura medieval (computador, modelo real, sem rede)
+Teste `AiHostTest.campanhaMedievalComIA`: mesmo motor e mesmo código nativo do app, Qwen2.5 1.5B, rede isolada (`unshare -n`).
+- **A Coroa de Brasa jogada inteira com a IA**, com 2 jogadores e ações livres digitadas em 5 cenas: chegou ao final `fim_sono`.
+- 70 chamadas ao modelo, 70 respostas da IA e **0 quedas para o roteiro**; média de **11,2 s** por resposta em 4 núcleos de servidor.
+- Leitura da transcrição: a narração acompanha as cenas, os NPCs e a ordem da história (estalagem, encruzilhada, bosque,
+  minas, salão do dragão). Como na outra aventura, o modelo pequeno às vezes inventa detalhes:
+  - deu um nome ao barão, que o roteiro não nomeia;
+  - citou "a luz do farol" nas minas;
+  - escreveu algumas frases sem sentido ("o corvo… seus galhos").
+
+  Isso não muda regras, recompensas nem pistas, que continuam com o motor.
+- Com isso, o Mestre IA foi validado **no computador** nas duas aventuras. Num celular ele continua sem validação.
+
 
 
 # Versão 1.0.0

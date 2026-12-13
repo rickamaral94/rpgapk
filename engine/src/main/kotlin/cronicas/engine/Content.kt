@@ -276,7 +276,18 @@ class CampaignContent(
     val secretTerms: Map<String, List<String>> = emptyMap(),
     /** Nome da moeda no plural, por extenso (ex.: "moedas de sal"). */
     val currency: String = "moedas",
+    /** Trilha de música por local, com exceções por cena e por encontro (ex.: chefes). Nomes de assets/audio/musica. */
+    val locationMusic: Map<String, String> = emptyMap(),
+    val sceneMusic: Map<String, String> = emptyMap(),
+    val encounterMusic: Map<String, String> = emptyMap(),
 ) {
+    /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
+    fun musicFor(s: CampaignState): String = when {
+        s.phase == Phase.FIM || hasScene(s.sceneId) && scene(s.sceneId).ending -> "final"
+        s.combat != null && s.combat!!.outcome == null -> encounterMusic[s.combat!!.encounterId] ?: "combate"
+        else -> sceneMusic[s.sceneId] ?: hasScene(s.sceneId).let { if (it) locationMusic[scene(s.sceneId).location] else null } ?: "vila"
+    }
+
     init {
         require(classIds.all { it in Rules.classes }) { "Classe inexistente em $id" }
         require(originIds.all { it in Rules.origins }) { "Origem inexistente em $id" }

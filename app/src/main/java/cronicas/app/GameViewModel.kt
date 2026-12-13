@@ -49,6 +49,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     val store = SaveStore(File(app.filesDir, "campanhas"), adventures)
     val models = ModelManager(app)
     val narrator = Narrator(app)
+    val audio = AudioDirector(app)
+    /** Rolagens do grupo que a tela ainda vai mostrar no dado animado (valores já decididos pelo motor). */
+    val diceQueue = androidx.compose.runtime.mutableStateListOf<DiceEvent>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "motor").apply { priority = Thread.NORM_PRIORITY } }.asCoroutineDispatcher()
     private val engines = mutableMapOf<String, GameEngine>()
     val engine: GameEngine get() = synchronized(engines) { engines.getOrPut(content.id) { GameEngine(content) } }
@@ -113,7 +116,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteCampaign(id: String) = launchWork("Excluindo…") { store.delete(id); campaigns = store.list() }
 
     fun closeCampaign() {
-        narrator.skip()
+        narrator.skip(); diceQueue.clear()
         session = null; view = null
         screen = Screen.Home
         refreshCampaigns()
@@ -165,12 +168,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun act(label: String?, block: (GameSession) -> Unit) {
         val s = session ?: return
         if (busy != null) return
-        launchWork(label) { block(s) }
+        launchWork(label, feedback = true) { block(s) }
     }
 
-    private fun launchWork(label: String?, block: suspend () -> Unit) {
+    private fun launchWork(label: String?, feedback: Boolean = false, block: suspend () -> Unit) {
         if (busy != null && label != null) return
         busy = label ?: ""
+        val prev = view
         val prevActive = view?.activeCharacter?.playerName
         val prevSeq = view?.logSeq ?: 0
         viewModelScope.launch {
@@ -187,7 +191,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 view = snap
                 lastFallback = s.lastFallback
                 activeMode = s.mode
-                withContext(worker) { s.pendingLevelUps.toList().also { s.pendingLevelUps.clear() } }.let { levelUps.addAll(it) }
+                val newLevels = withContext(worker) { s.pendingLevelUps.toList().also { s.pendingLevelUps.clear() } }
+                levelUps.addAll(newLevels)
+                if (feedback && prev != null && prev.id == snap.id) runCatching { feedback(prev, snap, newLevels.isNotEmpty()) }
                 val newActive = snap.activeCharacter
                 if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
                 val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC) }.map { it.text to (it.kind == LogKind.NPC) }
@@ -199,6 +205,61 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             if (err != null) message = err
         }
     }
+
+    // ------------------------------------------------------------------ dado, sons e vibração (só apresentação)
+    /**
+     * Compara o estado antes e depois de uma ação e toca o que aconteceu: início de combate, as rolagens do grupo
+     * (no dado animado, ou só o som do resultado se a animação estiver desligada), golpes recebidos, fim do combate,
+     * recompensas e subida de nível. Nada aqui muda o jogo.
+     */
+    private fun feedback(prev: CampaignState, snap: CampaignState, leveled: Boolean) {
+        val combatStarted = prev.combat == null && snap.combat != null
+        if (combatStarted) audio.sfx("inicio_combate")
+        var t = if (combatStarted) 900L else 0L
+        val dice = snap.diceFeed.filter { it.seq > prev.diceSeq }
+        val mine = dice.filter { !it.byEnemy }
+        if (audio.diceAnimation && mine.isNotEmpty()) {
+            val shown = mine.take(4)
+            diceQueue.addAll(shown)
+            t += shown.sumOf { if (it.manual) DICE_MANUAL_MS else DICE_MS }
+            mine.drop(4).forEach { e -> audio.sfxAt(t, resultSound(e)); t += 300 }
+        } else mine.forEach { e -> audio.sfxAt(t, resultSound(e)); t += 350 }
+        for (e in dice.filter { it.byEnemy && it.kind == DiceKind.ATAQUE }) {
+            if (e.success) { audio.sfxAt(t, if (e.ranged) "flecha" else "golpe", 0.8f); audio.sfxAt(t + 120, "dano"); t += 450 }
+        }
+        if (dice.any { it.byEnemy && it.kind == DiceKind.ATAQUE && it.success }) audio.vibrate(longArrayOf(0, 60, 40, 60))
+        val newLog = snap.log.filter { it.id > prev.logSeq }
+        if (newLog.any { it.text.contains(" recupera ") && it.text.contains("PV") }) { audio.sfxAt(t, "cura"); t += 400 }
+        val outcome = snap.combat?.outcome
+        if (outcome != null && prev.combat?.outcome == null) {
+            audio.sfxAt(t, when (outcome) { CombatOutcome.VITORIA, CombatOutcome.NEGOCIACAO -> "vitoria"; CombatOutcome.DERROTA -> "derrota"; else -> "pagina" }); t += 900
+        }
+        val rewards = newLog.filter { it.kind == LogKind.RECOMPENSA }
+        if (rewards.any { it.text.contains(" recebeu") }) { audio.sfxAt(t, "moeda"); t += 300 }
+        if (rewards.any { it.text.startsWith("Nova pista") || it.text.startsWith("Mapa:") || it.text.startsWith("Nova missão") }) { audio.sfxAt(t, "pagina"); t += 300 }
+        if (leveled) { audio.sfxAt(t + 200, "nivel"); audio.vibrate(longArrayOf(0, 40, 60, 40, 60, 120)) }
+    }
+
+    /** Som do resultado de uma rolagem já decidida. */
+    fun resultSound(e: DiceEvent): String = when {
+        e.critical || (e.kind == DiceKind.TESTE && e.kept == 20 && e.success) -> "critico"
+        e.fumble || (e.kind == DiceKind.TESTE && e.kept == 1 && !e.success) -> "desastre"
+        e.kind == DiceKind.ATAQUE && e.success -> if (e.ranged) "flecha" else "golpe"
+        e.kind == DiceKind.MAGIA && e.success -> "magia"
+        e.success -> "sucesso"
+        else -> "falha"
+    }
+
+    /** O dado animado parou: toca o resultado e vibra nos extremos. */
+    fun onDiceLanded(e: DiceEvent) {
+        audio.sfx(resultSound(e))
+        when {
+            e.critical || e.kept == 20 -> audio.vibrate(longArrayOf(0, 50, 50, 50, 50, 160))
+            e.fumble || e.kept == 1 -> audio.vibrate(longArrayOf(0, 220))
+        }
+    }
+
+    fun diceDone(e: DiceEvent) { diceQueue.remove(e) }
 
     // ------------------------------------------------------------------ backup
     fun exportBackup(id: String, uri: Uri) = launchWork("Exportando backup…") {
@@ -318,10 +379,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         narrator.shutdown()
+        audio.release()
         llm?.close()
         worker.close()
     }
 }
 
 /** Velocidade legível também em aparelhos muito lentos (ex.: "0,02 tokens/s"). */
+/** Duração do dado animado (rolar + mostrar o resultado) e do dado físico (só mostrar). */
+const val DICE_MS = 1900L
+const val DICE_MANUAL_MS = 1100L
+
 fun speedText(tps: Double): String = String.format(java.util.Locale("pt", "BR"), if (tps < 1.0) "%.2f tokens/s" else "%.1f tokens/s", tps)

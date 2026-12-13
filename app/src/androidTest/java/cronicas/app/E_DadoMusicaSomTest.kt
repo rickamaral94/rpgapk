@@ -1,0 +1,121 @@
+package cronicas.app
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import cronicas.engine.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Dado animado, música por cena e efeitos sonoros, pela interface:
+ * o dado aparece e para EXATAMENTE no valor que o motor sorteou; a música segue o lugar (taverna) e o combate;
+ * os efeitos certos são pedidos; um 20 físico aparece como "20 natural!". Nada disso muda o jogo.
+ */
+@RunWith(AndroidJUnit4::class)
+class E_DadoMusicaSomTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun textOf(tag: String): String =
+        rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString { it.text }
+
+    @Test fun dadoAnimadoMusicaEEfeitos() {
+        rule.idle()
+        rule.runOnUiThread {
+            rule.vm.audio.updateDiceAnimation(true); rule.vm.audio.updateEffectsOn(true); rule.vm.audio.updateMusicOn(true)
+        }
+        // tela inicial: tema principal
+        rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "final" }
+        say("tela inicial: trilha ${rule.vm.audio.currentTrack}, tocando ${rule.vm.audio.playingTrack}")
+
+        // aventura medieval com um personagem pronto
+        rule.click("nova_campanha")
+        rule.click("aventura_coroa_de_brasa")
+        rule.type("nome_campanha", "Dado e Som")
+        rule.type("jogador_pronto", "Lia")
+        rule.click("usar_pronto")
+        rule.click("mestre_guiado")
+        rule.click("comecar")
+        rule.waitTag("tela_jogo", 300_000); rule.idle()
+        assertEquals("c1_javali", rule.vm.view!!.sceneId)
+        rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "taverna" }
+        say("estalagem: trilha ${rule.vm.audio.currentTrack}, tocando ${rule.vm.audio.playingTrack}")
+
+        // ---------- teste rolado no app: o dado gira e para no valor do motor
+        rule.vm.audio.played.clear()
+        rule.clickInScene("opcao_berta")
+        rule.vm.busy.let { rule.waitUntil(120_000) { rule.vm.busy == null } }
+        rule.waitTag("painel_teste")
+        rule.clickInScene("rolar_app")
+        rule.waitUntil(120_000) { rule.vm.busy == null }
+        rule.waitTag("dado_animado", 60_000)
+        rule.waitTag("dado_valor", 60_000)
+        val r = rule.vm.view!!.lastCheck!!
+        val ev = rule.vm.view!!.diceFeed.last()
+        assertEquals(r.kept, ev.kept)
+        assertEquals("${r.kept}", textOf("dado_valor").trim())
+        val line = textOf("dado_resultado")
+        assertTrue("explicação mostra o total ($line)", line.contains("${r.total}"))
+        assertTrue(line.contains(if (r.success) "SUCESSO" else "FALHA"))
+        say("dado animado parou em ${r.kept} (motor: ${r.explain()}); tela: $line")
+        // fecha sozinho
+        rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
+        assertFalse(rule.has("dado_animado"))
+        assertTrue("som do dado", "dado" in rule.vm.audio.played)
+        assertTrue("som do resultado", rule.vm.audio.played.any { it in setOf("sucesso", "falha", "critico", "desastre") })
+        say("efeitos pedidos: ${rule.vm.audio.played.toList()}")
+        rule.dismissPass()
+
+        // ---------- dado físico 20: sem giro, aparece "20 natural!"
+        rule.vm.audio.played.clear()
+        rule.clickInScene("opcao_bardo")
+        rule.waitUntil(120_000) { rule.vm.busy == null }
+        rule.waitTag("painel_teste")
+        rule.clickInScene("usar_dado_fisico")
+        rule.type("dado_fisico_0", "20")
+        if (rule.has("dado_fisico_1")) rule.type("dado_fisico_1", "20")
+        rule.clickInScene("confirmar_dado")
+        rule.waitUntil(120_000) { rule.vm.busy == null }
+        rule.waitTag("dado_valor", 60_000)
+        assertEquals("20", textOf("dado_valor").trim())
+        assertTrue(rule.hasText("20 natural!"))
+        assertTrue(rule.hasText("dado físico"))
+        rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
+        assertTrue("critico" in rule.vm.audio.played)
+        assertFalse("dado físico não toca o som de rolar", "dado" in rule.vm.audio.played)
+        say("dado físico 20 mostrado como 20 natural; efeitos ${rule.vm.audio.played.toList()}")
+        rule.dismissPass()
+
+        // ---------- combate: música de combate e som de início
+        rule.vm.audio.played.clear()
+        rule.clickInScene("opcao_briga"); rule.idle(); rule.dismissPass()
+        assertEquals(Phase.COMBATE, rule.vm.view!!.phase)
+        rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "combate" }
+        assertTrue("inicio_combate" in rule.vm.audio.played)
+        say("combate: trilha ${rule.vm.audio.currentTrack}, tocando ${rule.vm.audio.playingTrack}")
+        // um ataque pelo botão: o dado mostra o ataque com a Defesa do alvo
+        rule.playByUi(80) { rule.vm.view!!.diceFeed.any { !it.byEnemy && it.kind == DiceKind.ATAQUE } || rule.vm.view!!.phase != Phase.COMBATE }
+        val atk = rule.vm.view!!.diceFeed.lastOrNull { !it.byEnemy && it.kind == DiceKind.ATAQUE }
+        if (atk != null) say("ataque no dado: ${atk.who} ${atk.label}: ${atk.kept} → total ${atk.total} contra Defesa ${atk.target}, ${if (atk.success) "acertou" else "errou"}")
+        rule.playByUi(300) { rule.vm.view!!.phase != Phase.COMBATE }
+        rule.idle()
+        assertTrue("som de vitória ou derrota", rule.vm.audio.played.any { it == "vitoria" || it == "derrota" || it == "pagina" })
+        rule.waitUntil(30_000) { rule.vm.audio.currentTrack != "combate" }
+        say("depois do combate: trilha ${rule.vm.audio.currentTrack}; efeitos ${rule.vm.audio.played.toList()}")
+
+        // ---------- ajustes de som abrem e desligar a música para a trilha
+        rule.click("ajustes")
+        rule.click("abrir_som")
+        rule.waitTag("ajustes_som")
+        rule.click("som_musica")
+        rule.waitUntil(10_000) { !rule.vm.audio.musicOn && rule.vm.audio.playingTrack == null }
+        rule.click("som_musica")
+        rule.waitUntil(10_000) { rule.vm.audio.musicOn }
+        rule.click("fechar_som")
+        rule.click("fechar_ajustes")
+        say("música desligada e religada pelos ajustes")
+    }
+}

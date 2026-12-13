@@ -79,6 +79,36 @@ enum class QuestStatus(val nome: String) { ATIVA("Ativa"), CONCLUIDA("Concluída
 @Serializable
 data class QuestState(var status: QuestStatus = QuestStatus.ATIVA, var stage: Int = 0)
 
+/** Tipo de rolagem, para a interface escolher animação e som. */
+@Serializable
+enum class DiceKind { TESTE, ATAQUE, MAGIA, RESISTENCIA }
+
+/**
+ * Uma rolagem de d20 já resolvida pelo motor. [rolls] são os d20 (2 com vantagem/desvantagem), [kept] o que valeu.
+ * [target] é a CD ou Defesa, ou null quando é secreta. [critical] e [fumble] seguem as regras (ataques); em testes
+ * comuns o 20 e o 1 naturais não mudam nada além do total.
+ */
+@Serializable
+data class DiceEvent(
+    val seq: Long,
+    val who: String,
+    val label: String,
+    val rolls: List<Int>,
+    val kept: Int,
+    val total: Int,
+    val target: Int?,
+    val success: Boolean,
+    val kind: DiceKind,
+    val manual: Boolean = false,
+    /** Rolado por um inimigo (ataque contra o grupo ou resistência a uma magia). */
+    val byEnemy: Boolean = false,
+    val critical: Boolean = false,
+    val fumble: Boolean = false,
+    val damage: Int? = null,
+    /** Ataque à distância (arco, besta, arremesso): a interface toca o som de flecha em vez do golpe. */
+    val ranged: Boolean = false,
+)
+
 @Serializable
 enum class CheckOrigin { OPCAO, ACAO_LIVRE }
 
@@ -210,7 +240,17 @@ class CampaignState(
     var sceneVisits: MutableMap<String, Int> = mutableMapOf(),
     /** Ações livres já resolvidas — impede aplicar a mesma proposta duas vezes. */
     val resolvedActions: MutableList<String> = mutableListOf(),
+    /** Últimas rolagens de d20 já decididas pelo motor, para a interface animar o dado e tocar sons. Só leitura para a tela. */
+    val diceFeed: MutableList<DiceEvent> = mutableListOf(),
+    var diceSeq: Long = 0,
 ) {
+    /** Registra uma rolagem JÁ resolvida (o valor nunca vem da interface). Guarda só as últimas. */
+    fun recordDice(e: (Long) -> DiceEvent) {
+        diceSeq++
+        diceFeed.add(e(diceSeq))
+        while (diceFeed.size > 16) diceFeed.removeAt(0)
+    }
+
     val activeCharacter: Character get() = characters[activeIndex.coerceIn(0, characters.lastIndex)]
     fun flag(name: String) = flags[name] ?: 0
     fun relation(id: String) = relations[id] ?: 0

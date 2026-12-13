@@ -96,6 +96,12 @@ class D_AventuraMedievalTest {
     }
 
     private fun play(name: String, players: Int, prefs: Map<String, List<String>>, dice: Int?): CampaignState {
+        var end: CampaignState? = null
+        rule.withoutDiceAnimation { end = playInner(name, players, prefs, dice) }
+        return end!!
+    }
+
+    private fun playInner(name: String, players: Int, prefs: Map<String, List<String>>, dice: Int?): CampaignState {
         rule.idle()
         assertFalse("estes testes rodam SEM o modelo", rule.vm.models.installed)
         rule.runOnUiThread { rule.vm.selectAdventure("coroa_de_brasa") }

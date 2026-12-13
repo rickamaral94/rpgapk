@@ -18,6 +18,12 @@ class B_CampanhaGuiadaTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     private fun play(name: String, players: Int, prefs: Map<String, List<String>>, dice: Int?): CampaignState {
+        var end: CampaignState? = null
+        rule.withoutDiceAnimation { end = playInner(name, players, prefs, dice) }
+        return end!!
+    }
+
+    private fun playInner(name: String, players: Int, prefs: Map<String, List<String>>, dice: Int?): CampaignState {
         rule.idle()
         assertFalse("estes testes rodam SEM o modelo", rule.vm.models.installed)
         val drafts = (0 until players).map { CharacterDraft.pregen(it, "Jogador ${it + 1}") }

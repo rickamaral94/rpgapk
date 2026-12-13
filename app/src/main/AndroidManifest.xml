@@ -3,6 +3,8 @@
 
     <!-- Usada SOMENTE para baixar o modelo do Mestre IA (uma vez). O jogo funciona sem internet. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vibração curta em críticos, golpes recebidos e subida de nível (pode ser desligada nos ajustes). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="false"
