@@ -3,7 +3,7 @@
 #   A1 (ficha, troca de jogador, dados, combate, nível)  ->  app encerrado (force-stop)  ->
 #   A2 (reabrir sem perdas, exportar e restaurar backup pelo seletor de arquivos)  ->
 #   B  (campanhas guiadas completas, finais diferentes)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|B|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|B|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -23,6 +23,10 @@ run() { # classe
 if [[ "$what" == A || "$what" == all ]]; then
   run A1_CriacaoEJogoTest
   adb shell am force-stop "$PKG"      # fecha o app de verdade (processo encerrado)
+  run A2_ReabrirEBackupTest
+fi
+if [[ "$what" == A2 ]]; then   # só reabrir/backup (exige um A1 já rodado neste aparelho)
+  adb shell am force-stop "$PKG"
   run A2_ReabrirEBackupTest
 fi
 if [[ "$what" == B || "$what" == all ]]; then

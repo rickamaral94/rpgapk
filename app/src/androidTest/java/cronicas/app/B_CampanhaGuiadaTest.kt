@@ -58,7 +58,8 @@ class B_CampanhaGuiadaTest {
         assertTrue("narração toda do roteiro (nenhuma IA simulada)", end.log.none { it.source == Source.IA })
         // o save em disco tem o mesmo final
         assertEquals(end.endingId, rule.vm.store.load(end.id).endingId)
-        rule.waitTag("epilogo", 60_000)
+        rule.waitInScene("epilogo")
+        say("[$name] epílogo visível na tela")
         return end
     }
 

@@ -1,7 +1,9 @@
 package cronicas.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import android.os.ParcelFileDescriptor
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import cronicas.engine.*
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -12,8 +14,8 @@ import java.io.File
 
 /**
  * Mestre IA DENTRO do app no emulador (rede desligada pelo script antes de rodar).
- * Pré-requisito: o arquivo do modelo copiado com adb para a pasta do app como ".part";
- * o teste passa pelo mesmo caminho de instalação do download (tamanho + SHA-256).
+ * Pré-requisito: o arquivo do modelo enviado com `adb push` para /data/local/tmp. O teste o copia para a
+ * pasta do app como ".part" e passa pelo mesmo caminho de instalação do download (tamanho + SHA-256).
  */
 @RunWith(AndroidJUnit4::class)
 class C_MestreIaEmuladorTest {
@@ -22,6 +24,14 @@ class C_MestreIaEmuladorTest {
     @Test fun mestreIaNarraNoAparelhoSemRede() {
         val vm = rule.vm
         val part = File(vm.models.dir, ModelSpec.FILE + ".part")
+        if (!vm.models.installed && !part.exists()) {
+            // o shell do adb não enxerga Android/data no Android 11: o conteúdo passa pelo shell da instrumentação
+            val ua = InstrumentationRegistry.getInstrumentation().uiAutomation
+            val pfd = ua.executeShellCommand("cat /data/local/tmp/${ModelSpec.FILE}")
+            ParcelFileDescriptor.AutoCloseInputStream(pfd).use { inp -> part.outputStream().use { inp.copyTo(it, 1 shl 20) } }
+            say("modelo copiado de /data/local/tmp: ${part.length()} bytes")
+            if (part.length() == 0L) part.delete()
+        }
         if (!vm.models.installed && part.exists()) {
             say("instalando o modelo copiado (conferindo SHA-256)…")
             val err = vm.models.finishDownload { }
@@ -29,6 +39,11 @@ class C_MestreIaEmuladorTest {
             rule.runOnUiThread { vm.refreshAi() }
         }
         assumeTrue("modelo não foi copiado para o emulador", vm.models.installed)
+
+        // a partir daqui, sem rede (o script desliga Wi-Fi e dados e liga o modo avião)
+        val cm = rule.activity.getSystemService(android.net.ConnectivityManager::class.java)
+        say("rede ativa: ${cm.activeNetwork}")
+        assertNull("o aparelho deveria estar sem rede durante o teste da IA", cm.activeNetwork)
 
         // teste curto do modelo (mesmo botão da tela "Mestre IA local")
         rule.runOnUiThread { vm.testModel() }

@@ -35,9 +35,19 @@ fun Rule.click(tag: String) {
 }
 
 /** Clica num elemento que pode estar fora da tela na lista da cena. */
-fun Rule.clickInScene(tag: String) {
+fun Rule.clickInScene(tag: String) = clickInList("lista_cena", tag)
+
+/** Espera um elemento aparecer na lista da cena (rolando até ele: a LazyColumn só compõe o que está perto da tela). */
+fun Rule.waitInScene(tag: String, timeout: Long = 60_000) {
     waitTag("lista_cena")
-    onNodeWithTag("lista_cena").performScrollToNode(hasTestTag(tag))
+    waitUntil(timeout) { runCatching { onNodeWithTag("lista_cena").performScrollToNode(hasTestTag(tag)) }.isSuccess }
+    onNodeWithTag(tag).assertExists()
+}
+
+/** Clica num elemento de uma LazyColumn (que só compõe o que está perto da tela). */
+fun Rule.clickInList(list: String, tag: String) {
+    waitTag(list)
+    onNodeWithTag(list).performScrollToNode(hasTestTag(tag))
     waitForIdle()
     // o painel de ações é um item alto: garante que o próprio botão esteja visível antes de clicar
     runCatching { onNodeWithTag(tag).performScrollTo() }

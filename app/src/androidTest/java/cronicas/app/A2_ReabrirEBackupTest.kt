@@ -54,18 +54,33 @@ class A2_ReabrirEBackupTest {
         val dev = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         rule.waitUntil(30_000) { rule.onAllNodesWithText("Exportar").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Exportar").onFirst().performClick()
-        val save = dev.wait(Until.findObject(By.text(Pattern.compile("(?i)(save|salvar)"))), 120_000)
+        val save = dev.findPastAnr(By.text(Pattern.compile("(?i)(save|salvar)")), 180_000)
         assertNotNull("seletor de arquivos abriu", save)
-        save.click()
-        rule.waitUntil(180_000) { rule.hasText("conferido") }
+        save!!.click()
+        // enquanto o seletor estiver na frente, a árvore do Compose pode não estar disponível: espera com tolerância,
+        // fecha avisos de ANR do emulador e toca de novo em "Save" se o toque anterior se perdeu
+        val saveSel = By.text(Pattern.compile("(?i)(save|salvar)"))
+        val fim = System.currentTimeMillis() + 240_000
+        var ok = false
+        while (!ok && System.currentTimeMillis() < fim) {
+            dev.findPastAnr(By.text("§nunca§"), 2_000)
+            dev.findObject(saveSel)?.let { say("seletor ainda aberto: tocando em Save de novo"); runCatching { it.click() } }
+            ok = runCatching { rule.hasText("conferido") }.getOrDefault(false)
+        }
+        assertTrue("backup exportado e conferido", ok)
         say("backup exportado e conferido pelo app")
 
         // ---------- restaurar
-        rule.click("importar")
-        val file = dev.wait(Until.findObject(By.textStartsWith("cronicas-teste-de-aceite")), 120_000)
+        rule.clickInList("home", "importar")
+        val file = dev.findPastAnr(By.textStartsWith("cronicas-teste-de-aceite"), 180_000)
         assertNotNull("arquivo de backup aparece no seletor", file)
-        file.click()
-        rule.waitUntil(180_000) { rule.vm.campaigns.any { it.name.endsWith("(restaurada)") } }
+        file!!.click()
+        val fim2 = System.currentTimeMillis() + 240_000
+        while (System.currentTimeMillis() < fim2 && runCatching { rule.vm.campaigns.none { it.name.endsWith("(restaurada)") } }.getOrDefault(true)) {
+            dev.findPastAnr(By.text("§nunca§"), 2_000)
+            dev.findObject(By.textStartsWith("cronicas-teste-de-aceite"))?.let { say("seletor ainda aberto: tocando no arquivo de novo"); runCatching { it.click() } }
+        }
+        rule.idle()
         val restored = rule.vm.campaigns.first { it.name.endsWith("(restaurada)") }
         assertNotEquals(id, restored.id)
         val st = rule.vm.store.load(restored.id)
@@ -78,4 +93,20 @@ class A2_ReabrirEBackupTest {
         rule.waitTag("tela_jogo", 300_000); rule.idle()
         assertEquals(restored.id, rule.vm.view!!.id)
     }
+}
+
+/** O emulador sem aceleração mostra às vezes "System UI isn't responding" por cima do seletor de arquivos.
+ *  Isso não é do app: o teste toca em "Wait"/"Aguardar" e continua procurando. */
+private fun UiDevice.findPastAnr(sel: androidx.test.uiautomator.BySelector, timeoutMs: Long): androidx.test.uiautomator.UiObject2? {
+    val end = System.currentTimeMillis() + timeoutMs
+    while (System.currentTimeMillis() < end) {
+        findObject(By.text(Pattern.compile("(?i)(wait|aguardar)")))?.let { w ->
+            if (findObject(By.textContains("isn't responding")) != null || findObject(By.textContains("não está respondendo")) != null) {
+                say("aviso de ANR do sistema no emulador: tocando em Wait"); w.click(); Thread.sleep(1500)
+            }
+        }
+        findObject(sel)?.let { return it }
+        Thread.sleep(1000)
+    }
+    return null
 }

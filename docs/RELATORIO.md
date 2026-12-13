@@ -1,0 +1,88 @@
+# Relatório da versão 1.0.0
+
+O que foi **compilado**, o que foi **testado** (e onde) e o que **falta**, sem misturar os três.
+Quando algo foi verificado só fora do Android, isso está escrito.
+
+## 1. Entregáveis
+
+| Item | Onde |
+|---|---|
+| APK de distribuição `CronicasDaMare-1.0.0.apk` (assinado) | Releases do GitHub (tag `v1.0.0`) |
+| Código-fonte | este repositório, branch `claude/sharp-albattani-42s4cn` |
+| Instruções de compilar, instalar, modo IA e modo guiado | `README.md` |
+| Testes automáticos | `engine/src/test` (JVM), `app/src/androidTest` (emulador), `tools/` |
+
+### Pacote e assinatura
+- Pacote: `io.github.rickamaral94.cronicasdamare`, versão `1.0.0` (versionCode 1), Android 8.0+ (minSdk 26, targetSdk 35).
+- Assinatura **APK Signature Scheme v2**, 1 signatário, conferida com `apksigner verify --print-certs`.
+  - Certificado: `CN=Cronicas da Mare, O=rickamaral94, C=BR`, RSA 4096, validade de 100 anos.
+  - SHA-256 do certificado: `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`
+- A chave privada e a senha **não estão no repositório** (`.gitignore` bloqueia `*.jks`, `*.keystore` e
+  `keystore.properties`; o `build.gradle.kts` só lê a chave de fora do git). Elas foram entregues ao dono do projeto
+  em separado. As próximas versões precisam ser assinadas com essa mesma chave e manter o mesmo pacote.
+- O APK traz código nativo para `arm64-v8a` (celulares) e `x86_64` (emuladores e Chromebooks).
+
+## 2. Compilado
+
+- `engine` (Kotlin puro): regras d20 próprias, personagens, combate, motor, mestres IA e guiado, saves e a campanha.
+- `app` (Jetpack Compose): todas as telas, TTS, download e verificação do modelo, backup pelo seletor de arquivos.
+- `native` + `third_party/llama.cpp`: biblioteca JNI `librpgllama.so` (CPU, `-O3`), compilada para arm64-v8a e x86_64.
+- O build de release passou com R8 desligado (o APK tem 22 MB e o modelo não vai dentro dele).
+
+## 3. Testado
+
+### 3.1 Motor e campanha (JVM, `./gradlew :engine:test`)
+43 testes, 0 falhas. Os 2 testes da IA real só rodam quando o modelo é informado (ver 3.2).
+- **Regras**: atributos, perícias, testes, vantagem e desvantagem, críticos, CD secreta.
+  Não dá para mudar o resultado depois do dado: a CD é fixada antes e a rolagem é única por teste pendente.
+- **Combate**: iniciativa, posições (perto, longe, cobertura), condições, habilidades e magias com custo,
+  e saídas por fuga, negociação e rendição.
+- **Progressão**: XP calculado pelo motor, subida de nível e benefícios.
+  - Livro-razão de recompensas: repetir a ação, pedir a cena de novo ou recarregar o save **não** repete XP nem item.
+- **Saves**: várias campanhas e cópia de segurança contra arquivo corrompido.
+  - Backup com SHA-256; um backup adulterado é recusado; restaurar sem perder progresso.
+- **Campanha completa no modo guiado**:
+  - finais diferentes (Pacto, Venda, Reacender o farol);
+  - falhando **todas** as rolagens (não trava);
+  - 80 partidas com escolhas aleatórias, todas chegando a um final.
+- **IA (sem modelo)**: um filtro bloqueia segredos ainda não descobertos. As propostas da IA passam pela validação do motor.
+  - O texto da IA é limpo: tira listas de opções, números de regra, repetições e frases cortadas.
+  - Uma fala de NPC que não transmite o fato oficial é trocada pelo roteiro, marcada como "Roteiro".
+
+### 3.2 Mestre IA com o modelo real, sem rede (computador, Linux x86_64)
+Teste: `tools/test-ai-host.sh` com o mesmo código nativo e o mesmo motor do app, num namespace de rede isolado
+(`unshare -n`; o próprio teste confirma "REDE: BLOQUEADA").
+- **Campanha completa jogada até o fim com a IA**: final `fim_passagem`, 65 chamadas ao modelo, 63 respostas da IA,
+  0 quedas para o roteiro. Uma resposta levou em média **22,8 s** em 4 núcleos de servidor (sem GPU).
+- Gramática JSON da ação livre: a IA classifica ações digitadas (perícia, dificuldade, alvo) e o motor valida.
+- Leitura da transcrição: a narração é coerente com a cena, mas o modelo pequeno (1,5 B) às vezes repete frases,
+  inventa detalhes pequenos e erra nomes.
+  - Por isso entrou o filtro da seção 3.1. Depois dele, a fala do NPC que antes contradizia o roteiro passou a dar o fato certo.
+  - <!--IA2-->
+
+### 3.3 Emulador Android (API 30, x86_64, sem aceleração de hardware)
+`tools/emulator-tests.sh` instala e roda os testes instrumentados. As saídas (texto, log e captura de tela) ficam em `build/emulator-tests`.
+
+| Teste | O que faz, pela interface | Resultado |
+|---|---|---|
+| A1 | Cria a ficha no modo guiado ("Lia Maré": batedor, pescador, retrato) e escolhe um personagem pronto para o 2º jogador.<br>Troca o jogador ativo (tela "Passe o aparelho").<br>Rola no app (CD secreta) e digita um dado físico (17 e 4 com vantagem, registrado como dado físico).<br>Ganha uma briga na taverna (XP 20 → 40) e joga até os dois subirem para o **nível 2** (PV 10 → 17). | **passou** |
+| A2 | Com o app **encerrado à força** depois de A1: "Continuar" volta à mesma cena, com o mesmo diário, XP, nível e PV, e nenhuma recompensa repetida.<br>Exporta o backup pelo seletor de arquivos do Android (o app relê e confere o arquivo).<br>Restaura pelo seletor: cria "Teste de Aceite (restaurada)" com o mesmo progresso e abre. | **passou** |
+| B | 3 campanhas guiadas **completas**, sem modelo instalado:<br>– solo até o final `fim_luz`;<br>– 3 jogadores até o final `fim_vendida`;<br>– falhando todas as rolagens até o final `fim_bruma`.<br>Em todas: etiqueta "MESTRE GUIADO", nenhuma entrada marcada como IA, o save em disco tem o mesmo final e o epílogo aparece. | <!--B--> |
+| C | Mestre IA **dentro do app**, com Wi-Fi e dados desligados e modo avião: instala o modelo pelo mesmo caminho do download (tamanho + SHA-256), roda "Testar o Mestre IA" e abre uma campanha no modo IA. | <!--C--> |
+
+Observações do emulador: sem KVM, o Android roda por emulação de CPU, muito mais devagar que um celular.
+O aviso "System UI isn't responding" aparece por isso (não é do app). O teste toca em "Wait" e segue.
+
+## 4. Não testado / limitações conhecidas
+
+- **Nenhum celular real foi usado.** Tudo no Android foi feito no emulador x86_64. A versão arm64 da biblioteca nativa
+  foi compilada, mas não executada. Velocidade e memória num celular real ainda não foram medidas.
+- <!--LIM-C-->
+- **Qualidade do texto da IA**: o modelo de 1,5 B parâmetros cabe em celulares comuns, mas escreve de forma simples
+  e às vezes inventa detalhes. As regras, recompensas e segredos não dependem dele: o motor decide tudo.
+  Quando a IA falha ou devolve algo inútil, a cena usa o roteiro e o diário mostra a etiqueta "Roteiro".
+- **Voz (TTS)**: o código usa o TTS do Android em pt-BR, mas a imagem do emulador não tem nenhum motor de voz instalado, então
+  só o caminho "sem voz, segue em texto" foi exercitado.
+- **Download do modelo pela internet dentro do app**: não foi feito no emulador (rede do ambiente de testes limitada).
+  O passo depois do download (conferir tamanho e SHA-256, instalar, carregar) foi testado no item C.
+- Testado apenas em Android 11 (API 30). O app declara suporte do Android 8 ao 15.
