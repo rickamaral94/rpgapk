@@ -106,7 +106,7 @@ private fun DiceShow(vm: GameViewModel, e: DiceEvent) {
         else -> Resin
     }
     Box(
-        Modifier.fillMaxSize().alpha(fade.value).background(Color(0xF205070C))
+        Modifier.fillMaxSize().alpha(fade.value).background(Color(0xFF05070C))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { land(); finish() }
             .testTag("dado_animado")
             .semantics { contentDescription = "Dado: ${e.who}, ${e.label}" },

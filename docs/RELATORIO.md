@@ -8,7 +8,7 @@ descrito nas seções anteriores.
 ## Entregáveis
 | Item | Onde |
 |---|---|
-| APK `CronicasDaMare-1.2.0.apk` (assinado; SHA-256 em `docs/release-1.2.0.md`) | entregue ao dono do projeto |
+| APK `CronicasDaMare-1.2.0.apk` (assinado; SHA-256 `0ff1344e…85dfa7`, completo em `docs/release-1.2.0.md`) | entregue ao dono do projeto |
 | Código-fonte | branch `claude/sharp-albattani-42s4cn` |
 
 - Mesmo pacote, versão `1.2.0` (versionCode 3).
@@ -50,8 +50,27 @@ descrito nas seções anteriores.
 ### Emulador (API 30, x86_64, sem aceleração)
 | Teste | O que faz | Resultado |
 |---|---|---|
-| E (novo) | Ver detalhes abaixo. | **passou** (3 vezes seguidas; a última com o app final, em cerca de 5,5 min) |
-RESULTADOS_DAB
+| E (novo) | Ver detalhes abaixo. | **passou** (5 rodadas seguidas; a última com o app final, em cerca de 6 min) |
+| D | Os mesmos 3 testes da 1.1.0 (interface da feiticeira e duas campanhas medievais completas). | **passou** (3 de 3, 18,5 min) |
+| A1, A2, B | Os testes de aceite da 1.0.0 (o A1 agora rola com o dado animado ligado). | **passaram** (A1 em 7,6 min, A2 em 2,6 min, B 3 de 3) |
+
+Todos esses resultados são da última rodada, com o app final (só a cor do fundo do dado mudou depois, e o E foi
+rodado de novo com ela).
+
+### Atualização por cima da 1.1.0 (emulador, APKs de distribuição)
+- **Instalação e campanha na 1.1.0:**
+  - a 1.1.0 assinada foi instalada num emulador limpo;
+  - uma campanha de A Coroa de Brasa foi criada pela interface e jogada até a praça de Pedravau.
+- **Atualização:** a 1.2.0 assinada foi instalada por cima (`adb install -r`). O Android aceitou, o que confirma a
+  mesma assinatura, e o pacote passou a `versionCode=3`.
+- **Depois de abrir:**
+  - "Continuar: A Coroa de Brasa — A praça de Pedravau" estava lá;
+  - o cartão "Música e efeitos" apareceu;
+  - o Android mostrou o player de música do app tocando (`dumpsys audio`).
+- **Dado no APK de distribuição** (que passa pelo R8): um teste de Medicina rolado no app mostrou o dado caindo e
+  girando, e o resultado (6, FALHA) foi registrado como no motor.
+- Essa atualização foi feita com o APK de distribuição anterior ao fundo opaco do dado. O APK final só muda essa cor,
+  e foi conferido com `apksigner` (mesmo certificado) e `aapt` (versão 1.2.0, versionCode 3).
 
 **O que o teste E faz, passo a passo:**
 1. Na tela inicial, confere que a trilha é o tema principal.
@@ -72,16 +91,31 @@ Ao longo do teste, salva capturas do dado girando, parado e do dado físico 20.
 
 **O que os testes encontraram e foi corrigido:**
 - **Resultado visível durante o giro.** A primeira captura mostrou que o fundo do dado era transparente demais: dava para
-  ler o resultado ("13 · SUCESSO") no painel atrás do dado enquanto ele ainda girava. O fundo ficou quase opaco.
+  ler o resultado ("13 · SUCESSO") no painel atrás do dado enquanto ele ainda girava.
+  - Primeiro o fundo ficou quase opaco (95%).
+  - Na captura do APK de distribuição o resultado ainda aparecia de leve. Agora o fundo é totalmente opaco.
 - **Tela travando ao carregar a música.** Ao começar uma campanha, a tela às vezes não ficava ociosa dentro do prazo do
   teste. O logcat mostrou a tela parada por até 8 s.
   - O app abria cada trilha com `MediaPlayer.prepare()` na thread principal. Agora usa `prepareAsync()`.
-  - Neste emulador tudo roda em software, até a mixagem de áudio. Por isso, as campanhas inteiras jogadas pelos testes
-    B e D rodam com música, efeitos e dado animado desligados (o E testa o som à parte).
+  - Neste emulador tudo roda em software. Com música tocando, o decodificador de áudio do Android ocupava quase um
+    núcleo inteiro (94%); sem música, 7%.
+  - Por isso os testes de aceite rodam com música e efeitos desligados:
+    - A1 e A2 com o dado animado ligado;
+    - B e D com o dado animado também desligado nas campanhas jogadas pelo ViewModel;
+    - o E testa o som à parte.
+  - Ainda assim, ao começar uma campanha a tela às vezes demorava mais que o prazo do Espresso para ficar ociosa.
+    A espera do teste passou a tolerar isso dentro do próprio prazo (até 300 s); na última rodada isso aconteceu
+    2 vezes, ambas no início de uma campanha. Um travamento de verdade ainda faria o teste falhar.
   - Com música ligada por uma campanha inteira, o emulador não acompanhou. Isso não diz como um celular se comporta,
     mas também não prova que ele vai bem.
 - **Etiquetas fundidas no teste.** O painel do dado é clicável (toque para pular), e o Compose funde as etiquetas de
   teste dos filhos de um elemento clicável. O teste passou a procurar as peças do dado na árvore sem fusão.
+- **Final do dragão solo dependia da sorte.** O teste D "solo pela ponte" esperava sempre `fim_dragao`. Mas, sozinho
+  contra o dragão, o herói às vezes cai mesmo tirando 20 em tudo, porque os inimigos rolam com a semente aleatória da campanha.
+  - No motor, com 60 sementes, deu `fim_dragao` 40 vezes, `fim_chamas` 15 e `fim_sombrio` 5. A 1.1.0 dá exatamente
+    o mesmo, então não é efeito das mudanças desta versão.
+  - O ajudante do teste no app só ataca, sem poções nem habilidades, e perdeu as duas vezes nesta rodada. Na 1.1.0 ele tinha ganhado.
+  - O teste agora aceita os finais desse caminho. O `fim_dragao` continua garantido pelo teste do motor com semente fixa.
 - **Teclado aberto travando o teste.** O teste agora fecha o teclado depois de digitar. Com o teclado aberto, o emulador
   lento às vezes não ficava ocioso.
 

@@ -218,8 +218,9 @@ class D_AventuraMedievalTest {
         )
         val end = play("Coroa Dragão", 1, prefs, dice = 20)
         // Sozinho contra o dragão, mesmo tirando sempre 20, o herói às vezes cai: os inimigos rolam com a semente
-        // aleatória da campanha. No motor (60 sementes) dá fim_dragao 40 vezes, fim_chamas 15 e fim_sombrio 5;
-        // o teste do motor com semente fixa garante o fim_dragao. Aqui vale qualquer final desse caminho.
+        // aleatória da campanha. Com o robô do motor (60 sementes) dá fim_dragao 40 vezes, fim_chamas 15 e
+        // fim_sombrio 5; o ajudante deste teste só ataca (sem poções nem habilidades) e perde mais vezes.
+        // O teste do motor com semente fixa garante o fim_dragao. Aqui vale qualquer final desse caminho.
         Log.i("CronicasTeste", "[Coroa Dragão] final ${end.endingId}")
         assertTrue("final ${end.endingId}", end.endingId in setOf("fim_dragao", "fim_chamas", "fim_sombrio"))
     }
