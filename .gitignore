@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+# Assinatura: nunca versionar chaves ou senhas
+*.jks
+*.keystore
+keystore.properties
+signing/
+# Modelos de IA são baixados pelo app, não versionados
+*.gguf

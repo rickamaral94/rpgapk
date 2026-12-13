@@ -1,0 +1,435 @@
+package cronicas.engine
+
+import java.util.UUID
+
+/** Eventos produzidos pelo motor, para a interface e para o mestre narrar. */
+sealed class GameEvent {
+    data class SceneEntered(val sceneId: String, val firstVisit: Boolean) : GameEvent()
+    /** Fatos oficiais de um resultado (texto do roteiro), que o mestre pode narrar com suas palavras. */
+    data class OutcomeFacts(val actionLabel: String, val success: Boolean?, val text: String, val freeAction: Boolean = false, val playerText: String = "") : GameEvent()
+    data class CheckRequested(val check: PendingCheck) : GameEvent()
+    data class Rolled(val result: CheckResult) : GameEvent()
+    data class Reward(val text: String) : GameEvent()
+    data class LevelUp(val report: LevelUpReport) : GameEvent()
+    data class CombatStarted(val encounterId: String) : GameEvent()
+    data class CombatLine(val text: String) : GameEvent()
+    data class CombatEnded(val outcome: CombatOutcome) : GameEvent()
+    data class NpcAnswer(val npcId: String, val topicId: String, val text: String) : GameEvent()
+    data class Info(val text: String) : GameEvent()
+    data class Ending(val endingId: String) : GameEvent()
+}
+
+class RuleViolation(msg: String) : Exception(msg)
+
+data class ChoiceView(val choice: Choice, val available: Boolean, val lockedReason: String?, val checkText: String?)
+
+/** Fonte de d20: usa primeiro os valores de dado físico informados, depois o gerador. */
+class D20Source(private val rng: Rng, manual: List<Int>?) {
+    private val queue = ArrayDeque(manual ?: emptyList())
+    fun next(): Pair<Int, Boolean> {
+        if (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (v !in 1..20) throw RuleViolation("O valor do dado físico deve ser de 1 a 20 (recebido: $v).")
+            return v to true
+        }
+        return rng.roll(20) to false
+    }
+}
+
+class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
+    val combat = CombatEngine(this)
+
+    // ------------------------------------------------------------------ criação
+    fun newCampaign(name: String, characters: List<Character>, dm: DmMode, now: Long = System.currentTimeMillis(), id: String = UUID.randomUUID().toString()): Pair<CampaignState, List<GameEvent>> {
+        require(characters.size in 1..4) { "A mesa comporta de 1 a 4 personagens." }
+        val s = CampaignState(id = id, name = name, createdAt = now, updatedAt = now, contentId = content.id, contentVersion = content.version, dmPreference = dm)
+        s.characters.addAll(characters)
+        s.passDeviceScreen = characters.map { it.playerName.trim().lowercase() }.distinct().size > 1
+        val ev = mutableListOf<GameEvent>()
+        log(s, LogKind.SISTEMA, "Campanha \"${name}\" iniciada com ${characters.joinToString { "${it.name} (${it.playerName})" }}.")
+        enterScene(s, content.startScene, ev)
+        return s to ev
+    }
+
+    fun scene(s: CampaignState): Scene = content.scene(s.sceneId)
+    val isSolo: (CampaignState) -> Boolean = { it.characters.size == 1 }
+
+    // ------------------------------------------------------------------ log
+    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false) {
+        s.logSeq += 1
+        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual))
+        while (s.log.size > 600) s.log.removeAt(0)
+    }
+
+    // ------------------------------------------------------------------ jogador ativo
+    fun setActive(s: CampaignState, index: Int) {
+        if (s.phase == Phase.COMBATE) throw RuleViolation("Em combate, a vez segue a ordem de iniciativa.")
+        if (index !in s.characters.indices) throw RuleViolation("Personagem inválido.")
+        s.activeIndex = index
+    }
+
+    fun rotateActive(s: CampaignState) {
+        if (s.characters.size < 2) return
+        for (i in 1..s.characters.size) {
+            val idx = (s.activeIndex + i) % s.characters.size
+            if (!s.characters[idx].isDown) { s.activeIndex = idx; return }
+        }
+    }
+
+    // ------------------------------------------------------------------ cenas
+    fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
+        val sc = content.scene(id)
+        val first = (s.sceneVisits[id] ?: 0) == 0
+        s.sceneId = id
+        s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
+        s.phase = Phase.CENA
+        applyEffects(s, sc.onEnter, "enter:$id", ev)
+        ev += GameEvent.SceneEntered(id, first)
+        if (sc.ending) {
+            s.endingId = id
+            s.phase = Phase.FIM
+            log(s, LogKind.SISTEMA, "Final alcançado: ${content.ending(id).title}.")
+            ev += GameEvent.Ending(id)
+        }
+    }
+
+    /** Texto do roteiro para a cena (usado pelo mestre guiado e como base factual para a IA). */
+    fun sceneText(s: CampaignState, sc: Scene = scene(s)): String {
+        val extra = sc.variants.filter { it.first.eval(s) }.joinToString("\n\n") { it.second }
+        return if (extra.isBlank()) sc.narration else sc.narration + "\n\n" + extra
+    }
+
+    fun choiceViews(s: CampaignState): List<ChoiceView> {
+        val sc = scene(s)
+        return sc.choices.mapNotNull { ch ->
+            if (ch.once && "${sc.id}/${ch.id}" in s.usedChoices) return@mapNotNull null
+            val ok = ch.requires?.eval(s) ?: true
+            if (!ok && !ch.showLocked) return@mapNotNull null
+            ChoiceView(ch, ok, if (ok) null else "Requer: " + ch.requires!!.describe(content), ch.check?.let { checkLabel(s, it) })
+        }
+    }
+
+    fun checkLabel(s: CampaignState, c: Check): String {
+        val what = c.skill?.nome ?: "teste de ${c.attr.nome}"
+        val dc = if (c.hidden) "CD oculta" else "CD ${c.dc} (${Rules.Dificuldade.forDc(c.dc).nome})"
+        val adv = if (c.advantageIf?.eval(s) == true) " · vantagem: ${c.advantageWhy}" else ""
+        return "$what · $dc$adv"
+    }
+
+    fun choose(s: CampaignState, choiceId: String): List<GameEvent> {
+        if (s.phase != Phase.CENA) throw RuleViolation("Agora não é hora de escolher uma opção (${s.phase}).")
+        val sc = scene(s)
+        val view = choiceViews(s).firstOrNull { it.choice.id == choiceId } ?: throw RuleViolation("Opção indisponível.")
+        if (!view.available) throw RuleViolation(view.lockedReason ?: "Opção bloqueada.")
+        val ch = view.choice
+        val ev = mutableListOf<GameEvent>()
+        val actor = s.activeCharacter
+        if (ch.kind != ChoiceKind.MOVER) log(s, LogKind.JOGADOR, "${actor.name}: ${ch.label}", Source.JOGADOR, actor.playerName)
+        s.decisions++
+        when {
+            ch.check != null -> {
+                val pc = PendingCheck(
+                    id = UUID.randomUUID().toString(), origin = CheckOrigin.OPCAO, sceneId = sc.id, choiceId = ch.id,
+                    skill = ch.check.skill, attr = ch.check.attr, dc = ch.check.dc, dcRevealed = !ch.check.hidden,
+                    characterId = defaultRoller(s, ch.check.skill, ch.check.attr).id, reason = ch.label,
+                )
+                s.pendingCheck = pc
+                s.phase = Phase.TESTE_PENDENTE
+                ev += GameEvent.CheckRequested(pc)
+            }
+            ch.combat != null -> {
+                markUsed(s, sc, ch)
+                if (ch.success.text.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, ch.success.text)
+                applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev)
+                combat.start(s, ch.combat, ev)
+            }
+            else -> {
+                markUsed(s, sc, ch)
+                if (ch.success.text.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, ch.success.text)
+                applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev)
+                if (ch.kind != ChoiceKind.MOVER && s.autoRotate) rotateActive(s)
+            }
+        }
+        return ev
+    }
+
+    private fun markUsed(s: CampaignState, sc: Scene, ch: Choice) {
+        if (ch.once) s.usedChoices.add("${sc.id}/${ch.id}")
+    }
+
+    /** Quem rola por padrão: o personagem ativo, se puder agir. */
+    fun defaultRoller(s: CampaignState, skill: Skill?, attr: Attr): Character =
+        s.activeCharacter.takeIf { !it.isDown } ?: s.characters.firstOrNull { !it.isDown } ?: s.activeCharacter
+
+    /** Quantos d20 físicos o jogador precisa informar para o teste pendente (2 com vantagem ou desvantagem). */
+    fun pendingD20Count(s: CampaignState, rollerId: String? = null): Int {
+        val pc = s.pendingCheck ?: return 0
+        val c = s.char(rollerId ?: pc.characterId)
+        val (adv, dis) = checkModifiers(s, pc, c).let { it.first.isNotEmpty() to it.second.isNotEmpty() }
+        return if (adv != dis) 2 else 1
+    }
+
+    /** Vantagens e desvantagens do teste pendente, com motivo em texto. */
+    fun checkModifiers(s: CampaignState, pc: PendingCheck, c: Character): Pair<List<String>, List<String>> {
+        val adv = mutableListOf<String>()
+        val dis = mutableListOf<String>()
+        if (pc.origin == CheckOrigin.OPCAO && pc.choiceId != null) {
+            val ch = content.scene(pc.sceneId).choices.first { it.id == pc.choiceId }
+            if (ch.check?.advantageIf?.eval(s) == true) adv += ch.check.advantageWhy.ifBlank { "circunstância favorável" }
+        }
+        if (pc.skill != null) {
+            val helper = s.characters.firstOrNull { it.id != c.id && !it.isDown && pc.skill in it.skills }
+            if (helper != null) adv += "ajuda de ${helper.name}"
+        }
+        if (c.has(Condition.AJUDADO)) adv += "ajudado"
+        if (c.has(Condition.ENVENENADO)) dis += "envenenado"
+        if (c.has(Condition.EXAUSTO)) dis += "exausto"
+        return adv to dis
+    }
+
+    fun rollPending(s: CampaignState, manual: List<Int>? = null, rollerId: String? = null): List<GameEvent> {
+        val pc = s.pendingCheck ?: throw RuleViolation("Não há teste pendente.")
+        if (s.phase != Phase.TESTE_PENDENTE) throw RuleViolation("Não há teste pendente.")
+        val roller = s.char(rollerId ?: pc.characterId)
+        if (roller.isDown) throw RuleViolation("${roller.name} está fora de ação e não pode fazer o teste.")
+        pc.characterId = roller.id
+        val ev = mutableListOf<GameEvent>()
+        val (advL, disL) = checkModifiers(s, pc, roller)
+        val adv = advL.isNotEmpty() && disL.isEmpty()
+        val dis = disL.isNotEmpty() && advL.isEmpty()
+        val src = D20Source(rng, manual)
+        val r1 = src.next()
+        val r2 = if (adv || dis) src.next() else null
+        val rolls = listOfNotNull(r1.first, r2?.first)
+        val kept = when { adv -> rolls.max(); dis -> rolls.min(); else -> rolls.first() }
+        val parts = mutableListOf<String>()
+        var bonus = Rules.mod(roller.attrs[pc.attr] ?: 10)
+        parts += "${pc.attr.sigla} ${Text.signed(bonus)}"
+        if (pc.skill != null && pc.skill in roller.skills) { bonus += Calc.prof(roller); parts += "proficiência ${Text.signed(Calc.prof(roller))}" }
+        if (roller.has(Condition.ABENCOADO)) { val b = rng.roll(4); bonus += b; parts += "bênção +$b" }
+        roller.remove(Condition.AJUDADO)
+        val total = kept + bonus
+        val manualUsed = r1.second
+        val label = pc.skill?.nome ?: "Teste de ${pc.attr.nome}"
+        val result = CheckResult(pc.id, roller.name, label, rolls, kept, bonus, parts, total, pc.dc, pc.dcRevealed, total >= pc.dc, manualUsed, adv, dis)
+        s.lastCheck = result
+        s.pendingCheck = null
+        s.phase = Phase.CENA
+        val extras = (advL.map { "vantagem: $it" } + disL.map { "desvantagem: $it" }).joinToString("; ")
+        log(s, LogKind.ROLAGEM, result.explain() + if (extras.isNotBlank()) " ($extras)" else "", Source.MOTOR, roller.playerName, manualUsed)
+        ev += GameEvent.Rolled(result)
+        val sc = content.scene(pc.sceneId)
+        when (pc.origin) {
+            CheckOrigin.OPCAO -> {
+                val ch = sc.choices.first { it.id == pc.choiceId }
+                markUsed(s, sc, ch)
+                val out = if (result.success) ch.success else (ch.failure ?: Outcome("Não deu certo."))
+                ev += GameEvent.OutcomeFacts(ch.label, result.success, out.text)
+                applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev)
+            }
+            CheckOrigin.ACAO_LIVRE -> {
+                s.resolvedActions.add(pc.id)
+                val fx = if (result.success) sc.improv.successEffects else sc.improv.failureEffects
+                ev += GameEvent.OutcomeFacts(pc.reason, result.success, if (result.success) "A ação funciona." else "A ação não funciona.", freeAction = true, playerText = pc.playerText)
+                applyEffects(s, fx, "improv:${sc.id}:${if (result.success) "ok" else "falha"}", ev)
+            }
+        }
+        if (s.phase == Phase.CENA && s.autoRotate) rotateActive(s)
+        return ev
+    }
+
+    // ------------------------------------------------------------------ ações livres (propostas do mestre)
+    /**
+     * O mestre (IA ou guiado) PROPÕE um teste para uma ação livre. O motor valida a perícia e converte
+     * a faixa de dificuldade em CD antes de qualquer rolagem. A CD não pode mudar depois.
+     */
+    fun proposeFreeCheck(s: CampaignState, skill: Skill?, attr: Attr?, tier: Rules.Dificuldade, playerText: String, reason: String): List<GameEvent> {
+        if (s.phase != Phase.CENA) throw RuleViolation("Só é possível propor testes durante a cena.")
+        val a = skill?.attr ?: attr ?: throw RuleViolation("O teste precisa de uma perícia ou atributo.")
+        val dc = tier.cd.coerceIn(Rules.Dificuldade.TRIVIAL.cd, Rules.Dificuldade.MUITO_DIFICIL.cd)
+        val actor = s.activeCharacter
+        val pc = PendingCheck(UUID.randomUUID().toString(), CheckOrigin.ACAO_LIVRE, s.sceneId, null, skill, a, dc, true,
+            defaultRoller(s, skill, a).id, reason.take(120).ifBlank { "Ação livre" }, playerText.take(300), tier.nome)
+        log(s, LogKind.JOGADOR, "${actor.name}: $playerText", Source.JOGADOR, actor.playerName)
+        s.pendingCheck = pc
+        s.phase = Phase.TESTE_PENDENTE
+        s.decisions++
+        return listOf(GameEvent.CheckRequested(pc))
+    }
+
+    fun logFreeAction(s: CampaignState, text: String) {
+        val a = s.activeCharacter
+        log(s, LogKind.JOGADOR, "${a.name}: $text", Source.JOGADOR, a.playerName)
+        s.decisions++
+    }
+
+    // ------------------------------------------------------------------ conversa com NPCs
+    fun npcsHere(s: CampaignState): List<Npc> = scene(s).npcs.map { content.npc(it) }.filter { n ->
+        // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada
+        when (n.id) {
+            "ilda" -> s.flag("ilda_resgatada") > 0
+            "rosa" -> s.flag("rosa_alerta") == 0 || s.flag("rosa_aliada") > 0
+            "taren", "salua" -> s.flag("recife_inimigo") == 0
+            "quina" -> s.flag("quina_fugiu") == 0
+            else -> true
+        }
+    }
+
+    fun availableTopics(s: CampaignState, npc: Npc): List<Topic> = npc.topics.filter { it.requires?.eval(s) ?: true }
+
+    fun talk(s: CampaignState, npcId: String, topicId: String, narratedByAi: Boolean = false): List<GameEvent> {
+        if (s.phase != Phase.CENA) throw RuleViolation("Agora não é hora de conversar.")
+        val npc = npcsHere(s).firstOrNull { it.id == npcId } ?: throw RuleViolation("Este personagem não está aqui.")
+        val t = availableTopics(s, npc).firstOrNull { it.id == topicId } ?: throw RuleViolation("Assunto indisponível.")
+        val ev = mutableListOf<GameEvent>()
+        if (npcId !in s.metNpcs) s.metNpcs.add(npcId)
+        if (!narratedByAi) {
+            log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
+            log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name)
+        }
+        ev += GameEvent.NpcAnswer(npcId, topicId, t.answer)
+        val fx = buildList {
+            t.clue?.let { add(Effect.AddClue(it)) }
+            if (t.relationDelta != 0) add(Effect.Relation(npc.faction ?: npc.id, t.relationDelta))
+            addAll(t.effects)
+        }
+        applyEffects(s, fx, "topic:$npcId/$topicId", ev)
+        return ev
+    }
+
+    // ------------------------------------------------------------------ efeitos (único lugar que altera o estado oficial)
+    fun applyOutcome(s: CampaignState, out: Outcome, sourceKey: String, ev: MutableList<GameEvent>) {
+        applyEffects(s, out.effects, sourceKey, ev)
+        when {
+            out.combat != null -> combat.start(s, out.combat, ev)
+            out.next != null -> enterScene(s, out.next, ev)
+        }
+    }
+
+    /** Registra a recompensa no livro-razão; devolve false se ela já tinha sido concedida. */
+    private fun once(s: CampaignState, key: String): Boolean {
+        if (key in s.rewardLedger) return false
+        s.rewardLedger.add(key)
+        return true
+    }
+
+    fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>) {
+        effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev) }
+    }
+
+    private fun targets(s: CampaignState, t: Alvo): List<Character> =
+        if (t == Alvo.TODOS) s.characters else listOf(s.activeCharacter)
+
+    private fun applyEffect(s: CampaignState, e: Effect, key: String, ev: MutableList<GameEvent>) {
+        fun reward(text: String) { log(s, LogKind.RECOMPENSA, text); ev += GameEvent.Reward(text) }
+        when (e) {
+            is Effect.AddClue -> if (e.id !in s.clues) {
+                s.clues.add(e.id); reward("Nova pista: ${content.clue(e.id).nome}")
+            }
+            is Effect.SetFlag -> s.flags[e.name] = e.value
+            is Effect.Relation -> if (once(s, "rel:$key")) {
+                val old = s.relation(e.id)
+                s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
+                if (s.relations[e.id] != old) reward("Relação com ${content.factionName(e.id)}: ${Text.signed(s.relations[e.id]!!)} (${if (e.delta > 0) "melhorou" else "piorou"})")
+            }
+            is Effect.Xp -> if (once(s, "xp:$key")) grantXp(s, e.amount, ev)
+            is Effect.GiveItem -> if (once(s, "item:$key")) {
+                val c = s.activeCharacter
+                val st = c.inventory.firstOrNull { it.itemId == e.id }
+                if (st != null) st.qty += e.qty else c.inventory.add(ItemStack(e.id, e.qty))
+                reward("${c.name} recebeu: ${Rules.item(e.id).nome}")
+            }
+            is Effect.TakeItem -> if (once(s, "take:$key")) {
+                val holder = s.characters.firstOrNull { it.itemCount(e.id) > 0 }
+                if (holder != null) {
+                    val st = holder.inventory.first { it.itemId == e.id }
+                    st.qty -= e.qty
+                    if (st.qty <= 0) holder.inventory.remove(st)
+                    reward("${holder.name} perdeu: ${Rules.item(e.id).nome}")
+                }
+            }
+            is Effect.Gold -> if (once(s, "gold:$key")) {
+                if (e.amount >= 0) {
+                    s.activeCharacter.gold += e.amount; reward("${s.activeCharacter.name} recebeu ${e.amount} moedas de sal.")
+                } else {
+                    var left = -e.amount
+                    for (c in s.characters.sortedByDescending { it.gold }) { val p = minOf(left, c.gold); c.gold -= p; left -= p }
+                    reward("O grupo perdeu ${-e.amount - left} moedas de sal.")
+                }
+            }
+            is Effect.Damage -> for (c in targets(s, e.target)) {
+                if (c.isDown) continue
+                val r = Dice.roll(rng, e.dice)
+                c.hp = (c.hp - r.total).coerceAtLeast(1) // fora de combate, ferimentos não derrubam ninguém
+                log(s, LogKind.SISTEMA, "${c.name} sofre ${r.total} de dano (${r.describe()}). PV: ${c.hp}/${c.maxHp}")
+                ev += GameEvent.Info("${c.name} sofre ${r.total} de dano.")
+            }
+            is Effect.Heal -> for (c in targets(s, e.target)) {
+                val r = Dice.roll(rng, e.dice)
+                c.hp = (c.hp + r.total).coerceAtMost(c.maxHp)
+                ev += GameEvent.Info("${c.name} recupera ${r.total} PV.")
+            }
+            is Effect.AddCondition -> for (c in targets(s, e.target)) { c.add(e.condition); ev += GameEvent.Info("${c.name}: ${e.condition.nome}") }
+            is Effect.Quest -> {
+                val isNew = e.id !in s.quests
+                val q = s.quests.getOrPut(e.id) { QuestState() }
+                if (isNew) reward("Nova missão: ${content.quest(e.id).nome}")
+                if (e.stage > q.stage) q.stage = e.stage
+                if (e.status != QuestStatus.ATIVA && q.status == QuestStatus.ATIVA) {
+                    q.status = e.status
+                    reward("Missão ${if (e.status == QuestStatus.CONCLUIDA) "concluída" else "falhou"}: ${content.quest(e.id).nome}")
+                }
+            }
+            is Effect.Reveal -> if (e.locationId !in s.discovered) { s.discovered.add(e.locationId); reward("Mapa: ${content.location(e.locationId).nome}") }
+            is Effect.Milestone -> if (e.id !in s.milestones) s.milestones.add(e.id)
+            is Effect.Rest -> {
+                for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
+                reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
+            }
+            is Effect.Meet -> if (e.npcId !in s.metNpcs) s.metNpcs.add(e.npcId)
+            is Effect.If -> {
+                val branch = if (e.cond.eval(s)) e.then else e.otherwise
+                branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev) }
+            }
+        }
+    }
+
+    fun grantXp(s: CampaignState, amount: Int, ev: MutableList<GameEvent>) {
+        if (amount <= 0) return
+        val txt = "+$amount XP para cada personagem."
+        log(s, LogKind.RECOMPENSA, txt)
+        ev += GameEvent.Reward(txt)
+        for (c in s.characters) {
+            for (r in Progression.gainXp(c, amount, isSolo(s))) {
+                log(s, LogKind.RECOMPENSA, "${r.characterName} subiu para o nível ${r.newLevel}! " + r.benefits.joinToString(" "))
+                ev += GameEvent.LevelUp(r)
+            }
+        }
+    }
+
+    /** Recompensa extra que o mestre IA pode propor (criatividade), limitada a uma vez por cena. */
+    fun grantImprovBonus(s: CampaignState, ev: MutableList<GameEvent>): Boolean {
+        if (!once(s, "xp:bonus:${s.sceneId}")) return false
+        grantXp(s, 10, ev)
+        return true
+    }
+
+    // ------------------------------------------------------------------ epílogo
+    fun epilogue(s: CampaignState): String {
+        val id = s.endingId ?: return ""
+        val end = content.ending(id)
+        val frags = content.epilogue.filter { it.cond.eval(s) }.map { it.text }
+        val party = s.characters.joinToString("\n") { "• ${it.name} (${Rules.clazz(it.clazz).nome}, nível ${it.level}, ${it.xp} XP)" }
+        return buildString {
+            append(end.text)
+            if (frags.isNotEmpty()) { append("\n\n"); append(frags.joinToString("\n\n")) }
+            append("\n\nHeróis de Brisaleira:\n"); append(party)
+        }
+    }
+
+    /** Resumo factual da campanha, construído só a partir de dados oficiais (nunca inventado). */
+    fun summary(s: CampaignState): String {
+        val ms = s.milestones.map { content.milestone(it).resumo }
+        return ms.joinToString(" ")
+    }
+}

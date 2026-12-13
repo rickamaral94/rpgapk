@@ -1,0 +1,278 @@
+package cronicas.engine
+
+/*
+ * Estrutura de dados da aventura. O conteúdo é escrito em Campaign*.kt e validado por testes
+ * (todas as cenas alcançáveis, todas as referências existentes, nenhum beco sem saída).
+ */
+
+sealed class Cond {
+    abstract fun eval(s: CampaignState): Boolean
+    abstract fun describe(c: CampaignContent): String
+
+    data class Flag(val name: String, val min: Int = 1) : Cond() {
+        override fun eval(s: CampaignState) = s.flag(name) >= min
+        override fun describe(c: CampaignContent) = c.flagNames[name] ?: name
+    }
+    data class NoFlag(val name: String) : Cond() {
+        override fun eval(s: CampaignState) = s.flag(name) <= 0
+        override fun describe(c: CampaignContent) = "não: ${c.flagNames[name] ?: name}"
+    }
+    data class Clue(val id: String) : Cond() {
+        override fun eval(s: CampaignState) = id in s.clues
+        override fun describe(c: CampaignContent) = "pista \"${c.clue(id).nome}\""
+    }
+    data class Item(val id: String) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.any { ch -> ch.itemCount(id) > 0 }
+        override fun describe(c: CampaignContent) = "item \"${Rules.item(id).nome}\""
+    }
+    data class Relation(val id: String, val min: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.relation(id) >= min
+        override fun describe(c: CampaignContent) = "relação com ${c.factionName(id)} pelo menos ${Text.signed(min)}"
+    }
+    data class RelationBelow(val id: String, val max: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.relation(id) < max
+        override fun describe(c: CampaignContent) = "relação com ${c.factionName(id)} abaixo de ${Text.signed(max)}"
+    }
+    data class Origin(val id: String) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.any { it.origin == id && !it.isDown }
+        override fun describe(c: CampaignContent) = "alguém com a origem ${Rules.origin(id).nome}"
+    }
+    data class Clazz(val id: String) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.any { it.clazz == id && !it.isDown }
+        override fun describe(c: CampaignContent) = "alguém da classe ${Rules.clazz(id).nome}"
+    }
+    data class Visited(val sceneId: String) : Cond() {
+        override fun eval(s: CampaignState) = (s.sceneVisits[sceneId] ?: 0) > 0
+        override fun describe(c: CampaignContent) = "ter passado por ${c.scene(sceneId).title}"
+    }
+    data class NotVisited(val sceneId: String) : Cond() {
+        override fun eval(s: CampaignState) = (s.sceneVisits[sceneId] ?: 0) == 0
+        override fun describe(c: CampaignContent) = "ainda não ter ido a ${c.scene(sceneId).title}"
+    }
+    data class Used(val sceneId: String, val choiceId: String) : Cond() {
+        override fun eval(s: CampaignState) = "$sceneId/$choiceId" in s.usedChoices
+        override fun describe(c: CampaignContent) = "ter feito outra ação antes"
+    }
+    data class All(val items: List<Cond>) : Cond() {
+        override fun eval(s: CampaignState) = items.all { it.eval(s) }
+        override fun describe(c: CampaignContent) = items.joinToString(" e ") { it.describe(c) }
+    }
+    data class AnyOf(val items: List<Cond>) : Cond() {
+        override fun eval(s: CampaignState) = items.any { it.eval(s) }
+        override fun describe(c: CampaignContent) = items.joinToString(" ou ") { it.describe(c) }
+    }
+    data class Not(val inner: Cond) : Cond() {
+        override fun eval(s: CampaignState) = !inner.eval(s)
+        override fun describe(c: CampaignContent) = "não (${inner.describe(c)})"
+    }
+    data class CountAtLeast(val n: Int, val items: List<Cond>) : Cond() {
+        override fun eval(s: CampaignState) = items.count { it.eval(s) } >= n
+        override fun describe(c: CampaignContent) = "pelo menos $n entre: " + items.joinToString(", ") { it.describe(c) }
+    }
+    object Always : Cond() {
+        override fun eval(s: CampaignState) = true
+        override fun describe(c: CampaignContent) = "sempre"
+    }
+}
+
+fun all(vararg c: Cond) = Cond.All(c.toList())
+fun any(vararg c: Cond) = Cond.AnyOf(c.toList())
+fun flag(n: String, min: Int = 1) = Cond.Flag(n, min)
+fun noFlag(n: String) = Cond.NoFlag(n)
+fun clue(id: String) = Cond.Clue(id)
+fun item(id: String) = Cond.Item(id)
+fun rel(id: String, min: Int) = Cond.Relation(id, min)
+fun not(c: Cond) = Cond.Not(c)
+
+enum class Alvo { ATIVO, TODOS }
+
+sealed class Effect {
+    data class AddClue(val id: String) : Effect()
+    data class SetFlag(val name: String, val value: Int = 1) : Effect()
+    data class Relation(val id: String, val delta: Int) : Effect()
+    data class Xp(val amount: Int) : Effect()
+    data class GiveItem(val id: String, val qty: Int = 1) : Effect()
+    data class TakeItem(val id: String, val qty: Int = 1) : Effect()
+    data class Gold(val amount: Int) : Effect()
+    data class Damage(val dice: String, val target: Alvo = Alvo.ATIVO) : Effect()
+    data class Heal(val dice: String, val target: Alvo = Alvo.TODOS) : Effect()
+    data class AddCondition(val condition: Condition, val target: Alvo = Alvo.ATIVO) : Effect()
+    data class Quest(val id: String, val status: QuestStatus = QuestStatus.ATIVA, val stage: Int = 0) : Effect()
+    data class Reveal(val locationId: String) : Effect()
+    data class Milestone(val id: String) : Effect()
+    data class Rest(val long: Boolean) : Effect()
+    data class Meet(val npcId: String) : Effect()
+    /** Efeito aplicado apenas se a condição for verdadeira no momento. */
+    data class If(val cond: Cond, val then: List<Effect>, val otherwise: List<Effect> = emptyList()) : Effect()
+}
+
+enum class ChoiceKind(val nome: String) {
+    INVESTIGAR("Investigar"), CONVERSAR("Conversar"), LUTAR("Lutar"), MOVER("Ir para"), FURTIVO("Furtividade"),
+    DESCANSAR("Descansar"), DECIDIR("Decidir"), ARRISCAR("Arriscar")
+}
+
+data class Check(
+    val skill: Skill?,
+    val attr: Attr = skill?.attr ?: Attr.INU,
+    val dc: Int,
+    val hidden: Boolean = false,
+    val advantageIf: Cond? = null,
+    val advantageWhy: String = "",
+)
+
+data class Outcome(val text: String, val effects: List<Effect> = emptyList(), val next: String? = null, val combat: String? = null)
+
+data class Choice(
+    val id: String,
+    val label: String,
+    val kind: ChoiceKind,
+    val hint: String = "",
+    val requires: Cond? = null,
+    val showLocked: Boolean = false,
+    val check: Check? = null,
+    val combat: String? = null,
+    val success: Outcome,
+    val failure: Outcome? = null,
+    val once: Boolean = true,
+    val keywords: List<String> = emptyList(),
+)
+
+/** O que uma ação livre (fora das opções) pode render nesta cena. A IA nunca inventa recompensas além disso. */
+data class Improv(
+    val successEffects: List<Effect> = emptyList(),
+    val failureEffects: List<Effect> = emptyList(),
+    val note: String = "",
+)
+
+data class Scene(
+    val id: String,
+    val act: Int,
+    val title: String,
+    val location: String,
+    val image: String,
+    val narration: String,
+    val variants: List<Pair<Cond, String>> = emptyList(),
+    val aiBrief: String,
+    val npcs: List<String> = emptyList(),
+    val onEnter: List<Effect> = emptyList(),
+    val choices: List<Choice>,
+    val improv: Improv = Improv(),
+    val ending: Boolean = false,
+)
+
+data class Spawn(val enemyId: String, val minParty: Int = 1)
+
+data class EnemySpecial(
+    val nome: String,
+    val everyRounds: Int,
+    val condition: Condition? = null,
+    val conditionRounds: Int = 1,
+    val save: Attr = Attr.VIG,
+    val dc: Int = 12,
+    val areaDamage: String = "",
+    val description: String,
+)
+
+data class EnemyDef(
+    val id: String,
+    val name: String,
+    val description: String,
+    val hp: Int,
+    val defense: Int,
+    val attackBonus: Int,
+    val damage: String,
+    val ranged: Boolean,
+    val initiative: Int,
+    val xp: Int,
+    val image: String,
+    val morale: Boolean = true,
+    val special: EnemySpecial? = null,
+    val saves: Map<Attr, Int> = emptyMap(),
+)
+
+data class Negotiation(val skills: List<Skill>, val dc: Int, val pitch: String, val requires: Cond? = null)
+
+data class Encounter(
+    val id: String,
+    val title: String,
+    val image: String,
+    val intro: String,
+    val terrain: String,
+    val spawns: List<Spawn>,
+    val enemiesStartNear: Boolean = false,
+    val negotiation: Negotiation? = null,
+    val fleeDc: Int = 12,
+    val canFlee: Boolean = true,
+    val canSurrender: Boolean = true,
+    val outcomes: Map<CombatOutcome, Outcome>,
+    val aiBrief: String,
+)
+
+data class Topic(
+    val id: String,
+    val question: String,
+    val answer: String,
+    val requires: Cond? = null,
+    val clue: String? = null,
+    val relationDelta: Int = 0,
+    val effects: List<Effect> = emptyList(),
+)
+
+data class Npc(
+    val id: String,
+    val name: String,
+    val role: String,
+    val description: String,
+    val motivation: String,
+    val portrait: String,
+    val faction: String? = null,
+    val persona: String,
+    val topics: List<Topic>,
+)
+
+data class ClueDef(val id: String, val nome: String, val texto: String)
+data class QuestDef(val id: String, val nome: String, val etapas: List<String>)
+data class LocationDef(val id: String, val nome: String, val x: Float, val y: Float, val descricao: String, val links: List<String> = emptyList())
+data class Faction(val id: String, val nome: String, val descricao: String)
+data class MilestoneDef(val id: String, val resumo: String)
+data class EndingDef(val id: String, val title: String, val image: String, val text: String)
+data class EpilogueFragment(val cond: Cond, val text: String)
+
+class CampaignContent(
+    val id: String,
+    val version: Int,
+    val title: String,
+    val synopsis: String,
+    val worldBrief: String,
+    val startScene: String,
+    val scenes: List<Scene>,
+    val encounters: List<Encounter>,
+    val enemies: List<EnemyDef>,
+    val npcs: List<Npc>,
+    val clues: List<ClueDef>,
+    val quests: List<QuestDef>,
+    val locations: List<LocationDef>,
+    val factions: List<Faction>,
+    val milestones: List<MilestoneDef>,
+    val endings: List<EndingDef>,
+    val epilogue: List<EpilogueFragment>,
+    val flagNames: Map<String, String>,
+    val actTitles: Map<Int, String>,
+) {
+    private val sceneMap = scenes.associateBy { it.id }
+    private val encMap = encounters.associateBy { it.id }
+    private val enemyMap = enemies.associateBy { it.id }
+    private val npcMap = npcs.associateBy { it.id }
+    private val clueMap = clues.associateBy { it.id }
+    fun scene(id: String) = sceneMap[id] ?: error("Cena desconhecida: $id")
+    fun encounter(id: String) = encMap[id] ?: error("Encontro desconhecido: $id")
+    fun enemy(id: String) = enemyMap[id] ?: error("Inimigo desconhecido: $id")
+    fun npc(id: String) = npcMap[id] ?: error("NPC desconhecido: $id")
+    fun clue(id: String) = clueMap[id] ?: error("Pista desconhecida: $id")
+    fun quest(id: String) = quests.first { it.id == id }
+    fun location(id: String) = locations.first { it.id == id }
+    fun ending(id: String) = endings.first { it.id == id }
+    fun milestone(id: String) = milestones.first { it.id == id }
+    fun factionName(id: String) = factions.firstOrNull { it.id == id }?.nome ?: npcs.firstOrNull { it.id == id }?.name ?: id
+    fun hasScene(id: String) = id in sceneMap
+}

@@ -1,0 +1,316 @@
+package cronicas.app
+
+import android.app.Application
+import android.app.DownloadManager
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import cronicas.ai.LlamaNative
+import cronicas.engine.*
+import cronicas.engine.campaign.FarolCampaign
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.Executors
+
+sealed interface Screen {
+    data object Home : Screen
+    data object Model : Screen
+    data object NewCampaign : Screen
+    data object Game : Screen
+}
+
+sealed interface AiStatus {
+    val text: String
+    data object NotInstalled : AiStatus { override val text = "Modelo não instalado" }
+    data object Unsupported : AiStatus { override val text = "Aparelho incompatível com o Mestre IA" }
+    data object Installed : AiStatus { override val text = "Modelo instalado (carrega ao usar)" }
+    data object Loading : AiStatus { override val text = "Carregando o modelo…" }
+    data class Ready(val name: String, val loadMs: Long, val tokensPerSec: Double?) : AiStatus {
+        override val text = "Mestre IA pronto · ${name}" + (tokensPerSec?.let { String.format(java.util.Locale("pt", "BR"), " · %.1f tokens/s", it) } ?: "")
+    }
+    data class Failed(val reason: String) : AiStatus { override val text = "Mestre IA falhou: $reason" }
+}
+
+class GameViewModel(app: Application) : AndroidViewModel(app) {
+    val content: CampaignContent = FarolCampaign.content
+    val store = SaveStore(File(app.filesDir, "campanhas"), content)
+    val models = ModelManager(app)
+    val narrator = Narrator(app)
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "motor").apply { priority = Thread.NORM_PRIORITY } }.asCoroutineDispatcher()
+    val engine = GameEngine(content)
+
+    var screen by mutableStateOf<Screen>(Screen.Home)
+    var campaigns by mutableStateOf(listOf<CampaignSummary>()); private set
+    /** Cópia do estado oficial para desenhar a tela (o motor trabalha no original, em outra thread). */
+    var view by mutableStateOf<CampaignState?>(null); private set
+    var busy by mutableStateOf<String?>(null); private set
+    var streaming by mutableStateOf(""); private set
+    var message by mutableStateOf<String?>(null)
+    val levelUps = mutableStateListOf<LevelUpReport>()
+    var passTo by mutableStateOf<Character?>(null)
+    var ai by mutableStateOf<AiStatus>(AiStatus.NotInstalled); private set
+    /** Modo efetivamente em uso pela sessão aberta (nunca "finge" IA). */
+    var activeMode by mutableStateOf(DmMode.GUIADO); private set
+    var modeNotice by mutableStateOf<String?>(null); private set
+    var lastFallback by mutableStateOf<String?>(null); private set
+    var download by mutableStateOf<DownloadProgress?>(null); private set
+    var modelWork by mutableStateOf<Pair<String, Float>?>(null); private set
+    var modelTest by mutableStateOf<String?>(null); private set
+    var uiTick by mutableStateOf(0); private set
+
+    private var session: GameSession? = null
+    private var llm: LlamaNative? = null
+    private var pollJob: Job? = null
+
+    init {
+        refreshAi()
+        refreshCampaigns()
+        if (models.downloadId >= 0) watchDownload()
+    }
+
+    // ------------------------------------------------------------------ campanhas
+    fun refreshCampaigns() {
+        viewModelScope.launch { campaigns = withContext(worker) { store.list() } }
+    }
+
+    fun openCampaign(id: String) = launchWork("Abrindo campanha…") {
+        val st = store.load(id)
+        val s = GameSession(engine, st, masterFor(st), ::persist)
+        session = s
+        attach(s)
+        if (st.log.none { it.kind == LogKind.NARRACAO }) s.redescribeScene()
+        screen = Screen.Game
+    }
+
+    fun createCampaign(name: String, drafts: List<CharacterDraft>, dm: DmMode) = launchWork("Preparando a aventura…") {
+        val solo = drafts.size == 1
+        val chars = drafts.map { it.build(solo) }
+        val (st, events) = engine.newCampaign(name.ifBlank { content.title }, chars, dm)
+        val s = GameSession(engine, st, masterFor(st), ::persist)
+        session = s
+        attach(s)
+        screen = Screen.Game
+        s.start(events)
+    }
+
+    fun deleteCampaign(id: String) = launchWork("Excluindo…") { store.delete(id); campaigns = store.list() }
+
+    fun closeCampaign() {
+        narrator.skip()
+        session = null; view = null
+        screen = Screen.Home
+        refreshCampaigns()
+    }
+
+    private fun persist(s: CampaignState) = store.save(s)
+
+    private fun attach(s: GameSession) {
+        s.onPartial = { txt -> streaming = txt }
+        activeMode = s.mode
+    }
+
+    /** Escolhe o mestre. Se a campanha prefere IA mas o modelo não está disponível, usa o guiado E AVISA. */
+    private fun masterFor(st: CampaignState): GameMaster {
+        modeNotice = null
+        if (st.dmPreference != DmMode.IA) return GuidedMaster()
+        val err = ensureAiLoaded()
+        return if (err == null) AiMaster(llm!!) else {
+            modeNotice = "Mestre IA indisponível ($err). Esta sessão usa o MESTRE GUIADO, com textos prontos."
+            GuidedMaster()
+        }
+    }
+
+    fun setDmPreference(mode: DmMode) = launchWork(if (mode == DmMode.IA) "Carregando o Mestre IA…" else "Trocando de mestre…") {
+        val s = session ?: return@launchWork
+        s.state.dmPreference = mode
+        val m = masterFor(s.state)
+        s.switchMaster(m)
+        activeMode = m.mode
+    }
+
+    fun setPassDevice(on: Boolean) = launchWork(null) { session?.let { it.state.passDeviceScreen = on; it.save() } }
+    fun setAutoRotate(on: Boolean) = launchWork(null) { session?.let { it.state.autoRotate = on; it.save() } }
+
+    // ------------------------------------------------------------------ ações de jogo
+    fun choose(id: String) = act("O mestre está narrando…") { it.choose(id) }
+    fun roll(manual: List<Int>?, rollerId: String?) = act("Rolando…") { it.roll(manual, rollerId) }
+    fun freeAction(text: String) = act("O mestre está pensando…") { s -> s.freeAction(text)?.let { message = it } }
+    fun talkTopic(npc: String, topic: String) = act("Conversando…") { it.talkTopic(npc, topic) }
+    fun talkFree(npc: String, text: String) = act("Conversando…") { it.talkFree(npc, text) }
+    fun combat(action: CombatAction, manual: List<Int>? = null) = act("Resolvendo…") { it.combatAct(action, manual) }
+    fun finishCombat() = act("O mestre está narrando…") { it.finishCombat() }
+    fun setActive(index: Int) = act(null) { it.setActive(index) }
+    fun spendPoint(charId: String, a: Attr) = act(null) { s -> if (!s.spendAttrPoint(charId, a)) message = "Não foi possível aumentar (máximo 20)." }
+    fun redescribe() = act("O mestre está narrando…") { it.redescribeScene() }
+
+    fun d20Needed(action: CombatAction): Int = view?.let { runCatching { engine.combat.d20Needed(it.deepCopy(), action) }.getOrDefault(0) } ?: 0
+
+    private fun act(label: String?, block: (GameSession) -> Unit) {
+        val s = session ?: return
+        if (busy != null) return
+        launchWork(label) { block(s) }
+    }
+
+    private fun launchWork(label: String?, block: suspend () -> Unit) {
+        if (busy != null && label != null) return
+        busy = label ?: ""
+        val prevActive = view?.activeCharacter?.playerName
+        val prevSeq = view?.logSeq ?: 0
+        viewModelScope.launch {
+            val err = withContext(worker) {
+                try { block(); null }
+                catch (e: RuleViolation) { e.message }
+                catch (e: BackupException) { e.message }
+                catch (e: IllegalArgumentException) { e.message }
+                catch (t: Throwable) { "Erro inesperado: ${t.message ?: t.javaClass.simpleName}" }
+            }
+            val s = session
+            val snap = if (s != null) withContext(worker) { s.state.deepCopy() } else null
+            if (s != null && snap != null) {
+                view = snap
+                lastFallback = s.lastFallback
+                activeMode = s.mode
+                withContext(worker) { s.pendingLevelUps.toList().also { s.pendingLevelUps.clear() } }.let { levelUps.addAll(it) }
+                val newActive = snap.activeCharacter
+                if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
+                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC) }.joinToString("\n") { it.text }
+                if (spoken.isNotBlank()) narrator.speak(spoken)
+            }
+            streaming = ""
+            busy = null
+            uiTick++
+            if (err != null) message = err
+        }
+    }
+
+    // ------------------------------------------------------------------ backup
+    fun exportBackup(id: String, uri: Uri) = launchWork("Exportando backup…") {
+        val text = store.exportBackup(id)
+        val cr = getApplication<Application>().contentResolver
+        cr.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw BackupException("Não foi possível gravar o arquivo.")
+        // Teste de restauração: relê o arquivo gravado e confere soma e conteúdo, sem importar.
+        val back = cr.openInputStream(uri)?.use { String(it.readBytes()) } ?: throw BackupException("Não foi possível reler o backup.")
+        val st = store.inspectBackup(back)
+        message = "Backup salvo e conferido: \"${st.name}\" (${back.length / 1024} KB, SHA-256 ok)."
+    }
+
+    fun importBackup(uri: Uri) = launchWork("Restaurando backup…") {
+        val cr = getApplication<Application>().contentResolver
+        val text = cr.openInputStream(uri)?.use { String(it.readBytes()) } ?: throw BackupException("Não foi possível ler o arquivo.")
+        val st = store.importBackup(text)
+        campaigns = store.list()
+        message = "Campanha restaurada: \"${st.name}\"."
+    }
+
+    // ------------------------------------------------------------------ Mestre IA
+    fun refreshAi() {
+        ai = when {
+            llm != null -> ai
+            !models.cpuSupportsModel() -> AiStatus.Unsupported
+            models.installed -> AiStatus.Installed
+            else -> AiStatus.NotInstalled
+        }
+    }
+
+    /** Carrega o modelo (na thread do motor). Devolve o motivo se não for possível. */
+    private fun ensureAiLoaded(): String? {
+        if (llm != null) return null
+        if (!models.cpuSupportsModel()) return "processador incompatível".also { ai = AiStatus.Unsupported }
+        if (!models.installed) return "modelo não instalado".also { ai = AiStatus.NotInstalled }
+        ai = AiStatus.Loading
+        val t0 = System.currentTimeMillis()
+        return try {
+            val threads = Runtime.getRuntime().availableProcessors().let { (it - 2).coerceIn(2, 4) }
+            llm = LlamaNative.open(models.file.absolutePath, threads, 4096, "Qwen2.5 1.5B")
+            ai = AiStatus.Ready("Qwen2.5 1.5B", System.currentTimeMillis() - t0, null)
+            null
+        } catch (t: Throwable) {
+            val r = t.message ?: t.javaClass.simpleName
+            ai = AiStatus.Failed(r)
+            r
+        }
+    }
+
+    /** Teste do modelo: gera uma frase curta e mede a velocidade. Mostra o texto REAL gerado. */
+    fun testModel() = launchWork("Testando o Mestre IA…") {
+        modelTest = null
+        val err = ensureAiLoaded()
+        if (err != null) { modelTest = "Falhou: $err"; return@launchWork }
+        val t0 = System.nanoTime()
+        var pieces = 0
+        val out = llm!!.generate("Você é o mestre de um RPG de fantasia. Responda em português do Brasil.",
+            "Descreva em duas frases curtas um farol apagado numa vila de pescadores.", null, 80, 0.7f) { pieces++; true }
+        val secs = (System.nanoTime() - t0) / 1e9
+        val tps = pieces / secs
+        ai = (ai as? AiStatus.Ready)?.copy(tokensPerSec = tps) ?: ai
+        modelTest = out.trim() + String.format(java.util.Locale("pt", "BR"), "\n\n(%.1f s · ~%.1f tokens/s, gerado no aparelho)", secs, tps)
+    }
+
+    fun startDownload(allowMobile: Boolean) {
+        runCatching { models.startDownload(allowMobile) }.onFailure { message = "Não foi possível iniciar o download: ${it.message}"; return }
+        watchDownload()
+    }
+
+    fun cancelDownload() { models.cancelDownload(); pollJob?.cancel(); download = null }
+
+    private fun watchDownload() {
+        pollJob?.cancel()
+        pollJob = viewModelScope.launch {
+            while (isActive) {
+                val p = withContext(Dispatchers.IO) { models.progress() }
+                download = p
+                if (p == null) break
+                if (p.status == DownloadManager.STATUS_SUCCESSFUL) {
+                    download = null
+                    verifyDownloaded(); break
+                }
+                if (p.status == DownloadManager.STATUS_FAILED) {
+                    message = "O download falhou (código ${p.reason}). Verifique a conexão e o espaço livre e tente de novo."
+                    models.cancelDownload(); download = null; break
+                }
+                delay(1000)
+            }
+        }
+    }
+
+    private fun verifyDownloaded() = launchWork("Conferindo o arquivo (SHA-256)…") {
+        modelWork = "Conferindo integridade" to 0f
+        val err = models.finishDownload { modelWork = "Conferindo integridade" to it }
+        modelWork = null
+        refreshAi()
+        message = err ?: "Modelo instalado e conferido. O Mestre IA agora funciona sem internet."
+    }
+
+    fun importModel(uri: Uri) = launchWork("Importando o modelo…") {
+        modelWork = "Copiando e conferindo" to 0f
+        val err = models.importFrom(uri) { modelWork = "Copiando e conferindo" to it }
+        modelWork = null
+        refreshAi()
+        message = err ?: "Modelo importado e conferido."
+    }
+
+    fun deleteModel() = launchWork("Removendo o modelo…") {
+        llm?.close(); llm = null
+        session?.let { s -> if (s.mode == DmMode.IA) { s.switchMaster(GuidedMaster()); activeMode = DmMode.GUIADO } }
+        models.delete()
+        modelTest = null
+        refreshAi()
+        message = "Modelo removido. As campanhas continuam no mestre guiado."
+    }
+
+    override fun onCleared() {
+        narrator.shutdown()
+        llm?.close()
+        worker.close()
+    }
+}

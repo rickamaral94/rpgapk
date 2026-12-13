@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Roda os testes de aceite no emulador/aparelho conectado (adb), na ordem certa:
+#   A1 (ficha, troca de jogador, dados, combate, nível)  ->  app encerrado (force-stop)  ->
+#   A2 (reabrir sem perdas, exportar e restaurar backup pelo seletor de arquivos)  ->
+#   B  (campanhas guiadas completas, finais diferentes)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
+# Uso: tools/emulator-tests.sh [A|B|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
+set -uo pipefail
+PKG=io.github.rickamaral94.cronicasdamare
+RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
+OUT="${OUT:-build/emulator-tests}"
+mkdir -p "$OUT"
+what="${1:-all}"
+
+run() { # classe
+  local cls="$1"
+  echo ">> $cls"
+  adb logcat -c
+  adb shell am instrument -w -e class "cronicas.app.$cls" "$RUNNER" | tee "$OUT/$cls.txt"
+  adb logcat -d -s CronicasTeste > "$OUT/$cls.log"
+  adb exec-out screencap -p > "$OUT/$cls.png" || true
+}
+
+if [[ "$what" == A || "$what" == all ]]; then
+  run A1_CriacaoEJogoTest
+  adb shell am force-stop "$PKG"      # fecha o app de verdade (processo encerrado)
+  run A2_ReabrirEBackupTest
+fi
+if [[ "$what" == B || "$what" == all ]]; then
+  run B_CampanhaGuiadaTest
+fi
+if [[ "$what" == C ]]; then
+  # rede desligada no aparelho durante o teste da IA
+  adb shell svc wifi disable; adb shell svc data disable
+  adb shell cmd connectivity airplane-mode enable 2>/dev/null || true
+  run C_MestreIaEmuladorTest
+  adb shell cmd connectivity airplane-mode disable 2>/dev/null || true
+  adb shell svc wifi enable; adb shell svc data enable
+fi
+grep -h -E "^OK|FAILURES|Tests run" "$OUT"/*.txt

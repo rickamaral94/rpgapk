@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <!-- O modelo (1 GB) e os saves não vão para o backup em nuvem; use o backup .json do próprio jogo. -->
+    <cloud-backup><exclude domain="file" path="." /><exclude domain="external" path="." /></cloud-backup>
+    <device-transfer><exclude domain="external" path="." /></device-transfer>
+</data-extraction-rules>

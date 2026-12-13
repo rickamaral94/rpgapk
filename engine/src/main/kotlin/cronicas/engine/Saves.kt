@@ -1,0 +1,118 @@
+package cronicas.engine
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.security.MessageDigest
+import java.util.UUID
+
+val GameJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; allowStructuredMapKeys = true }
+
+@Serializable
+data class CampaignSummary(
+    val id: String, val name: String, val updatedAt: Long, val sceneTitle: String, val act: Int,
+    val characters: List<String>, val ended: Boolean, val dm: DmMode,
+)
+
+@Serializable
+data class BackupFile(
+    val formato: String = FORMAT,
+    val versao: Int = VERSION,
+    val exportadoEm: Long,
+    val sha256: String,
+    val campanha: String,
+) {
+    companion object {
+        const val FORMAT = "cronicas-da-mare-backup"
+        const val VERSION = 1
+    }
+}
+
+class BackupException(msg: String) : Exception(msg)
+
+/**
+ * Armazenamento das campanhas em arquivos JSON (um por campanha), com gravação atômica e cópia de segurança.
+ * Puro Kotlin/JVM: usado pelo app Android e pelos testes.
+ */
+class SaveStore(private val dir: File, private val content: CampaignContent) {
+    init { dir.mkdirs() }
+
+    private fun file(id: String) = File(dir, "campanha_$id.json")
+    private fun bak(id: String) = File(dir, "campanha_$id.json.bak")
+
+    fun save(s: CampaignState, now: Long = System.currentTimeMillis()) {
+        s.updatedAt = now
+        val json = GameJson.encodeToString(s)
+        val f = file(s.id)
+        val tmp = File(dir, "campanha_${s.id}.json.tmp")
+        tmp.writeText(json)
+        if (f.exists()) f.copyTo(bak(s.id), overwrite = true)
+        if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IllegalStateException("Falha ao gravar o save.") }
+    }
+
+    fun load(id: String): CampaignState {
+        val f = file(id)
+        return try {
+            GameJson.decodeFromString<CampaignState>(f.readText()).also { validate(it) }
+        } catch (t: Throwable) {
+            // Recupera da cópia anterior se o arquivo principal estiver corrompido
+            val b = bak(id)
+            if (b.exists()) GameJson.decodeFromString<CampaignState>(b.readText()).also { validate(it) } else throw t
+        }
+    }
+
+    fun delete(id: String) { file(id).delete(); bak(id).delete() }
+
+    fun list(): List<CampaignSummary> = dir.listFiles { f -> f.name.startsWith("campanha_") && f.name.endsWith(".json") }
+        .orEmpty().mapNotNull { f ->
+            runCatching {
+                val s = GameJson.decodeFromString<CampaignState>(f.readText())
+                val sc = content.scene(s.sceneId)
+                CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.phase == Phase.FIM, s.dmPreference)
+            }.getOrNull()
+        }.sortedByDescending { it.updatedAt }
+
+    private fun validate(s: CampaignState) {
+        if (s.contentId != content.id) throw BackupException("Este save é de outra aventura (${s.contentId}).")
+        if (!content.hasScene(s.sceneId)) throw BackupException("Save inválido: cena desconhecida ${s.sceneId}.")
+        if (s.characters.isEmpty()) throw BackupException("Save inválido: sem personagens.")
+    }
+
+    // ------------------------------------------------------------------ backup
+    fun exportBackup(id: String, now: Long = System.currentTimeMillis()): String {
+        val s = load(id)
+        val campaign = GameJson.encodeToString(s)
+        return GameJson.encodeToString(BackupFile(exportadoEm = now, sha256 = sha256(campaign), campanha = campaign))
+    }
+
+    /** Restaura um backup. Se já existir uma campanha com o mesmo id, cria uma cópia com novo id (nunca sobrescreve sem querer). */
+    fun importBackup(text: String, replaceExisting: Boolean = false): CampaignState {
+        val s = inspectBackup(text)
+        val target = if (!replaceExisting && file(s.id).exists()) {
+            val copy = GameJson.decodeFromString<CampaignState>(GameJson.encodeToString(s).replace("\"id\":\"${s.id}\"", "\"id\":\"${UUID.randomUUID()}\""))
+            copy.name = s.name + " (restaurada)"
+            copy
+        } else s
+        save(target, target.updatedAt)
+        return target
+    }
+
+    /** Lê e confere um backup (formato, versão, soma SHA-256 e consistência) sem gravar nada. */
+    fun inspectBackup(text: String): CampaignState {
+        val b = try { GameJson.decodeFromString<BackupFile>(text) } catch (t: Throwable) { throw BackupException("Arquivo de backup ilegível.") }
+        if (b.formato != BackupFile.FORMAT) throw BackupException("Este arquivo não é um backup do Crônicas da Maré.")
+        if (b.versao > BackupFile.VERSION) throw BackupException("Backup feito por uma versão mais nova do app.")
+        if (sha256(b.campanha) != b.sha256) throw BackupException("Backup corrompido (soma de verificação não confere).")
+        val s = try { GameJson.decodeFromString<CampaignState>(b.campanha) } catch (t: Throwable) { throw BackupException("Dados da campanha inválidos.") }
+        validate(s)
+        return s
+    }
+
+    companion object {
+        fun sha256(t: String): String = MessageDigest.getInstance("SHA-256").digest(t.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+}
+
+/** Cópia profunda (via JSON) — a interface desenha a partir de cópias, nunca do estado que o motor está alterando. */
+fun CampaignState.deepCopy(): CampaignState = GameJson.decodeFromString(CampaignState.serializer(), GameJson.encodeToString(CampaignState.serializer(), this))

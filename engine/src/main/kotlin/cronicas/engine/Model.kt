@@ -1,0 +1,218 @@
+package cronicas.engine
+
+import kotlinx.serialization.Serializable
+
+/*
+ * Estado OFICIAL da campanha. Somente o motor (GameEngine/CombatEngine) altera estes objetos.
+ * O mestre (IA ou guiado) apenas lê um resumo e devolve texto ou PROPOSTAS, que o motor valida.
+ */
+
+@Serializable
+data class ItemStack(val itemId: String, var qty: Int = 1)
+
+@Serializable
+data class ActiveCondition(val condition: Condition, var rounds: Int = -1) // -1 = até ser removida/descanso
+
+@Serializable
+class Character(
+    val id: String,
+    var playerName: String,
+    var name: String,
+    var portrait: String,
+    var origin: String,
+    var clazz: String,
+    val attrs: MutableMap<Attr, Int>,
+    val skills: MutableList<Skill>,
+    val spells: MutableList<String>,
+    var level: Int = 1,
+    var xp: Int = 0,
+    var maxHp: Int = 1,
+    var hp: Int = 1,
+    val inventory: MutableList<ItemStack> = mutableListOf(),
+    var weapon: String = "",
+    var armor: String? = null,
+    var shield: Boolean = false,
+    val conditions: MutableList<ActiveCondition> = mutableListOf(),
+    val resources: MutableMap<Resource, Int> = mutableMapOf(),
+    var gold: Int = 0,
+    var pendingAttrPoints: Int = 0,
+    var notes: String = "",
+) {
+    fun has(c: Condition) = conditions.any { it.condition == c }
+    fun remove(c: Condition) { conditions.removeAll { it.condition == c } }
+    fun add(c: Condition, rounds: Int = -1) {
+        val existing = conditions.firstOrNull { it.condition == c }
+        if (existing != null) { if (rounds == -1 || (existing.rounds != -1 && rounds > existing.rounds)) existing.rounds = rounds }
+        else conditions.add(ActiveCondition(c, rounds))
+    }
+    val isDown: Boolean get() = hp <= 0 || has(Condition.INCONSCIENTE)
+    fun itemCount(id: String) = inventory.filter { it.itemId == id }.sumOf { it.qty }
+}
+
+@Serializable
+enum class DmMode(val nome: String) { IA("Mestre IA local"), GUIADO("Mestre guiado (roteiro pronto)") }
+
+@Serializable
+enum class Phase { CENA, TESTE_PENDENTE, COMBATE, FIM }
+
+@Serializable
+enum class LogKind { NARRACAO, JOGADOR, ROLAGEM, SISTEMA, NPC, COMBATE, RECOMPENSA }
+
+/** Quem produziu o texto — mostrado na interface para nunca confundir IA com roteiro. */
+@Serializable
+enum class Source(val rotulo: String) { IA("IA"), ROTEIRO("Roteiro"), MOTOR("Regras"), JOGADOR("Jogador") }
+
+@Serializable
+data class LogEntry(
+    val id: Long,
+    val kind: LogKind,
+    val text: String,
+    val source: Source,
+    val speaker: String? = null,
+    val sceneId: String = "",
+    val manual: Boolean = false,
+)
+
+@Serializable
+enum class QuestStatus(val nome: String) { ATIVA("Ativa"), CONCLUIDA("Concluída"), FALHOU("Falhou") }
+
+@Serializable
+data class QuestState(var status: QuestStatus = QuestStatus.ATIVA, var stage: Int = 0)
+
+@Serializable
+enum class CheckOrigin { OPCAO, ACAO_LIVRE }
+
+@Serializable
+data class PendingCheck(
+    val id: String,
+    val origin: CheckOrigin,
+    val sceneId: String,
+    val choiceId: String? = null,
+    val skill: Skill? = null,
+    val attr: Attr,
+    val dc: Int,
+    val dcRevealed: Boolean,
+    var characterId: String,
+    val reason: String,
+    val playerText: String = "",
+    /** Faixa proposta pelo mestre (fixada ANTES da rolagem). */
+    val tier: String = "",
+)
+
+@Serializable
+data class CheckResult(
+    val checkId: String,
+    val characterName: String,
+    val label: String,
+    val rolls: List<Int>,
+    val kept: Int,
+    val bonus: Int,
+    val bonusParts: List<String>,
+    val total: Int,
+    val dc: Int,
+    val dcRevealed: Boolean,
+    val success: Boolean,
+    val manual: Boolean,
+    val advantage: Boolean,
+    val disadvantage: Boolean,
+    val critical: Boolean = false,
+    val fumble: Boolean = false,
+) {
+    fun explain(): String = buildString {
+        append("$characterName — $label: ")
+        append(if (rolls.size > 1) "d20 ${rolls.joinToString(" e ")} (${if (advantage) "vantagem" else "desvantagem"}: fica ${kept})" else "d20 = $kept")
+        append(" ${Text.signed(bonus)}")
+        if (bonusParts.isNotEmpty()) append(" (${bonusParts.joinToString(", ")})")
+        append(" = $total")
+        append(if (dcRevealed) " contra CD $dc" else " (CD secreta)")
+        append(if (success) " → SUCESSO" else " → FALHA")
+        if (manual) append(" [dado físico]")
+    }
+}
+
+@Serializable
+data class EnemyState(
+    val uid: String,
+    val defId: String,
+    val name: String,
+    var hp: Int,
+    val maxHp: Int,
+    var zone: Zone,
+    val conditions: MutableList<ActiveCondition> = mutableListOf(),
+    var fled: Boolean = false,
+    var surrendered: Boolean = false,
+    var cooldown: Int = 0,
+) {
+    val active: Boolean get() = hp > 0 && !fled && !surrendered
+    fun has(c: Condition) = conditions.any { it.condition == c }
+    fun remove(c: Condition) { conditions.removeAll { it.condition == c } }
+    fun add(c: Condition, rounds: Int) {
+        val e = conditions.firstOrNull { it.condition == c }
+        if (e != null) e.rounds = maxOf(e.rounds, rounds) else conditions.add(ActiveCondition(c, rounds))
+    }
+}
+
+@Serializable
+data class Combatant(val id: String, val isPlayer: Boolean, val initiative: Int)
+
+@Serializable
+enum class CombatOutcome(val nome: String) { VITORIA("Vitória"), FUGA("Fuga"), NEGOCIACAO("Acordo"), RENDICAO("Rendição"), DERROTA("Derrota") }
+
+@Serializable
+class CombatState(
+    val encounterId: String,
+    var round: Int = 1,
+    val order: MutableList<Combatant> = mutableListOf(),
+    var turn: Int = 0,
+    val enemies: MutableList<EnemyState> = mutableListOf(),
+    val zones: MutableMap<String, Zone> = mutableMapOf(),
+    var moved: Boolean = false,
+    var acted: Boolean = false,
+    var bonusUsed: Boolean = false,
+    var sneakUsed: Boolean = false,
+    var negotiationTried: Boolean = false,
+    val log: MutableList<String> = mutableListOf(),
+    var outcome: CombatOutcome? = null,
+    var outcomeApplied: Boolean = false,
+)
+
+@Serializable
+class CampaignState(
+    val id: String,
+    var name: String,
+    val createdAt: Long,
+    var updatedAt: Long,
+    val contentId: String,
+    val contentVersion: Int,
+    var dmPreference: DmMode = DmMode.GUIADO,
+    var passDeviceScreen: Boolean = true,
+    var autoRotate: Boolean = true,
+    val characters: MutableList<Character> = mutableListOf(),
+    var activeIndex: Int = 0,
+    var sceneId: String = "",
+    var phase: Phase = Phase.CENA,
+    var pendingCheck: PendingCheck? = null,
+    var lastCheck: CheckResult? = null,
+    var combat: CombatState? = null,
+    val flags: MutableMap<String, Int> = mutableMapOf(),
+    val clues: MutableList<String> = mutableListOf(),
+    val quests: MutableMap<String, QuestState> = mutableMapOf(),
+    val relations: MutableMap<String, Int> = mutableMapOf(),
+    val metNpcs: MutableList<String> = mutableListOf(),
+    val milestones: MutableList<String> = mutableListOf(),
+    val discovered: MutableList<String> = mutableListOf(),
+    val usedChoices: MutableList<String> = mutableListOf(),
+    val rewardLedger: MutableList<String> = mutableListOf(),
+    val log: MutableList<LogEntry> = mutableListOf(),
+    var logSeq: Long = 0,
+    var endingId: String? = null,
+    var decisions: Int = 0,
+    var sceneVisits: MutableMap<String, Int> = mutableMapOf(),
+    /** Ações livres já resolvidas — impede aplicar a mesma proposta duas vezes. */
+    val resolvedActions: MutableList<String> = mutableListOf(),
+) {
+    val activeCharacter: Character get() = characters[activeIndex.coerceIn(0, characters.lastIndex)]
+    fun flag(name: String) = flags[name] ?: 0
+    fun relation(id: String) = relations[id] ?: 0
+    fun char(id: String) = characters.first { it.id == id }
+}

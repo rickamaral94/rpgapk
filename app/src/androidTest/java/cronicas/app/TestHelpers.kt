@@ -1,0 +1,110 @@
+package cronicas.app
+
+import android.util.Log
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import cronicas.engine.*
+
+typealias Rule = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
+
+const val TAG = "CronicasTeste"
+fun say(msg: String) { Log.i(TAG, msg); println(msg) }
+
+val Rule.vm: GameViewModel get() = ViewModelProvider(activity)[GameViewModel::class.java]
+
+/** Espera o motor terminar (o emulador sem aceleração é lento). */
+fun Rule.idle(timeout: Long = 300_000) {
+    waitUntil(timeout) { vm.busy == null }
+    waitForIdle()
+}
+
+fun Rule.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+fun Rule.hasText(t: String) = onAllNodes(androidx.compose.ui.test.hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+fun Rule.waitTag(tag: String, timeout: Long = 120_000) = waitUntil(timeout) { has(tag) }
+
+fun Rule.click(tag: String) {
+    waitTag(tag)
+    // rola até o elemento quando ele está numa coluna rolável (um clique fora da tela se perde)
+    runCatching { onNodeWithTag(tag).performScrollTo() }
+    waitForIdle()
+    onNodeWithTag(tag).performClick()
+    waitForIdle()
+}
+
+/** Clica num elemento que pode estar fora da tela na lista da cena. */
+fun Rule.clickInScene(tag: String) {
+    waitTag("lista_cena")
+    onNodeWithTag("lista_cena").performScrollToNode(hasTestTag(tag))
+    waitForIdle()
+    onNodeWithTag(tag).performClick()
+    waitForIdle()
+}
+
+fun Rule.type(tag: String, text: String) {
+    waitTag(tag)
+    runCatching { onNodeWithTag(tag).performScrollTo() }
+    onNodeWithTag(tag).performTextClearance()
+    onNodeWithTag(tag).performTextInput(text)
+    waitForIdle()
+}
+
+/** Fecha a tela "passe o aparelho" se ela estiver aberta. */
+fun Rule.dismissPass() {
+    if (vm.passTo != null && has("continuar_vez")) { say("passa o aparelho para ${vm.passTo?.playerName}"); click("continuar_vez") }
+}
+
+fun Rule.dismissLevelUps(): Int {
+    var n = 0
+    while (vm.levelUps.isNotEmpty() && has("ok_nivel")) { say("subiu de nível: ${vm.levelUps.first()}"); click("ok_nivel"); n++ }
+    return n
+}
+
+/**
+ * Joga pela interface: escolhe opções, rola dados e luta clicando nos botões.
+ * Para quando [stop] for verdadeiro ou após [maxSteps] passos.
+ */
+fun Rule.playByUi(maxSteps: Int, stop: () -> Boolean) {
+    val moves = mutableMapOf<String, Int>()
+    var steps = 0
+    while (!stop() && steps++ < maxSteps) {
+        idle(); dismissPass(); dismissLevelUps()
+        if (stop()) return
+        val v = vm.view ?: return
+        when (v.phase) {
+            Phase.TESTE_PENDENTE -> { clickInScene("rolar_app"); idle() }
+            Phase.COMBATE -> combatStepUi(v)
+            Phase.CENA -> {
+                val views = vm.engine.choiceViews(v).filter { it.available }
+                val sc = v.sceneId
+                val ok = views.filter { it.choice.kind != ChoiceKind.MOVER || (moves["$sc/${it.choice.id}"] ?: 0) < 2 }.ifEmpty { views }
+                val pick = ok.firstOrNull { it.choice.kind !in setOf(ChoiceKind.MOVER, ChoiceKind.LUTAR, ChoiceKind.DECIDIR) }
+                    ?: ok.firstOrNull { it.choice.kind == ChoiceKind.DECIDIR }
+                    ?: ok.firstOrNull { it.choice.kind == ChoiceKind.MOVER && it.choice.id != "voltar" && (moves["$sc/${it.choice.id}"] ?: 0) == 0 }
+                    ?: ok.firstOrNull { it.choice.kind == ChoiceKind.LUTAR } ?: ok.first()
+                if (pick.choice.kind == ChoiceKind.MOVER) moves["$sc/${pick.choice.id}"] = (moves["$sc/${pick.choice.id}"] ?: 0) + 1
+                say("[$sc] escolhe ${pick.choice.id}")
+                clickInScene("opcao_${pick.choice.id}"); idle()
+            }
+            Phase.FIM -> return
+        }
+    }
+}
+
+fun Rule.combatStepUi(v: CampaignState) {
+    val cs = v.combat ?: return
+    if (cs.outcome != null) { say("combate terminou: ${cs.outcome}"); clickInScene("encerrar_combate"); idle(); return }
+    val c = vm.engine.combat.currentCharacter(v) ?: return
+    val target = cs.enemies.firstOrNull { it.active && vm.engine.combat.planWeaponAttack(v, c, it.uid, c.weapon).error == null }
+    when {
+        !cs.acted && target != null -> { say("${c.name} ataca ${target.name}"); clickInScene("atacar_${target.uid}"); idle() }
+        !cs.acted && !cs.moved && cs.enemies.any { it.active } -> {
+            val e = cs.enemies.first { it.active }
+            say("${c.name} avança até ${e.name}")
+            clickInScene("mover_perto"); click("escolha_${e.uid}"); idle()
+        }
+        else -> { clickInScene("encerrar_turno"); idle() }
+    }
+}

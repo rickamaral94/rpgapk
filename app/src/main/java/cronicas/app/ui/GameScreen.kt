@@ -1,0 +1,414 @@
+package cronicas.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cronicas.app.AiStatus
+import cronicas.app.GameViewModel
+import cronicas.engine.*
+
+@Composable
+fun GameScreen(vm: GameViewModel) {
+    val v = vm.view
+    if (v == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var settings by remember { mutableStateOf(false) }
+    var switchPlayer by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().testTag("tela_jogo")) {
+        // Barra superior: campanha + mestre ativo (sempre visível, para nunca confundir IA com roteiro)
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { vm.closeCampaign() }) { Text("‹") }
+            Column(Modifier.weight(1f)) {
+                Text(v.name, fontWeight = FontWeight.Bold, maxLines = 1)
+                ModeTag(vm)
+            }
+            TextButton(onClick = { settings = true }, Modifier.testTag("ajustes")) { Text("Ajustes") }
+        }
+        vm.modeNotice?.let { Text(it, Modifier.fillMaxWidth().background(Coral.copy(alpha = 0.25f)).padding(8.dp), fontSize = 12.sp) }
+        // Quem decide agora
+        val active = v.activeCharacter
+        Row(Modifier.fillMaxWidth().background(Sea).padding(8.dp).testTag("jogador_ativo"), verticalAlignment = Alignment.CenterVertically) {
+            Portrait(active.portrait, 40.dp, highlight = true)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Vez de ${active.playerName}", fontWeight = FontWeight.Bold, color = Lamp)
+                Text("${active.name} · PV ${active.hp}/${active.maxHp} · Nível ${active.level}", fontSize = 12.sp)
+            }
+            if (v.characters.size > 1 && v.phase != Phase.COMBATE && v.phase != Phase.FIM)
+                TextButton(onClick = { switchPlayer = true }, Modifier.testTag("trocar_jogador")) { Text("Trocar") }
+        }
+        TabRow(tab, containerColor = MaterialTheme.colorScheme.surface) {
+            listOf("Cena", "Fichas", "Diário", "Mapa").forEachIndexed { i, t ->
+                Tab(tab == i, { tab = i }, text = { Text(t) }, modifier = Modifier.testTag("aba_$t"))
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            when (tab) {
+                0 -> SceneTab(vm, v)
+                1 -> SheetsTab(vm, v)
+                2 -> JournalTab(vm, v)
+                3 -> MapTab(vm, v)
+            }
+        }
+    }
+
+    if (switchPlayer) AlertDialog(onDismissRequest = { switchPlayer = false }, title = { Text("Quem age agora?") }, text = {
+        Column {
+            v.characters.forEachIndexed { i, c ->
+                Row(Modifier.fillMaxWidth().clickable { vm.setActive(i); switchPlayer = false }.padding(6.dp).testTag("escolher_${c.playerName}"), verticalAlignment = Alignment.CenterVertically) {
+                    Portrait(c.portrait, 36.dp, highlight = i == v.activeIndex)
+                    Spacer(Modifier.width(8.dp))
+                    Column { Text(c.playerName, fontWeight = FontWeight.Bold); Text("${c.name}${if (c.isDown) " (fora de ação)" else ""}", fontSize = 12.sp) }
+                }
+            }
+        }
+    }, confirmButton = { TextButton(onClick = { switchPlayer = false }) { Text("Fechar") } })
+
+    if (settings) SettingsDialog(vm, v) { settings = false }
+
+    vm.levelUps.firstOrNull()?.let { r ->
+        AlertDialog(onDismissRequest = {}, title = { Text("${r.characterName} chegou ao nível ${r.newLevel}!") }, text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("+${r.hpGain} Pontos de Vida máximos.", color = Lamp)
+                r.benefits.forEach { Text("• $it", Modifier.padding(top = 4.dp)) }
+                Text("Veja a aba Fichas para os detalhes${if (v.characters.any { it.pendingAttrPoints > 0 }) " e para distribuir pontos de atributo" else ""}.", fontSize = 12.sp, color = Mist, modifier = Modifier.padding(top = 8.dp))
+            }
+        }, confirmButton = { TextButton(onClick = { vm.levelUps.removeAt(0) }, Modifier.testTag("ok_nivel")) { Text("Ótimo!") } })
+    }
+
+    vm.passTo?.let { c ->
+        Box(Modifier.fillMaxSize().background(SeaDark).clickable(enabled = false) {}.testTag("passar_aparelho"), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                Text("Passe o aparelho para", fontSize = 18.sp, color = Mist)
+                Text(c.playerName, fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Lamp)
+                Spacer(Modifier.height(16.dp))
+                Portrait(c.portrait, 120.dp, highlight = true)
+                Text(c.name, fontSize = 20.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("${Rules.clazz(c.clazz).nome} · PV ${c.hp}/${c.maxHp}", color = Mist)
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = { vm.passTo = null }, Modifier.testTag("continuar_vez")) { Text("Sou ${c.playerName} — continuar") }
+            }
+        }
+    }
+}
+
+@Composable
+fun ModeTag(vm: GameViewModel) {
+    if (vm.activeMode == DmMode.IA) Tag("MESTRE IA LOCAL", Kelp, Modifier.testTag("modo_ia"))
+    else Tag("MESTRE GUIADO · roteiro pronto", Mist, Modifier.testTag("modo_guiado"))
+}
+
+@Composable
+private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> Unit) {
+    AlertDialog(onDismissRequest = onClose, title = { Text("Ajustes da mesa") }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text("Mestre", fontWeight = FontWeight.Bold)
+            val aiOk = vm.ai is AiStatus.Ready || vm.ai == AiStatus.Installed
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(v.dmPreference == DmMode.IA, { vm.setDmPreference(DmMode.IA) }, enabled = aiOk)
+                Text("Mestre IA local" + if (!aiOk) " (${vm.ai.text})" else "", fontSize = 14.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(v.dmPreference == DmMode.GUIADO, { vm.setDmPreference(DmMode.GUIADO) })
+                Text("Mestre guiado (roteiro pronto)", fontSize = 14.sp)
+            }
+            Text("Em uso agora: ${if (vm.activeMode == DmMode.IA) "Mestre IA local" else "Mestre guiado"}", fontSize = 12.sp, color = Mist)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(v.passDeviceScreen, { vm.setPassDevice(it) }); Spacer(Modifier.width(8.dp)); Text("Tela \"passe o aparelho\" ao trocar de jogador", fontSize = 14.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(v.autoRotate, { vm.setAutoRotate(it) }); Spacer(Modifier.width(8.dp)); Text("Passar a vez automaticamente após cada teste", fontSize = 14.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(vm.narrator.enabled, { vm.narrator.enabled = it; if (!it) vm.narrator.skip() }); Spacer(Modifier.width(8.dp)); Text("Ler a narração em voz alta", fontSize = 14.sp)
+            }
+            Text(vm.narrator.statusText, fontSize = 12.sp, color = Mist)
+        }
+    }, confirmButton = { TextButton(onClick = onClose) { Text("Fechar") } })
+}
+
+// ======================================================================================= Cena
+@Composable
+private fun SceneTab(vm: GameViewModel, v: CampaignState) {
+    val sc = vm.content.scene(v.sceneId)
+    val entries = remember(v.logSeq) { v.log.takeLast(60) }
+    val listState = rememberLazyListState()
+    val lastRollId = remember(v.logSeq) { v.log.lastOrNull { it.kind == LogKind.ROLAGEM }?.id }
+    LaunchedEffect(vm.uiTick, vm.streaming.length / 80) {
+        val n = listState.layoutInfo.totalItemsCount
+        if (n > 0) listState.animateScrollToItem(n - 1)
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
+        item {
+            val img = v.combat?.let { vm.content.encounter(it.encounterId).image } ?: v.endingId?.let { vm.content.ending(it).image } ?: sc.image
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                AssetImage(img, Modifier.fillMaxSize(), description = sc.title)
+                Text(if (sc.ending) sc.title else "Ato ${sc.act} — ${vm.content.actTitles[sc.act] ?: ""}\n${sc.title}",
+                    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0xAA0E1C29)).padding(8.dp), fontWeight = FontWeight.Bold)
+            }
+        }
+        items(entries, key = { it.id }) { e -> LogItem(e, if (e.id == lastRollId) v.lastCheck else null) }
+        item {
+            val b = vm.busy
+            if (!b.isNullOrEmpty()) {
+                Column(Modifier.padding(12.dp)) {
+                    if (vm.streaming.isNotBlank()) {
+                        Row { Tag("IA · gerando no aparelho", Kelp) }
+                        Text(vm.streaming, Modifier.padding(top = 4.dp), lineHeight = 22.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)); Text(b, color = Mist)
+                    }
+                }
+            }
+        }
+        item { VoiceControls(vm) }
+        item {
+            Column(Modifier.padding(horizontal = 12.dp)) {
+                if (vm.busy.isNullOrEmpty()) when {
+                    v.phase == Phase.FIM || v.endingId != null -> EpilogueActions(vm, v)
+                    v.phase == Phase.TESTE_PENDENTE -> RollPanel(vm, v)
+                    v.phase == Phase.COMBATE -> CombatPanel(vm, v)
+                    else -> ScenePanel(vm, v)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VoiceControls(vm: GameViewModel) {
+    val n = vm.narrator
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (n.available) {
+            TextButton(onClick = { n.repeat() }, Modifier.testTag("repetir_voz")) { Text("↻ Repetir") }
+            TextButton(onClick = { n.skip() }, enabled = n.speaking, modifier = Modifier.testTag("pular_voz")) { Text("⏭ Pular") }
+            Text(if (n.enabled) "voz ligada" else "voz desligada", fontSize = 11.sp, color = Mist)
+        } else Text(n.statusText, fontSize = 11.sp, color = Mist, modifier = Modifier.padding(4.dp))
+    }
+}
+
+@Composable
+private fun LogItem(e: LogEntry, roll: CheckResult?) {
+    val pad = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+    when (e.kind) {
+        LogKind.NARRACAO -> Column(pad) {
+            Row { SourceTag(e.source) }
+            Text(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
+        }
+        LogKind.NPC -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Color(0x221D3B53)).padding(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
+            Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
+        }
+        LogKind.JOGADOR -> Text("▶ ${e.text}", pad, color = Mist, fontWeight = FontWeight.SemiBold)
+        LogKind.ROLAGEM -> if (roll != null) DiceCard(roll, pad) else Column(pad) {
+            Row { Tag("Regras · dado", Lamp); if (e.manual) { Spacer(Modifier.width(4.dp)); Tag("dado físico", Coral) } }
+            Text(e.text, fontSize = 14.sp)
+        }
+        LogKind.RECOMPENSA -> Text("★ ${e.text}", pad, color = Lamp, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        LogKind.SISTEMA -> Text(e.text, pad, color = Mist, fontStyle = FontStyle.Italic, fontSize = 13.sp)
+        LogKind.COMBATE -> Row(pad) {
+            if (e.manual) { Tag("dado físico", Coral); Spacer(Modifier.width(4.dp)) }
+            Text(e.text, fontSize = 13.sp, color = Color(0xFFCFD9E0))
+        }
+    }
+}
+
+@Composable
+private fun SourceTag(s: Source) = when (s) {
+    Source.IA -> Tag("IA", Kelp)
+    Source.ROTEIRO -> Tag("Roteiro", Mist)
+    Source.MOTOR -> Tag("Regras", Lamp)
+    Source.JOGADOR -> Tag("Jogador", Foam)
+}
+
+/** Resultado de um teste: o dado, o bônus, o total, a CD (se revelável) e a explicação. */
+@Composable
+fun DiceCard(r: CheckResult, modifier: Modifier = Modifier) {
+    Card(modifier.testTag("resultado_dado"), colors = CardDefaults.cardColors(containerColor = if (r.success) Kelp.copy(alpha = 0.3f) else Coral.copy(alpha = 0.3f))) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Foam), contentAlignment = Alignment.Center) {
+                Text("${r.kept}", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = SeaDark)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Row {
+                    Text(if (r.success) "SUCESSO" else "FALHA", fontWeight = FontWeight.Bold, color = if (r.success) Color(0xFF9BE3B4) else Color(0xFFFFB4A2))
+                    if (r.manual) { Spacer(Modifier.width(6.dp)); Tag("dado físico", Coral) }
+                }
+                Text("${r.characterName} · ${r.label}", fontSize = 13.sp)
+                Text("d20 ${if (r.rolls.size > 1) "${r.rolls.joinToString(" e ")} (${if (r.advantage) "vantagem: maior" else "desvantagem: menor"}) " else ""}${r.kept} ${Text.signed(r.bonus)} = ${r.total}" +
+                    if (r.dcRevealed) "  vs  CD ${r.dc}" else "  (CD secreta)", fontWeight = FontWeight.SemiBold)
+                if (r.bonusParts.isNotEmpty()) Text("Bônus: ${r.bonusParts.joinToString(", ")}", fontSize = 12.sp, color = Mist)
+                Text(if (r.dcRevealed) (if (r.success) "O total alcançou a CD ${r.dc}." else "Faltaram ${r.dc - r.total} para a CD ${r.dc}.")
+                    else (if (r.success) "O total foi suficiente." else "O total não foi suficiente."), fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
+    val views = remember(v.logSeq, v.activeIndex) { vm.engine.choiceViews(v) }
+    val npcs = remember(v.logSeq) { vm.engine.npcsHere(v) }
+    var talkTo by remember { mutableStateOf<Npc?>(null) }
+    var free by rememberSaveable { mutableStateOf("") }
+
+    SectionTitle("O que ${v.activeCharacter.name} faz?")
+    views.forEach { cv ->
+        val ch = cv.choice
+        OutlinedCard(onClick = { vm.choose(ch.id) }, enabled = cv.available, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).testTag("opcao_${ch.id}")) {
+            Column(Modifier.padding(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Tag(ch.kind.nome, if (ch.kind == ChoiceKind.LUTAR) Coral else Mist)
+                    Spacer(Modifier.width(6.dp))
+                    Text(ch.label, fontWeight = FontWeight.SemiBold)
+                }
+                cv.checkText?.let { Text("🎲 $it", fontSize = 12.sp, color = Lamp) }
+                if (ch.combat != null) Text("⚔ Leva a um combate", fontSize = 12.sp, color = Coral)
+                if (ch.hint.isNotBlank()) Text(ch.hint, fontSize = 12.sp, color = Mist)
+                cv.lockedReason?.let { Text("🔒 $it", fontSize = 12.sp, color = Coral) }
+            }
+        }
+    }
+    if (npcs.isNotEmpty()) {
+        SectionTitle("Conversar")
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            npcs.forEach { n ->
+                AssistChip(onClick = { talkTo = n }, label = { Text(n.name) }, leadingIcon = { Portrait(n.portrait, 24.dp) }, modifier = Modifier.padding(end = 6.dp).testTag("npc_${n.id}"))
+            }
+        }
+    }
+    SectionTitle("Ação livre")
+    Text(if (vm.activeMode == DmMode.IA) "Descreva qualquer coisa. O Mestre IA decide se é uma das opções, uma conversa ou um teste — e o motor rola o dado."
+         else "Descreva o que tenta fazer. O mestre guiado reconhece palavras-chave (ex.: \"examinar\", \"escutar\", \"convencer\").", fontSize = 12.sp, color = Mist)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(free, { free = it }, Modifier.weight(1f).testTag("acao_livre"), placeholder = { Text("Ex.: examino as marcas na porta") }, maxLines = 3)
+        TextButton(onClick = { vm.freeAction(free); free = "" }, enabled = free.isNotBlank(), modifier = Modifier.testTag("enviar_acao")) { Text("Fazer") }
+    }
+    TextButton(onClick = { vm.redescribe() }) { Text("Pedir ao mestre para descrever a cena de novo") }
+
+    talkTo?.let { n -> TalkDialog(vm, v, n) { talkTo = null } }
+}
+
+@Composable
+private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () -> Unit) {
+    val topics = remember(v.logSeq) { vm.engine.availableTopics(v, n) }
+    var text by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = onClose, title = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Portrait(n.portrait, 48.dp); Spacer(Modifier.width(8.dp))
+            Column { Text(n.name); Text(n.role, fontSize = 12.sp, color = Mist) }
+        }
+    }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(n.description, fontSize = 13.sp)
+            SectionTitle("Perguntar sobre")
+            topics.forEach { t ->
+                val asked = v.rewardLedger.any { it.endsWith("topic:${n.id}/${t.id}") || it.contains("topic:${n.id}/${t.id}/") }
+                TextButton(onClick = { vm.talkTopic(n.id, t.id); onClose() }, Modifier.testTag("topico_${t.id}")) {
+                    Text((if (asked) "✓ " else "• ") + t.question, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            SectionTitle("Ou diga com suas palavras")
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().testTag("fala_livre"), maxLines = 3)
+        }
+    }, confirmButton = {
+        TextButton(onClick = { vm.talkFree(n.id, text); onClose() }, enabled = text.isNotBlank()) { Text("Dizer") }
+    }, dismissButton = { TextButton(onClick = onClose) { Text("Fechar") } })
+}
+
+// ======================================================================================= Testes
+@Composable
+private fun RollPanel(vm: GameViewModel, v: CampaignState) {
+    val pc = v.pendingCheck ?: return
+    var rollerId by remember(pc.id) { mutableStateOf(pc.characterId) }
+    var physical by remember(pc.id) { mutableStateOf(false) }
+    val roller = v.char(rollerId)
+    val (adv, dis) = remember(pc.id, rollerId) { vm.engine.checkModifiers(v, pc, roller) }
+    val count = remember(pc.id, rollerId) { vm.engine.pendingD20Count(v, rollerId) }
+    val mod = Rules.mod(roller.attrs[pc.attr] ?: 10)
+    val prof = if (pc.skill != null && pc.skill in roller.skills) Calc.prof(roller) else 0
+
+    InfoCard(Modifier.padding(top = 8.dp).testTag("painel_teste")) {
+        Text("Teste: ${pc.skill?.nome ?: pc.attr.nome} (${pc.attr.sigla})", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Lamp)
+        Text(pc.reason, fontSize = 13.sp)
+        Text(if (pc.dcRevealed) "Dificuldade: CD ${pc.dc} (${Rules.Dificuldade.forDc(pc.dc).nome})" else "Dificuldade: secreta", fontWeight = FontWeight.SemiBold)
+        Text("A CD foi fixada antes da rolagem e não muda depois.", fontSize = 11.sp, color = Mist)
+        if (v.characters.size > 1) {
+            Text("Quem rola:", Modifier.padding(top = 6.dp), fontSize = 13.sp)
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                v.characters.filter { !it.isDown }.forEach { c ->
+                    FilterChip(rollerId == c.id, { rollerId = c.id }, label = { Text("${c.name} (${Text.signed(Calc.mod(c, pc.attr) + if (pc.skill != null && pc.skill in c.skills) Calc.prof(c) else 0)})") }, modifier = Modifier.padding(end = 4.dp))
+                }
+            }
+        }
+        Text("Bônus de ${roller.name}: ${pc.attr.sigla} ${Text.signed(mod)}" + (if (prof > 0) " + proficiência ${Text.signed(prof)}" else " (sem treino nesta perícia)") + " = ${Text.signed(mod + prof)}", fontSize = 13.sp)
+        if (adv.isNotEmpty()) Text("Vantagem (rola 2d20, fica o maior): ${adv.joinToString()}", fontSize = 13.sp, color = Kelp)
+        if (dis.isNotEmpty()) Text("Desvantagem (rola 2d20, fica o menor): ${dis.joinToString()}", fontSize = 13.sp, color = Coral)
+        Spacer(Modifier.height(8.dp))
+        if (!physical) {
+            Button(onClick = { vm.roll(null, rollerId) }, Modifier.fillMaxWidth().testTag("rolar_app")) { Text("Rolar ${if (count > 1) "2d20" else "d20"} no app") }
+            OutlinedButton(onClick = { physical = true }, Modifier.fillMaxWidth().testTag("usar_dado_fisico")) { Text("Vou rolar um dado físico") }
+        } else PhysicalDiceInput(count, onCancel = { physical = false }) { vm.roll(it, rollerId) }
+    }
+}
+
+@Composable
+fun PhysicalDiceInput(count: Int, onCancel: () -> Unit, onConfirm: (List<Int>) -> Unit) {
+    val values = remember(count) { mutableStateListOf(*Array(count) { "" }) }
+    Text(if (count > 1) "Role dois d20 e digite os dois valores:" else "Role seu d20 e digite o valor:", fontSize = 13.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        for (i in 0 until count) {
+            OutlinedTextField(values[i], { s -> values[i] = s.filter { it.isDigit() }.take(2) }, Modifier.width(90.dp).padding(end = 6.dp).testTag("dado_fisico_$i"),
+                label = { Text("d20 #${i + 1}") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        }
+    }
+    val parsed = values.map { it.toIntOrNull() }
+    val ok = parsed.all { it != null && it in 1..20 }
+    if (!ok && values.any { it.isNotEmpty() }) Text("Valores de 1 a 20.", color = Coral, fontSize = 12.sp)
+    Text("O valor fica registrado no diário como entrada manual (dado físico).", fontSize = 11.sp, color = Mist)
+    Row {
+        TextButton(onClick = onCancel) { Text("Voltar") }
+        Button(onClick = { onConfirm(parsed.map { it!! }) }, enabled = ok, modifier = Modifier.testTag("confirmar_dado")) { Text("Confirmar valor") }
+    }
+}
+
+// ======================================================================================= Final
+@Composable
+private fun EpilogueActions(vm: GameViewModel, v: CampaignState) {
+    val end = v.endingId?.let { vm.content.ending(it) }
+    InfoCard(Modifier.padding(top = 8.dp).testTag("epilogo")) {
+        Text("Fim: ${end?.title ?: ""}", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Lamp)
+        Text("A campanha terminou. O epílogo acima reflete suas alianças, pistas e escolhas.", fontSize = 13.sp)
+        Text("Decisões tomadas: ${v.decisions} · Pistas: ${v.clues.size}/${vm.content.clues.size}", fontSize = 12.sp, color = Mist)
+        Button(onClick = { vm.closeCampaign() }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Voltar ao menu") }
+    }
+}
