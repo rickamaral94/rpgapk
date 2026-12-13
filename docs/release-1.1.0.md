@@ -22,6 +22,6 @@
 - **APK:** `CronicasDaMare-1.1.0.apk`. Android 8.0 ou superior; arm64 e x86_64.
 - **Pacote:** `io.github.rickamaral94.cronicasdamare`, versão 1.1.0 (2). Instale por cima da 1.0.0: os saves continuam.
 - **Assinatura:** a mesma da 1.0.0 (v2), certificado SHA-256 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`.
-- **SHA-256 do APK:** `5b8851440a7e2ee4c2742830da1408417f9ba6356555b139004aac29570a4443`.
+- **SHA-256 do APK:** `6a8c1f0c05be9d16c81435a3fb7742a7960b650b9363e61ce6ec0d914b5ac477`.
 
 O que foi testado e o que falta está em [docs/RELATORIO.md](../blob/claude/sharp-albattani-42s4cn/docs/RELATORIO.md).

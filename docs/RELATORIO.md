@@ -8,7 +8,7 @@ continua valendo para tudo que a 1.1.0 não alterou.
 ## Entregáveis
 | Item | Onde |
 |---|---|
-| APK `CronicasDaMare-1.1.0.apk` (assinado; SHA-256 `5b885144…29570a4443`) | entregue ao dono do projeto; notas em `docs/release-1.1.0.md` |
+| APK `CronicasDaMare-1.1.0.apk` (assinado; SHA-256 `6a8c1f0c…0d914b5ac477`) | entregue ao dono do projeto; notas em `docs/release-1.1.0.md` |
 | Código-fonte | branch `claude/sharp-albattani-42s4cn` |
 
 - Mesmo pacote (`io.github.rickamaral94.cronicasdamare`), versão `1.1.0` (versionCode 2).
@@ -53,6 +53,36 @@ Os 2 testes da IA real só rodam com o modelo (ver abaixo).
 - O Android aceitou a atualização, o que confirma a mesma assinatura, e o pacote passou a `versionCode=2`.
 - Ao abrir, a campanha salva na 1.0.0 continuou na lista e em "Continuar".
 - A tela inicial mostra "2 aventuras" e o cartão "Voz do narrador".
+- Feito duas vezes:
+  - com um build anterior;
+  - com o **APK final**: uma campanha criada na 1.0.0, depois a atualização, e "Continuar" voltou à mesma cena com o mesmo personagem.
+- Com o APK final, uma campanha nova de A Coroa de Brasa foi começada pela tela "Nova campanha":
+  - o seletor de aventura apareceu;
+  - a cena da estalagem do Javali Dourado abriu com a personagem pronta Bruna Escudo-de-Ferro;
+  - a etiqueta "MESTRE GUIADO" estava na tela.
+
+### Emulador (API 30, x86_64, sem aceleração; testes instrumentados)
+| Teste | O que faz | Resultado |
+|---|---|---|
+| D (novo) | **Pela interface**:<br>– escolhe "A Coroa de Brasa" e confere que só as classes medievais aparecem (guerreiro, arqueiro, mago…, sem as da outra aventura);<br>– cria "Zélia Faísca", feiticeira (origem aprendiz, magias recomendadas, retrato medieval), com uma arqueira pronta como 2º personagem;<br>– abre Ajustes → "Ajustar voz…", confere velocidade, tom e "Ouvir um exemplo" e fecha;<br>– na briga da estalagem, toca em "Usar" em **Raio de Fogo** e escolhe o alvo; o combate termina e a história segue.<br>Também joga **2 campanhas guiadas completas**:<br>– 2 jogadores até `fim_sono` (113 passos, nível 5);<br>– solo pela ponte até `fim_dragao` (95 passos, nível 5).<br>Em ambas aparece o epílogo, nenhuma entrada está marcada como IA e o save tem o mesmo final. | **passou** (3 de 3, 15 min) |
+| A1, A2, B | Os testes de aceite da 1.0.0 (ficha, troca de jogador, dados, combate, nível, reabrir depois de encerrar o app, exportar e restaurar backup, 3 campanhas guiadas completas). | **passaram** |
+
+Na primeira rodada, o A2 falhou: o novo cartão "Voz do narrador" empurrou o cartão da campanha para baixo, e o teste tocava
+num botão "Exportar" que estava fora da tela. Uma pessoa rolaria a tela, então isso não era erro do app.
+O teste passou a rolar até o botão (que ganhou uma etiqueta de teste), e A1 e A2 passaram de novo com o app final.
+
+### Não testado na 1.1.0
+- **A voz nova não foi ouvida.** A imagem do emulador não tem nenhum motor de voz, e o app mostrou corretamente
+  "Narração em voz indisponível neste aparelho".
+  - Foram testados a escolha da melhor voz, as pausas, a segunda voz e a leitura de termos: só a lógica (testes JVM)
+    e a tela de ajustes (emulador).
+  - Falta ouvir num celular. Para uma voz bem natural, instale a voz pt-BR de alta qualidade da "Fala do Google"
+    (botão "Instalar vozes" no painel).
+  - Um próximo passo possível é uma voz neural própria, offline, dentro do app (por exemplo Piper/sherpa-onnx).
+    Ela aumentaria o APK em dezenas de MB.
+- As mesmas limitações da 1.0.0 continuam: nenhum celular real foi usado; o Mestre IA não foi jogado dentro do app
+  (só no computador, ver abaixo).
+
 
 
 # Versão 1.0.0
