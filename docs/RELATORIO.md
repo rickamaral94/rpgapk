@@ -7,7 +7,7 @@ Quando algo foi verificado só fora do Android, isso está escrito.
 
 | Item | Onde |
 |---|---|
-| APK de distribuição `CronicasDaMare-1.0.0.apk` (assinado) | Releases do GitHub (tag `v1.0.0`) |
+| APK de distribuição `CronicasDaMare-1.0.0.apk` (assinado; SHA-256 `ad0e7499…5627e2b`) | entregue ao dono do projeto. A página de Releases ainda precisa ser criada no GitHub (o ambiente de desenvolvimento não tem permissão para isso); o texto está em `docs/release-1.0.0.md` |
 | Código-fonte | este repositório, branch `claude/sharp-albattani-42s4cn` |
 | Instruções de compilar, instalar, modo IA e modo guiado | `README.md` |
 | Testes automáticos | `engine/src/test` (JVM), `app/src/androidTest` (emulador), `tools/` |

@@ -14,7 +14,7 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 
 ## Instalar
 
-1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório
+1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório (ou use o arquivo recebido)
    (SHA-256 do APK 1.0.0: `ad0e74997a330a11caea95a249232beb30fd06f684b210f87b306328f5627e2b`).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
