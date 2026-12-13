@@ -116,7 +116,7 @@ fun MapTab(vm: GameViewModel, v: CampaignState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp).testTag("aba_mapa")) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
             val w = constraints.maxWidth.toFloat()
-            AssetImage("mapa_base", Modifier.fillMaxSize())
+            AssetImage(content.mapImage, Modifier.fillMaxSize())
             Canvas(Modifier.fillMaxSize()) {
                 for (a in known) for (l in a.links) {
                     val b = known.firstOrNull { it.id == l } ?: continue

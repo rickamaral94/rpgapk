@@ -11,7 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cronicas.ai.LlamaNative
 import cronicas.engine.*
-import cronicas.engine.campaign.FarolCampaign
+import cronicas.engine.campaign.Campaigns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -42,12 +42,18 @@ sealed interface AiStatus {
 }
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
-    val content: CampaignContent = FarolCampaign.content
-    val store = SaveStore(File(app.filesDir, "campanhas"), content)
+    /** Aventuras disponíveis no app. */
+    val adventures: List<CampaignContent> = Campaigns.all
+    /** Aventura escolhida na tela de nova campanha ou a da campanha aberta. */
+    var content by mutableStateOf(adventures.first()); private set
+    val store = SaveStore(File(app.filesDir, "campanhas"), adventures)
     val models = ModelManager(app)
     val narrator = Narrator(app)
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "motor").apply { priority = Thread.NORM_PRIORITY } }.asCoroutineDispatcher()
-    val engine = GameEngine(content)
+    private val engines = mutableMapOf<String, GameEngine>()
+    val engine: GameEngine get() = synchronized(engines) { engines.getOrPut(content.id) { GameEngine(content) } }
+
+    fun selectAdventure(id: String) { Campaigns.byId(id)?.let { content = it } }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
     var campaigns by mutableStateOf(listOf<CampaignSummary>()); private set
@@ -85,6 +91,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openCampaign(id: String) = launchWork("Abrindo campanha…") {
         val st = store.load(id)
+        content = Campaigns.byId(st.contentId) ?: adventures.first()
         val s = GameSession(engine, st, masterFor(st), ::persist)
         session = s
         attach(s)
@@ -183,8 +190,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 withContext(worker) { s.pendingLevelUps.toList().also { s.pendingLevelUps.clear() } }.let { levelUps.addAll(it) }
                 val newActive = snap.activeCharacter
                 if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
-                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC) }.joinToString("\n") { it.text }
-                if (spoken.isNotBlank()) narrator.speak(spoken)
+                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC) }.map { it.text to (it.kind == LogKind.NPC) }
+                if (spoken.isNotEmpty()) narrator.speakParts(spoken)
             }
             streaming = ""
             busy = null

@@ -8,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,14 +24,14 @@ import cronicas.engine.Rules
 @Composable
 fun NewCampaignScreen(vm: GameViewModel) {
     val drafts = remember { mutableStateListOf<CharacterDraft>() }
-    var name by remember { mutableStateOf(vm.content.title) }
+    var name by remember(vm.content.id) { mutableStateOf(vm.content.title) }
     val aiOk = vm.ai is AiStatus.Ready || vm.ai == AiStatus.Installed
     var dm by remember { mutableStateOf(if (aiOk) DmMode.IA else DmMode.GUIADO) }
     var editing by remember { mutableStateOf<Pair<Int, Boolean>?>(null) } // índice (-1 = novo), guiado?
 
     editing?.let { (idx, guided) ->
-        val base = if (idx >= 0) drafts[idx] else CharacterDraft(playerName = "").also { it.applyClassDefaults() }
-        CharacterEditor(base, guided, solo = drafts.size + (if (idx < 0) 1 else 0) == 1,
+        val base = if (idx >= 0) drafts[idx] else CharacterDraft.blank(vm.content)
+        CharacterEditor(base, guided, vm.content, solo = drafts.size + (if (idx < 0) 1 else 0) == 1,
             onDone = { d -> if (idx >= 0) drafts[idx] = d else drafts.add(d); editing = null },
             onCancel = { editing = null })
         return
@@ -40,11 +42,24 @@ fun NewCampaignScreen(vm: GameViewModel) {
             TextButton(onClick = { vm.screen = Screen.Home }) { Text("‹ Voltar") }
             Text("Nova campanha", style = MaterialTheme.typography.headlineSmall)
         }
-        InfoCard {
-            Text(vm.content.title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Lamp)
-            Text(vm.content.synopsis, fontSize = 14.sp)
-            Text("Aventura em 3 atos · 1 a 4 jogadores no mesmo aparelho", fontSize = 12.sp, color = Mist)
+        SectionTitle("Aventura")
+        vm.adventures.forEach { adv ->
+            val sel = adv.id == vm.content.id
+            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
+                if (!sel) { vm.selectAdventure(adv.id); drafts.clear() }
+            }.testTag("aventura_${adv.id}"), colors = CardDefaults.cardColors(containerColor = if (sel) Sea else MaterialTheme.colorScheme.surface)) {
+                Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AssetImage(adv.coverImage, Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
+                        Text(adv.tagline, fontSize = 12.sp, color = Mist)
+                        if (sel) Text(adv.synopsis, fontSize = 13.sp)
+                    }
+                }
+            }
         }
+        Text("Aventura em 3 atos · 1 a 4 jogadores no mesmo aparelho. Cada aventura tem suas próprias classes e origens; trocar de aventura limpa os personagens criados.", fontSize = 12.sp, color = Mist)
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("nome_campanha"), label = { Text("Nome do save") }, singleLine = true)
 
         SectionTitle("Mestre de jogo")
@@ -86,7 +101,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(player, { player = it }, Modifier.weight(1f).testTag("jogador_pronto"), label = { Text("Jogador(a)") }, singleLine = true)
                 TextButton(onClick = {
-                    drafts.add(CharacterDraft.pregen(drafts.size, player.ifBlank { "Jogador ${drafts.size + 1}" })); player = ""
+                    drafts.add(CharacterDraft.pregen(drafts.size, player.ifBlank { "Jogador ${drafts.size + 1}" }, vm.content)); player = ""
                 }, Modifier.testTag("usar_pronto")) { Text("Usar personagem pronto") }
             }
         }

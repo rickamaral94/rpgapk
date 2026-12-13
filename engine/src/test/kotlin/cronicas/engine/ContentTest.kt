@@ -47,6 +47,27 @@ class ContentTest {
         for (e in c.endings) assertTrue(c.hasScene(e.id))
     }
 
+    /** Toda imagem citada pelo conteúdo precisa existir em app/src/main/assets/img. */
+    @Test fun imagensExistem() {
+        val dir = listOf(java.io.File("../app/src/main/assets/img"), java.io.File("app/src/main/assets/img")).firstOrNull { it.isDirectory }
+            ?: return // sem o módulo do app ao lado (por exemplo, motor isolado): nada a verificar
+        val have = dir.list().orEmpty().map { it.substringBeforeLast('.') }.toSet()
+        val missing = mutableListOf<String>()
+        fun need(where: String, img: String) { if (img.isNotBlank() && img !in have) missing += "$where: $img" }
+        Rules.portraits.forEach { need("Rules", it.first) }
+        forEachCampaign {
+            need(c.id, c.coverImage); need(c.id, c.mapImage)
+            c.scenes.forEach { need(it.id, it.image) }
+            c.enemies.forEach { need(it.id, it.image) }
+            c.encounters.forEach { need(it.id, it.image) }
+            c.npcs.forEach { need(it.id, it.portrait) }
+            c.endings.forEach { need(it.id, it.image) }
+            c.portraits.forEach { need(c.id, it.first) }
+            c.pregens.forEach { need(it.name, it.portrait) }
+        }
+        assertTrue("Imagens ausentes: $missing", missing.isEmpty())
+    }
+
     private fun checkEffect(where: String, e: Effect) {
         when (e) {
             is Effect.AddClue -> c.clue(e.id)

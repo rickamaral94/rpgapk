@@ -1,0 +1,95 @@
+package cronicas.engine
+
+/**
+ * Prepara textos para a voz do narrador (TTS do aparelho).
+ *
+ * A fala soa menos robótica quando: as frases são ditas uma a uma, com pausas curtas entre frases e mais longas
+ * entre parágrafos; as falas de personagens (entre aspas ou depois de travessão) usam outra voz ou outro tom;
+ * e abreviações de regras ("PV", "CD", "1d6") são lidas por extenso. Esta parte é pura e testada na JVM.
+ */
+data class SpeechSegment(val text: String, val dialogue: Boolean, val pauseAfterMs: Int)
+
+object SpeechScript {
+    const val SENTENCE_PAUSE = 180
+    const val PARAGRAPH_PAUSE = 520
+    const val SPEAKER_PAUSE = 260
+
+    private val numberWords = listOf("zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
+        "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte")
+
+    private fun num(n: String): String = n.toIntOrNull()?.let { numberWords.getOrNull(it) } ?: n
+
+    /** Lê por extenso termos de regra e remove marcas que o TTS soletraria. */
+    fun normalize(text: String): String {
+        var t = text
+        t = t.replace(Regex("[*_#>\\[\\]{}|]"), "")
+        // dados: 2d6+3 -> "dois dados de seis mais três"; d20 -> "dado de vinte"
+        t = t.replace(Regex("\\b(\\d+)d(\\d+)\\s*\\+\\s*(\\d+)\\b")) { m ->
+            val q = m.groupValues[1]; val f = m.groupValues[2]; val b = m.groupValues[3]
+            "${if (q == "1") "um dado" else "${num(q)} dados"} de ${num(f)} mais ${num(b)}"
+        }
+        t = t.replace(Regex("\\b(\\d+)d(\\d+)\\b")) { m ->
+            val q = m.groupValues[1]; val f = m.groupValues[2]
+            "${if (q == "1") "um dado" else "${num(q)} dados"} de ${num(f)}"
+        }
+        t = t.replace(Regex("\\bd(\\d+)\\b")) { m -> "um dado de ${num(m.groupValues[1])}" }
+        t = t.replace(Regex("\\bPV\\b"), "pontos de vida")
+        t = t.replace(Regex("\\bCD\\b"), "dificuldade")
+        t = t.replace(Regex("\\bXP\\b"), "experiência")
+        t = t.replace(Regex("(?<=\\s|^)\\+(\\d+)")) { m -> "mais ${m.groupValues[1]}" }
+        t = t.replace("...", "…").replace(Regex("…+"), "…")
+        t = t.replace(Regex("[ \\t]+"), " ")
+        return t.trim()
+    }
+
+    /** Separa falas de personagens (entre aspas “” "" ou «» ou após travessão no começo da linha) da narração. */
+    fun splitDialogue(paragraph: String): List<Pair<String, Boolean>> {
+        val p = paragraph.trim()
+        if (p.startsWith("—") || p.startsWith("– ") || p.startsWith("- ")) return listOf(p.trimStart('—', '–', '-', ' ') to true)
+        val out = mutableListOf<Pair<String, Boolean>>()
+        val re = Regex("\"([^\"]+)\"|“([^”]+)”|«([^»]+)»")
+        var last = 0
+        for (m in re.findAll(p)) {
+            if (m.range.first > last) out += p.substring(last, m.range.first) to false
+            out += (m.groupValues.drop(1).first { it.isNotEmpty() }) to true
+            last = m.range.last + 1
+        }
+        if (last < p.length) out += p.substring(last) to false
+        return out.map { it.first.trim().trim(',', ';').trim() to it.second }.filter { it.first.any { c -> c.isLetterOrDigit() } }
+    }
+
+    /** Quebra em frases, mantendo a pontuação final. */
+    fun sentences(text: String): List<String> =
+        Regex("[^.!?…]+(?:[.!?…]+[\"”»)]?|$)").findAll(text).map { it.value.trim() }.filter { it.any { c -> c.isLetterOrDigit() } }.toList()
+
+    /**
+     * Monta o roteiro de fala.
+     * @param parts trechos na ordem, com `true` quando o trecho inteiro é fala de um personagem (ex.: resposta de NPC).
+     */
+    fun build(parts: List<Pair<String, Boolean>>, maxChars: Int = 3800): List<SpeechSegment> {
+        val segs = mutableListOf<SpeechSegment>()
+        for ((part, wholeIsDialogue) in parts) {
+            val paragraphs = part.split(Regex("\\n\\s*\\n|\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+            for (para in paragraphs) {
+                val pieces = if (wholeIsDialogue) listOf(para to true) else splitDialogue(para)
+                for ((piece, dialogue) in pieces) {
+                    val sents = sentences(normalize(piece))
+                    for ((i, s) in sents.withIndex()) {
+                        segs += SpeechSegment(s.take(maxChars), dialogue, if (i == sents.lastIndex) SPEAKER_PAUSE else SENTENCE_PAUSE)
+                    }
+                }
+                if (segs.isNotEmpty()) segs[segs.lastIndex] = segs.last().copy(pauseAfterMs = PARAGRAPH_PAUSE)
+            }
+        }
+        // junta frases muito curtas da mesma voz para não picotar a fala
+        val merged = mutableListOf<SpeechSegment>()
+        for (s in segs) {
+            val prev = merged.lastOrNull()
+            if (prev != null && prev.dialogue == s.dialogue && prev.pauseAfterMs == SENTENCE_PAUSE && prev.text.length < 25 && prev.text.length + s.text.length < maxChars)
+                merged[merged.lastIndex] = SpeechSegment(prev.text + " " + s.text, s.dialogue, s.pauseAfterMs)
+            else merged += s
+        }
+        if (merged.isNotEmpty()) merged[merged.lastIndex] = merged.last().copy(pauseAfterMs = 0)
+        return merged
+    }
+}

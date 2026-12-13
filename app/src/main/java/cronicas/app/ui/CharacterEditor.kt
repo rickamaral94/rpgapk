@@ -20,7 +20,7 @@ import cronicas.engine.*
  * Modo livre: tudo numa página só. Em ambos, cada escolha mostra o efeito em linguagem simples.
  */
 @Composable
-fun CharacterEditor(initial: CharacterDraft, guided: Boolean, solo: Boolean, onDone: (CharacterDraft) -> Unit, onCancel: () -> Unit) {
+fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignContent, solo: Boolean, onDone: (CharacterDraft) -> Unit, onCancel: () -> Unit) {
     // Cópia de trabalho; "rev" força recomposição porque o rascunho é mutável.
     val d = remember { initial.copy(baseAttrs = initial.baseAttrs.toMutableMap(), skills = initial.skills.toMutableList(), spells = initial.spells.toMutableList()) }
     var rev by remember { mutableIntStateOf(0) }
@@ -42,12 +42,12 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, solo: Boolean, onD
         key(rev) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (!guided || steps[st] == "Quem joga") NamesSection(d, ::changed)
-                if (!guided || steps[st] == "Classe") ClassSection(d, guided, ::changed)
-                if (!guided || steps[st] == "Origem") OriginSection(d, guided, ::changed)
+                if (!guided || steps[st] == "Classe") ClassSection(d, guided, content, ::changed)
+                if (!guided || steps[st] == "Origem") OriginSection(d, guided, content, ::changed)
                 if (!guided || steps[st] == "Atributos") AttrSection(d, ::changed)
                 if (!guided || steps[st] == "Perícias") SkillSection(d, ::changed)
                 if ((!guided || steps[st] == "Magias") && cd.magiasEscolhas > 0) SpellSection(d, ::changed)
-                if (!guided || steps[st] == "Retrato") PortraitSection(d, ::changed)
+                if (!guided || steps[st] == "Retrato") PortraitSection(d, content, ::changed)
                 if (!guided || steps[st] == "Resumo") SummarySection(d, solo)
                 Spacer(Modifier.height(16.dp))
             }
@@ -72,10 +72,10 @@ private fun NamesSection(d: CharacterDraft, changed: () -> Unit) {
 }
 
 @Composable
-private fun ClassSection(d: CharacterDraft, guided: Boolean, changed: () -> Unit) {
+private fun ClassSection(d: CharacterDraft, guided: Boolean, content: CampaignContent, changed: () -> Unit) {
     SectionTitle("Classe")
     Text("A classe define o papel no grupo, os Pontos de Vida e as habilidades.", fontSize = 13.sp, color = Mist)
-    Rules.classes.values.forEach { c ->
+    content.classes.forEach { c ->
         val sel = d.clazz == c.id
         Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
             d.clazz = c.id; d.applyClassDefaults(); changed()
@@ -109,10 +109,10 @@ fun AbilityText(a: Ability) {
 }
 
 @Composable
-private fun OriginSection(d: CharacterDraft, guided: Boolean, changed: () -> Unit) {
+private fun OriginSection(d: CharacterDraft, guided: Boolean, content: CampaignContent, changed: () -> Unit) {
     SectionTitle("Origem")
     Text("A origem é o passado do personagem: dá duas perícias, bônus de atributo, um item e um traço especial.", fontSize = 13.sp, color = Mist)
-    Rules.origins.values.forEach { o ->
+    content.origins.forEach { o ->
         val sel = d.origin == o.id
         Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
             d.origin = o.id
@@ -228,10 +228,10 @@ private fun SpellSection(d: CharacterDraft, changed: () -> Unit) {
 }
 
 @Composable
-private fun PortraitSection(d: CharacterDraft, changed: () -> Unit) {
+private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed: () -> Unit) {
     SectionTitle("Retrato")
     Row(Modifier.horizontalScroll(rememberScrollState())) {
-        Rules.portraits.forEach { (id, desc) ->
+        content.portraits.ifEmpty { Rules.portraits }.forEach { (id, desc) ->
             Column(Modifier.padding(4.dp).clickable { d.portrait = id; changed() }.testTag("retrato_$id"), horizontalAlignment = Alignment.CenterHorizontally) {
                 Portrait(id, 72.dp, highlight = d.portrait == id)
                 Text(desc, fontSize = 10.sp, modifier = Modifier.width(80.dp), maxLines = 2)
@@ -275,7 +275,7 @@ fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = nul
         LabeledRow("Arma", "${w.nome}: ${Text.signed(Calc.attackBonus(c))} para acertar, ${w.dano}${Text.signed(Calc.mod(c, Calc.weaponAttr(c)))} de dano")
         if (cd.atributoMagia != null) LabeledRow("CD das magias", "${Calc.spellDc(c)}")
         LabeledRow("Bônus de proficiência", Text.signed(Calc.prof(c)))
-        LabeledRow("Moedas de sal", "${c.gold}")
+        LabeledRow("Dinheiro inicial", "${c.gold} moedas")
     }
     SectionTitle("Atributos")
     if (c.pendingAttrPoints > 0 && onSpend != null) Text("Você tem ${c.pendingAttrPoints} ponto(s) de atributo para distribuir: toque em +.", color = Lamp)

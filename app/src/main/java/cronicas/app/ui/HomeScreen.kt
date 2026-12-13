@@ -29,6 +29,7 @@ import java.util.Locale
 fun HomeScreen(vm: GameViewModel) {
     var exportId by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf<CampaignSummary?>(null) }
+    var voiceDialog by remember { mutableStateOf(false) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val id = exportId
         if (uri != null && id != null) vm.exportBackup(id, uri)
@@ -40,11 +41,11 @@ fun HomeScreen(vm: GameViewModel) {
     LazyColumn(Modifier.fillMaxSize().testTag("home"), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Box(Modifier.fillMaxWidth().height(220.dp)) {
-                AssetImage("fim_luz", Modifier.fillMaxSize(), description = "Farol aceso")
+                AssetImage("capa_inicio", Modifier.fillMaxSize(), description = "Um farol e um castelo sob o céu do entardecer")
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
                 Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                     Text("Crônicas da Maré", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Lamp)
-                    Text("RPG de mesa com mestre no aparelho · ${vm.content.title}", color = Foam)
+                    Text("RPG de mesa com mestre no aparelho · ${vm.adventures.size} aventuras", color = Foam)
                 }
             }
         }
@@ -67,6 +68,16 @@ fun HomeScreen(vm: GameViewModel) {
                             if (vm.ai == AiStatus.NotInstalled) Text("Sem o modelo, todas as campanhas usam o Mestre guiado (roteiro pronto).", fontSize = 12.sp)
                         }
                         TextButton(onClick = { vm.screen = Screen.Model }, Modifier.testTag("abrir_modelo")) { Text("Gerenciar") }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                InfoCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Voz do narrador", fontWeight = FontWeight.Bold)
+                            Text(vm.narrator.statusText, fontSize = 12.sp, color = Mist)
+                        }
+                        TextButton(onClick = { voiceDialog = true }, Modifier.testTag("abrir_voz_home")) { Text("Ajustar") }
                     }
                 }
                 SectionTitle("Campanhas salvas")
@@ -96,6 +107,7 @@ fun HomeScreen(vm: GameViewModel) {
             confirmButton = { TextButton(onClick = { vm.deleteCampaign(c.id); confirmDelete = null }) { Text("Excluir") } },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancelar") } })
     }
+    if (voiceDialog) VoiceSettingsDialog(vm.narrator) { voiceDialog = false }
     BusyOverlay(vm)
 }
 
@@ -106,6 +118,7 @@ private fun CampaignCard(c: CampaignSummary, onOpen: () -> Unit, onExport: () ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(c.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                if (c.adventure.isNotBlank()) Text(c.adventure, fontSize = 12.sp, color = Lamp)
                 Text(if (c.ended) "Concluída" else "Ato ${c.act} · ${c.sceneTitle}", fontSize = 13.sp)
                 Text(c.characters.joinToString(), fontSize = 12.sp, color = Mist)
                 Text("Salvo em ${fmt.format(Date(c.updatedAt))} · ${if (c.dm == DmMode.IA) "prefere Mestre IA" else "Mestre guiado"}", fontSize = 11.sp, color = Mist)

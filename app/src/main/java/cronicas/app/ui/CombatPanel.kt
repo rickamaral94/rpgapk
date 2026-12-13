@@ -144,7 +144,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
                     OutlinedButton(onClick = {
                         when (a.alvo) {
                             TargetType.ENEMY -> picker = Picker.Ability(a, enemies = true, max = 1)
-                            TargetType.ENEMY_GROUP -> picker = Picker.Ability(a, enemies = true, max = (a.efeitos.firstOrNull() as? AbilityEffect.SaveCondition)?.maxTargets ?: 2)
+                            TargetType.ENEMY_GROUP -> picker = Picker.Ability(a, enemies = true, max = a.efeitos.firstNotNullOfOrNull { when (it) { is AbilityEffect.SaveCondition -> it.maxTargets; is AbilityEffect.SaveDamage -> it.maxTargets; else -> null } } ?: 2)
                             TargetType.ALLY -> picker = Picker.Ability(a, enemies = false, max = 1)
                             else -> perform(CombatAction.UseAbility(a.id))
                         }

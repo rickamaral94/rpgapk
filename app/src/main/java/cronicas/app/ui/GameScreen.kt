@@ -126,6 +126,7 @@ fun ModeTag(vm: GameViewModel) {
 
 @Composable
 private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> Unit) {
+    var voice by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = onClose, title = { Text("Ajustes da mesa") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text("Mestre", fontWeight = FontWeight.Bold)
@@ -147,11 +148,13 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
                 Switch(v.autoRotate, { vm.setAutoRotate(it) }); Spacer(Modifier.width(8.dp)); Text("Passar a vez automaticamente após cada teste", fontSize = 14.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(vm.narrator.enabled, { vm.narrator.enabled = it; if (!it) vm.narrator.skip() }); Spacer(Modifier.width(8.dp)); Text("Ler a narração em voz alta", fontSize = 14.sp)
+                Switch(vm.narrator.enabled, { vm.narrator.setOn(it) }); Spacer(Modifier.width(8.dp)); Text("Ler a narração em voz alta", fontSize = 14.sp)
             }
             Text(vm.narrator.statusText, fontSize = 12.sp, color = Mist)
+            TextButton(onClick = { voice = true }, Modifier.testTag("abrir_voz")) { Text("Ajustar voz, velocidade e tom…") }
         }
     }, confirmButton = { TextButton(onClick = onClose) { Text("Fechar") } })
+    if (voice) VoiceSettingsDialog(vm.narrator) { voice = false }
 }
 
 // ======================================================================================= Cena
