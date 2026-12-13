@@ -22,11 +22,18 @@ fun Rule.idle(timeout: Long = 300_000) {
     waitForIdle()
 }
 
-/** Desliga o dado animado durante [block] (campanhas inteiras jogadas pelo ViewModel) e religa no fim. */
+/**
+ * Campanhas inteiras jogadas pelo ViewModel: desliga o dado animado, a música e os efeitos durante [block] e religa no fim.
+ * O emulador sem aceleração faz tudo em software (até a mixagem de áudio); com música tocando por toda uma campanha
+ * a tela às vezes não fica ociosa dentro do prazo do teste. O som é testado à parte em E_DadoMusicaSomTest.
+ */
 fun Rule.withoutDiceAnimation(block: () -> Unit) {
-    val was = vm.audio.diceAnimation
-    runOnUiThread { vm.audio.updateDiceAnimation(false) }
-    try { block() } finally { runOnUiThread { vm.audio.updateDiceAnimation(was) } }
+    val a = vm.audio
+    val was = Triple(a.diceAnimation, a.musicOn, a.effectsOn)
+    runOnUiThread { a.updateDiceAnimation(false); a.updateMusicOn(false); a.updateEffectsOn(false) }
+    try { block() } finally {
+        runOnUiThread { a.updateDiceAnimation(was.first); a.updateMusicOn(was.second); a.updateEffectsOn(was.third) }
+    }
 }
 
 fun Rule.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

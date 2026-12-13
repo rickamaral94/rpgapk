@@ -73,19 +73,29 @@ class AudioDirector(private val ctx: Context) {
         playingTrack = null
         if (old != null) fadeOut(old)
         if (track == null) return
-        val mp = runCatching {
-            MediaPlayer().apply {
-                ctx.assets.openFd("audio/musica/$track.ogg").use { fd -> setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
-                setAudioAttributes(attrs)
-                isLooping = true
-                setVolume(0f, 0f)
-                prepare()
-                start()
-            }
-        }.getOrElse { Log.w(TAG, "música $track: ${it.message}"); return }
+        // prepareAsync: abrir e decodificar o começo do OGG não trava a tela (no aparelho lento isso levava centenas de ms)
+        val mp = MediaPlayer()
+        runCatching {
+            ctx.assets.openFd("audio/musica/$track.ogg").use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            mp.setAudioAttributes(attrs)
+            mp.isLooping = true
+            mp.setVolume(0f, 0f)
+        }.onFailure { Log.w(TAG, "música $track: ${it.message}"); mp.release(); return }
         player = mp
-        playingTrack = track
-        fadeIn(mp)
+        mp.setOnPreparedListener {
+            if (player === it && musicOn && foreground) {
+                runCatching { it.start() }
+                playingTrack = track
+                fadeIn(it)
+            }
+        }
+        mp.setOnErrorListener { p, what, extra ->
+            Log.w(TAG, "música $track: erro $what/$extra")
+            if (player === p) { player = null; playingTrack = null }
+            runCatching { p.release() }
+            true
+        }
+        mp.prepareAsync()
     }
 
     private fun fadeIn(mp: MediaPlayer) {

@@ -20,6 +20,11 @@ run() { # classe
   adb shell am instrument -w -e class "cronicas.app.$cls" "$RUNNER" | tee "$OUT/$cls.txt"
   adb logcat -d -s CronicasTeste > "$OUT/$cls.log"
   adb exec-out screencap -p > "$OUT/$cls.png" || true
+  # capturas que o teste salvou (o adb pull pode não ter permissão nessa pasta; no emulador, o su resolve)
+  local cap="/sdcard/Android/data/$PKG/files/capturas"
+  adb pull "$cap" "$OUT/" >/dev/null 2>&1 || for f in $(adb shell su 0 ls "$cap" 2>/dev/null | tr -d '\r'); do
+    mkdir -p "$OUT/capturas"; adb exec-out su 0 cat "$cap/$f" > "$OUT/capturas/$f"
+  done
 }
 
 if [[ "$what" == A || "$what" == all ]]; then

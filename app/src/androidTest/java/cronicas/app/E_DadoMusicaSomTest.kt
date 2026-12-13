@@ -31,6 +31,14 @@ class E_DadoMusicaSomTest {
         return collect(rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()).joinToString(" ")
     }
 
+    /** Guarda uma captura da tela em files/ do app (tools/emulator-tests.sh copia para a pasta de saída). */
+    private fun shot(name: String) {
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val bmp = inst.uiAutomation.takeScreenshot() ?: return
+        val dir = java.io.File(inst.targetContext.getExternalFilesDir(null), "capturas").apply { mkdirs() }
+        java.io.File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun dadoAnimadoMusicaEEfeitos() {
         rule.idle()
         rule.runOnUiThread {
@@ -66,8 +74,14 @@ class E_DadoMusicaSomTest {
         rule.waitUntil(30_000) { has("dado_animado") }
         assertTrue("o dado começa girando", has("dado_girando"))
         assertFalse(has("dado_valor"))
-        rule.mainClock.advanceTimeBy(1_100)
+        rule.mainClock.advanceTimeBy(400)
+        rule.waitForIdle()
+        shot("dado_girando")
+        rule.mainClock.advanceTimeBy(700)
         rule.waitUntil(30_000) { has("dado_valor") }
+        rule.mainClock.advanceTimeBy(400)
+        rule.waitForIdle()
+        shot("dado_parado")
         val r = rule.vm.view!!.lastCheck!!
         val ev = rule.vm.view!!.diceFeed.last()
         assertEquals(r.kept, ev.kept)
@@ -104,6 +118,8 @@ class E_DadoMusicaSomTest {
         assertEquals("20", textOf("dado_valor").trim())
         assertTrue(rule.hasText("20 natural!"))
         assertTrue(rule.hasText("dado físico"))
+        rule.mainClock.advanceTimeBy(300); rule.waitForIdle()
+        shot("dado_fisico_20")
         rule.mainClock.autoAdvance = true
         rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
         assertTrue("critico" in rule.vm.audio.played)
