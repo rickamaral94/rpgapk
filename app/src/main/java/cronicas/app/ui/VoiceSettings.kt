@@ -61,5 +61,5 @@ fun VoiceSettingsDialog(n: Narrator, onClose: () -> Unit) {
                 TextButton(onClick = { n.reload() }) { Text("Atualizar lista") }
             }
         }
-    }, confirmButton = { TextButton(onClick = onClose) { Text("Fechar") } })
+    }, confirmButton = { TextButton(onClick = onClose, Modifier.testTag("fechar_voz")) { Text("Fechar") } })
 }

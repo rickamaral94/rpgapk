@@ -49,14 +49,6 @@ class AiHostTest {
     }
 
     @Test fun campanhaCompletaComIA() {
-        val l = llm()
-        val timed = Timed(l)
-        val ai = AiMaster(timed)
-        val engine = GameEngine(TestKit.content, DefaultRng(77))
-        val (state, ev) = engine.newCampaign("Teste IA", TestKit.party(2), DmMode.IA, id = "ia")
-        val out = File(System.getProperty("java.io.tmpdir"), "campanha_ia_transcricao.txt").also { it.writeText("") }
-        val session = GameSession(engine, state, ai) {}
-        session.start(ev)
         val prefs = mapOf(
             "a1_chegada" to listOf("aceitar"),
             "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_passadico"),
@@ -85,6 +77,53 @@ class AiHostTest {
             "a2_gruta" to "Cumprimento Saluá com respeito e digo que viemos ouvir a história do seu povo",
             "a3_porta" to "Encosto a mão na parede de madrepérola e escuto os ecos",
         )
+        runCampaign(TestKit.content, "campanha_ia_transcricao.txt", prefs, free)
+    }
+
+    /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
+    @Test fun campanhaMedievalComIA() {
+        val c = cronicas.engine.campaign.CoroaCampaign.content
+        val prefs = mapOf(
+            "c1_javali" to listOf("berta", "aceitar"),
+            "c1_praca" to listOf("bento", "ir_moinho", "ir_estrada"),
+            "c1_moinho" to listOf("rastrear", "estrada"),
+            "c1_estrada" to listOf("evitar", "toca"),
+            "c1_toca_entrada" to listOf("blefar"),
+            "c1_toca_salao" to listOf("negociar", "voltar_aldeia"),
+            "c1_noite" to listOf("barricada", "defender"),
+            "c1_convocacao" to listOf("partir"),
+            "c2_encruzilhada" to listOf("ir_castelo", "ir_torre", "ir_bosque", "conselho"),
+            "c2_castelo" to listOf("isolda", "ir_cripta", "expor", "voltar"),
+            "c2_cripta" to listOf("inscricao", "voltar"),
+            "c2_torre" to listOf("runas"),
+            "c2_torre_topo" to listOf("palavra", "convencer", "voltar"),
+            "c2_bosque" to listOf("aranhas", "soltar"),
+            "c2_orcs" to listOf("alianca", "voltar"),
+            "c2_conselho" to listOf("partir"),
+            "c3_sope" to listOf("minas", "ponte"),
+            "c3_minas" to listOf("guiar"),
+            "c3_salao" to listOf("lutar_aliados", "lutar"),
+            "c3_despertar" to listOf("palavra", "lutar_aliados", "lutar"),
+        )
+        val free = mapOf(
+            "c1_javali" to "Peço uma caneca de sidra à taverneira e pergunto o que andam dizendo sobre o castelo",
+            "c1_praca" to "Olho para o alto do Monte Brasa e tento ver se sai fumaça do cume",
+            "c2_encruzilhada" to "Examino a placa de madeira para ver se alguém passou por aqui há pouco",
+            "c2_castelo" to "Faço uma reverência à senhora Isolda e prometo trazer a filha dela de volta",
+            "c3_sope" to "Procuro pegadas de goblin ou de orc perto da entrada das minas",
+        )
+        runCampaign(c, "campanha_ia_medieval_transcricao.txt", prefs, free)
+    }
+
+    private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>) {
+        val l = llm()
+        val timed = Timed(l)
+        val ai = AiMaster(timed)
+        val engine = GameEngine(content, DefaultRng(77))
+        val (state, ev) = engine.newCampaign("Teste IA", TestKit.party(2, content = content), DmMode.IA, id = "ia")
+        val out = File(System.getProperty("java.io.tmpdir"), file).also { it.writeText("") }
+        val session = GameSession(engine, state, ai) {}
+        session.start(ev)
         val bot = Bot(session, prefs, dice = 17, freeActions = free, log = { out.appendText(it + "\n") })
         val ending = bot.play(4000)
         // transcrição completa para revisão humana

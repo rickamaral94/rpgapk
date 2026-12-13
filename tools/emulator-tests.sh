@@ -2,8 +2,9 @@
 # Roda os testes de aceite no emulador/aparelho conectado (adb), na ordem certa:
 #   A1 (ficha, troca de jogador, dados, combate, nível)  ->  app encerrado (force-stop)  ->
 #   A2 (reabrir sem perdas, exportar e restaurar backup pelo seletor de arquivos)  ->
-#   B  (campanhas guiadas completas, finais diferentes)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
+#   B  (campanhas guiadas completas, finais diferentes)  ->
+#   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
+# Uso: tools/emulator-tests.sh [A|A2|B|D|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -31,6 +32,9 @@ if [[ "$what" == A2 ]]; then   # só reabrir/backup (exige um A1 já rodado nest
 fi
 if [[ "$what" == B || "$what" == all ]]; then
   run B_CampanhaGuiadaTest
+fi
+if [[ "$what" == D || "$what" == all ]]; then
+  run D_AventuraMedievalTest
 fi
 if [[ "$what" == C ]]; then
   # rede desligada no aparelho durante o teste da IA

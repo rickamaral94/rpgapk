@@ -153,7 +153,7 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
             Text(vm.narrator.statusText, fontSize = 12.sp, color = Mist)
             TextButton(onClick = { voice = true }, Modifier.testTag("abrir_voz")) { Text("Ajustar voz, velocidade e tom…") }
         }
-    }, confirmButton = { TextButton(onClick = onClose) { Text("Fechar") } })
+    }, confirmButton = { TextButton(onClick = onClose, Modifier.testTag("fechar_ajustes")) { Text("Fechar") } })
     if (voice) VoiceSettingsDialog(vm.narrator) { voice = false }
 }
 
