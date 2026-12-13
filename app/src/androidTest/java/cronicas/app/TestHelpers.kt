@@ -71,6 +71,18 @@ fun Rule.type(tag: String, text: String) {
     onNodeWithTag(tag).performTextClearance()
     onNodeWithTag(tag).performTextInput(text)
     waitForIdle()
+    hideKeyboard()
+}
+
+/** Fecha o teclado e tira o foco do campo: com o teclado aberto o emulador lento às vezes não fica ocioso a tempo. */
+fun Rule.hideKeyboard() {
+    runOnUiThread {
+        val w = activity.window
+        activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            .hideSoftInputFromWindow(w.decorView.windowToken, 0)
+        w.currentFocus?.clearFocus()
+    }
+    waitForIdle()
 }
 
 /** Fecha a tela "passe o aparelho" se ela estiver aberta. */

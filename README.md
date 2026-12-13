@@ -12,6 +12,7 @@ de mão em mão, e terminam uma campanha completa sem internet.
     lobos, aranhas gigantes, troll, armaduras animadas e dragão); não usamos criaturas exclusivas de nenhum jogo comercial.
 - Mundo, nomes, textos, regras e arte são originais deste projeto.
 - Interface, narração e voz em português do Brasil.
+- Dado animado, música ambiente que muda com o lugar e efeitos sonoros (novos na 1.2.0), todos originais.
 
 Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão o Android trata como outro app).
 
@@ -20,7 +21,7 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 ## Instalar
 
 1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório (ou use o arquivo recebido)
-   (SHA-256 do APK 1.1.0: `6a8c1f0c05be9d16c81435a3fb7742a7960b650b9363e61ce6ec0d914b5ac477`).
+   (SHA-256 do APK na nota de cada versão: [`docs/release-1.2.0.md`](docs/release-1.2.0.md)).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 
@@ -73,6 +74,19 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
   "Passe o aparelho para…". Dá para trocar o jogador ativo em "Trocar".
 - **Testes**: o app mostra perícia, bônus, vantagem/desvantagem e a CD (quando não é secreta). Role **no app**
   ou **num dado físico** e digite o valor — ele fica registrado como "dado físico".
+- **Dado animado**: a cada rolagem do grupo um d20 gira na tela e para no valor que o motor sorteou, depois mostra a conta
+  (bônus, total, CD ou Defesa) e o resultado.
+  - O 20 natural fica dourado e o 1 natural fica vermelho, com som e vibração.
+  - Com vantagem ou desvantagem aparecem os dois dados.
+  - Com dado físico só aparece o valor digitado.
+  - Toque para pular.
+  - O número que passa durante o giro é só enfeite: o resultado já está decidido e gravado antes da animação.
+- **Música e efeitos**:
+  - a trilha muda com o lugar (taverna, vila, floresta, cavernas, castelo, mar, tensão, combate, batalha decisiva, final);
+  - há sons de dado, críticos, golpes, flechas, magia, cura, dano, moedas, pistas, nível, vitória e derrota;
+  - a música abaixa enquanto o narrador fala e para quando o app sai da tela.
+  - Em **Música e efeitos → Ajustar** (tela inicial) ou em **Ajustes** durante o jogo: ligar e desligar música, efeitos,
+    dado animado e vibração, com volumes separados.
 - **Combate** por turnos, com iniciativa e posições simples: *Perto*, *Longe* e *Atrás de cobertura*.
   Atacar, habilidades, magias, poções, esquivar, esconder, ajudar, estabilizar — e também **negociar, fugir ou se render**.
   Perder uma luta ou falhar num teste nunca trava a campanha: a história segue com consequências.
@@ -114,17 +128,18 @@ keyPassword=...
 
 ou defina `CRONICAS_KEYSTORE`, `CRONICAS_KEYSTORE_PASSWORD`, `CRONICAS_KEY_ALIAS`, `CRONICAS_KEY_PASSWORD`.
 Use **sempre a mesma chave**: sem ela, o Android não aceita a atualização por cima da versão instalada.
-Certificado (o mesmo da 1.0.0 e da 1.1.0; SHA-256):
+Certificado (o mesmo da 1.0.0, 1.1.0 e 1.2.0; SHA-256):
 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`
 
 ## Testes
 
 | O quê | Como |
 |---|---|
-| Regras, combate, progressão, saves, backup, voz (texto para fala), as duas aventuras completas no modo guiado (vários finais, falhando tudo, partidas aleatórias), toda imagem citada existe | `./gradlew :engine:test` |
+| Regras, combate, progressão, saves, backup, voz (texto para fala), registro das rolagens para o dado animado, as duas aventuras completas no modo guiado (vários finais, falhando tudo, partidas aleatórias), toda imagem e toda trilha citada existe | `./gradlew :engine:test` |
 | Mestre IA com o modelo real, **sem rede**, numa campanha completa de cada aventura | `tools/test-ai-host.sh /caminho/modelo.gguf` |
 | Aceite no Android (ficha, troca de jogador, dado no app e físico, combate, nível, reabrir, backup pelo seletor de arquivos, campanhas guiadas até o fim) | `tools/emulator-tests.sh A` e `tools/emulator-tests.sh B` (com os APKs de debug e de teste instalados) |
 | Aventura medieval no Android (feiticeira criada pela interface, magia em combate, ajustes de voz, dois finais) | `tools/emulator-tests.sh D` |
+| Dado animado (gira e para no valor do motor; dado físico não gira), trilha por cena, efeitos de combate, ajustes de som | `tools/emulator-tests.sh E` |
 | Mestre IA dentro do app, sem rede | `adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /data/local/tmp/` e `tools/emulator-tests.sh C` |
 
 Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](docs/RELATORIO.md).
@@ -135,10 +150,10 @@ Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](d
 engine/   Kotlin puro: regras (Rules, Characters, Combat), motor (Engine), mestres (Master), saves (Saves)
 engine/src/main/kotlin/cronicas/engine/campaign/   as aventuras: "A Luz de Brisaleira" (World, Act1–3, Campaign)
                                                    e "A Coroa de Brasa" (CoroaWorld, CoroaAct1–3, CoroaCampaign)
-app/      Android (Jetpack Compose): telas, download do modelo, TTS, backup
+app/      Android (Jetpack Compose): telas, download do modelo, TTS, música e efeitos (AudioDirector), dado animado, backup
 native/   ponte JNI para o llama.cpp
 third_party/llama.cpp   código do llama.cpp (MIT), só o necessário para CPU
-tools/    arte procedural (tools/art), testes da IA no computador
+tools/    arte procedural (tools/art), música e efeitos (tools/audio), testes da IA no computador
 ```
 
 ## Arte
@@ -147,6 +162,15 @@ ilustração vetorial procedural renderizada para JPEG). Para regerar: `node too
 (precisa de Playwright/Chromium).
 A arte medieval vem de `tools/art/generate-art-medieval.js` (mesmo uso: `node tools/art/generate-art-medieval.js app/src/main/assets/img`).
 Um teste do motor falha se alguma cena, retrato ou mapa citado pelas aventuras não existir em `app/src/main/assets/img`.
+
+## Música e efeitos
+As 10 trilhas e os 16 efeitos foram sintetizados por `tools/audio/generate-audio.py`.
+- Instrumentos: alaúde dedilhado, flauta, órgão, coro, sinos, metais, tambores e ruído filtrado.
+- A reverberação é calculada no próprio programa.
+- Precisa de Python 3 com numpy, e de ffmpeg com libvorbis.
+
+Para regerar: `python3 tools/audio/generate-audio.py app/src/main/assets/audio` (OGG mono, 22 kHz, cerca de 1,7 MB no total).
+Um teste do motor falha se alguma trilha citada pelas aventuras não existir.
 
 ## Licenças de terceiros
 - llama.cpp / ggml — MIT (`third_party/llama.cpp/LICENSE`).
