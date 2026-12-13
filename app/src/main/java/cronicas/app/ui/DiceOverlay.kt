@@ -34,10 +34,34 @@ import cronicas.engine.DiceEvent
 import cronicas.engine.DiceKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.ui.MotionDurationScale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+
+/** O d20 parado no painel do teste: tocar nele rola o dado (na tela, com som e vibração). */
+@Composable
+fun TapToRollDice(count: Int, enabled: Boolean, onRoll: () -> Unit, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null) { onRoll() }
+                .testTag("dado_tocar")
+                .semantics { contentDescription = if (count > 1) "Rolar dois d20" else "Rolar o d20" },
+        ) {
+            repeat(count.coerceIn(1, 2)) { i -> D20(20, Resin, if (count > 1) 0.75f else 0.9f, if (i == 0) -8f else 10f, 0f) }
+        }
+        Text("Toque no dado para rolar", color = Mist, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** Quanto tempo o d20 quica e gira antes de parar no valor. */
+const val DICE_TUMBLE_MS = 1200
+
+private object NormalMotion : MotionDurationScale { override val scaleFactor = 1f }
 
 private val Resin = Color(0xFF3B2A6B)
 private val ResinLight = Color(0xFF6A54B0)
@@ -57,7 +81,7 @@ fun DiceOverlay(vm: GameViewModel) {
 @Composable
 private fun DiceShow(vm: GameViewModel, e: DiceEvent) {
     val total = if (e.manual) DICE_MANUAL_MS else DICE_MS
-    val tumbleMs = if (e.manual) 0 else 900
+    val tumbleMs = if (e.manual) 0 else DICE_TUMBLE_MS
     var landed by remember { mutableStateOf(e.manual) }
     var shown by remember { mutableIntStateOf(if (e.manual) e.kept else Random.nextInt(1, 21)) }
     val spin = remember { Animatable(if (e.manual) 0f else (540 + Random.nextInt(360)).toFloat() * if (Random.nextBoolean()) 1 else -1) }
@@ -75,29 +99,38 @@ private fun DiceShow(vm: GameViewModel, e: DiceEvent) {
     }
     fun finish() { if (!done) { done = true; vm.diceDone(e) } }
 
-    LaunchedEffect(Unit) {
+    // a animação do dado roda sempre na velocidade normal, mesmo com "remover animações" ligado no sistema
+    LaunchedEffect(Unit) { withContext(NormalMotion) {
         if (e.manual) {
             vm.onDiceLanded(e)
             pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 600f))
         } else {
-            vm.audio.sfx("dado")
+            vm.onDiceThrown()
             launch { spin.animateTo(0f, tween(tumbleMs, easing = FastOutSlowInEasing)) }
             launch {
                 drop.animateTo(0f, keyframes {
                     durationMillis = tumbleMs
-                    -260f at 0; 0f at 300 using FastOutLinearInEasing; -70f at 480 using LinearOutSlowInEasing
-                    0f at 640 using FastOutLinearInEasing; -18f at 760; 0f at 860
+                    -260f at 0; 0f at 380 using FastOutLinearInEasing; -110f at 600 using LinearOutSlowInEasing
+                    0f at 820 using FastOutLinearInEasing; -32f at 960 using LinearOutSlowInEasing
+                    0f at 1080 using FastOutLinearInEasing; -8f at 1140; 0f at 1190
                 })
             }
             launch { pop.animateTo(1f, tween(tumbleMs)) }
-            var elapsed = 0
-            while (elapsed < tumbleMs - 80) { delay(70); elapsed += 70; if (!landed) shown = Random.nextInt(1, 21) }
+            // as faces trocam rápido no começo e cada vez mais devagar, como um dado perdendo força
+            var elapsed = 0L
+            var step = 45L
+            while (elapsed + step < tumbleMs - 40) {
+                delay(step); elapsed += step
+                if (!landed) shown = Random.nextInt(1, 21)
+                step = (step * 1.18).toLong().coerceAtMost(220L)
+            }
+            delay((tumbleMs - elapsed).coerceAtLeast(0L))
             land()
         }
         delay(total - tumbleMs - 250)
         fade.animateTo(0f, tween(250))
         finish()
-    }
+    } }
 
     val tone = when {
         !landed -> Resin
@@ -159,7 +192,7 @@ private fun resultLine(e: DiceEvent): String {
 
 /** Um d20 desenhado: hexágono de fora, triângulo da face da frente e as arestas, com o número no meio. */
 @Composable
-private fun D20(value: Int, color: Color, scale: Float, rotation: Float, dropY: Float, modifier: Modifier = Modifier) {
+internal fun D20(value: Int, color: Color, scale: Float, rotation: Float, dropY: Float, modifier: Modifier = Modifier) {
     Box(modifier.size(132.dp).graphicsLayer { translationY = dropY * density }.scale(scale).rotate(rotation), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(size.width / 2, size.height / 2)

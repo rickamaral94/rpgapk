@@ -2,6 +2,7 @@ package cronicas.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -42,7 +43,7 @@ class E_DadoMusicaSomTest {
     @Test fun dadoAnimadoMusicaEEfeitos() {
         rule.idle()
         rule.runOnUiThread {
-            rule.vm.audio.updateDiceAnimation(true); rule.vm.audio.updateEffectsOn(true); rule.vm.audio.updateMusicOn(true)
+            rule.vm.audio.updateDiceAnimation(true); rule.vm.audio.updateEffectsOn(true); rule.vm.audio.updateMusicOn(true); rule.vm.audio.updateVibration(true); rule.vm.audio.updatePhysicalDice(false)
         }
         // tela inicial: tema principal
         rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "final" }
@@ -66,9 +67,14 @@ class E_DadoMusicaSomTest {
         rule.clickInScene("opcao_berta")
         rule.vm.busy.let { rule.waitUntil(120_000) { rule.vm.busy == null } }
         rule.waitTag("painel_teste")
+        assertFalse("o dado físico só aparece se for ligado nos ajustes", rule.has("usar_dado_fisico"))
+        rule.onNodeWithTag("lista_cena").performScrollToNode(androidx.compose.ui.test.hasTestTag("rolar_app"))
+        rule.waitForIdle()
+        shot("painel_dado")
+        val vib0 = rule.vm.audio.vibrationRequests
         // o teste controla o relógio das animações: sem isso o dado gira, para e some num piscar de tempo virtual
         rule.mainClock.autoAdvance = false
-        rule.clickInScene("rolar_app")
+        rule.clickInScene("dado_tocar")   // toca no próprio d20 do painel
         rule.waitUntil(120_000) { rule.vm.busy == null }
         rule.mainClock.advanceTimeByFrame()
         rule.waitUntil(30_000) { has("dado_animado") }
@@ -77,7 +83,7 @@ class E_DadoMusicaSomTest {
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
         shot("dado_girando")
-        rule.mainClock.advanceTimeBy(700)
+        rule.mainClock.advanceTimeBy(900)
         rule.waitUntil(30_000) { has("dado_valor") }
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
@@ -97,6 +103,8 @@ class E_DadoMusicaSomTest {
         rule.waitForIdle()
         assertFalse(has("dado_animado"))
         assertTrue("som do dado", "dado" in rule.vm.audio.played)
+        // rolar pede duas vibrações: o chacoalhar enquanto o dado quica e a pancada quando ele para
+        assertTrue("vibração ao rolar e ao parar", rule.vm.audio.vibrationRequests - vib0 >= 2)
         assertTrue("som do resultado", rule.vm.audio.played.any { it in setOf("sucesso", "falha", "critico", "desastre") })
         say("efeitos pedidos: ${rule.vm.audio.played.toList()}")
         rule.dismissPass()
@@ -106,6 +114,7 @@ class E_DadoMusicaSomTest {
         rule.clickInScene("opcao_bardo")
         rule.waitUntil(120_000) { rule.vm.busy == null }
         rule.waitTag("painel_teste")
+        rule.runOnUiThread { rule.vm.audio.updatePhysicalDice(true) }
         rule.clickInScene("usar_dado_fisico")
         rule.type("dado_fisico_0", "20")
         if (rule.has("dado_fisico_1")) rule.type("dado_fisico_1", "20")
@@ -124,6 +133,7 @@ class E_DadoMusicaSomTest {
         rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
         assertTrue("critico" in rule.vm.audio.played)
         assertFalse("dado físico não toca o som de rolar", "dado" in rule.vm.audio.played)
+        rule.runOnUiThread { rule.vm.audio.updatePhysicalDice(false) }
         say("dado físico 20 mostrado como 20 natural; efeitos ${rule.vm.audio.played.toList()}")
         rule.dismissPass()
 

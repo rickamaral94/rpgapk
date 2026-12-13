@@ -29,7 +29,8 @@ fun SoundSettingsDialog(a: AudioDirector, onClose: () -> Unit) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Toggle("Dado animado nas rolagens", a.diceAnimation, "som_dado") { a.updateDiceAnimation(it) }
             Text("O dado gira e para no valor que o jogo já sorteou. Desligue para jogar mais rápido.", fontSize = 12.sp, color = Mist)
-            Toggle("Vibrar em críticos e golpes", a.vibration, "som_vibrar") { a.updateVibration(it) }
+            Toggle("Vibrar ao rolar o dado, em críticos e golpes", a.vibration, "som_vibrar") { a.updateVibration(it) }
+            Toggle("Oferecer a opção de dado físico (digitar o valor)", a.physicalDice, "som_dado_fisico") { a.updatePhysicalDice(it) }
         }
     }, confirmButton = { TextButton(onClick = onClose, Modifier.testTag("fechar_som")) { Text("Fechar") } })
 }

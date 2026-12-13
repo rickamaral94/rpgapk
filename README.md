@@ -21,7 +21,7 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 ## Instalar
 
 1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório (ou use o arquivo recebido)
-   (SHA-256 do APK na nota de cada versão: [`docs/release-1.2.0.md`](docs/release-1.2.0.md)).
+   (SHA-256 do APK na nota de cada versão: [`docs/release-1.2.1.md`](docs/release-1.2.1.md)).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 
@@ -72,9 +72,12 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
   efeito em linguagem simples: o que a habilidade faz, quando usar e o que gasta.
 - **Vez de quem?** A faixa no topo mostra quem decide agora. Com várias pessoas, aparece a tela
   "Passe o aparelho para…". Dá para trocar o jogador ativo em "Trocar".
-- **Testes**: o app mostra perícia, bônus, vantagem/desvantagem e a CD (quando não é secreta). Role **no app**
-  ou **num dado físico** e digite o valor — ele fica registrado como "dado físico".
-- **Dado animado**: a cada rolagem do grupo um d20 gira na tela e para no valor que o motor sorteou, depois mostra a conta
+- **Testes**: o app mostra perícia, bônus, vantagem/desvantagem e a CD (quando não é secreta). **Toque no d20 da tela**
+  (ou em "Rolar o d20"): o app rola o dado com animação, som e vibração.
+  - Quem prefere dado de verdade liga "Oferecer a opção de dado físico" em **Música, efeitos e dado**. Aí aparece
+    "Vou rolar um dado físico" para digitar o valor, que fica registrado como "dado físico".
+- **Dado animado**: a cada rolagem do grupo (testes, ataques, magias) um d20 cai, quica e gira na tela por pouco mais de
+  1 segundo, com o som do dado e o celular vibrando; depois para no valor que o motor sorteou e mostra a conta
   (bônus, total, CD ou Defesa) e o resultado.
   - O 20 natural fica dourado e o 1 natural fica vermelho, com som e vibração.
   - Com vantagem ou desvantagem aparecem os dois dados.
@@ -128,7 +131,7 @@ keyPassword=...
 
 ou defina `CRONICAS_KEYSTORE`, `CRONICAS_KEYSTORE_PASSWORD`, `CRONICAS_KEY_ALIAS`, `CRONICAS_KEY_PASSWORD`.
 Use **sempre a mesma chave**: sem ela, o Android não aceita a atualização por cima da versão instalada.
-Certificado (o mesmo da 1.0.0, 1.1.0 e 1.2.0; SHA-256):
+Certificado (o mesmo de todas as versões desde a 1.0.0; SHA-256):
 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`
 
 ## Testes

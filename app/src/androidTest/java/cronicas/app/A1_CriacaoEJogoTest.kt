@@ -92,10 +92,14 @@ class A1_CriacaoEJogoTest {
         rule.vm.view!!.characters.indexOfFirst { it.playerName == "Ana" }.let { i -> if (rule.vm.view!!.activeIndex != i) { rule.runOnUiThread { rule.vm.setActive(i) }; rule.idle(); rule.dismissPass() } }
         rule.clickInScene("opcao_boatos"); rule.idle()
         rule.waitTag("painel_teste")
+        // o dado físico fica escondido até ser ligado em "Música, efeitos e dado"
+        assertFalse("sem a opção ligada, só o app rola", rule.has("usar_dado_fisico"))
+        rule.runOnUiThread { rule.vm.audio.updatePhysicalDice(true) }
         rule.clickInScene("usar_dado_fisico")
         rule.type("dado_fisico_0", "17")
         if (rule.has("dado_fisico_1")) rule.type("dado_fisico_1", "4")
         rule.clickInScene("confirmar_dado"); rule.idle()
+        rule.runOnUiThread { rule.vm.audio.updatePhysicalDice(false) }
         val r2 = rule.vm.view!!.lastCheck!!
         assertTrue("valor físico registrado como manual", r2.manual)
         assertEquals(17, r2.kept)

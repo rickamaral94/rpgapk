@@ -387,8 +387,14 @@ private fun RollPanel(vm: GameViewModel, v: CampaignState) {
         if (dis.isNotEmpty()) Text("Desvantagem (rola 2d20, fica o menor): ${dis.joinToString()}", fontSize = 13.sp, color = Coral)
         Spacer(Modifier.height(8.dp))
         if (!physical) {
-            Button(onClick = { vm.roll(null, rollerId) }, Modifier.fillMaxWidth().testTag("rolar_app")) { Text("Rolar ${if (count > 1) "2d20" else "d20"} no app") }
-            OutlinedButton(onClick = { physical = true }, Modifier.fillMaxWidth().testTag("usar_dado_fisico")) { Text("Vou rolar um dado físico") }
+            // o app rola o d20 na tela (com som e vibração); o dado físico só aparece se foi ligado nos ajustes
+            TapToRollDice(count, enabled = vm.busy == null, onRoll = { vm.roll(null, rollerId) })
+            Button(onClick = { vm.roll(null, rollerId) }, Modifier.fillMaxWidth().padding(top = 6.dp).testTag("rolar_app")) {
+                Text(if (count > 1) "Rolar 2d20" else "Rolar o d20")
+            }
+            if (vm.audio.physicalDice) {
+                TextButton(onClick = { physical = true }, Modifier.fillMaxWidth().testTag("usar_dado_fisico")) { Text("Vou rolar um dado físico") }
+            }
         } else PhysicalDiceInput(count, onCancel = { physical = false }) { vm.roll(it, rollerId) }
     }
 }

@@ -27,7 +27,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
 
     fun perform(a: CombatAction) {
         val n = vm.d20Needed(a)
-        if (physical && n > 0) pending = a to n else vm.combat(a)
+        if (physical && vm.audio.physicalDice && n > 0) pending = a to n else vm.combat(a)
     }
 
     InfoCard(Modifier.padding(top = 8.dp).testTag("painel_combate")) {
@@ -96,7 +96,8 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
         // sempre no topo do painel, para não precisar rolar depois de agir
         Button(onClick = { perform(CombatAction.EndTurn) }, Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("encerrar_turno"),
             colors = if (cs.acted) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors()) { Text(if (cs.acted) "Encerrar turno" else "Encerrar turno sem agir") }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // o app rola os dados do combate na tela; o dado físico só aparece se foi ligado em "Música, efeitos e dado"
+        if (vm.audio.physicalDice) Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(physical, { physical = it }, Modifier.testTag("combate_dado_fisico")); Spacer(Modifier.width(6.dp)); Text("Usar dado físico nas rolagens", fontSize = 13.sp)
         }
 

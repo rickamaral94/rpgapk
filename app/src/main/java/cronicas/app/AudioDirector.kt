@@ -30,6 +30,8 @@ class AudioDirector(private val ctx: Context) {
     var effectsVolume by mutableStateOf(prefs.getFloat("vol_efeitos", 0.9f)); private set
     var diceAnimation by mutableStateOf(prefs.getBoolean("dado_animado", true)); private set
     var vibration by mutableStateOf(prefs.getBoolean("vibrar", true)); private set
+    /** Mostrar a opção de digitar um dado físico (desligado: o app sempre rola o d20 na tela). */
+    var physicalDice by mutableStateOf(prefs.getBoolean("dado_fisico", false)); private set
     /** Trilha pedida agora (mesmo com a música desligada, para retomar ao ligar). */
     var currentTrack by mutableStateOf<String?>(null); private set
     /** Trilha que está de fato tocando (para a tela de ajustes e os testes). */
@@ -165,8 +167,12 @@ class AudioDirector(private val ctx: Context) {
         if (delayMs <= 0) sfx(name, volume) else main.postDelayed({ sfx(name, volume) }, delayMs)
     }
 
+    /** Quantas vibrações o app pediu (para os testes: o emulador não vibra). */
+    var vibrationRequests = 0; private set
+
     fun vibrate(pattern: LongArray) {
         if (!vibration) return
+        vibrationRequests++
         runCatching {
             val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) (ctx.getSystemService(VibratorManager::class.java)).defaultVibrator
             else @Suppress("DEPRECATION") (ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
@@ -187,6 +193,7 @@ class AudioDirector(private val ctx: Context) {
     fun updateEffectsVolume(v: Float) { effectsVolume = v; prefs.edit().putFloat("vol_efeitos", v).apply() }
     fun updateDiceAnimation(on: Boolean) { diceAnimation = on; prefs.edit().putBoolean("dado_animado", on).apply() }
     fun updateVibration(on: Boolean) { vibration = on; prefs.edit().putBoolean("vibrar", on).apply() }
+    fun updatePhysicalDice(on: Boolean) { physicalDice = on; prefs.edit().putBoolean("dado_fisico", on).apply() }
 
     fun release() {
         main.removeCallbacksAndMessages(null)

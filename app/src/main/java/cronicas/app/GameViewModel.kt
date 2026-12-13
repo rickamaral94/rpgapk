@@ -250,13 +250,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         else -> "falha"
     }
 
-    /** O dado animado parou: toca o resultado e vibra nos extremos. */
+    /** O dado parou: toca o resultado e vibra (pancada curta; mais forte nos extremos). */
     fun onDiceLanded(e: DiceEvent) {
         audio.sfx(resultSound(e))
-        when {
-            e.critical || e.kept == 20 -> audio.vibrate(longArrayOf(0, 50, 50, 50, 50, 160))
-            e.fumble || e.kept == 1 -> audio.vibrate(longArrayOf(0, 220))
-        }
+        audio.vibrate(when {
+            e.critical || e.kept == 20 -> longArrayOf(0, 50, 50, 50, 50, 160)
+            e.fumble || e.kept == 1 -> longArrayOf(0, 220)
+            else -> longArrayOf(0, 45)
+        })
+    }
+
+    /** O dado começou a rolar: o "chacoalhar" na mão enquanto ele quica. */
+    fun onDiceThrown() {
+        audio.sfx("dado")
+        audio.vibrate(longArrayOf(0, 18, 90, 14, 110, 14, 150, 12, 210, 10))
     }
 
     fun diceDone(e: DiceEvent) { diceQueue.remove(e) }
@@ -387,7 +394,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
 /** Velocidade legível também em aparelhos muito lentos (ex.: "0,02 tokens/s"). */
 /** Duração do dado animado (rolar + mostrar o resultado) e do dado físico (só mostrar). */
-const val DICE_MS = 1900L
+const val DICE_MS = 2700L
 const val DICE_MANUAL_MS = 1100L
 
 fun speedText(tps: Double): String = String.format(java.util.Locale("pt", "BR"), if (tps < 1.0) "%.2f tokens/s" else "%.1f tokens/s", tps)
