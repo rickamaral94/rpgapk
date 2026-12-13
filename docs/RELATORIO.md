@@ -1,7 +1,113 @@
-# Relatório das versões 1.1.0 e 1.0.0
+# Relatório das versões 1.2.0, 1.1.0 e 1.0.0
 
-A seção **1.1.0** (abaixo) diz o que mudou e o que foi testado nesta versão. O relatório da 1.0.0 vem depois, sem mudanças:
-continua valendo para tudo que a 1.1.0 não alterou.
+Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
+descrito nas seções anteriores.
+
+# Versão 1.2.0
+
+## Entregáveis
+| Item | Onde |
+|---|---|
+| APK `CronicasDaMare-1.2.0.apk` (assinado; SHA-256 em `docs/release-1.2.0.md`) | entregue ao dono do projeto |
+| Código-fonte | branch `claude/sharp-albattani-42s4cn` |
+
+- Mesmo pacote, versão `1.2.0` (versionCode 3).
+- **Mesma chave da 1.0.0 e da 1.1.0**: `apksigner verify --print-certs` mostra o certificado SHA-256 `DE:28:BB:A0:…:D4:35:62:88`.
+
+## O que mudou
+1. **Dado animado.** Cada rolagem do grupo (teste, ataque, magia, resistência) mostra um d20 que gira por 0,9 s e para.
+   - **O motor rola antes e grava o resultado.** O motor passou a registrar cada rolagem (`DiceEvent`: quem, o quê,
+     dados, bônus, total, CD ou Defesa, crítico, dano), e a animação só lê esse registro.
+   - O número que passa durante o giro é sorteado à parte e não tem efeito. Pular a animação não muda nada.
+   - Com dado físico, a tela mostra o valor digitado sem giro, com a marca "dado físico".
+   - Com vantagem ou desvantagem, aparecem os dois dados e o descartado fica apagado.
+2. **Música por cena.**
+   - 10 trilhas em loop (26 a 46 s), escolhidas pelo conteúdo da aventura: lugar, cena, encontro, combate, final.
+   - Os chefes têm trilha própria.
+   - A troca entre trilhas é suave (cerca de 1,5 s).
+   - A música abaixa para 35% enquanto o narrador fala e para quando o app sai da tela.
+3. **16 efeitos sonoros** ligados aos eventos do jogo:
+   - dado, sucesso, falha, crítico, desastre;
+   - golpe e flecha recebidos, dano, magia, cura;
+   - moedas, pista, nível, início de combate, vitória, derrota.
+   - Há também vibração curta em críticos, golpes recebidos e nível.
+4. **Painel "Música, efeitos e dado"** (tela inicial e Ajustes): música, efeitos, volumes, dado animado e vibração.
+5. **Áudio original**, gerado por `tools/audio/generate-audio.py`:
+   - síntese em numpy: corda dedilhada, flauta, órgão, coro, sino, metais, tambores, ruído filtrado e reverberação;
+   - OGG Vorbis mono a 22 kHz, 1,7 MB no total.
+
+## Testado na 1.2.0
+### Motor (JVM): 63 testes, 0 falhas (3 da IA real pulados sem o modelo)
+- `DiceFeedTest` (novo, 4 testes):
+  - um teste de cena (dado digitado) grava os mesmos dados, total e resultado que o motor calculou; a CD só entra
+    no registro quando não é secreta;
+  - ataque do jogador com 20 natural (crítico, com dano) e com 1 natural (falha crítica, sem dano);
+  - ataques dos inimigos entram como "do inimigo", com dano só quando acertam;
+  - o registro fica limitado às 16 rolagens mais recentes, em ordem e sem repetição;
+  - o registro sobrevive ao save e ao backup.
+- `ContentTest.musicasExistem`: toda trilha citada pelas duas aventuras existe em `assets/audio/musica`.
+
+### Emulador (API 30, x86_64, sem aceleração)
+| Teste | O que faz | Resultado |
+|---|---|---|
+| E (novo) | Ver detalhes abaixo. | **passou** (3 vezes seguidas; a última com o app final, em cerca de 5,5 min) |
+RESULTADOS_DAB
+
+**O que o teste E faz, passo a passo:**
+1. Na tela inicial, confere que a trilha é o tema principal.
+2. Cria uma campanha de A Coroa de Brasa pela interface e confere a trilha da estalagem.
+3. Rola um teste no app com o relógio das animações parado e confere:
+   - o dado aparece girando, sem valor;
+   - depois de 1,1 s ele para no **mesmo número do motor**;
+   - a linha de resultado traz o total e SUCESSO/FALHA;
+   - os sons de dado e de resultado foram tocados;
+   - o painel fecha sozinho.
+4. Digita **20 num dado físico** e confere: nenhum giro, "20 natural!", "dado físico", som de crítico e nenhum som de rolar.
+5. Entra numa briga e confere a trilha de combate e o som de início.
+6. Ataca pelo botão e confere que o dado do ataque mostra a Defesa do alvo.
+7. Vence e confere que a música volta para a da estalagem e que os sons golpe, vitória e página foram tocados.
+8. Desliga e religa a música pelo painel.
+
+Ao longo do teste, salva capturas do dado girando, parado e do dado físico 20.
+
+**O que os testes encontraram e foi corrigido:**
+- **Resultado visível durante o giro.** A primeira captura mostrou que o fundo do dado era transparente demais: dava para
+  ler o resultado ("13 · SUCESSO") no painel atrás do dado enquanto ele ainda girava. O fundo ficou quase opaco.
+- **Tela travando ao carregar a música.** Ao começar uma campanha, a tela às vezes não ficava ociosa dentro do prazo do
+  teste. O logcat mostrou a tela parada por até 8 s.
+  - O app abria cada trilha com `MediaPlayer.prepare()` na thread principal. Agora usa `prepareAsync()`.
+  - Neste emulador tudo roda em software, até a mixagem de áudio. Por isso, as campanhas inteiras jogadas pelos testes
+    B e D rodam com música, efeitos e dado animado desligados (o E testa o som à parte).
+  - Com música ligada por uma campanha inteira, o emulador não acompanhou. Isso não diz como um celular se comporta,
+    mas também não prova que ele vai bem.
+- **Etiquetas fundidas no teste.** O painel do dado é clicável (toque para pular), e o Compose funde as etiquetas de
+  teste dos filhos de um elemento clicável. O teste passou a procurar as peças do dado na árvore sem fusão.
+- **Teclado aberto travando o teste.** O teste agora fecha o teclado depois de digitar. Com o teclado aberto, o emulador
+  lento às vezes não ficava ocioso.
+
+### Medido nos arquivos de áudio (não ouvido)
+- Trilhas:
+  - volume médio entre −13,7 e −14,0 dBFS (normalizadas, sem saltos de volume entre cenas);
+  - pico máximo −0,9 dBFS, sem clipping.
+- Emenda dos loops: a diferença entre a última e a primeira amostra é no máximo 0,08. Está abaixo do passo normal entre
+  duas amostras da própria música (o percentil 99 fica entre 0,17 e 0,27), então não deve haver estalo na volta.
+- Efeitos: entre −27 e −15 dBFS, com pico máximo −1,2 dBFS.
+- Os espectrogramas das trilhas foram revisados durante a geração: a trilha de combate saiu como um "muro de ruído"
+  e foi refeita com baixo filtrado e pandeiro mais baixo.
+
+## Não testado na 1.2.0
+- **Ninguém ouviu a música nem os efeitos.** Eu não tenho como ouvir áudio. O emulador roda com `-no-audio`, e o teste
+  só confirma que o Android abriu e tocou o arquivo certo (MediaPlayer e SoundPool sem erro).
+  - A qualidade musical (se as trilhas são agradáveis, se cansam no loop, se os efeitos combinam) só foi verificada por
+    medidas e espectrogramas.
+  - Para avaliar, ouça os OGG de amostra enviados junto com o APK, ou o jogo num celular. Qualquer trilha pode ser
+    ajustada e regerada pelo programa.
+- **O loop do MediaPlayer pode ter uma pausa curta na volta** em alguns aparelhos (comportamento do Android com OGG).
+  Não foi medido num celular.
+- **A vibração não foi sentida**: o emulador não vibra. Só foi testado que o app pede a vibração sem erro.
+- Desempenho num celular real (música tocando, dado animado), som com fones Bluetooth e interrupções por chamadas:
+  nada disso foi testado.
+- Continua valendo o que a 1.1.0 diz sobre a voz e o Mestre IA: o Mestre IA foi validado só no computador.
 
 # Versão 1.1.0
 
