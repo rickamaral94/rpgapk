@@ -4,8 +4,9 @@
 #   A2 (reabrir sem perdas, exportar e restaurar backup pelo seletor de arquivos)  ->
 #   B  (campanhas guiadas completas, finais diferentes)  ->
 #   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->
+#   G  (aventura de terror: aviso, classes de 1926, barra de Lucidez, campanha completa)  ->
 #   E  (dado animado com o valor do motor, música por cena, efeitos sonoros, ajustes de som)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|D|E|F|C|all]   (F: uma partida de cada aventura com som; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|C|all]   (F: uma partida de cada aventura com som; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -41,6 +42,9 @@ if [[ "$what" == B || "$what" == all ]]; then
 fi
 if [[ "$what" == D || "$what" == all ]]; then
   run D_AventuraMedievalTest
+fi
+if [[ "$what" == G || "$what" == all ]]; then
+  run G_AventuraTerrorTest
 fi
 if [[ "$what" == F ]]; then   # partidas inteiras com música e efeitos (para gravar o som com "emulator -audio wav")
   # a partida é longa: grava os eventos de som e de cena (com hora em segundos) enquanto ela roda
