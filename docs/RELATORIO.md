@@ -150,11 +150,31 @@ processador. Os rastreamentos não mostram trava. Com o teste da IA pausado, a p
 - o emulador não tem voz pt-BR;
 - o emulador não vibra: o teste confere que o app pediu a vibração.
 
+### Mestre IA na aventura de terror (computador, modelo real, rede desligada)
+`AiHostTest.campanhaDeTerrorComIA`: **passou** em 23 min.
+- O modelo foi o mesmo do app (Qwen2.5 1.5B Instruct Q4_K_M), pelo mesmo código nativo, com dois jogadores, ações
+  livres e conversas.
+- A campanha chegou ao final O Sino que Acorda.
+- Foram 67 respostas da IA e 3 quedas para o roteiro (resposta recusada pelo motor, que usa o texto pronto).
+- Cada chamada levou em média 19 s neste computador, sem placa de vídeo.
+- Nenhuma resposta da IA anunciou perda ou ganho de Lucidez.
+- Nenhuma recompensa foi dada duas vezes.
+- As regras, as rolagens e a Lucidez continuaram só com o motor.
+
+**Qualidade do texto, lida na transcrição:**
+- A IA segue os fatos das cenas: a pensão com o relógio parado às 3h33, Lúcio desenhando a porta, o badalo no fundo
+  da igreja afogada.
+- Em umas três em cada dez narrações há erro de português ou frase sem sentido. Exemplos: "Nua na penumbra",
+  "aranhaio", "recém-igualizada" e uma narração em primeira pessoa.
+- O medo vem mais dos fatos do roteiro do que da escrita da IA.
+
+O modo IA funciona nessa aventura, mas o modo guiado continua sendo a forma recomendada de jogar o terror. O app já
+mostra qual mestre está narrando.
+
 ## Não testado na 1.3.0
 - **Celular de verdade.** O emulador não vibra (o teste confere que o app pediu a vibração) e não tem voz pt-BR
   instalada, então a voz mais grave não foi ouvida.
-- **Mestre IA na aventura de terror com o modelo real.** O tom novo do prompt não foi validado com o modelo; o modo IA
-  continua marcado como validado só nas duas primeiras aventuras.
+- **Mestre IA na aventura de terror num celular.** Ele foi testado só no computador (acima), como nas outras aventuras.
 - O efeito da vinheta e do vermelho em telas de outros tamanhos e brilhos.
 
 # Versão 1.2.1

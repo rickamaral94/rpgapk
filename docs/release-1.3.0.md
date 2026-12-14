@@ -36,6 +36,8 @@
   Não tem violência explícita.
 - O Mestre IA local recebe o tom de terror (assustar pelo detalhe, nunca mostrar a criatura inteira, sem gore).
   Como sempre, a IA só narra: a Lucidez, como a ficha, só muda pelo motor.
+  Testado no computador com o modelo real numa campanha completa: funciona, mas o texto da IA tem erros de português
+  em cerca de três de cada dez narrações. Para o terror, o modo guiado é o recomendado.
 
 ### Arquivo
 - **APK:** `CronicasDaMare-1.3.0.apk`. Android 8.0 ou superior.
