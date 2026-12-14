@@ -6,7 +6,7 @@
 #   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->
 #   G  (aventura de terror: aviso, classes de 1926, barra de Lucidez, campanha completa)  ->
 #   E  (dado animado com o valor do motor, música por cena, efeitos sonoros, ajustes de som)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|FT|C|all]   (F: uma partida de cada aventura com som, FT só a de terror; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|FT|H|C|all]   (H: voz neural, com VOZES=<pasta dos .onnx>)   (F: uma partida de cada aventura com som, FT só a de terror; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -62,6 +62,19 @@ if [[ "$what" == F || "$what" == FT ]]; then   # partidas inteiras com música e
 fi
 if [[ "$what" == E || "$what" == all ]]; then
   run E_DadoMusicaSomTest
+fi
+if [[ "$what" == H ]]; then
+  # voz neural: copia os modelos (VOZES=pasta com pt_BR-faber-medium.onnx e pt_BR-cadu-medium.onnx), rede desligada
+  dst="/sdcard/Android/data/$PKG/files/teste-vozes"
+  adb shell mkdir -p "$dst"
+  for f in pt_BR-faber-medium.onnx pt_BR-cadu-medium.onnx; do adb push "${VOZES:?defina VOZES}/$f" "$dst/$f" >/dev/null; done
+  adb shell svc wifi disable; adb shell svc data disable
+  run H_VozNeuralTest
+  adb shell svc wifi enable; adb shell svc data enable
+  mkdir -p "$OUT/voz"
+  for f in $(adb shell su 0 ls "/sdcard/Android/data/$PKG/files/voz-gravada" 2>/dev/null | tr -d '\r'); do
+    adb exec-out su 0 cat "/sdcard/Android/data/$PKG/files/voz-gravada/$f" > "$OUT/voz/$f"
+  done
 fi
 if [[ "$what" == C ]]; then
   # rede desligada no aparelho durante o teste da IA

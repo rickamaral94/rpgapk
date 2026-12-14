@@ -432,7 +432,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        narrator.shutdown()
+        narrator.release()
         audio.release()
         llm?.close()
         worker.close()

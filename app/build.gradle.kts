@@ -70,7 +70,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging {
-        jniLibs { useLegacyPackaging = false }
+        // bibliotecas nativas comprimidas no APK (o ONNX Runtime ocupa ~40 MB sem compressão)
+        jniLibs { useLegacyPackaging = true }
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
     androidResources { noCompress += listOf("jpg") }
@@ -89,6 +90,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
+    // voz neural (Piper/VITS) no aparelho
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

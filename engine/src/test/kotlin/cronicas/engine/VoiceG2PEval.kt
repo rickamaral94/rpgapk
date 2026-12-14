@@ -102,6 +102,22 @@ class VoiceG2PEval {
         return out
     }
 
+    /** RPG_VOICE_IDS=<frases.txt>:<saida.jsonl>: números de entrada do modelo, por frase, para sintetizar no computador. */
+    @Test fun ids() {
+        val arg = System.getenv("RPG_VOICE_IDS").orEmpty().split(':')
+        assumeTrue("defina RPG_VOICE_IDS", arg.size == 2)
+        val config = cronicas.engine.voice.PiperVoiceConfig.parse(javaClass.getResource("/voz/pt_BR-faber-medium.onnx.json")!!.readText())
+        val ph = PtPhonemizer()
+        File(arg[1]).printWriter().use { out ->
+            for (line in File(arg[0]).readLines().filter { it.isNotBlank() }) {
+                val sents = ph.phonemize(line)
+                val ids = sents.joinToString(",", "[", "]") { s -> config.toIds(s).joinToString(",", "[", "]") }
+                val phs = sents.joinToString(" ") { it.joinToString("") }
+                out.println("{\"t\": ${kotlinx.serialization.json.JsonPrimitive(line).toString()}, \"p\": ${kotlinx.serialization.json.JsonPrimitive(phs).toString()}, \"ids\": $ids}")
+            }
+        }
+    }
+
     @Test fun medir() {
         val paths = System.getenv("RPG_VOICE_REF").orEmpty().split(':').filter { it.isNotBlank() }
         assumeTrue("defina RPG_VOICE_REF", paths.isNotEmpty())

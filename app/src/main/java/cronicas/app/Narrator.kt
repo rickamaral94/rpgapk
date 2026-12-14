@@ -9,7 +9,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cronicas.engine.SpeechScript
+import cronicas.engine.voice.PiperVoiceConfig
+import cronicas.engine.voice.PtPhonemizer
+import cronicas.engine.voice.PtText
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
+import java.util.concurrent.Executors
 
 /** Uma voz pt-BR instalada no aparelho, como aparece na tela de ajustes. */
 data class VoiceOption(val name: String, val label: String, val quality: Int, val country: String)
@@ -18,7 +32,12 @@ data class VoiceOption(val name: String, val label: String, val quality: Int, va
 data class TtsEngineOption(val pkg: String, val label: String)
 
 /**
- * Narração em voz com o TTS do próprio Android, sempre com vozes instaladas no aparelho (offline).
+ * Narração em voz, sempre offline. Duas fontes, e a tela diz qual está falando:
+ * - a voz neural do próprio app (modelos Piper baixados uma vez, rodando no aparelho; ver [NeuralVoiceSpec]);
+ * - o TTS do Android, com as vozes instaladas no aparelho (também a reserva se a voz neural não estiver instalada
+ *   ou falhar).
+ *
+ * Sobre o TTS do Android:
  *
  * Para soar menos robótico: escolhe automaticamente a voz pt-BR de maior qualidade que não precisa de internet,
  * fala frase por frase com pausas curtas (e mais longas entre parágrafos), lê "PV", "CD" e "2d6" por extenso,
@@ -31,6 +50,8 @@ class Narrator(ctx: Context) {
 
     var available by mutableStateOf(false); private set
     var statusText by mutableStateOf("Preparando voz…"); private set
+    /** Situação do TTS do Android quando ele não está pronto. */
+    private var androidStatus = "Preparando voz…"
     var speaking by mutableStateOf(false); private set
     var enabled by mutableStateOf(prefs.getBoolean("ligada", true))
     var rate by mutableStateOf(prefs.getFloat("velocidade", 0.92f)); private set
@@ -51,11 +72,135 @@ class Narrator(ctx: Context) {
     private var dialogueVoice: Voice? = null
     private var counter = 0L
 
-    init { start() }
+    // ------------------------------------------------------------------ voz neural
+    private val mainScope: CoroutineScope = MainScope()
+    val neuralFiles = NeuralVoiceFiles(app, mainScope).also { it.onChange = { neuralFailed = null; statusText = describe() } }
+    /** Preferência: usar a voz neural quando instalada. */
+    var preferNeural by mutableStateOf(prefs.getBoolean("neural", true)); private set
+    /** Motivo da falha da voz neural neste aparelho (então usa o TTS do Android). */
+    var neuralFailed by mutableStateOf<String?>(null); private set
+    val neuralActive get() = preferNeural && neuralFailed == null && neuralFiles.states[NeuralVoiceSpec.FABER.id]?.installed == true
+    /** Pode falar agora (voz neural ou do Android). */
+    val ready get() = neuralActive || available
+    private val synthThread = Executors.newSingleThreadExecutor { r -> Thread(r, "voz-neural").apply { priority = Thread.NORM_PRIORITY + 1 } }
+    private val synthDispatcher = synthThread.asCoroutineDispatcher()
+    private val phonemizer by lazy { PtPhonemizer() }
+    private val synths = mutableMapOf<String, PiperSynth>()
+    private var player: PcmPlayer? = null
+    private var neuralJob: Job? = null
+    private var neuralGen = 0
+
+    /** Medidas da última fala neural (para a tela de ajustes e para os testes). */
+    data class NeuralStats(val firstAudioMs: Long, val audioSec: Float, val synthSec: Float, val sentences: Int) {
+        val realTimeFactor get() = if (audioSec > 0) synthSec / audioSec else 0f
+    }
+    var neuralStats by mutableStateOf<NeuralStats?>(null); private set
+    /** Só para testes: grava o áudio da próxima fala neural neste arquivo WAV. */
+    @Volatile var recordTo: java.io.File? = null
+
+    init {
+        start()
+        if (neuralActive) mainScope.launch(synthDispatcher) { runCatching { synthFor(NeuralVoiceSpec.FABER).synth(longArrayOf(1, 0, 2), 1f) } }
+    }
+
+    /** Carrega (uma vez) o modelo da voz; roda na linha da voz neural. */
+    private fun synthFor(v: NeuralVoiceSpec.Spec): PiperSynth = synths.getOrPut(v.id) {
+        val cfg = PiperVoiceConfig.parse(app.assets.open(v.asset).bufferedReader().use { it.readText() })
+        PiperSynth(neuralFiles.file(v), cfg)
+    }
+
+    private fun dialogueVoiceInstalled() = neuralFiles.states[NeuralVoiceSpec.CADU.id]?.installed == true
+
+    private fun speakNeural(parts: List<Pair<String, Boolean>>) {
+        stopNeural()
+        val segs = SpeechScript.build(parts)
+        if (segs.isEmpty()) return
+        val gen = ++neuralGen
+        val withCharacters = characterVoices
+        val cadu = dialogueVoiceInstalled()
+        val rateNow = effRate(); val pitchNow = effPitch()
+        val t0 = System.nanoTime()
+        var synthNs = 0L; var audioSamples = 0L; var sentences = 0; var firstAudioMs = -1L; var sampleRate = 22050
+        val rec = recordTo?.let { recordTo = null; it }
+        val recBuf = if (rec != null) java.io.ByteArrayOutputStream() else null
+        neuralJob = mainScope.launch {
+            val ch = Channel<FloatArray>(2)
+            val producer = launch(synthDispatcher) {
+                try {
+                    for (s in segs) {
+                        val asChar = withCharacters && s.dialogue
+                        val synth = if (asChar && cadu) synthFor(NeuralVoiceSpec.CADU) else synthFor(NeuralVoiceSpec.FABER)
+                        val p = if (asChar && !cadu) (pitchNow * 0.86f).coerceAtLeast(0.5f) else pitchNow
+                        val sr = synth.config.audio.sampleRate
+                        sampleRate = sr
+                        for (sent in phonemizer.phonemize(PtText.normalize(s.text))) {
+                            val ts = System.nanoTime()
+                            val raw = synth.synth(synth.config.toIds(sent), (1f / rateNow) * p)
+                            val audio = PiperSynth.repitch(PiperSynth.normalize(raw), p)
+                            synthNs += System.nanoTime() - ts; audioSamples += audio.size; sentences++
+                            ch.send(audio)
+                            ch.send(FloatArray(sr * 12 / 100))
+                        }
+                        if (s.pauseAfterMs > 0) ch.send(FloatArray((sr.toLong() * s.pauseAfterMs / 1000).toInt()))
+                    }
+                } catch (e: CancellationException) { throw e
+                } catch (e: Throwable) {
+                    withContext(Dispatchers.Main) { neuralBroke(e, if (gen == neuralGen) parts else null) }
+                } finally { ch.close() }
+            }
+            val out = player ?: withContext(synthDispatcher) { PcmPlayer(synthFor(NeuralVoiceSpec.FABER).config.audio.sampleRate) }.also { player = it }
+            var started = false
+            withContext(Dispatchers.IO) {
+                for (buf in ch) {
+                    if (!started) {
+                        out.begin(); started = true; firstAudioMs = (System.nanoTime() - t0) / 1_000_000
+                        withContext(Dispatchers.Main) { if (gen == neuralGen) speaking = true }
+                    }
+                    recBuf?.let { b -> for (x in buf) { val v = (x.coerceIn(-1f, 1f) * 32767).toInt(); b.write(v and 0xff); b.write((v shr 8) and 0xff) } }
+                    if (!out.write(buf)) break
+                }
+                out.drain()
+            }
+            producer.cancel()
+            if (started) neuralStats = NeuralStats(firstAudioMs, audioSamples / sampleRate.toFloat(), synthNs / 1e9f, sentences)
+            if (rec != null && recBuf != null) withContext(Dispatchers.IO) { writeWav(rec, recBuf.toByteArray(), sampleRate) }
+            if (gen == neuralGen) speaking = false
+        }
+    }
+
+    private fun writeWav(f: java.io.File, pcm: ByteArray, rate: Int) {
+        f.parentFile?.mkdirs()
+        val h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        h.put("RIFF".toByteArray()); h.putInt(36 + pcm.size); h.put("WAVEfmt ".toByteArray()); h.putInt(16)
+        h.putShort(1); h.putShort(1); h.putInt(rate); h.putInt(rate * 2); h.putShort(2); h.putShort(16)
+        h.put("data".toByteArray()); h.putInt(pcm.size)
+        f.outputStream().use { it.write(h.array()); it.write(pcm) }
+    }
+
+    private fun neuralBroke(e: Throwable, parts: List<Pair<String, Boolean>>?) {
+        neuralFailed = (e.message ?: e.javaClass.simpleName).take(160)
+        synths.values.forEach { runCatching { it.close() } }; synths.clear()
+        statusText = describe()
+        speaking = false
+        if (parts != null && available && enabled) speakAndroid(parts)
+    }
+
+    private fun stopNeural() {
+        neuralGen++
+        neuralJob?.cancel(); neuralJob = null
+        player?.stopNow()
+    }
+
+    fun setNeural(on: Boolean) {
+        preferNeural = on; prefs.edit().putBoolean("neural", on).apply()
+        neuralFailed = null
+        if (!on) stopNeural()
+        statusText = describe()
+    }
 
     private fun start() {
         available = false
-        statusText = "Preparando voz…"
+        androidStatus = "Preparando voz…"; statusText = describe()
         val listener = TextToSpeech.OnInitListener { status -> onInit(status) }
         tts = enginePkg?.let { TextToSpeech(app, listener, it) } ?: TextToSpeech(app, listener)
     }
@@ -63,13 +208,13 @@ class Narrator(ctx: Context) {
     private fun onInit(status: Int) {
         val t = tts
         if (status != TextToSpeech.SUCCESS || t == null) {
-            statusText = "Narração em voz indisponível neste aparelho. O jogo segue em texto."
+            androidStatus = "Narração em voz do Android indisponível neste aparelho. O jogo segue em texto."; statusText = describe()
             return
         }
         engines = runCatching { t.engines.map { TtsEngineOption(it.name, it.label) } }.getOrDefault(emptyList())
         val r = t.setLanguage(Locale("pt", "BR"))
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-            statusText = "Sem voz em português instalada neste mecanismo. Use \"Instalar vozes\" abaixo ou escolha outro mecanismo. O jogo segue em texto."
+            androidStatus = "Sem voz em português instalada neste mecanismo. Use \"Instalar vozes\" abaixo ou escolha outro mecanismo. O jogo segue em texto."; statusText = describe()
             return
         }
         val offline = runCatching { t.voices.orEmpty() }.getOrDefault(emptySet()).filter { v ->
@@ -112,7 +257,20 @@ class Narrator(ctx: Context) {
     }
 
     private fun describe(): String {
-        if (!available) return statusText
+        if (neuralActive) {
+            return "Voz neural do app: ${NeuralVoiceSpec.FABER.name} · no aparelho, offline" +
+                if (!characterVoices) "" else if (dialogueVoiceInstalled()) " · personagens: ${NeuralVoiceSpec.CADU.name}" else " · personagens com outro tom"
+        }
+        val prefix = when {
+            preferNeural && neuralFailed != null -> "A voz neural falhou neste aparelho ($neuralFailed). Usando a voz do Android. "
+            preferNeural -> "Voz neural não instalada; usando a voz do Android. "
+            else -> ""
+        }
+        return prefix + describeAndroid()
+    }
+
+    private fun describeAndroid(): String {
+        if (!available) return androidStatus
         val v = voices.firstOrNull { it.name == voiceName }
         val n = voices.size
         return (v?.label ?: "Voz pt-BR padrão") + " · offline" +
@@ -126,7 +284,11 @@ class Narrator(ctx: Context) {
     fun speakParts(parts: List<Pair<String, Boolean>>) {
         if (parts.all { it.first.isBlank() }) return
         last = parts
-        if (!available || !enabled) return
+        if (!enabled) return
+        if (neuralActive) speakNeural(parts) else if (available) speakAndroid(parts)
+    }
+
+    private fun speakAndroid(parts: List<Pair<String, Boolean>>) {
         val t = tts ?: return
         val segs = SpeechScript.build(parts, TextToSpeech.getMaxSpeechInputLength() - 1)
         if (segs.isEmpty()) return
@@ -148,10 +310,10 @@ class Narrator(ctx: Context) {
     fun speak(text: String) = speakParts(listOf(text to false))
 
     /** Pula a fala atual. */
-    fun skip() { tts?.stop(); speaking = false }
+    fun skip() { stopNeural(); tts?.stop(); speaking = false }
 
     /** Repete a última narração. */
-    fun repeat() { if (available) { val e = enabled; enabled = true; speakParts(last); enabled = e } }
+    fun repeat() { if (ready) { val e = enabled; enabled = true; speakParts(last); enabled = e } }
 
     fun preview() {
         val e = enabled; enabled = true
@@ -202,4 +364,13 @@ class Narrator(ctx: Context) {
     fun reload() { shutdown(); start() }
 
     fun shutdown() { tts?.stop(); tts?.shutdown(); tts = null; available = false }
+
+    /** Ao fechar o app: solta também a voz neural. */
+    fun release() {
+        shutdown(); stopNeural()
+        val p = player; player = null
+        synthThread.execute { synths.values.forEach { runCatching { it.close() } }; synths.clear(); p?.release() }
+        synthThread.shutdown()
+        mainScope.cancel()
+    }
 }
