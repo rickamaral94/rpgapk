@@ -113,6 +113,10 @@ class Narrator(ctx: Context) {
         }
     }
 
+    /** Taxa de amostragem da voz, lida só da configuração (sem carregar o modelo). Faber e Cadu usam a mesma. */
+    private fun sampleRateOf(v: NeuralVoiceSpec.Spec): Int =
+        PiperVoiceConfig.parse(app.assets.open(v.asset).bufferedReader().use { it.readText() }).audio.sampleRate
+
     private fun dialogueVoiceInstalled() = neuralFiles.states[NeuralVoiceSpec.CADU.id]?.installed == true
 
     private fun speakNeural(parts: List<Pair<String, Boolean>>) {
@@ -154,7 +158,8 @@ class Narrator(ctx: Context) {
                     withContext(Dispatchers.Main) { neuralBroke(e, if (gen == neuralGen) parts else null) }
                 } finally { ch.close() }
             }
-            val out = player ?: withContext(synthDispatcher) { PcmPlayer(synthFor(NeuralVoiceSpec.FABER).config.audio.sampleRate) }.also { player = it }
+            // a saída de áudio não pode esperar a linha da síntese (que já está gerando a frase seguinte)
+            val out = player ?: withContext(Dispatchers.IO) { PcmPlayer(sampleRateOf(NeuralVoiceSpec.FABER)) }.also { player = it }
             var started = false
             withContext(Dispatchers.IO) {
                 for (buf in ch) {

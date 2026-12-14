@@ -83,6 +83,9 @@ dividindo a CPU com o emulador), a síntese levou de 0,04 a 0,10 segundo por seg
   ONNX Runtime usa: carregar o Faber levou 142 s e a primeira frase (2,6 s de áudio) levou 26 minutos, cerca de 600 vezes
   mais lento que o tempo real. No computador a mesma frase leva menos de 0,3 s. O teste no emulador prova que o caminho
   inteiro funciona (importar, conferir, carregar, sintetizar, tocar, gravar), não o tempo.
+- **Bug achado pelo teste e corrigido:** a saída de áudio era criada na mesma linha da síntese. Numa narração de um trecho
+  só com duas frases, o som da primeira esperava a segunda ser gerada. Agora a saída de áudio é criada à parte e a
+  primeira frase toca assim que fica pronta.
 - PULAR_E_DESLIGAR
 
 ## Não testado na 1.4.0
