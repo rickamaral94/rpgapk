@@ -34,7 +34,7 @@ jobs:
           kill -0 $! || { tail -30 /tmp/emulator.log; exit 1; }
           timeout 120 adb wait-for-device || { tail /tmp/emulator.log; exit 1; }
       - name: Compilar aplicativo e testes
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.injected.build.abi=x86_64 -PtesteIsolado=true --max-workers=2
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -PtesteIsolado=true --max-workers=2
       - name: Verificar um final de cada campanha
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
@@ -43,9 +43,14 @@ jobs:
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
           adb shell input keyevent 82
-          adb install app/build/outputs/apk/debug/app-debug.apk
-          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          find app/build/outputs -name '*.apk'
+          adb install -t app/build/outputs/apk/debug/*.apk
+          adb install -t app/build/outputs/apk/androidTest/debug/*.apk
+          adb shell pm list instrumentation
+          failed=0
           for test in B_CampanhaGuiadaTest#finalDaLuz_solo D_AventuraMedievalTest#finalOSonoDoDragao_doisJogadores G_AventuraTerrorTest#campanhaCompletaDeTerror_doisJogadores; do
+            echo "$test"
             adb shell am instrument -w -e class "cronicas.app.$test" io.github.rickamaral94.cronicasdamare.teste.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result
-            grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s AndroidRuntime | tail -50; exit 1; }
+            grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s AndroidRuntime | tail -50; failed=1; }
           done
+          exit "$failed"
