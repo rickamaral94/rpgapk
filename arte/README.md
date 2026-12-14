@@ -1,6 +1,6 @@
 # Direção de arte • Crônicas da Maré
 
-[O Que Sonha Sob o Sal · Capa e Atos I e II](breu/README.md)
+[O Que Sonha Sob o Sal · Capa, três atos e cinco finais](breu/README.md)
 
 [A Luz de Brisaleira · Capa, três atos, finais, NPCs, inimigos e mapa](brisaleira/README.md)
 

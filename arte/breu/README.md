@@ -52,6 +52,53 @@ Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens par
 
 [![A Grande Sessão](../../app/src/main/assets/img/cena_sessao.jpg)](cena_sessao.png)
 
+## Ato III — A igreja afogada e a Porta
+
+### A escada sob o altar
+
+[![A escada sob o altar](../../app/src/main/assets/img/cena_descida.jpg)](cena_descida.png)
+
+### A igreja afogada
+
+[![A igreja afogada](../../app/src/main/assets/img/cena_igreja_afogada.jpg)](cena_igreja_afogada.png)
+
+### Sessão 47
+
+[![Sessão 47](../../app/src/main/assets/img/cena_1919.jpg)](cena_1919.png)
+
+### A Porta
+
+[![A Porta](../../app/src/main/assets/img/cena_porta.jpg)](cena_porta.png)
+
+### A Porta entreaberta
+
+[![A Porta entreaberta](../../app/src/main/assets/img/cena_porta_aberta.jpg)](cena_porta_aberta.png)
+
+<details>
+<summary>Ver os cinco finais (spoilers)</summary>
+
+### O Sino que Acorda
+
+[![O Sino que Acorda](../../app/src/main/assets/img/fim_despertar.jpg)](fim_despertar.png)
+
+### A Vigília
+
+[![A Vigília](../../app/src/main/assets/img/fim_vigilia.jpg)](fim_vigilia.png)
+
+### Maré Alta
+
+[![Maré Alta](../../app/src/main/assets/img/fim_mare.jpg)](fim_mare.png)
+
+### Bom Dia, Turma de 1919
+
+[![Bom Dia, Turma de 1919](../../app/src/main/assets/img/fim_sonho.jpg)](fim_sonho.png)
+
+### A Turma de 1926
+
+[![A Turma de 1926](../../app/src/main/assets/img/fim_internados.jpg)](fim_internados.png)
+
+</details>
+
 ## Continuidade visual
 
 - Use a capa como referência para o asilo na Ilha da Vigília. Preserve a escada em zigue-zague, o frontão triangular e a única janela acesa na chegada.
