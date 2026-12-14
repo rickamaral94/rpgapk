@@ -6,7 +6,7 @@ import cronicas.engine.ChoiceKind.*
 object Act1 {
     val scenes = listOf(
         Scene(
-            "a1_chegada", 1, "Chegada a Brisaleira", "vila", "cena_vila",
+            "a1_chegada", 1, "Chegada a Brisaleira", "vila", "cena_brisaleira_chegada",
             """
             O sol se põe atrás de nuvens cor de chumbo quando a carroça deixa vocês na praça de Brisaleira. O vento traz cheiro de sal e de peixe secando nas redes. No alto do Penedo do Vigia, do outro lado da enseada, o Farol da Vigília é só uma torre escura — há três noites ele não acende.
 
