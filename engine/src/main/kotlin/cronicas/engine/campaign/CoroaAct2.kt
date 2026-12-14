@@ -11,7 +11,9 @@ object CoroaAct2 {
         Scene(
             "c2_encruzilhada", 2, "A Cruz dos Três Caminhos", "encruzilhada", "cena_encruzilhada_medieval",
             """
-            Na Cruz dos Três Caminhos, uma cruz de pedra coberta de musgo marca o encontro das estradas do vale. Ao sul, o caminho sobe até o rochedo do Castelo de Corvalto, com suas bandeiras negras com o corvo prateado. A oeste, no alto de uma colina pelada, a Torre de Vidro-Negro do mago Aldemar reflete as nuvens. A leste, o Bosque Velho se estende escuro até as tendas dos orcs. E ao norte, sempre ao norte, o Monte Fendido solta sua fumaça vermelha.
+            Vocês chegam à Cruz dos Três Caminhos. Uma cruz de pedra coberta de musgo marca o encontro das estradas. Ao sul fica o Castelo de Corvalto. Nas bandeiras negras, vocês reconhecem o corvo prateado.
+
+            A oeste, no alto de uma colina, fica a Torre de Vidro-Negro do mago Aldemar. A leste, o Bosque Velho separa vocês do acampamento dos orcs. Ao norte, a fumaça vermelha continua a subir do Monte Fendido.
             """.trimIndent(),
             variants = listOf(
                 pronto to "Lá no alto, a fumaça da montanha está mais grossa a cada hora. A lua nova é amanhã à noite.",
@@ -37,7 +39,9 @@ object CoroaAct2 {
         Scene(
             "c2_castelo", 2, "O salão de Corvalto", "castelo", "cena_salao_castelo",
             """
-            O salão do Castelo de Corvalto é comprido e frio, com estandartes negros pendurados nas vigas e uma lareira onde caberia um boi. Na cadeira alta do barão senta-se uma jovem de vestido de luto, com uma espada grande demais apoiada nos joelhos: Dona Isolda. À direita dela, um homem alto de gibão negro impecável gira um anel de sinete no dedo: o mordomo, Dom Rodrigo. Encostada numa coluna, a capitã Brunilda observa tudo de braços cruzados.
+            Nem a enorme lareira aquece o salão do Castelo de Corvalto. Dona Isolda ocupa a cadeira do barão. A jovem veste preto em sinal de luto e mantém uma espada sobre os joelhos.
+
+            À direita dela, Dom Rodrigo, o mordomo do castelo, gira no dedo um anel com um brasão. A capitã Brunilda observa os dois de braços cruzados, encostada numa coluna.
             """.trimIndent(),
             variants = listOf(
                 flag("rodrigo_preso") to "A cadeira ao lado de Isolda está vazia. Dom Rodrigo está acorrentado na torre fria.",
@@ -85,7 +89,11 @@ object CoroaAct2 {
         Scene(
             "c2_cripta", 2, "A cripta dos barões", "castelo", "cena_cripta",
             """
-            A escada desce em espiral até a cripta, gelada e silenciosa. Estátuas de barões de pedra dormem sobre seus túmulos, com espadas no peito. No centro, sobre o túmulo do Rei-Ferreiro, há uma almofada de veludo vermelho com a marca de uma coroa... e mais nada. A Coroa de Brasa sumiu. Num nicho ao lado, ainda sem lápide, está o caixão do Barão Aldric.
+            A escada em espiral leva à cripta onde estão enterrados os antigos barões. Sobre cada túmulo há uma estátua de pedra com uma espada sobre o peito.
+
+            No centro da cripta, uma almofada de veludo vermelho repousa sobre o túmulo do Rei-Ferreiro. Na almofada ficou apenas a marca da Coroa de Brasa. A coroa sumiu.
+
+            Ao lado está o caixão do Barão Aldric. Ainda não há lápide.
             """.trimIndent(),
             aiBrief = "Cripta gelada do castelo, com estátuas de barões. A almofada onde ficava a Coroa de Brasa está vazia. Há uma inscrição antiga no túmulo do Rei-Ferreiro e o caixão recente do Barão Aldric num nicho.",
             onEnter = listOf(pista("coroa_sumiu"), missao("q_coroa", 1)),
@@ -114,7 +122,9 @@ object CoroaAct2 {
         Scene(
             "c2_aposentos", 2, "Os aposentos do mordomo", "castelo", "cena_aposentos",
             """
-            Os aposentos de Dom Rodrigo são arrumados como um altar: livros alinhados pela cor, roupas dobradas em ângulos perfeitos, um tinteiro de prata sobre a escrivaninha. Há um cheiro doce no ar, de flores secas e de algo mais amargo por baixo. Passos de guardas soam no corredor, indo e voltando.
+            No quarto de Dom Rodrigo, os livros estão separados por cor e as roupas, dobradas com cuidado. Um tinteiro de prata repousa sobre a escrivaninha. Por trás do perfume de flores secas, vocês percebem um cheiro amargo.
+
+            No corredor, os passos dos guardas se aproximam e se afastam.
             """.trimIndent(),
             aiBrief = "Quarto impecável do mordomo Rodrigo, na ala leste. Há uma escrivaninha com gaveta trancada e um cheiro amargo de veneno escondido. Guardas patrulham o corredor.",
             choices = listOf(
@@ -137,7 +147,9 @@ object CoroaAct2 {
         Scene(
             "c2_torre", 2, "A porta da Torre de Vidro-Negro", "torre", "cena_torre",
             """
-            A Torre de Vidro-Negro é estreita e alta, feita de pedra escura com janelas de vidro fumê que refletem o céu como olhos fechados. A porta é guardada por duas armaduras completas, de pé como estátuas, com runas apagadas nos elmos. Sobre a porta, um corvo grande e despenteado olha para vocês e grasna: "Vendedores? Não queremos!"
+            A Torre de Vidro-Negro é alta e estreita. Duas armaduras guardam a entrada, imóveis como estátuas. Os símbolos gravados nos capacetes estão apagados.
+
+            Acima da porta, um corvo de penas arrepiadas inclina a cabeça e pergunta. "Vendedores? Não queremos!"
             """.trimIndent(),
             aiBrief = "Base da torre do mago Aldemar, na colina oeste. Duas armaduras animadas guardam a porta e pedem senha. Bico, o corvo falante e grosseiro, vigia de cima.",
             onEnter = listOf(revela("torre")),
@@ -162,7 +174,11 @@ object CoroaAct2 {
         Scene(
             "c2_torre_topo", 2, "O laboratório de Aldemar", "torre", "cena_torre_topo",
             """
-            O alto da torre é uma sala redonda entulhada de livros, frascos borbulhantes, mapas das estrelas e um crocodilo empalhado pendurado no teto. Um velho de barba branca até a cintura e chapéu pontudo remendado olha para vocês por cima de óculos de cristal. Bico pousa no ombro dele. "Visitas", diz o mago, sem entusiasmo. "Bico, prepare o chá. Bico? Ah, é verdade, você é um corvo."
+            No alto da torre, vocês encontram uma sala redonda cheia de livros, mapas do céu e frascos que borbulham. Um crocodilo empalhado está pendurado no teto.
+
+            O mago Aldemar olha por cima dos óculos. A barba branca chega à cintura e o chapéu pontudo está cheio de remendos. O corvo pousa no ombro dele.
+
+            "Visitas", resmunga o mago. "Bico, prepare o chá. Bico? Ah, é verdade. Você é um corvo."
             """.trimIndent(),
             variants = listOf(flag("aldemar_aliado") to "Aldemar já está enfiando livros e frascos numa mochila velha, resmungando sobre a idade."),
             aiBrief = "Laboratório bagunçado do mago Aldemar, velho sábio, distraído e culpado (foi mestre do necromante Morvan). O corvo Bico completa as frases dele com grosserias. Aldemar sabe o segredo da Coroa de Brasa e a Palavra de Sono.",
@@ -204,7 +220,9 @@ object CoroaAct2 {
         Scene(
             "c2_bosque", 2, "O Bosque Velho", "bosque", "cena_bosque",
             """
-            O Bosque Velho é escuro mesmo ao meio-dia. As árvores são tortas e cobertas de musgo, e entre elas pendem teias grossas como cordas de navio, cheias de ossos de animais. Algo grande se mexe lá em cima, nos galhos. No meio da trilha, preso numa teia, um vulto enorme e verde se debate e solta palavrões numa língua gutural.
+            Mesmo ao meio-dia, pouca luz chega ao chão do Bosque Velho. Teias grossas como cordas prendem ossos de animais entre as árvores. Algo pesado se move nos galhos acima de vocês.
+
+            No meio da trilha, uma figura enorme de pele verde luta para se soltar de uma teia. Pelos gritos, parece estar xingando em outra língua.
             """.trimIndent(),
             variants = listOf(
                 flag("aranhas_vencidas") to "As teias estão rasgadas e silenciosas. As aranhas que sobraram fugiram para o alto.",
@@ -240,7 +258,9 @@ object CoroaAct2 {
         Scene(
             "c2_orcs", 2, "O acampamento da Horda", "acampamento", "cena_acampamento_orc",
             """
-            Numa clareira além do Bosque Velho, dezenas de tendas de couro cercam uma grande fogueira. Há orcs afiando machados, sim, mas também velhos orcs remendando redes e crianças orcs correndo atrás de um porco fugido. No centro, sentada num toco como num trono, uma orc enorme de presa quebrada e tranças com anéis de ferro observa vocês chegarem: Ugra Dente-Partido.
+            Depois do Bosque Velho, vocês chegam a uma clareira. Dezenas de tendas de couro cercam uma fogueira. Alguns orcs afiam machados. Os mais velhos remendam redes enquanto crianças correm atrás de um porco que escapou.
+
+            No centro do acampamento, uma orc enorme observa vocês do alto de um tronco. Ela tem uma presa quebrada e anéis de ferro nas tranças. É Ugra Dente-Partido.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_aliados") to "Os orcs saúdam vocês batendo nos escudos. Ugra ergue a caneca na sua direção.",
@@ -278,7 +298,9 @@ object CoroaAct2 {
         Scene(
             "c2_conselho", 2, "O conselho de guerra", "castelo", "cena_conselho_guerra",
             """
-            O salão de Corvalto está cheio de tochas e de gente nervosa. Sobre a mesa comprida, um mapa do vale com o Monte Fendido marcado em vermelho. Dona Isolda está de pé à cabeceira, com a espada do pai na cintura. A lua nova é amanhã à noite. Seja lá o que for acontecer na montanha, vai acontecer então.
+            No salão de Corvalto, todos falam ao mesmo tempo. Um mapa do vale ocupa a mesa comprida. Alguém marcou o Monte Fendido em vermelho.
+
+            Dona Isolda está de pé à cabeceira, com a espada do pai na cintura. A lua nova começa amanhã à noite. É o tempo que resta para decidir como chegar à montanha e quem vai acompanhar vocês.
             """.trimIndent(),
             variants = listOf(
                 flag("castelo_aliado") to "Brunilda e trinta lanças esperam no pátio, com duas balistas sobre carroças.",

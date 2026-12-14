@@ -16,8 +16,8 @@ object TerrorCampaign {
             id = ID,
             version = VERSION,
             title = "O Que Sonha Sob o Sal",
-            synopsis = "1926. Uma carta sem remetente chama vocês a Sant'Ana do Breu, uma vila de pescadores onde a maré não volta e todos sonham o mesmo sonho. " +
-                "Do outro lado da água, um asilo, um médico gentil e uma ala trancada. Vocês já estiveram aqui. Vocês só não lembram.",
+            synopsis = "Em 1926, uma carta da Irmã Celeste leva vocês a Sant'Ana do Breu. Nessa vila de pescadores, os moradores entram no mar enquanto dormem. " +
+                "No asilo da ilha, o diretor parece conhecer vocês. Por que ninguém se lembra dele?",
             worldBrief = TerrorWorld.WORLD_BRIEF,
             startScene = "c1_chegada",
             scenes = TerrorAct1.scenes + TerrorAct2.scenes + TerrorAct3.scenes,

@@ -19,11 +19,11 @@ object TerrorAct3 {
         Scene(
             "c3_descida", 3, "A escada sob o altar", "fundo", "cena_descida",
             """
-            A escada desce em espiral dentro da rocha, e a rocha transpira: as paredes estão cobertas de uma umidade morna e salgada, como pele. A cada volta, a água sobe um degrau. Primeiro nos tornozelos, depois nos joelhos. As velas da procissão, lá embaixo, viram pontinhos de luz refletidos na água preta.
+            A escada desce em espiral por dentro da rocha. Água morna e salgada escorre pelas paredes. A cada curva, a água fica mais funda. Primeiro cobre os tornozelos, depois os joelhos.
 
-            Nas paredes há marcas de mãos. Muitas. Algumas de criança. Todas viradas para baixo, como se quem desceu tivesse se apoiado para não cair. Ou para não subir.
+            Há marcas de mãos nas paredes, algumas pequenas como as de uma criança. Todas têm os dedos voltados para baixo. Lá embaixo, a luz das velas se reflete na água preta.
 
-            Lá embaixo, a escada se abre numa nave de igreja, alagada até a cintura.
+            No último degrau, vocês veem o interior de uma igreja. Entre os bancos, a água chega à cintura.
             """.trimIndent(),
             variants = listOf(
                 flag("capturados") to "Alguém tirou as camisas de força de vocês na escada, com pressa. As mãos tinham cheiro de éter.",
@@ -46,20 +46,22 @@ object TerrorAct3 {
         Scene(
             "c3_igreja_afogada", 3, "A igreja afogada", "fundo", "cena_igreja_afogada",
             """
-            A primeira matriz do Breu, de 1702, está inteira debaixo da ilha, num bolsão de ar que cheira a lodo e a incenso velho. Os altares de talha dourada estão cobertos de cracas. Os santos têm algas no lugar dos cabelos. A torre desabou para dentro da nave, e o sino, enorme, de bronze verde, está tombado de lado na beira de um buraco no chão, do qual sobe uma luz esverdeada.
+            É a primeira igreja do Breu, construída em 1702. Ainda há ar sob o teto, com cheiro de lodo e incenso. Cracas cobrem os altares dourados. Algas pendem da cabeça dos santos.
 
-            O sino não tem badalo. No chão da nave, debaixo de um palmo de água, entre ossos e moedas, alguma coisa de bronze brilha.
+            A torre desabou para dentro da igreja. O sino de bronze está tombado à beira de uma abertura no chão. Falta o badalo, a peça que bate por dentro do sino para fazê-lo tocar.
 
-            A procissão de velas desce pelo buraco no chão, por uma rampa de pedra, para a luz verde. Para a Porta. Lá de baixo vem a voz macia do Dr. Ferraz, contando devagar, como um hipnotizador: "Um... dois... três..."
+            A procissão segue por uma rampa de pedra que desce até uma luz verde. Lá embaixo, o Dr. Ferraz conta devagar. "Um... dois... três..."
             """.trimIndent(),
             variants = listOf(
+                not(item("badalo")) to "No chão da igreja, entre ossos e moedas, algo de bronze brilha sob a água.",
+                item("badalo") to "Vocês já recuperaram o badalo de bronze.",
                 flag("missa_rezada") to "Os bancos agora estão vazios. Os afogados descansam no fundo, em paz.",
                 delirio(4) to "Há um padre no púlpito. Ele está aqui desde 1749, rezando a mesma missa, e a boca dele está cheia de areia.",
             ),
-            aiBrief = "A igreja colonial de 1702, afundada em 1749, num bolsão de ar sob a ilha: talha dourada com cracas, santos com algas, o sino caído na beira de um buraco de onde vem luz verde. O badalo do sino está no chão da nave, debaixo d'água. A procissão desce pelo buraco até a Porta; Ferraz conta lá embaixo.",
+            aiBrief = "A igreja colonial de 1702, afundada em 1749, num bolsão de ar sob a ilha: talha dourada com cracas, santos com algas, o sino caído na beira de um buraco de onde vem luz verde. A descrição atual indica onde está o badalo. A procissão desce pelo buraco até a Porta; Ferraz conta lá embaixo.",
             onEnter = listOf(revela("fundo")),
             choices = listOf(
-                opcao("badalo", "Mergulhar e pegar a peça de bronze no chão da nave", ARRISCAR, "Teste de Atletismo. Aconteça o que acontecer, você volta com ela.",
+                opcao("badalo", "Mergulhar e pegar a peça de bronze no chão da igreja", ARRISCAR, "Teste de Atletismo. Aconteça o que acontecer, você volta com ela.",
                     requer = not(item("badalo")),
                     teste = teste(Skill.ATLETISMO, 13, vantagemSe = origem("marinheiro"), porque = "Você nadou em mar pior"),
                     sucesso = out("""
@@ -86,11 +88,13 @@ object TerrorAct3 {
         Scene(
             "c3_1919", 3, "Sessão 47", "fundo", "cena_1919",
             """
-            Cheiro de éter. Azulejos brancos. Vocês estão deitados em macas, lado a lado, de camisola, de cabeça raspada, com pulseiras de pano no punho: "SESSÃO 47". Vocês são sete anos mais novos. Vocês não conseguem mexer os braços.
+            O cheiro de éter toma conta da sala de azulejos brancos. Vocês estão deitados em macas, lado a lado, com a cabeça raspada. Não conseguem mover os braços. As pulseiras de pano nos pulsos têm a mesma inscrição. "Sessão 47."
 
-            O Dr. Ferraz, sem nenhum fio branco no cabelo, está de pé ao lado das macas, com um caderno. "Muito bem, Turma", ele diz. "Hoje vocês vão até a Porta de novo. E hoje vocês vão abrir." Ao lado dele, uma noviça de branco, muito jovem, com os olhos vermelhos de chorar, segura a mão de um de vocês. É Celeste.
+            Vocês estão em 1919, sete anos mais jovens. O Dr. Ferraz ainda tem o cabelo todo preto. De caderno na mão, ele diz ao grupo. "Hoje vocês vão voltar à Porta. E desta vez vão abrir."
 
-            Isto já aconteceu. Isto está acontecendo. Vocês precisam lembrar como termina.
+            Uma jovem noviça de branco segura a mão de um de vocês. Os olhos dela estão vermelhos de tanto chorar. É Celeste.
+
+            Vocês já viveram esta cena. Agora precisam lembrar como ela termina.
             """.trimIndent(),
             variants = listOf(
                 flag("celeste_encontrada") to "Celeste aperta a sua mão. A mão dela, aqui, ainda está quente.",
@@ -116,13 +120,13 @@ object TerrorAct3 {
         Scene(
             "c3_porta", 3, "A Porta", "porta", "cena_porta",
             """
-            Vocês acordam de pé, na água morna até os joelhos, numa caverna sob o mar do tamanho de uma catedral. As paredes são de sal e brilham verde. No chão, em círculo, sessenta internos deitados na água rasa, de camisola, dormindo, com velas apagadas no peito, cantarolando.
+            Vocês voltam a si em pé, com água morna até os joelhos. A caverna sob o mar é do tamanho de uma catedral. Uma luz verde ilumina as paredes de sal. Dezenas de internos dormem em círculo na água rasa. Mesmo dormindo, eles cantam, cada um com uma vela apagada sobre o peito.
 
-            No centro, a Porta. Uma porta de bronze maior que a igreja de cima, coberta de letras que se mexem como enguias, aberta um palmo. Pela fresta escorre luz verde e um som de ralo, que é um nome.
+            No centro do círculo está a Porta de bronze do sonho. As letras gravadas nela se movem. Pela abertura de um palmo vem um som de água escorrendo. Aos poucos, vocês distinguem um nome nesse som.
 
-            Diante dela, de avental branco, o Dr. Ferraz rege o canto dos internos com as duas mãos, como um maestro. E da água, diante da Porta, alguma coisa começa a se levantar: braços, rostos, cabelos, redes, tudo costurado pela água, cada vez mais alto.
+            O Dr. Ferraz ergue as mãos e rege o canto. Diante dele, uma onda começa a tomar forma. Rostos, braços, cabelos e redes de pesca se erguem juntos, unidos pela água.
 
-            Ao lado de vocês, tombado na beira da rampa, o sino da igreja afogada.
+            Da beira da rampa, vocês ainda alcançam o sino da igreja.
             """.trimIndent(),
             variants = listOf(
                 flag("lucio_salvo") to "Lúcio não está no círculo. Ele está seguro, longe daqui. Isso dá coragem.",
@@ -178,11 +182,9 @@ object TerrorAct3 {
         Scene(
             "c3_silencio", 3, "A Porta entreaberta", "porta", "cena_porta_aberta",
             """
-            Silêncio. O Arauto é só água escorrendo de volta pela fresta. O Dr. Ferraz está de joelhos na água rasa, com o pincenê quebrado, rindo e chorando. Os internos dormem.
+            O canto para. O que resta do Arauto escorre pela fresta da Porta. O Dr. Ferraz cai de joelhos na água rasa, rindo e chorando ao mesmo tempo. Os óculos dele estão quebrados. Os internos continuam dormindo.
 
-            Mas a Porta continua aberta um palmo. Pela fresta, a luz verde pulsa, devagar, no ritmo de uma respiração imensa. Do outro lado, algo está acordando. Não de uma vez: como alguém que se espreguiça antes de abrir os olhos.
-
-            Vocês têm muito pouco tempo.
+            A Porta ainda está aberta um palmo. A luz verde pulsa no ritmo de uma respiração profunda. Algo está acordando do outro lado. Vocês têm pouco tempo para fechar a passagem.
             """.trimIndent(),
             aiBrief = "Depois de vencer o Arauto à força, a Porta continua entreaberta e o que dorme do outro lado começa a acordar. É preciso fechá-la: com o sino (se tiverem o badalo), com o nome ao contrário (se souberem), com alguém ficando do lado de lá, empurrando com o corpo ou fugindo.",
             choices = listOf(

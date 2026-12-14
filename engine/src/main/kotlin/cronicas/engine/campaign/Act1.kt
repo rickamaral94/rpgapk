@@ -8,9 +8,9 @@ object Act1 {
         Scene(
             "a1_chegada", 1, "Chegada a Brisaleira", "vila", "cena_brisaleira_chegada",
             """
-            O sol se põe atrás de nuvens cor de chumbo quando a carroça deixa vocês na praça de Brisaleira. O vento traz cheiro de sal e de peixe secando nas redes. No alto do Penedo do Vigia, do outro lado da enseada, o Farol da Vigília é só uma torre escura — há três noites ele não acende.
+            A carroça para na praça de Brisaleira ao pôr do sol. O vento traz o cheiro de sal e de peixe seco. Do outro lado da baía, no alto do Penedo do Vigia, o Farol da Vigília está às escuras.
 
-            Uma mulher de xale verde atravessa a praça a passos rápidos. "Vocês são os viajantes que o mensageiro trouxe? Sou Benedita Coralina, alcaide desta vila. Nossa faroleira sumiu, a luz apagou e ontem perdemos um barco nas pedras. Preciso de gente que não tenha medo da bruma."
+            Uma mulher de xale verde vem depressa ao encontro de vocês. "Sou Benedita Coralina. É minha responsabilidade cuidar desta vila. O farol está apagado há três noites e Ilda, a faroleira, desapareceu. Ontem, um barco bateu nas pedras. Vocês podem nos ajudar?"
             """.trimIndent(),
             aiBrief = "Os heróis chegam ao entardecer à praça de Brisaleira. A alcaide Benedita Coralina pede ajuda: o farol está apagado há três noites, a faroleira Ilda Maresia desapareceu e o barco Gaivota Rubra naufragou ontem. Ela oferece 50 moedas de sal.",
             npcs = listOf("benedita"),
@@ -33,7 +33,9 @@ object Act1 {
         Scene(
             "a1_vila", 1, "A praça de Brisaleira", "vila", "cena_vila",
             """
-            A noite cai depressa. Lampiões de óleo tremem nas janelas e a bruma começa a subir da enseada em fiapos brancos. Daqui se vê tudo: a taverna Âncora Torta com sua placa torta rangendo, a casa amarela da faroleira no alto da ladeira, as docas lá embaixo e, além delas, a linha escura do passadiço esperando a maré baixar.
+            Já é noite em Brisaleira. À luz dos lampiões, vocês veem a placa da taverna Âncora Torta balançar ao vento. No alto da ladeira fica a casa amarela de Ilda. Lá embaixo, a névoa começa a cobrir as docas.
+
+            Além das docas, uma trilha de pedras liga a vila ao farol. É o passadiço. Só dá para atravessar quando a maré baixa.
             """.trimIndent(),
             variants = listOf(
                 all(visited("a1_taverna"), visited("a1_casa"), visited("a1_docas")) to "Vocês já percorreram a vila inteira. Só falta o farol.",
@@ -52,10 +54,14 @@ object Act1 {
         Scene(
             "a1_taverna", 1, "Taverna Âncora Torta", "vila", "cena_taverna",
             """
-            A Âncora Torta é quente, barulhenta e cheira a vinho de algas e peixe frito. Joca Ferrugem, o taverneiro ruivo, enxuga canecas atrás do balcão. Numa mesa, estivadores bêbados zombam da "velha maluca do farol". No canto mais escuro, uma mulher de capa cinzenta bebe sozinha, de costas para a parede e de olho na porta.
+            O salão da Âncora Torta está quente e barulhento. Há cheiro de peixe frito e vinho de algas. Atrás do balcão, Joca Ferrugem, o taverneiro ruivo, enxuga canecas.
+
+            Numa mesa, alguns homens que trabalham nas docas bebem e fazem piadas sobre a faroleira.
             """.trimIndent(),
-            variants = listOf(flag("rosa_alerta") to "A mulher de capa cinzenta já não está mais no canto."),
-            aiBrief = "Taverna movimentada. Joca Ferrugem (taverneiro fofoqueiro) atrás do balcão; estivadores bêbados zombando da faroleira; uma mulher de capa cinzenta sozinha no canto, observando a porta (é Rosa Vidal, mas o grupo ainda não sabe o nome dela nem para quem trabalha).",
+            variants = listOf(
+                noFlag("rosa_alerta") to "Num canto escuro, uma mulher de capa cinza bebe sozinha. Está de costas para a parede, de olho na porta.",
+                flag("rosa_alerta") to "A mulher de capa cinzenta já não está mais no canto."),
+            aiBrief = "Taverna movimentada. Joca Ferrugem (taverneiro fofoqueiro) atrás do balcão; estivadores bêbados zombando da faroleira; só mencione a mulher de capa cinza se ela ainda estiver no canto. Não revele a identidade dela.",
             npcs = listOf("joca", "rosa"),
             onEnter = listOf(conhece("joca")),
             choices = listOf(
@@ -88,7 +94,9 @@ object Act1 {
         Scene(
             "a1_casa", 1, "A casa da faroleira", "casa_ilda", "cena_casa",
             """
-            A casa amarela de Ilda Maresia fica no ponto mais alto da vila, com conchas penduradas na janela que tilintam ao vento. Lá dentro, tudo está arrumado demais — menos a escrivaninha, coberta de velas derretidas e papéis. Um menino magro de catorze anos, Tomé, segura um molho de chaves junto ao peito e olha vocês com olhos vermelhos de quem não dorme.
+            Na casa amarela de Ilda Maresia, o vento faz as conchas da janela baterem umas nas outras. Tudo está em ordem, exceto a escrivaninha, coberta de papéis e restos de velas.
+
+            Tomé, o neto de Ilda, tem catorze anos. Ele aperta um molho de chaves contra o peito. Seus olhos estão vermelhos e ele parece não dormir há dias.
             """.trimIndent(),
             aiBrief = "Casa simples da faroleira. Tomé, o neto de 14 anos, está sozinho, assustado e desconfiado. A escrivaninha de Ilda está bagunçada, com velas derretidas e papéis.",
             npcs = listOf("tome"),
@@ -118,7 +126,9 @@ object Act1 {
         Scene(
             "a1_docas", 1, "As docas", "docas", "cena_docas",
             """
-            Nas docas, a bruma já cobre a água como leite. O casco da Gaivota Rubra está partido contra as pedras, e destroços batem no cais a cada onda. Sentado num caixote, com o braço numa tipoia, Nilo das Redes — o único sobrevivente — olha fixo para o mar. Às vezes, de dentro da bruma, parece vir um murmúrio de vozes.
+            A névoa cobre a água nas docas. O casco da Gaivota Rubra está partido ao meio nas pedras. A cada onda, pedaços de madeira batem no cais.
+
+            Nilo das Redes, o único sobrevivente, está sentado num caixote com o braço numa tipoia. Ele olha para o mar sem piscar. Entre uma onda e outra, vocês ouvem algo parecido com vozes.
             """.trimIndent(),
             aiBrief = "Docas enevoadas, destroços do barco Gaivota Rubra, o marinheiro Nilo (sobrevivente) em choque. Da bruma vêm murmúrios estranhos.",
             npcs = listOf("nilo"),
@@ -144,7 +154,9 @@ object Act1 {
         Scene(
             "a1_passadico", 1, "O passadiço", "passadico", "cena_passadico",
             """
-            Perto da meia-noite, a maré recua e revela o passadiço: uma trilha de pedras chatas e escorregadias que serpenteia até o Penedo do Vigia. A bruma é tão densa que mal se vê a próxima pedra. Lá na frente, na base do farol, luzes de lanterna balançam — alguém chegou antes de vocês.
+            Perto da meia-noite, a maré baixa e o passadiço aparece. As pedras que levam ao Penedo do Vigia estão escorregadias. A névoa é tão espessa que vocês mal enxergam onde pisar.
+
+            Perto da entrada do farol, luzes de lanternas se movem na escuridão. Alguém chegou antes de vocês.
             """.trimIndent(),
             aiBrief = "Passadiço de pedras molhadas na maré baixa, à meia-noite, sob bruma densa. Há lanternas de outras pessoas lá na frente, no farol.",
             onEnter = listOf(revela("passadico")),
@@ -160,7 +172,7 @@ object Act1 {
         Scene(
             "a1_farol", 1, "O Farol da Vigília", "farol", "cena_farol",
             """
-            A porta de ferro do farol está escancarada. Lá dentro, à luz de lanternas, homens de casaco pardo reviram baús, arrancam tábuas do chão e praguejam. "Não está aqui!", grita um. "Quina vai arrancar nosso couro."
+            A porta de ferro do farol está aberta. Lá dentro, homens de casaco pardo reviram baús à luz de lanternas. Um deles arranca uma tábua do chão e grita. "Não está aqui! Quina vai arrancar nosso couro!"
             """.trimIndent(),
             variants = listOf(flag("chegou_furtivo") to "Eles ainda não perceberam vocês, escondidos na bruma junto à porta."),
             aiBrief = "Térreo do farol, porta arrombada. Mercenários de casaco pardo procuram algo freneticamente e não encontram. Mencionam um chefe chamado Quina.",
@@ -190,7 +202,9 @@ object Act1 {
         Scene(
             "a1_farol_topo", 1, "A sala da lâmpada", "farol", "cena_farol_topo",
             """
-            Duzentos e doze degraus depois, vocês chegam à sala da lâmpada. As grandes lentes de vidro estão intactas, mas o berço de bronze no centro — onde a Pedra-Aurora deveria brilhar — está vazio. Pelas janelas, a bruma pressiona o vidro como uma mão.
+            Depois de subir duzentos e doze degraus, vocês chegam à sala da lâmpada. As lentes de vidro estão inteiras. No centro da sala, o suporte de bronze está vazio. É ali que deveria estar a Pedra-Aurora.
+
+            A névoa cobre as janelas. Daqui de cima, já não dá para ver a vila.
             """.trimIndent(),
             aiBrief = "Topo do farol: lentes intactas, berço de bronze vazio onde ficava a pedra luminosa. Sinais de que alguém esteve ali. Bruma pressionando as janelas.",
             onEnter = listOf(missao("q_farol", 1)),
@@ -214,7 +228,7 @@ object Act1 {
         Scene(
             "a1_conselho", 1, "Conselho ao amanhecer", "vila", "cena_conselho",
             """
-            O amanhecer chega cinzento. Na sala da casa de Benedita, com cheiro de café de cevada, vocês contam o que descobriram. A alcaide ouve tudo em silêncio, girando uma xícara lascada entre as mãos.
+            Ao amanhecer, vocês se reúnem na casa de Benedita. A sala cheira a café de cevada. Enquanto vocês contam o que descobriram, ela ouve em silêncio e gira uma xícara lascada entre as mãos.
             """.trimIndent(),
             variants = listOf(
                 flag("humilhados") to "Vocês ainda têm as marcas das cordas nos pulsos.",

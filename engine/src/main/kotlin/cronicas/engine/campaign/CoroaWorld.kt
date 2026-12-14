@@ -436,15 +436,15 @@ object CoroaWorld {
 
     val endings = listOf(
         EndingDef("fim_sono", "O Sono do Dragão", "fim_sono",
-            "As sílabas antigas ecoam pelo salão, e a Coroa de Brasa brilha como um sol pequeno. Vharzul pisca devagar, cada vez mais devagar, e afunda de novo na pedra quente, ronronando como um gato do tamanho de uma igreja. A montanha para de fumegar. A coroa volta à cripta de Corvalto, e desta vez, todo inverno, alguém de confiança desce para dizer a Palavra."),
+            "A Palavra de Sono ecoa pelo salão. A Coroa de Brasa se ilumina e Vharzul adormece sobre a pedra quente. A fumaça deixa de sair da montanha. De volta a Corvalto, a coroa é guardada na cripta. Todo inverno, uma pessoa de confiança desce até lá para repetir a Palavra."),
         EndingDef("fim_dragao", "A Queda da Fauce Rubra", "fim_dragao",
-            "O dragão que aterrorizou Aldária por séculos jaz morto no coração do Monte Fendido. Os bardos ainda vão cantar essa história por cem anos, e a cada vez o dragão fica maior. Das escamas de Vharzul, os ferreiros do vale forjam escudos que não queimam, e a montanha, enfim, esfria."),
+            "Vharzul está morto. Depois de séculos de medo, o vale vê o Monte Fendido esfriar. Os ferreiros usam as escamas do dragão para fazer escudos que resistem ao fogo. Os bardos contam a história da batalha. A cada versão, o dragão fica um pouco maior."),
         EndingDef("fim_pacto_fogo", "O Pacto do Fogo", "fim_pacto_fogo",
-            "A brasa volta ao peito do dragão com um clarão que ilumina a montanha por dentro. Vharzul respira fundo, pela primeira vez em trezentos anos inteiro, e olha para vocês com algo parecido com respeito. 'Um ladrão que devolve. Que coisa rara.' Ao amanhecer, uma sombra imensa cruza o céu rumo ao norte e nunca mais volta. O nome de vocês, dizem, está gravado na memória de um dragão."),
+            "Um clarão ilumina a caverna quando a brasa volta ao peito de Vharzul. O dragão respira fundo e olha para vocês com respeito. 'Um ladrão que devolve o que roubou. Que coisa rara.' Ao amanhecer, Vharzul voa para o norte. Nunca mais volta a Aldária."),
         EndingDef("fim_chamas", "O Vale em Chamas", "fim_chamas",
-            "Vharzul sai da montanha como um incêndio com asas. Os campos de trigo, o moinho, metade de Pedravau: tudo arde numa única noite. O povo do vale sobrevive atrás das muralhas de Corvalto, mas o dragão faz do Monte Fendido seu trono e cobra tributo de toda a região. Talvez, um dia, outros heróis tentem de novo."),
+            "Vharzul deixa a montanha. Numa só noite, o fogo destrói os campos de trigo, o moinho e metade de Pedravau. Os moradores se abrigam em Corvalto. Do alto do Monte Fendido, o dragão agora exige tributos de todo o vale."),
         EndingDef("fim_sombrio", "O Senhor do Dragão", "fim_sombrio",
-            "A Coroa de Brasa se acomoda entre os chifres de Vharzul, e os olhos dourados do dragão ficam verdes como a vela de Morvan. Na manhã seguinte, um dragão de olhos verdes pousa no pátio de Corvalto com um necromante nas costas. Aldária ganhou um novo senhor. Nas tavernas, em voz baixa, ainda se fala do grupo que quase o impediu."),
+            "A Coroa de Brasa se encaixa entre os chifres de Vharzul. Os olhos do dragão ficam verdes como a chama da vela de Morvan. Na manhã seguinte, o mago chega ao castelo nas costas do dragão. Agora Morvan governa Aldária. Nas tavernas, ainda se fala em voz baixa do grupo que quase o impediu."),
     )
 
     val epilogue = listOf(

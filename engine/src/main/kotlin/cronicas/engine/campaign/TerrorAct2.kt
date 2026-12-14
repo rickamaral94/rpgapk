@@ -13,11 +13,9 @@ object TerrorAct2 {
         Scene(
             "c2_travessia", 2, "A travessia", "travessia", "cena_travessia",
             """
-            O barco de Mestre Arrais corta a água preta com um barulho de motor velho que parece alto demais. A vila fica para trás, com as pessoas ainda paradas dentro do mar, cada vez menores. Não há lua. Não há estrelas. Só a lanterna da proa, iluminando três braças de água e mais nada.
+            O barco de Mestre Arrais se afasta da vila. Na escuridão, a lanterna da proa ilumina apenas alguns metros de água. No meio do canal, o motor falha e o barco para.
 
-            No meio do canal, o motor engasga. O barco para. E alguma coisa muito grande passa embaixo dele, devagar, sem pressa, levantando o casco um palmo e baixando de novo, como um peito que respira.
-
-            Arrais não se mexe. "Não olhem pra baixo", ele diz.
+            Algo enorme passa devagar sob o casco. O barco sobe um palmo e volta a baixar. Arrais fica imóvel. "Não olhem pra baixo."
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Debaixo do barco, a coisa que passa tem janelas. Janelas acesas, de igreja.",
@@ -53,13 +51,13 @@ object TerrorAct2 {
         Scene(
             "c2_portao", 2, "Santa Clara do Mar", "asilo", "cena_asilo",
             """
-            O barco encosta num cais de pedra. Uma escadaria sobe pela rocha negra até um portão de ferro, e atrás do portão, o asilo: um casarão de três andares, de janelas gradeadas, com as paredes manchadas de sal como lágrimas secas. Na fachada, em letras de ferro: ASILO DE ALIENADOS SANTA CLARA DO MAR, 1898.
+            Do cais de pedra, uma escada sobe até o portão de ferro do asilo. O casarão tem três andares, grades nas janelas e manchas de sal nas paredes. Na fachada, letras de ferro formam o nome e a data de fundação do Asilo de Alienados Santa Clara do Mar, de 1898.
 
-            O portão se abre antes de vocês tocarem. Um homem alto de terno cinza, pincenê de ouro e cabelos grisalhos penteados com brilhantina espera vocês no alto da escada, com as mãos nas costas, como um anfitrião.
+            Antes que vocês toquem no portão, ele se abre. No alto da escada, um homem grisalho de terno cinza e óculos de ouro espera com as mãos nas costas.
 
             "Sejam bem-vindos de volta", diz o Dr. Otaviano Ferraz. "Eu sabia que vocês viriam. A Turma de 1919 sempre volta."
 
-            Atrás dele, encostada no batente, uma freira jovem de hábito cinza olha para vocês com os olhos arregalados e balança a cabeça, devagar, dizendo "não" sem som. O doutor não se vira para ela. Nem uma vez.
+            Atrás do médico, uma jovem freira de hábito cinza olha para vocês e balança a cabeça em sinal de alerta. Ferraz não se vira.
             """.trimIndent(),
             aiBrief = "Chegada ao Asilo Santa Clara do Mar, casarão gradeado na ilha. O Dr. Otaviano Ferraz recebe o grupo como 'a Turma de 1919', gentil e seguro. Irmã Celeste, a freira das cartas, está atrás dele balançando a cabeça; o doutor nunca olha para ela (ela está morta e só os investigadores a veem).",
             npcs = listOf("ferraz", "celeste"),
@@ -81,9 +79,11 @@ object TerrorAct2 {
         Scene(
             "c2_patio", 2, "O pátio interno", "asilo", "cena_patio",
             """
-            O asilo é construído em volta de um pátio quadrado, com uma fonte seca no meio e galerias de arcos nos três andares. Lâmpadas elétricas fracas zumbem nos corredores. De algum lugar vem um cantarolar de muitas vozes, de boca fechada: a mesma melodia da vila.
+            Uma fonte seca ocupa o centro do pátio. Nos três andares do asilo, lâmpadas fracas iluminam os corredores. Vocês ouvem muitas vozes cantarolando a mesma melodia que ouviram na vila.
 
-            À esquerda, a enfermaria geral. À direita, a escada para o arquivo e o gabinete do diretor. No fundo, a porta de vidro fosco da hidroterapia, de onde sai vapor. Na ponta do pátio, a capela. E um corredor que termina numa porta de ferro com uma corrente: a Ala Leste.
+            À esquerda fica a enfermaria. À direita, uma escada leva ao arquivo e ao gabinete do diretor. No fundo, sai vapor por uma porta de vidro fosco. É a sala de hidroterapia.
+
+            Além da capela, um corredor leva à Ala Leste. Uma corrente prende a porta de ferro.
             """.trimIndent(),
             variants = listOf(
                 flag("celeste_encontrada") to "Agora vocês sabem. Toda vez que passam pela porta da hidroterapia, ouvem, lá dentro, uma freira cantarolando a cantiga do Breu.",
@@ -118,15 +118,14 @@ object TerrorAct2 {
         Scene(
             "c2_enfermaria", 2, "A enfermaria geral", "asilo", "cena_enfermaria",
             """
-            Duas fileiras de camas de ferro, trinta de cada lado, sob janelas altas com grades. Em cada cama, um interno de camisola branca, de barriga para cima, de olhos fechados, cantarolando a mesma melodia de boca fechada. Todos ao mesmo tempo. Todos no mesmo tom. Quando um respira, todos respiram.
-
-            Na última cama, perto da janela, um menino de cabelo raspado está acordado, sentado, desenhando com um toco de carvão num caderno. Ele não levanta a cabeça. "Vocês demoraram", diz Lúcio.
+            Sob as janelas gradeadas, há duas fileiras de trinta camas de ferro. Os pacientes adormecidos cantarolam a mesma melodia. Até as pausas para respirar coincidem.
             """.trimIndent(),
             variants = listOf(
+                noFlag("lucio_salvo") to "Na última cama, um menino de cabelo raspado desenha com carvão num caderno. Sem levantar os olhos, Lúcio diz: \"Vocês demoraram.\"",
                 flag("lucio_salvo") to "A última cama está vazia. Só o caderno de desenhos ficou, aberto numa folha em branco.",
                 delirio(4) to "Os internos não estão cantarolando. Você percebe agora: estão dizendo o seu nome, devagar, sílaba por sílaba, cada um uma sílaba.",
             ),
-            aiBrief = "A enfermaria geral: sessenta internos sedados que cantarolam dormindo, todos ao mesmo tempo, respirando juntos. Lúcio, menino de nove anos, está acordado e desenha a porta no fundo do mar. Ele sabe coisas pelos sonhos.",
+            aiBrief = "A enfermaria geral: sessenta internos sedados que cantarolam dormindo, todos ao mesmo tempo, respirando juntos. Consulte a descrição da última cama antes de mencionar Lúcio.",
             npcs = listOf("lucio"),
             onEnter = listOf(conhece("lucio"), missao("q_lucio", 0)),
             choices = listOf(
@@ -138,7 +137,7 @@ object TerrorAct2 {
                     falha = out("Os internos estão sedados, muito sedados. Você não sabe com o quê. Você não sabe como alguém consegue cantar dormindo assim."),
                     palavras = listOf("examinar", "interno", "paciente", "medicina", "dormindo")),
                 opcao("esconder_lucio", "Esconder Lúcio e levá-lo até o barco de Arrais", FURTIVO, "Teste de Furtividade. O menino confia em vocês?",
-                    requer = flag("lucio_amigo"), mostrarBloqueada = true,
+                    requer = all(flag("lucio_amigo"), noFlag("lucio_salvo")), mostrarBloqueada = true,
                     teste = teste(Skill.FURTIVIDADE, 13),
                     sucesso = out("""
                         Vocês enrolam Lúcio num cobertor e descem pela escada de serviço até o cais. Arrais, que esperava fumando, pega o menino no colo sem perguntar nada. "Esse eu levo de volta", ele diz. "Esse eu levo." Lúcio acena para vocês do barco. "Lembrem do sino", ele grita.
@@ -154,9 +153,9 @@ object TerrorAct2 {
         Scene(
             "c2_arquivo", 2, "O arquivo", "asilo", "cena_arquivo_asilo",
             """
-            O arquivo fica no sótão, sob o telhado, onde a chuva bate como dedos. Estantes de madeira até o teto, pastas amarradas com barbante, cheiro de papel úmido e de rato. Uma lâmpada nua balança sozinha, embora não haja vento.
+            A chuva bate no telhado do sótão. Nas estantes, pilhas de pastas amarradas com barbante chegam até o teto. O ar cheira a papel úmido. Uma lâmpada balança, embora não haja vento.
 
-            Numa gaveta separada, com uma etiqueta escrita à mão: "SONO PROFUNDO — TURMA DE 1919 — NÃO DESCARTAR".
+            Uma das gavetas tem uma etiqueta escrita à mão. "Sono Profundo. Turma de 1919. Não descartar."
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Nas fotos das pastas abertas, os rostos se viram devagar para acompanhar você pela sala.",
@@ -191,9 +190,9 @@ object TerrorAct2 {
         Scene(
             "c2_diretor", 2, "O gabinete do diretor", "asilo", "cena_diretor",
             """
-            O gabinete do Dr. Ferraz é limpo, quente e arrumado demais. Diplomas de Paris e de Viena na parede, um divã de couro, um aquário enorme e vazio, sem água, com areia e conchas no fundo. Sobre a mesa, um metrônomo marcando um compasso lento. Ninguém o pôs para funcionar.
+            O gabinete do Dr. Ferraz é quente e está em perfeita ordem. Na parede há diplomas de Paris e Viena. Ao lado do divã de couro, um aquário enorme contém apenas areia e conchas.
 
-            Atrás da mesa, uma estante com livros de capa sem título, e uma gaveta com fechadura de latão.
+            Sobre a mesa, um metrônomo marca o tempo com batidas lentas. Vocês não viram ninguém dar corda nele. Atrás da mesa há uma estante de livros sem título e uma gaveta com fechadura de latão.
             """.trimIndent(),
             variants = listOf(
                 flag("ferraz_desconfia") to "Na cadeira do diretor, um bilhete com a letra fina dele: 'Por favor, não mexam nas minhas coisas. Com carinho, O. F.'",
@@ -234,11 +233,9 @@ object TerrorAct2 {
         Scene(
             "c2_hidroterapia", 2, "A hidroterapia", "asilo", "cena_hidroterapia",
             """
-            Uma sala comprida de azulejos brancos, quente e cheia de vapor. Doze banheiras de louça em fileira, cada uma coberta com uma lona presa por fivelas de couro, com um buraco só para a cabeça. Em cada buraco, a cabeça de um interno adormecido, com os olhos se mexendo sob as pálpebras.
+            O vapor enche a sala de azulejos brancos. Há doze banheiras de louça em fila. Fivelas de couro prendem uma lona sobre cada uma, deixando de fora só a cabeça do paciente. Todos dormem, mas os olhos se movem sob as pálpebras.
 
-            No fundo da sala, um alçapão de ferro aberto dá para a cisterna: água escura e morna, que sobe e desce devagar, como se respirasse junto com o mar.
-
-            Ninguém está cantarolando aqui. Só se ouve a água.
+            No fundo da sala, um alçapão aberto dá acesso à cisterna. A água escura sobe e desce devagar. É o único som aqui. Ninguém cantarola.
             """.trimIndent(),
             variants = listOf(
                 flag("celeste_encontrada") to "A cisterna está quieta agora. Na beira, alguém deixou um terço de contas pretas.",
@@ -278,11 +275,13 @@ object TerrorAct2 {
         Scene(
             "c2_ala_leste", 2, "A Ala Leste", "ala_leste", "cena_ala_leste",
             """
-            A corrente cai, a porta de ferro geme, e o cheiro que sai é de quarto fechado há sete anos: poeira, mofo, mar. Um corredor estreito com seis portas de cada lado, sem luz. A lanterna mostra camas de ferro sem colchão, cadeiras com fivelas de couro, um penico enferrujado.
+            A corrente cai e a porta de ferro se abre. O corredor está escuro e cheira a mofo e maresia. Há seis portas de cada lado. A lanterna ilumina camas sem colchão e cadeiras com tiras de couro.
 
-            E as paredes. As paredes de todos os quartos estão cobertas de escrita, de cima a baixo, a lápis, a carvão, a unha. A mesma frase, centenas de vezes: "NÃO ESQUEÇA". E outras, maiores, sublinhadas: "A PORTA É O SINO". "ALGUÉM TEM QUE FICAR".
+            Em todos os quartos, as paredes estão cobertas de frases escritas a lápis, a carvão ou riscadas com as unhas. Uma delas aparece centenas de vezes. "Não esqueça."
 
-            Vocês reconhecem a letra. Cada um de vocês reconhece a própria letra.
+            Duas outras estão sublinhadas. "A porta é o sino." "Alguém tem que ficar."
+
+            Ao olhar de perto, cada um de vocês reconhece a própria letra.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Numa das camas sem colchão, alguém está deitado de costas para você, de camisola, com a cabeça raspada. Você conhece essa nuca. É a sua.",
@@ -317,9 +316,9 @@ object TerrorAct2 {
         Scene(
             "c2_capela", 2, "A capela do asilo", "asilo", "cena_capela",
             """
-            A capela é pequena, de bancos escuros, com um Cristo de madeira de braços abertos sobre o altar. Na maré cheia, a água do mar entra por baixo da porta e cobre o chão até o tornozelo, fria, cheirando a alga. As velas estão acesas, embora ninguém venha rezar aqui há anos.
+            Na pequena capela, um Cristo de madeira está de braços abertos sobre o altar. A água do mar passa por baixo da porta e chega aos tornozelos de vocês. As velas estão acesas, embora ninguém reze aqui há anos.
 
-            Debaixo do altar, a água faz um redemoinho pequeno, constante, como se escoasse por um ralo.
+            Debaixo do altar, a água gira sem parar. Parece escoar por uma abertura no chão.
             """.trimIndent(),
             variants = listOf(
                 clue("escada_capela") to "Vocês sabem o que tem embaixo do altar: uma escada de pedra que desce até a igreja afundada.",
@@ -341,9 +340,11 @@ object TerrorAct2 {
         Scene(
             "c2_contencao", 2, "Contenção", "asilo", "cena_contencao",
             """
-            Vocês acordam com a boca seca e a cabeça pesada como chumbo, em camisas de força, amarrados a cadeiras de ferro numa sala de azulejos brancos. Um dos enfermeiros está sentado na porta, lendo uma revista, de costas.
+            Vocês acordam com a boca seca e a cabeça pesada. Estão de camisa de força, presos a cadeiras de ferro. Junto à porta, um enfermeiro lê uma revista de costas para vocês.
 
-            O Dr. Ferraz entra, puxa uma cadeira e senta diante de vocês, com as pernas cruzadas. "Ninguém vai machucar vocês", ele diz, com sinceridade. "Eu preciso de vocês. Vocês são os únicos que já atravessaram e voltaram. Hoje à noite, na Grande Sessão, vocês vão mostrar o caminho para os outros. Como em 1919." Ele ajeita o pincenê. "Só que, desta vez, ninguém fecha a porta."
+            O Dr. Ferraz entra e se senta diante do grupo. "Ninguém vai machucar vocês. Preciso da ajuda de vocês. São os únicos que atravessaram e voltaram. Hoje à noite, na Grande Sessão, vão mostrar o caminho aos outros. Como em 1919."
+
+            Ele ajeita os óculos. "Só que, desta vez, ninguém fecha a porta."
             """.trimIndent(),
             variants = listOf(
                 celesteViva to "No canto da sala, sem que o enfermeiro veja, Irmã Celeste leva o dedo aos lábios.",
@@ -373,16 +374,17 @@ object TerrorAct2 {
         Scene(
             "c2_sessao", 2, "A Grande Sessão", "asilo", "cena_sessao",
             """
-            Meia-noite da lua nova. Todas as luzes do asilo se apagam ao mesmo tempo. Nos corredores, os internos saem dos quartos em fila, de camisola branca, de olhos fechados, cada um com uma vela acesa na mão, e caminham para a capela. Os enfermeiros da Irmandade vão ao lado, de terço no pulso, rezando para baixo.
+            À meia-noite, todas as luzes do asilo se apagam. É noite de lua nova. De olhos fechados, os internos caminham em fila até a capela. Cada um leva uma vela acesa.
 
-            No fim da fila vem o Dr. Ferraz, de avental branco sobre o terno, com um bisturi de prata no bolso do colete. A pedra do altar já está girada. A procissão desce, vela por vela, pela escada de pedra, para dentro da ilha.
+            Os enfermeiros da Irmandade acompanham a fila. Com terços nos pulsos, eles rezam de cabeça baixa. O Dr. Ferraz vem por último, de avental branco sobre o terno. Um bisturi de prata aparece no bolso do colete.
 
-            No meio da fila, segurando a vela com as duas mãos, vai Lúcio.
+            A pedra do altar já foi girada. Um a um, os internos descem a escada que leva ao interior da ilha.
             """.trimIndent(),
             variants = listOf(
-                flag("lucio_salvo") to "Lúcio não está na fila. Ele está com Arrais, no barco. Pelo menos ele.",
+                noFlag("lucio_salvo") to "No meio da fila, Lúcio segura uma vela com as duas mãos.",
+                flag("lucio_salvo") to "Vocês procuram Lúcio na fila. O menino está a salvo, longe da procissão.",
             ),
-            aiBrief = "A Grande Sessão começa: à meia-noite os internos, sonâmbulos e com velas, descem em procissão pela escada sob o altar da capela, guiados pelos enfermeiros da Irmandade e pelo Dr. Ferraz. Lúcio está na fila, a menos que já tenha sido salvo. Fim do Ato II.",
+            aiBrief = "A Grande Sessão começa: à meia-noite os internos, sonâmbulos e com velas, descem em procissão pela escada sob o altar da capela, guiados pelos enfermeiros da Irmandade e pelo Dr. Ferraz. A descrição da cena indica se Lúcio está na fila. Fim do Ato II.",
             onEnter = listOf(marco("ato2"), revela("fundo"), missao("q_carta", 2), pista("escada_capela")),
             choices = listOf(
                 opcao("lucio", "Puxar Lúcio para fora da fila sem ninguém ver", FURTIVO, "Teste de Furtividade.",

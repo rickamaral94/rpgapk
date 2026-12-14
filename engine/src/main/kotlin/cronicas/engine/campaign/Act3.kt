@@ -17,7 +17,7 @@ object Act3 {
         Scene(
             "a3_descida", 3, "A descida", "farol", "cena_gruta_eco",
             """
-            A maré grande já começa a subir quando vocês chegam ao Penedo do Vigia. Há dois caminhos para a Gruta do Eco: o alçapão da velha cisterna, no porão do farol, ou a boca da gruta, no lado do mar, onde as ondas batem com força.
+            A maré já está subindo quando vocês chegam ao Penedo do Vigia. Há duas entradas para a Gruta do Eco. Pelo porão do farol, vocês podem descer pelo alçapão da antiga cisterna. Pelo mar, terão de enfrentar as ondas que batem na entrada da gruta.
             """.trimIndent(),
             variants = listOf(flag("ilda_resgatada") to "Ilda vem junto, com a chave pendurada no pescoço e o queixo erguido."),
             aiBrief = "Início do Ato III, ao entardecer da maré grande, no Penedo do Vigia. Duas entradas para a Gruta do Eco: o alçapão da cisterna no porão do farol (exige chave) ou a boca da gruta pelo mar.",
@@ -41,7 +41,9 @@ object Act3 {
         Scene(
             "a3_porta", 3, "A parede de madrepérola", "gruta_eco", "cena_porta_canto",
             """
-            No fundo da Gruta do Eco, uma parede inteira de madrepérola brilha com luz própria, como o interior de uma concha gigante. Atrás dela, abafado, pulsa um brilho dourado — a Pedra-Aurora. Cada som que vocês fazem volta em ecos que parecem vozes.
+            No fundo da Gruta do Eco, uma parede lisa e brilhante bloqueia a passagem. É feita de madrepérola, o material que reveste o interior das conchas. Atrás dela, a luz dourada da Pedra-Aurora fica mais forte e depois enfraquece, num ritmo constante.
+
+            Cada som que vocês fazem volta em ecos que parecem vozes.
             """.trimIndent(),
             aiBrief = "Fundo da Gruta do Eco: uma parede de madrepérola luminosa esconde a pedra, cujo brilho dourado pulsa atrás dela. A gruta ecoa cada som. A parede responde a canto.",
             onEnter = listOf(revela("gruta_eco")),
@@ -65,7 +67,7 @@ object Act3 {
         Scene(
             "a3_confronto", 3, "Vozes na gruta", "gruta_eco", "cena_confronto",
             """
-            Mal a pedra está em suas mãos, tochas e lanternas iluminam a entrada da gruta. Passos chapinham na água.
+            Assim que vocês pegam a Pedra-Aurora, a luz de tochas e lanternas ilumina a entrada da gruta. Vocês ouvem passos na água. Alguém se aproxima.
             """.trimIndent(),
             variants = listOf(
                 not(flag("acordo_consorcio")) to "Lázaro Quina entra com seus homens, ajeitando as luvas brancas. \"Obrigado por fazerem o trabalho difícil. Agora, a pedra.\"",
@@ -102,7 +104,7 @@ object Act3 {
         Scene(
             "a3_perseguicao", 3, "O barco na bruma", "farol", "cena_barco_bruma",
             """
-            Lá fora, sob a lua da maré grande, o barco de Quina se afasta remando para a bruma, com a pedra brilhando na proa como uma estrela roubada. Ainda dá tempo — por pouco.
+            Os homens de Quina remam em direção à névoa. A Pedra-Aurora brilha na frente do barco. Se vocês agirem agora, ainda podem alcançá-los.
             """.trimIndent(),
             aiBrief = "Quina fugiu com a pedra num barco a remo para dentro da bruma. Última chance de recuperá-la.",
             choices = listOf(
@@ -124,7 +126,9 @@ object Act3 {
         Scene(
             "a3_decisao", 3, "O destino do farol", "farol", "cena_decisao",
             """
-            No alto do Farol da Vigília, o vento da maré grande uiva contra as lentes. A bruma sobe pelas paredes do penedo como uma onda lenta e imensa, cheia de vozes. Nas mãos de vocês, a Pedra-Aurora pulsa como um coração. É agora: o que será do farol?
+            No alto do Farol da Vigília, o vento faz as janelas vibrarem. A névoa sobe pelas pedras e traz consigo um coro de vozes. A Pedra-Aurora pulsa nas mãos de vocês.
+
+            O destino do farol depende do que vocês fizerem com a pedra.
             """.trimIndent(),
             variants = listOf(
                 flag("pedra_rachada") to "A rachadura na pedra brilha mais do que o resto, como uma ferida.",

@@ -11,13 +11,15 @@ object TerrorAct1 {
         Scene(
             "c1_chegada", 1, "A última jardineira", "estacao", "cena_chegada",
             """
-            A jardineira para de repente, com um tranco, no fim da estrada de terra. O motorista não desliga o motor. Não olha para trás. "Sant'Ana do Breu", ele diz, e abre a porta antes de vocês levantarem.
+            A jardineira, o ônibus que trouxe vocês pela estrada de terra, para com um tranco. O motorista mantém o motor ligado e abre a porta. "Sant'Ana do Breu."
 
-            Lá fora chove fino e frio, de lado, com cheiro de sal e de peixe podre. Um lampião de querosene balança no poste do ponto. Lá embaixo, a vila: casas caiadas descascando, uma igreja branca, um cais de madeira escura. E, do outro lado do canal, na ilha de pedra negra, um casarão de três andares com uma única janela acesa.
+            Chove fino. À luz de um lampião, vocês veem as casas descascadas da vila, a igreja branca e o cais de madeira. Do outro lado do canal, numa ilha de pedra negra, há um casarão de três andares. Só uma janela está acesa.
 
-            Vocês não se conhecem. Mas cada um de vocês tem, no bolso do casaco, a mesma carta, na mesma letra apressada, no mesmo papel úmido: "Venham ao Breu antes da lua nova. Ele sabe o nome de vocês. Vocês prometeram. — Irmã Celeste, Asilo Santa Clara do Mar."
+            Vocês nunca se viram, mas cada um traz uma cópia da mesma carta. O papel está úmido e a letra parece apressada.
 
-            A lua nova é amanhã.
+            "Venham ao Breu antes da lua nova. Ele sabe o nome de vocês. Vocês prometeram."
+
+            Quem assina é a Irmã Celeste, do Asilo Santa Clara do Mar. A lua nova começa amanhã.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "A janela acesa na ilha pisca. Você tem certeza: ela piscou na hora em que você olhou.",
@@ -53,9 +55,11 @@ object TerrorAct1 {
         Scene(
             "c1_pensao", 1, "Pensão Iracema", "pensao", "cena_pensao",
             """
-            A Pensão Iracema é um sobrado azul de janelas verdes, com o reboco caindo em placas. Lá dentro cheira a peixe frito, alfazema e mofo. Na sala, um relógio de pêndulo parado às 3h33. Uma senhora miúda de coque branco e xale preto espera vocês atrás do balcão, como se soubesse a hora exata em que iam chegar. Ela cantarola, baixinho, uma cantiga que vocês não conhecem e que, ainda assim, parece familiar.
+            A Pensão Iracema é um sobrado azul de janelas verdes. Lá dentro há cheiro de peixe frito, alfazema e mofo. O relógio de pêndulo parou às 3h33.
 
-            "Boa noite, meus filhos. Os quartos de vocês estão prontos." Sobre o balcão, enfileiradas, há chaves de latão antigas. Cada uma tem uma plaquinha com um nome gravado. Os nomes de vocês.
+            Atrás do balcão, uma senhora de coque branco e xale preto cantarola uma melodia que parece familiar. Ao ver vocês, ela sorri. "Boa noite, meus filhos. Os quartos estão prontos."
+
+            Há uma fileira de chaves de latão no balcão. Cada uma traz o nome de um de vocês.
             """.trimIndent(),
             variants = listOf(
                 visited("c1_igreja") to "Dona Iracema não canta mais quando vocês passam. Ela segura o terço com força e reza baixo.",
@@ -84,11 +88,11 @@ object TerrorAct1 {
         Scene(
             "c1_largo", 1, "O Largo da Matriz", "largo", "cena_largo",
             """
-            O largo é um quadrado de areia molhada diante da igreja, com um coreto torto e bancos de pedra. Não há ninguém na rua, mas há gente em todas as janelas, de luz apagada, olhando. Uma beata de véu preto reza o terço sentada nos degraus da igreja, embora não seja hora de missa nenhuma.
+            O largo diante da igreja tem um coreto torto e bancos de pedra. Uma mulher de véu preto reza o terço nos degraus da igreja. Das janelas escuras, os moradores observam vocês.
 
-            No chão do coreto, alguém desenhou a giz, muitas vezes, a mesma coisa: uma porta. Portas grandes, pequenas, tortas, sempre fechadas, sempre com alguma coisa escrita embaixo que a chuva já apagou.
+            Alguém desenhou dezenas de portas a giz no chão do coreto. Todas estão fechadas. A chuva apagou as palavras escritas debaixo de cada desenho.
 
-            Ao norte, a igreja branca e o morro do cemitério. Ao sul, o cais e o cheiro do mar.
+            Ao norte ficam a igreja e o morro do cemitério. Ao sul, o caminho desce até o cais.
             """.trimIndent(),
             variants = listOf(
                 flag("obitos_vistos") to "As pessoas nas janelas se afastam quando vocês passam. Alguém fecha uma veneziana com força.",
@@ -121,11 +125,11 @@ object TerrorAct1 {
         Scene(
             "c1_igreja", 1, "A Igreja de Sant'Ana", "igreja", "cena_igreja",
             """
-            A igreja é fria e cheira a cera velha e a maresia. As imagens dos santos estão cobertas com panos roxos, como na quaresma, embora a quaresma tenha acabado há dois meses. No chão, perto da pia batista, uma poça de água salgada que ninguém secou.
+            A igreja está fria e cheira a cera e maresia. Panos roxos ainda cobrem as imagens dos santos, embora a Quaresma tenha terminado há dois meses. Há uma poça de água salgada junto à pia batismal.
 
-            Um padre magro, de batina manchada e barba por fazer, está sentado no primeiro banco com uma garrafa de cachaça entre os pés. Ele não se levanta. "Os forasteiros da Irmã Celeste", ele diz, sem perguntar. "Sentem. Ou não sentem. Deus está ocupado no Breu."
+            Um padre magro de batina manchada está sentado no primeiro banco. Entre os pés dele há uma garrafa de cachaça. "Vocês são os forasteiros da Irmã Celeste. Sentem se quiserem. Deus anda ocupado aqui no Breu."
 
-            Na sacristia, atrás de uma porta entreaberta, uma estante com os livros de registro da paróquia: batismos, casamentos, óbitos.
+            Pela porta entreaberta da sacristia, vocês veem os livros de batismos, casamentos e óbitos da paróquia.
             """.trimIndent(),
             variants = listOf(
                 flag("obitos_vistos") to "O padre evita olhar para vocês. Na estante da sacristia falta um livro.",
@@ -173,11 +177,11 @@ object TerrorAct1 {
         Scene(
             "c1_cemiterio", 1, "O Cemitério da Encosta", "cemiterio", "cena_cemiterio",
             """
-            O cemitério sobe o morro em degraus de terra, com cruzes tortas de madeira e túmulos de azulejo português comidos pelo sal. Todas as cruzes estão viradas para o mar, como gente esperando um barco.
+            Degraus de terra sobem a encosta entre túmulos de azulejos gastos pelo sal. Todas as cruzes de madeira estão viradas para o mar.
 
-            Num canto, separadas das outras, trinta e uma cruzes iguais, sem nome, só com a inscrição "Febre, 1919". A terra sobre elas afundou, como se os caixões tivessem cedido por dentro.
+            Num canto, há trinta e uma cruzes iguais. Nenhuma tem nome. Em todas, vocês leem a mesma inscrição. "Febre, 1919." A terra cedeu sobre as sepulturas.
 
-            Perto do portão, uma cruz nova, de madeira ainda clara, com flores do campo murchas.
+            Perto do portão, flores murchas cercam uma cruz nova, de madeira ainda clara.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Você ouve, muito baixinho, alguém cantando a cantiga do Breu debaixo da terra. A voz vem de uma das trinta e uma covas.",
@@ -210,9 +214,11 @@ object TerrorAct1 {
         Scene(
             "c1_cais", 1, "O Cais dos Pescadores", "cais", "cena_cais",
             """
-            O trapiche de madeira escura avança sobre a água preta, gemendo a cada onda. Canoas viradas na areia, redes estendidas que ninguém recolheu, um cheiro forte de óleo de peixe. No fim do trapiche, um único barco a motor, pintado de branco, e um velho sentado na proa fumando um cachimbo de fornilho virado para baixo.
+            As tábuas do cais rangem a cada onda. Há canoas viradas na areia e redes de pesca estendidas para secar. O ar cheira a óleo de peixe.
 
-            A água bate nos pilares do cais com um barulho de boca. Do outro lado do canal, meia légua de escuro, a ilha.
+            Um único barco a motor está preso ao cais. Um velho fuma na proa do barco branco. Ele segura o cachimbo com a abertura virada para baixo, protegido da chuva.
+
+            Do outro lado do canal fica a ilha. Na escuridão, vocês ouvem a água bater nos pilares. O som lembra alguém engolindo em seco.
             """.trimIndent(),
             variants = listOf(
                 flag("arrais_aceita") to "Mestre Arrais já preparou o barco. 'Hoje de madrugada, na maré cheia', ele lembra.",
@@ -246,20 +252,20 @@ object TerrorAct1 {
         Scene(
             "c1_pensao_noite", 1, "A noite na pensão", "pensao", "cena_quarto_noite",
             """
-            Os quartos são pequenos, com camas de ferro e colchas de crochê, e cheiram a naftalina e a mar. Nas paredes, quadros de santos e um calendário de 1919 que ninguém trocou. A chuva para. O silêncio que fica é pior.
+            Os quartos da pensão têm camas de ferro, colchas de crochê e quadros de santos. O calendário na parede ainda marca 1919.
 
-            Passa da meia-noite quando começa o barulho, no fim do corredor: uma porta trancada por fora, com uma tranca de ferro nova. Do outro lado, algo arranha a madeira, devagar. E pinga. Vocês ouvem as gotas, uma a uma, caindo no assoalho.
-
-            No quarto de um de vocês, o guarda-roupa de jacarandá está com a porta entreaberta. Vocês têm certeza de que estava fechado.
+            Já passa da meia-noite. A chuva parou. No quarto de um de vocês, a porta do guarda-roupa está entreaberta. Vocês têm certeza de que a deixaram fechada.
             """.trimIndent(),
             variants = listOf(
+                all(noFlag("tiao_dorme"), noFlag("tiao_desfeito")) to "No fim do corredor, uma porta está trancada por fora. Do outro lado, algo arranha a madeira. Vocês ouvem gotas caírem no assoalho.",
+                flag("tiao_desfeito") to "O quarto dos fundos está vazio. Só restam água e algas no chão.",
                 flag("tiao_dorme") to "Agora a pensão está quieta. No fim do corredor, a porta dos fundos está aberta, e Tião dorme numa cama encharcada.",
                 delirio(4) to "Dentro do guarda-roupa, alguém respira. E alguém está dizendo o seu nome, com a sua própria voz.",
             ),
-            aiBrief = "Noite na pensão. Do quarto dos fundos, trancado por fora, vem um arranhar lento e um pingar constante: é Tião, o filho de Dona Iracema que voltou do mar. Um guarda-roupa entreaberto num dos quartos. Dormir leva ao sonho compartilhado.",
+            aiBrief = "Noite na pensão. Siga o estado atual do quarto dos fundos. Um guarda-roupa entreaberto num dos quartos. Dormir leva ao sonho compartilhado.",
             npcs = listOf("iracema"),
             choices = listOf(
-                opcao("fundos", "Destrancar a porta dos fundos", LUTAR, "O que voltou do mar está ali. Talvez não queira machucar ninguém.",
+                opcao("fundos", "Destrancar a porta dos fundos", LUTAR, "Vocês podem encontrar quem está fazendo barulho.",
                     combate = "e_tiao", sucesso = out("Você puxa a tranca de ferro. A porta se abre sozinha, para dentro, e a água escorre pelo assoalho até os seus pés."),
                     palavras = listOf("porta", "fundos", "tião", "tiao", "destrancar", "abrir")),
                 opcao("cantar", "Pedir a Dona Iracema que cante na porta dos fundos", CONVERSAR, "Precisa conhecer a cantiga do Breu. Acalma o grupo.",
@@ -283,11 +289,11 @@ object TerrorAct1 {
         Scene(
             "c1_sonho", 1, "O sonho", "pensao", "cena_sonho",
             """
-            Vocês estão andando no fundo do mar. Não falta ar, porque vocês não estão respirando. A água é morna, verde, e há luz vindo de baixo, não de cima.
+            Vocês caminham de mãos dadas pelo fundo do mar. Estão de camisola de hospital. Ninguém respira, mas ninguém sente falta de ar. Uma luz verde vem da areia.
 
-            Vocês estão juntos, de mãos dadas, de camisola de hospital, descendo uma escadaria de pedra coberta de algas. Lá embaixo há uma igreja de torre quebrada, com gente sentada nos bancos, e embaixo da igreja, no meio da areia, uma porta. Uma porta de bronze maior que a igreja, coberta de letras que se mexem como enguias.
+            Uma escadaria de pedra coberta de algas leva a uma igreja de torre quebrada. Há pessoas sentadas nos bancos. Sob a igreja, vocês veem uma porta de bronze maior que o próprio prédio. As letras gravadas nela se movem como enguias.
 
-            A porta está um palmo aberta. E do outro lado, muito devagar, alguma coisa diz o nome de cada um de vocês, com um som de água escorrendo por um ralo.
+            A porta está aberta um palmo. Do outro lado, uma voz chama cada um de vocês pelo nome. Parece água escorrendo por um ralo.
             """.trimIndent(),
             aiBrief = "O primeiro sonho compartilhado: os investigadores andam de mãos dadas no fundo do mar, de camisola de hospital, até uma igreja afundada e uma porta de bronze entreaberta, de onde algo diz seus nomes com um som de ralo.",
             onEnter = listOf(descanso(true), pista("sonho_comum"), marco("sonho"), horror(12, "1", "1d4", "o sonho da porta")),
@@ -310,11 +316,11 @@ object TerrorAct1 {
         Scene(
             "c1_madrugada", 1, "Três e trinta e três", "largo", "cena_madrugada",
             """
-            O sino da igreja toca. Ninguém está na torre.
+            O sino toca, mas a torre está vazia. Da janela da pensão, vocês veem as portas das casas se abrirem uma a uma.
 
-            Da janela da pensão vocês veem as portas da vila se abrindo, uma a uma. Os moradores saem para a rua de camisola, de pijama, descalços, de olhos abertos, e descem em procissão para a praia, sem pressa, cantarolando de boca fechada. Crianças, velhos, a beata dos degraus da igreja. No meio deles, de xale preto, Dona Iracema.
+            Os moradores saem descalços, ainda de pijama ou camisola. Estão de olhos abertos e cantarolam a mesma melodia. Entre eles, vocês reconhecem a mulher que rezava na igreja e Dona Iracema, de xale preto.
 
-            Lá embaixo, na beira da água, eles não param.
+            A fila chega à praia. Ninguém para. Os primeiros já estão entrando no mar.
             """.trimIndent(),
             aiBrief = "Às 3h33 o sino toca sozinho e a vila inteira sai de casa dormindo, de olhos abertos, cantarolando, e desce em procissão para o mar. Dona Iracema está entre eles.",
             onEnter = listOf(revela("praia")),
@@ -339,11 +345,11 @@ object TerrorAct1 {
         Scene(
             "c1_praia", 1, "A Praia do Breu", "praia", "cena_praia",
             """
-            A praia é uma faixa de areia escura sob um céu sem lua. A água está cheia de gente, parada, virada para a ilha. Alguns já acordaram e choram na areia, enrolados em cobertores, sem saber como chegaram ali.
+            Na água escura, dezenas de pessoas continuam imóveis, de frente para a ilha. Alguns moradores já acordaram. Sentados na areia e enrolados em cobertores, eles choram sem saber como chegaram à praia.
 
-            No fim do cais, o barco branco de Mestre Arrais está com o motor ligado e a lanterna de proa acesa. O velho acena com o braço inteiro. "Agora!", ele grita. "A maré tá cheia! É agora ou na próxima lua!"
+            No fim do cais, o barco branco de Mestre Arrais está com o motor ligado. À luz da lanterna, o velho acena para vocês. "Agora! A maré tá cheia! É agora ou só na próxima lua!"
 
-            Na ilha, a janela do asilo acendeu de novo.
+            Na ilha, a janela do asilo volta a se acender.
             """.trimIndent(),
             variants = listOf(
                 flag("puxados_mar") to "Vocês ainda tossem água salgada. A areia gruda nas roupas molhadas como mãos.",

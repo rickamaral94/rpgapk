@@ -1,0 +1,51 @@
+package cronicas.engine
+
+import cronicas.engine.campaign.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class EditorialTest {
+    @Test fun narradorRespeitaHorasTitulosEFalas() {
+        val line = "Em Sant'Ana, o Dr. Ferraz diz às 3h33. 'Fechem a porta!'"
+        val parts = SpeechScript.build(listOf(line to false))
+        assertEquals(listOf(false, true), parts.map { it.dialogue })
+        assertEquals("Em Sant'Ana, o doutor Ferraz diz às três horas e trinta e três.", parts.first().text)
+        assertEquals("Fechem a porta!", parts.last().text)
+    }
+
+    @Test fun limiteDaVozNaoCortaOFinal() {
+        val text = "A chuva parou e vocês ouvem passos perto da porta do moinho."
+        val parts = SpeechScript.build(listOf(text to true), maxChars = 14)
+        assertTrue(parts.all { it.dialogue && it.text.length <= 14 })
+        assertEquals(text, parts.joinToString(" ") { it.text })
+        assertEquals(0, parts.last().pauseAfterMs)
+    }
+
+    @Test fun lucioSalvoNaoVoltaParaAFila() {
+        val g = TestKit.newSession(content = TerrorCampaign.content)
+        val s = g.state
+        s.sceneId = "c2_enfermaria"
+        assertTrue(g.engine.sceneText(s).contains("Vocês demoraram"))
+        s.flags["lucio_salvo"] = 1
+        assertFalse(g.engine.sceneText(s).contains("Vocês demoraram"))
+        assertFalse(g.engine.npcsHere(s).any { it.id == "lucio" })
+        s.sceneId = "c2_sessao"
+        assertFalse(g.engine.sceneText(s).contains("segura uma vela"))
+        s.flags.remove("lucio_salvo")
+        assertTrue(g.engine.sceneText(s).contains("segura uma vela"))
+    }
+
+    @Test fun cadaEncontroMostraApenasQuemEstaPresente() {
+        val g = TestKit.newSession(content = FarolCampaign.content)
+        val s = g.state
+        s.sceneId = "a2_salinas"
+        assertFalse(g.engine.sceneText(s).contains("remendam redes"))
+        assertTrue(g.engine.sceneText(s).contains("toma chá"))
+        s.flags["quina_fugiu"] = 1
+        assertFalse(g.engine.sceneText(s).contains("toma chá"))
+        s.sceneId = "a2_gruta"
+        assertTrue(g.engine.sceneText(s).contains("remendam redes"))
+        s.flags["recife_inimigo"] = 1
+        assertFalse(g.engine.sceneText(s).contains("remendam redes"))
+    }
+}

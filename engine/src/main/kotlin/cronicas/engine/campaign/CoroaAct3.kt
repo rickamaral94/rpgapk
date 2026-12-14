@@ -33,9 +33,11 @@ object CoroaAct3 {
 
     val scenes = listOf(
         Scene(
-            "c3_sope", 3, "O sopé do Monte Fendido", "monte", "cena_monte",
+            "c3_sope", 3, "A base do Monte Fendido", "monte", "cena_monte",
             """
-            O Monte Fendido parece uma montanha partida ao meio por um machado de gigante. Da fenda sobe uma fumaça vermelha que cheira a enxofre, e o chão treme de tempos em tempos, como se alguém roncasse lá embaixo. Há três caminhos para dentro: a ponte de pedra sobre o riacho negro, que leva ao Portão Velho dos anões; as bocas das minas velhas dos goblins, escondidas entre as pedras; e o próprio Portão Velho, que pode ser tomado à força, se houver força para isso.
+            Uma fenda enorme divide o Monte Fendido. Dela sai uma fumaça vermelha com cheiro de enxofre. A cada tremor, pedras se soltam da encosta.
+
+            A ponte de pedra atravessa o riacho negro e leva ao Portão Velho dos anões. Com a ajuda dos orcs, seria possível atacar o portão de frente. Há outra entrada pelas minas, mas encontrar os túneis escondidos exige um mapa ou a ajuda dos goblins.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_aliados") to "Ugra e a Horda esperam o seu sinal, de machados nas mãos.",
@@ -61,7 +63,9 @@ object CoroaAct3 {
         Scene(
             "c3_ponte", 3, "A ponte do troll", "ponte", "cena_ponte",
             """
-            A ponte de pedra é estreita, sem parapeito, sobre um riacho de águas negras que fumegam. Assim que vocês pisam nela, a água borbulha e um troll de três metros se levanta, pingando lodo, com uma clava de tronco no ombro e um babador de saco amarrado no pescoço. "Ninguém passa sem pagar! Grumbo cobra pedágio! Ou charada! Grumbo gosta de charada!"
+            A ponte de pedra é estreita e não tem proteção nas laterais. Assim que vocês pisam nela, a água escura começa a borbulhar. Um troll de três metros se ergue do riacho. Ele carrega um tronco no ombro e usa um saco de pano como babador.
+
+            "Ninguém passa sem pagar! Grumbo cobra pedágio! Ou charada! Grumbo gosta de charada!"
             """.trimIndent(),
             aiBrief = "Ponte de pedra estreita sobre um riacho fumegante. Grumbo, um troll enorme, guloso e bobo, cobra pedágio ou pede uma charada. Também dá para lutar ou enganá-lo.",
             onEnter = listOf(revela("ponte")),
@@ -83,7 +87,9 @@ object CoroaAct3 {
         Scene(
             "c3_minas", 3, "As minas velhas", "monte", "cena_minas",
             """
-            As minas velhas são um labirinto de túneis baixos escorados por vigas podres, com trilhos enferrujados e carrinhos tombados. O calor aumenta a cada passo. Em algum lugar lá embaixo, um som rítmico e profundo faz as pedras vibrarem: a respiração de algo enorme.
+            Os túneis das minas são baixos e as vigas que sustentam o teto estão podres. Carrinhos tombados bloqueiam parte dos trilhos enferrujados.
+
+            Quanto mais vocês descem, mais quente fica o ar. Um som grave e regular faz as pedras vibrarem. Algo enorme respira nas profundezas da montanha.
             """.trimIndent(),
             variants = listOf(flag("pacto_goblin") to "Gorgolho vai na frente, com a panela na cabeça e uma vela na mão, sussurrando 'por aqui, por aqui'."),
             aiBrief = "Túneis apertados e quentes das minas velhas dos goblins, que levam por um caminho secreto ao salão do dragão. Dá para se perder.",
@@ -100,7 +106,9 @@ object CoroaAct3 {
         Scene(
             "c3_ossario", 3, "O ossário dos mineiros", "monte", "cena_ossario",
             """
-            Depois do Portão Velho, um corredor largo leva ao ossário dos antigos mineiros anões. As paredes são feitas de crânios e ossos empilhados com cuidado, e em cada nicho arde uma vela verde. Quando vocês entram, os crânios todos giram, devagar, para olhar para vocês. Alguns ossos começam a se desprender das paredes.
+            Além do Portão Velho, um corredor leva ao ossário, onde os anões guardavam os restos dos mineiros. Crânios e ossos cobrem as paredes. Pequenas velas verdes iluminam o caminho.
+
+            Quando vocês entram, todos os crânios se viram lentamente na direção de vocês. Os primeiros ossos se soltam da parede.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_no_portao") to "Atrás de vocês, a Horda de Ugra segura o portão e grita para vocês seguirem em frente.",
@@ -132,15 +140,15 @@ object CoroaAct3 {
         Scene(
             "c3_salao", 3, "O salão da Fauce Rubra", "covil", "cena_salao_dragao",
             """
-            A escadaria termina numa caverna imensa, tão quente que o ar treme. No chão, montanhas de moedas de ouro derretidas e endurecidas como cera. E sobre elas, enrolado como um gato do tamanho de uma igreja, dorme Vharzul, a Fauce Rubra: escamas cor de ferrugem, chifres como torres, e no peito uma cicatriz escura, onde falta uma brasa.
+            A escadaria termina numa caverna tão quente que o ar parece tremer. Sobre pilhas de moedas fundidas pelo calor dorme Vharzul, a Fauce Rubra. O dragão tem escamas cor de ferrugem, chifres altos como torres e uma cicatriz escura no peito.
 
-            Diante da cabeça do dragão, sobre um altar de pedra, um homem pálido de manto de penas de corvo ergue a Coroa de Brasa, que arde como um sol pequeno. Esqueletos formam um círculo ao redor dele. Ele recita em voz alta, e a cada palavra o dragão se mexe no sono.
+            Diante do focinho do dragão há um altar de pedra. Cercado de esqueletos, um homem pálido com um manto de penas de corvo ergue a Coroa de Brasa. A coroa ilumina o salão. A cada palavra do ritual, Vharzul se mexe no sono.
             """.trimIndent(),
             variants = listOf(
                 flag("chegada_secreta") to "Vocês estão numa fresta no alto da parede, escondidos. Ninguém sabe que estão aqui.",
                 flag("capturados") to "Vocês estão de joelhos, amarrados, entre os esqueletos. Mas as cordas estão frouxas, e os mortos não sabem dar nós.",
                 flag("aldemar_aliado") to "Aldemar, ao lado de vocês, aperta o cajado. 'Morvan', ele chama. O necromante para por um instante.",
-                flag("morvan_alerta") to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
+                all(flag("morvan_alerta"), noFlag("chegada_secreta")) to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
             ),
             aiBrief = "O covil do dragão: caverna imensa e quente, ouro derretido, Vharzul dormindo e se mexendo. Morvan, o necromante, no altar diante da cabeça do dragão, ergue a Coroa de Brasa e recita o ritual para dominá-lo. Esqueletos o protegem.",
             npcs = listOf("morvan", "vharzul"),
@@ -165,7 +173,7 @@ object CoroaAct3 {
         Scene(
             "c3_ritual", 3, "A coroação sombria", "covil", "cena_ritual",
             """
-            Morvan sobe no focinho do dragão, a Coroa de Brasa erguida acima da cabeça, recitando a última linha do ritual. A coroa começa a descer devagar entre os chifres de Vharzul, que abre um olho. Ainda dá tempo, por um fio.
+            Morvan sobe no focinho do dragão e recita as últimas palavras do ritual. Ao baixar a Coroa de Brasa entre os chifres de Vharzul, ele vê um dos olhos do dragão se abrir. Vocês ainda têm um instante para impedir que a coroa toque a cabeça dele.
             """.trimIndent(),
             aiBrief = "Morvan está prestes a pousar a coroa na cabeça do dragão que acorda. Última chance de impedir.",
             npcs = listOf("morvan"),
@@ -190,9 +198,9 @@ object CoroaAct3 {
         Scene(
             "c3_despertar", 3, "O despertar do dragão", "covil", "cena_dragao",
             """
-            O chão treme. O ouro escorre como água. Vharzul, a Fauce Rubra, ergue a cabeça imensa, e os olhos de ouro derretido se fixam em vocês, ou melhor, na coisa que vocês seguram: a Coroa de Brasa. A voz dele enche a caverna como um trovão abafado.
+            O chão treme e o ouro derretido escorre pela caverna. Vharzul ergue a cabeça. Os olhos dourados do dragão acompanham cada movimento da Coroa de Brasa nas mãos de vocês.
 
-            "LADRÕES. Vocês têm o que é MEU."
+            A voz dele faz as paredes vibrarem. "Ladrões! Vocês estão com o que é meu."
             """.trimIndent(),
             variants = listOf(
                 aliados to "Atrás de vocês, seus aliados se espalham pelo salão, prontos para o que vier.",
@@ -225,7 +233,7 @@ object CoroaAct3 {
         Scene(
             "c3_furia", 3, "A fúria da Fauce Rubra", "covil", "cena_furia",
             """
-            Vharzul se ergue inteiro, e as asas abertas tocam as duas paredes do salão. O calor queima a pele e seca os olhos. Não há mais conversa possível: ou vocês lutam, ou correm.
+            Vharzul se levanta. As pontas das asas tocam as paredes opostas do salão. O calor queima a pele e faz os olhos arderem. O dragão já não escuta vocês. Resta lutar ou fugir.
             """.trimIndent(),
             aiBrief = "O dragão está totalmente desperto e furioso. Restam lutar ou fugir.",
             npcs = listOf("vharzul"),

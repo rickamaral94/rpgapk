@@ -83,6 +83,12 @@ object PtText {
         "Sto." to "santo", "Sta." to "santa", "Pe." to "padre", "nº" to "número", "Nº" to "número", "etc." to "etcétera",
     )
 
+    // Os dois narradores precisam dos títulos expandidos antes da divisão em frases.
+    private val titles = abbreviations.filter { it.first.endsWith('.') && it.first != "etc." }.toMap()
+    private val titlePattern = Regex("""\b(?:Dra?|Srta|Sra?|Sto|Sta|Pe)\.(?=\s|$)""")
+
+    fun expandTitles(text: String): String = titlePattern.replace(text) { titles.getValue(it.value) }
+
     private val letterNames = mapOf('a' to "á", 'b' to "bê", 'c' to "cê", 'd' to "dê", 'e' to "é", 'f' to "éfe", 'g' to "gê",
         'h' to "agá", 'i' to "i", 'j' to "jota", 'k' to "cá", 'l' to "éle", 'm' to "ême", 'n' to "êne", 'o' to "ó", 'p' to "pê",
         'q' to "quê", 'r' to "érre", 's' to "ésse", 't' to "tê", 'u' to "u", 'v' to "vê", 'w' to "dáblio", 'x' to "xis",

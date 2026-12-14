@@ -21,7 +21,8 @@ object SpeechScript {
 
     /** Lê por extenso termos de regra e remove marcas que o TTS soletraria. */
     fun normalize(text: String): String {
-        var t = text
+        var t = cronicas.engine.voice.PtText.expandTitles(text)
+        t = t.replace(Regex("""\b\d{1,2}h(?:\d{2})?\b""")) { cronicas.engine.voice.PtText.normalize(it.value) }
         t = t.replace(Regex("[*_#>\\[\\]{}|]"), "")
         // dados: 2d6+3 -> "dois dados de seis mais três"; d20 -> "dado de vinte"
         t = t.replace(Regex("\\b(\\d+)d(\\d+)\\s*\\+\\s*(\\d+)\\b")) { m ->
@@ -42,12 +43,15 @@ object SpeechScript {
         return t.trim()
     }
 
+    // O apóstrofo dentro de Sant’Ana ou d'água faz parte da palavra.
+    private val dialoguePattern = Regex("""(?:“([^”]+)”|"([^"]+)"|«([^»]+)»|(?<![\p{L}\d])['‘](.+?)['’](?![\p{L}\d]))""")
+
     /** Separa falas de personagens (entre aspas “” "" ou «» ou após travessão no começo da linha) da narração. */
     fun splitDialogue(paragraph: String): List<Pair<String, Boolean>> {
         val p = paragraph.trim()
         if (p.startsWith("—") || p.startsWith("– ") || p.startsWith("- ")) return listOf(p.trimStart('—', '–', '-', ' ') to true)
         val out = mutableListOf<Pair<String, Boolean>>()
-        val re = Regex("\"([^\"]+)\"|“([^”]+)”|«([^»]+)»")
+        val re = dialoguePattern
         var last = 0
         for (m in re.findAll(p)) {
             if (m.range.first > last) out += p.substring(last, m.range.first) to false
@@ -62,20 +66,36 @@ object SpeechScript {
     fun sentences(text: String): List<String> =
         Regex("[^.!?…]+(?:[.!?…]+[\"”»)]?|$)").findAll(text).map { it.value.trim() }.filter { it.any { c -> c.isLetterOrDigit() } }.toList()
 
+    private fun chunks(sentence: String, limit: Int): List<String> {
+        if (sentence.length <= limit) return listOf(sentence)
+        val parts = mutableListOf<String>()
+        var start = 0
+        while (sentence.length - start > limit) {
+            val space = sentence.lastIndexOf(' ', start + limit)
+            val end = if (space > start) space else start + limit
+            parts += sentence.substring(start, end)
+            start = end
+            while (start < sentence.length && sentence[start].isWhitespace()) start++
+        }
+        if (start < sentence.length) parts += sentence.substring(start)
+        return parts
+    }
+
     /**
      * Monta o roteiro de fala.
      * @param parts trechos na ordem, com `true` quando o trecho inteiro é fala de um personagem (ex.: resposta de NPC).
      */
     fun build(parts: List<Pair<String, Boolean>>, maxChars: Int = 3800): List<SpeechSegment> {
+        require(maxChars > 0)
         val segs = mutableListOf<SpeechSegment>()
         for ((part, wholeIsDialogue) in parts) {
             val paragraphs = part.split(Regex("\\n\\s*\\n|\\n")).map { it.trim() }.filter { it.isNotEmpty() }
             for (para in paragraphs) {
                 val pieces = if (wholeIsDialogue) listOf(para to true) else splitDialogue(para)
                 for ((piece, dialogue) in pieces) {
-                    val sents = sentences(normalize(piece))
+                    val sents = sentences(normalize(piece)).flatMap { chunks(it, maxChars) }
                     for ((i, s) in sents.withIndex()) {
-                        segs += SpeechSegment(s.take(maxChars), dialogue, if (i == sents.lastIndex) SPEAKER_PAUSE else SENTENCE_PAUSE)
+                        segs += SpeechSegment(s, dialogue, if (i == sents.lastIndex) SPEAKER_PAUSE else SENTENCE_PAUSE)
                     }
                 }
                 if (segs.isNotEmpty()) segs[segs.lastIndex] = segs.last().copy(pauseAfterMs = PARAGRAPH_PAUSE)

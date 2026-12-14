@@ -343,15 +343,15 @@ object World {
 
     val endings = listOf(
         EndingDef("fim_luz", "A Luz Renovada", "fim_luz",
-            "A Pedra-Aurora volta ao berço de bronze e, quando a canção termina, a luz atravessa a bruma como uma lâmina. Os barcos voltam a sair ao amanhecer. Lá embaixo, nas águas escuras, vozes pálidas continuam chamando — mas ninguém em Brisaleira as ouve por cima do vento."),
+            "A Pedra-Aurora volta ao suporte de bronze. Quando a canção termina, a luz do farol atravessa a névoa. Ao amanhecer, os barcos voltam a sair. Sob a água, os mortos continuam chamando. Na vila, só se ouve o vento."),
         EndingDef("fim_passagem", "A Passagem dos Afogados", "fim_passagem",
-            "O Coração do Recife é devolvido ao mar entre cantos graves. A bruma brilha por dentro, como se cada gota fosse uma vela, e centenas de vultos sobem devagar até sumirem no céu. Na manhã seguinte, o farol da Vigília arde com óleo comum — mais fraco, mais humano — e o mar está estranhamente calmo."),
+            "Ao som do Canto da Passagem, o Coração do Recife volta ao mar. A névoa se ilumina e centenas de figuras sobem até desaparecer no céu. Na manhã seguinte, uma chama de óleo comum ilumina o Farol da Vigília. A luz é mais fraca, mas o mar está calmo."),
         EndingDef("fim_vendida", "A Luz Vendida", "fim_vendida",
-            "A Pedra-Aurora parte num cofre do Consórcio rumo a Porto Aurífero. Brisaleira recebe uma bolsa gorda e um farol a óleo novinho, que mal fura a bruma. Os barcos saem menos. Nas noites de maré grande, a bruma sobe mais alta a cada ano."),
+            "O Consórcio leva a Pedra-Aurora para Porto Aurífero. Com o dinheiro da venda, Brisaleira ganha um farol a óleo. A nova luz mal atravessa a névoa. A cada ano, a névoa avança mais sobre a vila e menos barcos saem para pescar."),
         EndingDef("fim_pacto", "O Pacto das Duas Marés", "fim_pacto",
-            "Saluá e Ilda cantam juntas, uma de cada lado do berço. A pedra não se apaga nem se prende: torna-se um farol de passagem, que guia os barcos para o porto e os mortos para o descanso. Brisaleira e o Recife dividem as chaves do farol pela primeira vez em cento e vinte anos."),
+            "Saluá e Ilda cantam juntas, uma de cada lado da Pedra-Aurora. Agora a luz guia os barcos até o porto e mostra aos mortos o caminho para o descanso. Pela primeira vez em cento e vinte anos, Brisaleira e o Recife dividem as chaves do farol."),
         EndingDef("fim_bruma", "A Bruma Vence", "fim_bruma",
-            "O barco de Quina some na bruma com a Pedra-Aurora. Na maré grande, a névoa sobe como uma onda e engole o passadiço, as docas e metade da vila. Brisaleira sobrevive, mas seus moradores partem para o interior. O farol fica de pé, vazio, à espera de quem um dia tente de novo."),
+            "O barco de Quina desaparece na névoa com a Pedra-Aurora. Na maré grande, a névoa cobre o passadiço, as docas e metade de Brisaleira. Os moradores se refugiam no interior. O farol continua de pé, vazio e apagado."),
     )
 
     val epilogue = listOf(
