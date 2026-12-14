@@ -1,15 +1,22 @@
 # Crônicas da Maré
 
-RPG de mesa de fantasia para Android, com regras d20 próprias ("Maré d20"), criação de personagens
+RPG de mesa para Android (fantasia e terror), com regras d20 próprias ("Maré d20"), criação de personagens
 e um **mestre de jogo que roda no próprio aparelho**. De 1 a 4 pessoas jogam no mesmo aparelho, passando-o
 de mão em mão, e terminam uma campanha completa sem internet.
 
-- Duas aventuras completas, cada uma em 3 atos, com 5 finais e um epílogo que muda conforme alianças, pistas e escolhas:
+- Três aventuras completas, cada uma em 3 atos, com 5 finais e um epílogo que muda conforme alianças, pistas e escolhas:
   - **A Luz de Brisaleira**: vila de pescadores, farol apagado, contrabandistas e um povo do mar.
   - **A Coroa de Brasa** (nova na 1.1.0): fantasia medieval clássica, com taverna, castelo, cripta, torre de mago,
     toca de goblins, acampamento orc, minas e o covil de um dragão vermelho. Classes próprias: guerreiro, arqueiro,
     ladino, mago, feiticeiro e clérigo. Os monstros são os do folclore europeu (goblins, orcs, esqueletos, carniçais,
     lobos, aranhas gigantes, troll, armaduras animadas e dragão); não usamos criaturas exclusivas de nenhum jogo comercial.
+  - **O Que Sonha Sob o Sal** (nova na 1.3.0): terror psicológico e cósmico no litoral do Brasil em 1926.
+    - Uma vila de pescadores onde todos sonham o mesmo sonho, um asilo numa ilha e uma igreja afundada.
+    - A coisa que sonha no fundo, Thal-Nhuun, é criação deste projeto. Não usamos nomes nem criaturas de outras obras.
+    - Investigadores de 1926: combatente, detetive, médica, ocultista, repórter e religioso.
+    - Regra de **Lucidez**: o horror cansa a mente, o delírio mexe nos dados e o que quebra deixa cicatriz.
+    - Arte noir, trilhas e efeitos próprios, tela que escurece com a loucura e voz mais grave.
+    - Tem aviso de conteúdo (horror, internação psiquiátrica, criança em perigo). Não tem violência explícita.
 - Mundo, nomes, textos, regras e arte são originais deste projeto.
 - Interface, narração e voz em português do Brasil.
 - Dado animado, música ambiente que muda com o lugar e efeitos sonoros (novos na 1.2.0), todos originais.
@@ -93,6 +100,16 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
 - **Combate** por turnos, com iniciativa e posições simples: *Perto*, *Longe* e *Atrás de cobertura*.
   Atacar, habilidades, magias, poções, esquivar, esconder, ajudar, estabilizar — e também **negociar, fugir ou se render**.
   Perder uma luta ou falhar num teste nunca trava a campanha: a história segue com consequências.
+- **Lucidez** (só na aventura de terror):
+  - Cada investigador tem uma barra de Lucidez, que vai de 10 + Intuição + Presença até zero.
+  - Ver o que não devia (e falhar no teste de Vontade) custa Lucidez. Descansar, rezar, conversar e ações de cuidado devolvem um pouco.
+  - **Abalado** (metade ou menos): desvantagem em Destreza e Presença.
+  - **Delirante** (3 ou menos): desvantagem em Percepção e Investigação, mas algumas portas só aparecem para quem delira.
+  - **Perdido** (zero, em combate): fora de ação até alguém trazer a pessoa de volta (Medicina, uma prece ou o fim do combate).
+  - Zero fora de combate: a mente remenda torta. A Lucidez volta a 1, mas a máxima cai 1 para sempre (cicatriz).
+  - Quem joga sozinho rola dois dados nos testes de horror e fica com o melhor.
+  - A tela escurece nas bordas conforme a pior Lucidez do grupo e pisca vermelho quando alguém perde.
+  - No delírio, a tela ganha um tom esverdeado. Cada perda vem com sussurro, batimento e vibração.
 - **Fichas**, **Diário** (resumo, pistas, missões, personagens, histórico) e **Mapa** (só lugares descobertos).
 - **Voz**: a narração é lida pelo TTS do Android (botões Repetir/Pular). Não precisa de microfone.
   - O app escolhe sozinho a melhor voz em português **instalada no aparelho** (pt-BR primeiro, maior qualidade, sem
@@ -138,11 +155,13 @@ Certificado (o mesmo de todas as versões desde a 1.0.0; SHA-256):
 
 | O quê | Como |
 |---|---|
-| Regras, combate, progressão, saves, backup, voz (texto para fala), registro das rolagens para o dado animado, as duas aventuras completas no modo guiado (vários finais, falhando tudo, partidas aleatórias), toda imagem e toda trilha citada existe | `./gradlew :engine:test` |
+| Regras, combate, progressão, saves, backup, voz (texto para fala), registro das rolagens para o dado animado, as três aventuras completas no modo guiado (no terror, também a Lucidez e o equilíbrio por tamanho de grupo) (vários finais, falhando tudo, partidas aleatórias), toda imagem e toda trilha citada existe | `./gradlew :engine:test` |
 | Mestre IA com o modelo real, **sem rede**, numa campanha completa de cada aventura | `tools/test-ai-host.sh /caminho/modelo.gguf` |
 | Aceite no Android (ficha, troca de jogador, dado no app e físico, combate, nível, reabrir, backup pelo seletor de arquivos, campanhas guiadas até o fim) | `tools/emulator-tests.sh A` e `tools/emulator-tests.sh B` (com os APKs de debug e de teste instalados) |
 | Aventura medieval no Android (feiticeira criada pela interface, magia em combate, ajustes de voz, dois finais) | `tools/emulator-tests.sh D` |
+| Aventura de terror no Android (aviso de conteúdo, classes e retratos de 1926, barra de Lucidez, campanha completa) | `tools/emulator-tests.sh G` |
 | Dado animado (gira e para no valor do motor; dado físico não gira), trilha por cena, efeitos de combate, ajustes de som | `tools/emulator-tests.sh E` |
+| Uma partida de cada aventura com música e efeitos, gravando o espectro do som que sai do app | `tools/emulator-tests.sh F` e `tools/audio/analisar-espectro.py` |
 | Mestre IA dentro do app, sem rede | `adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /data/local/tmp/` e `tools/emulator-tests.sh C` |
 
 Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](docs/RELATORIO.md).
@@ -152,7 +171,8 @@ Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](d
 ```
 engine/   Kotlin puro: regras (Rules, Characters, Combat), motor (Engine), mestres (Master), saves (Saves)
 engine/src/main/kotlin/cronicas/engine/campaign/   as aventuras: "A Luz de Brisaleira" (World, Act1–3, Campaign)
-                                                   e "A Coroa de Brasa" (CoroaWorld, CoroaAct1–3, CoroaCampaign)
+                                                   "A Coroa de Brasa" (CoroaWorld, CoroaAct1–3, CoroaCampaign)
+                                                   e "O Que Sonha Sob o Sal" (TerrorWorld, TerrorAct1–3, TerrorCampaign)
 app/      Android (Jetpack Compose): telas, download do modelo, TTS, música e efeitos (AudioDirector), dado animado, backup
 native/   ponte JNI para o llama.cpp
 third_party/llama.cpp   código do llama.cpp (MIT), só o necessário para CPU
@@ -164,16 +184,21 @@ Cenas, retratos e mapa foram gerados por um programa deste repositório (`tools/
 ilustração vetorial procedural renderizada para JPEG). Para regerar: `node tools/art/generate-art.js app/src/main/assets/img`
 (precisa de Playwright/Chromium).
 A arte medieval vem de `tools/art/generate-art-medieval.js` (mesmo uso: `node tools/art/generate-art-medieval.js app/src/main/assets/img`).
+A arte de terror (cenas em preto e branco com grão de filme, retratos de 1926, criaturas que nunca aparecem inteiras
+e o mapa do Breu) vem de `tools/art/generate-art-terror.js`, com o mesmo uso.
 Um teste do motor falha se alguma cena, retrato ou mapa citado pelas aventuras não existir em `app/src/main/assets/img`.
 
 ## Música e efeitos
-As 10 trilhas e os 16 efeitos foram sintetizados por `tools/audio/generate-audio.py`.
+As 20 trilhas e os 24 efeitos foram sintetizados por `tools/audio/generate-audio.py`.
 - Instrumentos: alaúde dedilhado, flauta, órgão, coro, sinos, metais, tambores e ruído filtrado.
 - A reverberação é calculada no próprio programa.
+- As 10 trilhas de terror usam drones graves, caixa de música desafinada, órgão distante, sussurros,
+  batimentos e uma escala que desce sem fim (Shepard). Os 8 efeitos de terror são sussurro, batimento,
+  sino, rangido, gotejar, grito, trovão e ondas.
 - Precisa de Python 3 com numpy, e de ffmpeg com libvorbis.
 
-Para regerar: `python3 tools/audio/generate-audio.py app/src/main/assets/audio` (OGG mono, 22 kHz, cerca de 1,7 MB no total).
-Um teste do motor falha se alguma trilha citada pelas aventuras não existir.
+Para regerar: `python3 tools/audio/generate-audio.py app/src/main/assets/audio` (OGG mono, 22 kHz, cerca de 3 MB no total).
+Um teste do motor falha se alguma trilha ou efeito citado pelas aventuras não existir.
 
 ## Licenças de terceiros
 - llama.cpp / ggml — MIT (`third_party/llama.cpp/LICENSE`).
