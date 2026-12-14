@@ -75,7 +75,7 @@ object Act2 {
                     sucesso = out("Agachados entre os montes de sal, vocês contornam as barracas até a porta dos fundos do armazém.", marca("infiltrado"), xp(15), next = "a2_armazem"),
                     falha = out("Um guarda escorrega no sal e grita ao ver vocês: 'Intrusos!'", combate = "e_salinas_guardas"),
                     palavras = listOf("esgueirar", "infiltrar", "armazém", "escondido", "furtivo")),
-                opcao("atacar", "Atacar o acampamento", LUTAR, "Combate contra o Consórcio. Relação com eles vai despencar.",
+                opcao("atacar", "Atacar o acampamento", LUTAR, "Se atacarem, o Consórcio vai perder a confiança em vocês.",
                     requer = noFlag("quina_fugiu"),
                     combate = "e_salinas", sucesso = out("Vocês sacam as armas no meio do acampamento."),
                     palavras = listOf("atacar", "lutar", "invadir", "combate")),
@@ -115,7 +115,7 @@ object Act2 {
         Scene(
             "a2_ilda", 2, "A faroleira livre", "estrada", "cena_ilda_livre",
             """
-            Já longe das salinas, Ilda Maresia para para beber água do cantil. Ela encara vocês. "Escutem bem, porque só vou dizer isso uma vez. Fui eu que apaguei o farol. E fui eu que escondi a pedra."
+            Já longe das salinas, Ilda Maresia faz uma pausa e bebe água do cantil. Ela encara vocês. "Escutem bem, porque só vou dizer isso uma vez. Fui eu que apaguei o farol. E fui eu que escondi a pedra."
             """.trimIndent(),
             aiBrief = "Ilda Maresia, recém-libertada, explica que ela mesma apagou o farol e escondeu a pedra. Ela pode contar a verdade sobre a pedra e ensinar a canção dos faroleiros.",
             npcs = listOf("ilda"),
