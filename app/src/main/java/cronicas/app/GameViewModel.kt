@@ -85,6 +85,26 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         refreshAi()
         refreshCampaigns()
         if (models.downloadId >= 0) watchDownload()
+        ambience()
+    }
+
+    /**
+     * Ambiente de terror: de tempos em tempos (entre 35 s e 1 min e meio, sem hora certa), um som baixinho de um lado só
+     * — alguém respirando, um rangido, uma gota, um sino longe. Só durante uma cena (não no combate nem no final),
+     * com os efeitos ligados e o app na tela. É só som: não muda nada no jogo nem no diário.
+     */
+    private fun ambience() = viewModelScope.launch {
+        val rnd = kotlin.random.Random(System.nanoTime())
+        var last: String? = null
+        while (isActive) {
+            delay(rnd.nextLong(35_000, 95_000))
+            val v = view ?: continue
+            val pool = content.ambientSfx.filter { it != last }
+            if (pool.isEmpty() || v.phase != Phase.CENA || busy != null || !audio.isForeground) continue
+            val name = pool[rnd.nextInt(pool.size)]
+            last = name
+            audio.sfx(name, rnd.nextDouble(0.3, 0.55).toFloat(), pan = (if (rnd.nextBoolean()) 1 else -1) * rnd.nextDouble(0.5, 1.0).toFloat())
+        }
     }
 
     // ------------------------------------------------------------------ campanhas
@@ -261,7 +281,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         }
         val t = at + 300
         when {
-            broke -> { audio.sfxAt(t, "grito", 0.7f); audio.sfxAt(t + 900, "batimento"); audio.vibrate(longArrayOf(0, 70, 110, 50, 380, 70, 110, 50, 380, 70, 110, 50)) }
+            broke -> { audio.sfxAt(t, "susto", 0.9f); audio.sfxAt(t + 1400, "grito", 0.6f); audio.sfxAt(t + 900, "batimento"); audio.vibrate(longArrayOf(0, 70, 110, 50, 380, 70, 110, 50, 380, 70, 110, 50)) }
             lost -> { audio.sfxAt(t, "sussurro", 0.9f); audio.sfxAt(t + 200, "batimento", 0.7f); audio.vibrate(longArrayOf(0, 60, 120, 40, 420, 60, 120, 40)) }
             calmed -> audio.sfxAt(t, "pagina", 0.5f)
         }

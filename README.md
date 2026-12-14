@@ -191,15 +191,19 @@ e o mapa do Breu) vem de `tools/art/generate-art-terror.js`, com o mesmo uso.
 Um teste do motor falha se alguma cena, retrato ou mapa citado pelas aventuras não existir em `app/src/main/assets/img`.
 
 ## Música e efeitos
-As 20 trilhas e os 24 efeitos foram sintetizados por `tools/audio/generate-audio.py`.
+As 20 trilhas e os 26 efeitos foram sintetizados por `tools/audio/generate-audio.py`.
 - Instrumentos: alaúde dedilhado, flauta, órgão, coro, sinos, metais, tambores e ruído filtrado.
 - A reverberação é calculada no próprio programa.
-- As 10 trilhas de terror usam drones graves, caixa de música desafinada, órgão distante, sussurros,
-  batimentos e uma escala que desce sem fim (Shepard). Os 8 efeitos de terror são sussurro, batimento,
-  sino, rangido, gotejar, grito, trovão e ondas.
+- As 10 trilhas de terror são **estéreo**, com loops longos (de 45 s a 1 min e meio) e acontecimentos esparsos,
+  para a repetição não ficar previsível. No fone, sussurros e respiração passam de um ouvido para o outro.
+  - Instrumentos: bordões graves, grave quase sub-sônico, caixa de música que perde a corda, uma criança cantarolando
+    a cantiga, órgão, cordas em enxame que escorregam, metal arcado com água, piano velho que erra a nota,
+    e uma escala que desce sem fim (Shepard).
+  - Os 10 efeitos de terror: sussurro, respiração no ouvido, susto, batimento, sino, rangido, gotejar, grito, trovão e ondas.
+  - Durante as cenas, de tempos em tempos e sem hora certa, o app toca um desses sons baixinho, de um lado só.
 - Precisa de Python 3 com numpy, e de ffmpeg com libvorbis.
 
-Para regerar: `python3 tools/audio/generate-audio.py app/src/main/assets/audio` (OGG mono, 22 kHz, cerca de 3 MB no total).
+Para regerar: `python3 tools/audio/generate-audio.py app/src/main/assets/audio` (OGG mono, 22 kHz, cerca de 5,7 MB no total).
 Um teste do motor falha se alguma trilha ou efeito citado pelas aventuras não existir.
 
 ## Licenças de terceiros

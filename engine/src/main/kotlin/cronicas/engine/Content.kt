@@ -311,6 +311,11 @@ class CampaignContent(
     val defaultTrack: String = "vila",
     /** Efeito sonoro tocado ao entrar numa cena (sino, rangido, grito ao longe...). Nomes de assets/audio/sfx. */
     val sceneSfx: Map<String, String> = emptyMap(),
+    /**
+     * Sons de ambiente que o app toca baixinho, de um lado ou de outro, de tempos em tempos (sem hora certa) enquanto
+     * o grupo está numa cena: respiração, passos, rangidos. Nomes de assets/audio/sfx. Não mudam nada no jogo.
+     */
+    val ambientSfx: List<String> = emptyList(),
     /** Alucinações (com {nome}) que quem está abalado ou delirante percebe ao entrar numa cena. */
     val hallucinations: List<String> = emptyList(),
 ) {

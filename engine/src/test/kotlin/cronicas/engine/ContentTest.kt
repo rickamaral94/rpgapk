@@ -84,6 +84,7 @@ class ContentTest {
         val sfx = java.io.File(dir.parentFile, "sfx").list().orEmpty().map { it.substringBeforeLast('.') }.toSet()
         forEachCampaign {
             c.sceneSfx.forEach { (k, v) -> assertTrue("cena $k", c.hasScene(k)); assertTrue("efeito $k -> $v", v in sfx) }
+            c.ambientSfx.forEach { assertTrue("efeito de ambiente $it", it in sfx) }
         }
     }
 

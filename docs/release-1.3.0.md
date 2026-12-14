@@ -24,8 +24,12 @@
   - Quem joga sozinho rola dois dados nos testes de horror e fica com o melhor.
 - **Imersão**:
   - paleta escura, com bordas da tela que escurecem com a loucura do grupo, piscam vermelho a cada perda e ficam esverdeadas no delírio;
-  - 10 trilhas e 8 efeitos novos (sussurros, batimento, sino, rangido, gotejar, grito, trovão, ondas), com vibração
+  - **trilha sonora de terror em estéreo**: 10 trilhas com loops longos e imprevisíveis. São sussurros que dão a volta
+    na cabeça, respiração colada no ouvido, uma criança cantarolando a cantiga ao longe, cordas em enxame, metal que
+    geme, uma caixa de música que perde a corda e uma escala que desce sem fim. Use fone;
+  - 10 efeitos novos (susto, respiração, sussurros, batimento, sino, rangido, gotejar, grito, trovão, ondas), com vibração
     de batimento cardíaco;
+  - de tempos em tempos, sem hora certa, um som baixinho de um lado só: alguém respirando, um rangido, uma gota;
   - voz do narrador um pouco mais lenta e grave;
   - arte em preto e branco com grão de filme, criaturas que nunca aparecem inteiras e o mapa do Breu.
 - **Aviso de conteúdo** na escolha da aventura: horror psicológico, internação psiquiátrica, criança em perigo.

@@ -155,14 +155,18 @@ class AudioDirector(private val ctx: Context) {
     }
 
     // ------------------------------------------------------------------ efeitos
-    fun sfx(name: String, volume: Float = 1f, rate: Float = 1f) {
+    /** [pan] de -1 (só esquerda) a 1 (só direita); em efeitos estéreo, desloca o som inteiro para um lado. */
+    fun sfx(name: String, volume: Float = 1f, rate: Float = 1f, pan: Float = 0f) {
         played += name
         if (!effectsOn) return
         val id = sounds[name] ?: return
         Log.i(TAG, "efeito $name")
         val v = (effectsVolume * volume).coerceIn(0f, 1f)
-        pool.play(id, v, v, 1, 0, rate)
+        val p = pan.coerceIn(-1f, 1f)
+        pool.play(id, v * minOf(1f, 1f - p), v * minOf(1f, 1f + p), 1, 0, rate)
     }
+
+    val isForeground: Boolean get() = foreground
 
     /** Toca vários efeitos em sequência, com atraso em milissegundos desde agora. */
     fun sfxAt(delayMs: Long, name: String, volume: Float = 1f) {

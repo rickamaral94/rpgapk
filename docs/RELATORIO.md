@@ -41,10 +41,22 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
   - 34 cenas e finais em preto e branco com grão e arranhões de filme;
   - 8 retratos de 1926, 8 personagens do roteiro e 4 criaturas que nunca aparecem inteiras;
   - o mapa do Breu, gerado por `tools/art/generate-art-terror.js`.
-- **Som**:
-  - 10 trilhas: névoa, caixa de música com a cantiga do Breu, órgão, sussurros, asilo, pesadelo (escala de Shepard que
-    desce sem fim), abismo, combate em 7/8, o Arauto e o final;
-  - 8 efeitos novos, todos sintetizados por `tools/audio/generate-audio.py`.
+- **Som** (todo sintetizado por `tools/audio/generate-audio.py`):
+  - 10 trilhas **estéreo** com loops de 45 a 96 s: névoa, caixa de música com a cantiga do Breu, órgão, sussurros,
+    asilo, pesadelo, abismo, combate em 7/8, o Arauto e o final;
+  - instrumentos feitos para assustar:
+    - cordas em enxame a quartos de tom que escorregam;
+    - metal arcado com água (tipo *waterphone*);
+    - uma criança cantarolando a cantiga, longe e de lado;
+    - respiração colada no ouvido e sussurros que dão a volta;
+    - grave de 32 a 38 Hz que respira;
+    - escala de Shepard que desce sem fim;
+    - caixa de música que perde a corda até a catraca dar corda de novo;
+  - 10 efeitos: susto (cordas raspando, pancada de metal e o grave despencando), respiração, sussurro, batimento, sino,
+    rangido, gotejar, grito, trovão e ondas;
+  - o susto toca ao chegar à Porta e quando alguém enlouquece;
+  - ambiente sem hora certa: a cada 35 a 95 s, numa cena (não no combate), um desses sons baixinho e de um lado só;
+  - folga para a compressão: nenhuma trilha decodificada passa de 0,95 de pico.
 - **Mestre IA**: o prompt ganha o tom de terror (assustar pelo detalhe, nunca descrever a criatura inteira, sem gore,
   nunca anunciar perda de Lucidez). A IA continua só narrando.
 - Versão 1.3.0 (versionCode 5), mesma assinatura. APK SHA-256 em `docs/release-1.3.0.md`.

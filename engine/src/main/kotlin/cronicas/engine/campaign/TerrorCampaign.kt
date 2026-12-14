@@ -83,8 +83,9 @@ object TerrorCampaign {
                 "c1_sonho" to "sussurro", "c1_madrugada" to "sino", "c1_praia" to "ondas", "c2_travessia" to "trovao",
                 "c2_portao" to "rangido", "c2_hidroterapia" to "gotejar", "c2_ala_leste" to "grito", "c2_contencao" to "batimento",
                 "c2_sessao" to "sussurro", "c3_descida" to "gotejar", "c3_igreja_afogada" to "gotejar", "c3_1919" to "batimento",
-                "c3_porta" to "sussurro", "c3_silencio" to "batimento",
+                "c3_porta" to "susto", "c3_silencio" to "batimento",
             ),
+            ambientSfx = listOf("respiracao", "sussurro", "rangido", "gotejar", "batimento", "sino"),
             hallucinations = listOf(
                 "{nome} jura que alguém acabou de dizer seu nome, baixinho, bem atrás da orelha. Não há ninguém ali.",
                 "Por um instante, {nome} vê água escorrendo pelas paredes, subindo em vez de descer. Pisca, e a parede está seca.",

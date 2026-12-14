@@ -17,7 +17,7 @@ import wave
 
 import numpy as np
 
-SR = 22050          # música e efeitos em mono, 22 kHz (suficiente para um celular e deixa o APK leve)
+SR = 22050          # 22 kHz (suficiente para um celular e deixa o APK leve); mono, menos a trilha de terror (estéreo)
 RNG = np.random.default_rng(20261213)
 
 
@@ -719,22 +719,229 @@ def reverse(y):
     return y[::-1].copy()
 
 
+# --- estéreo: as trilhas e alguns efeitos de terror usam os dois canais (no fone, o som anda de um ouvido ao outro)
+def pan(y, p=0.0):
+    """Mono -> estéreo com potência constante; p de -1 (esquerda) a 1 (direita)."""
+    a = (np.clip(p, -1, 1) + 1) * math.pi / 4
+    return np.stack([y * np.cos(a), y * np.sin(a)], axis=1)
+
+
+def pan_path(y, ps):
+    """Pan que anda: ps é a lista de posições, interpoladas ao longo do som."""
+    u = np.linspace(0, 1, len(y))
+    p = np.interp(u, np.linspace(0, 1, len(ps)), ps)
+    return pan(y, p)
+
+
+def stbuf(sec):
+    return np.zeros((int(sec * SR), 2))
+
+
+def sadd(buf, sig, at, p=0.0):
+    if sig.ndim == 1:
+        sig = pan(sig, p)
+    i = int(at * SR)
+    if i >= len(buf): return
+    j = min(len(buf), i + len(sig))
+    buf[i:j] += sig[:j - i]
+
+
+def both(fn):
+    """Mesma ideia nos dois canais, mas gerada duas vezes (fases e ruídos diferentes): som largo, que envolve."""
+    return np.stack([fn(), fn()], axis=1)
+
+
+def finish_loop_st(dry, loop_len, wet=0.4, ir=(3.0, 2500, 1.6), rms=0.14, peak=0.8):
+    """finish_loop em estéreo: um eco diferente em cada canal (abre o espaço), mesma dobra da cauda e mesmo volume médio."""
+    L = int(loop_len * SR)
+    out = np.zeros((L, 2))
+    for c in range(2):
+        d = dry[:, c]
+        rev = fft_conv(d, reverb_ir(*ir))
+        mix = d * (1 - wet) + rev[:len(d)] * wet
+        full = np.concatenate([mix, rev[len(d):] * wet])
+        for k in range(0, len(full), L):
+            seg = full[k:k + L]
+            out[:len(seg), c] += seg
+    out = out / (np.sqrt(np.mean(out ** 2)) or 1) * rms
+    out = soft_limit(out / 0.85, 1.0) * 0.85
+    return out * min(1.0, peak / (np.max(np.abs(out)) or 1))      # folga para o Vorbis: o OGG decodificado não passa de 1
+
+
+def fx_finish_st(y, peak=0.9, wet=0.15, ir=(0.9, 4000, 5)):
+    y = np.concatenate([y, np.zeros((int(0.3 * SR), 2))])
+    out = np.zeros_like(y)
+    for c in range(2):
+        rev = fft_conv(y[:, c], reverb_ir(*ir))[:len(y)]
+        out[:, c] = y[:, c] * (1 - wet) + rev * wet
+    f = int(0.05 * SR)
+    out[-f:] *= np.linspace(1, 0, f)[:, None]
+    return normalize(out, peak)
+
+
+# --- instrumentos de terror
+def strings(freqs, dur, a=1.5, r=1.5, gliss=1.0, trem=0.0, bright=0.6, voices=3, vib=0.004, level=1.0):
+    """Naipe de cordas arcadas (dente de serra com vibrato), com glissando até gliss× a nota e trêmolo opcional."""
+    tt = t(dur)
+    y = np.zeros(len(tt))
+    for f in freqs:
+        for v in range(voices):
+            det = 1 + RNG.uniform(-0.005, 0.005)
+            fc = f * det * (1 + vib * np.sin(2 * np.pi * RNG.uniform(4.6, 5.8) * tt + RNG.uniform(0, 6.28)))
+            if gliss != 1.0:
+                fc = fc * gliss ** ((tt / dur) ** 1.4)
+            ph = 2 * np.pi * np.cumsum(fc) / SR + RNG.uniform(0, 6.28)
+            top = f * max(1.0, gliss)
+            for h in range(1, 12):
+                if top * h > SR * 0.45: break
+                y += (bright ** (h - 1)) / h * np.sin(h * ph)
+    y /= len(freqs) * voices * 1.6
+    bow = fft_filter(RNG.standard_normal(len(tt)), lo=2500, hi=8000) * 0.03 * bright
+    y = y + bow
+    if trem:
+        y *= 1 - trem * (0.5 + 0.5 * np.sin(2 * np.pi * 12.5 * tt))
+    return y * env_adsr(len(tt), a, 0.2, 0.9, r) * level
+
+
+def cluster(center, width_semis, count, dur, **kw):
+    """Aglomerado de notas a quartos de tom em volta de uma nota (o 'enxame' de cordas do cinema de terror)."""
+    fs = [center * 2 ** ((-width_semis / 2 + width_semis * k / max(1, count - 1)) / 12) for k in range(count)]
+    return strings(fs, dur, voices=2, **kw)
+
+
+def waterphone(f, dur, level=0.5):
+    """Metal arcado com água dentro: parciais inarmônicos que ondulam de afinação, entra e sai devagar."""
+    tt = t(dur)
+    wob = 1 + 0.022 * np.sin(2 * np.pi * 0.31 * tt + RNG.uniform(0, 6)) + 0.009 * np.sin(2 * np.pi * 1.7 * tt)
+    y = np.zeros(len(tt))
+    for ratio, amp in ((1, 1.0), (2.32, 0.7), (4.25, 0.5), (6.63, 0.3), (9.1, 0.18)):
+        if f * ratio > SR * 0.45: break
+        y += amp * np.sin(2 * np.pi * np.cumsum(f * ratio * wob) / SR + RNG.uniform(0, 6))
+    y += fft_filter(RNG.standard_normal(len(tt)), lo=f * 3, hi=f * 6) * 0.08
+    env = np.sin(np.pi * np.clip(tt / dur, 0, 1)) ** 1.2
+    return y * env * level * 0.3
+
+
+def child_voice(f, dur, vowel=(340, 850), level=1.0, sharp=0.0):
+    """Voz de criança cantarolando de boca fechada: fundamental aguda, formantes de 'u', sopro e um vibrato que tarda."""
+    tt = t(dur)
+    vib = 1 + 0.011 * np.sin(2 * np.pi * 5.6 * tt) * np.clip(tt / 0.35, 0, 1)
+    fc = f * (1 + sharp) * vib * (1 + 0.006 * np.sin(2 * np.pi * 0.7 * tt))
+    ph = 2 * np.pi * np.cumsum(fc) / SR
+    y = np.zeros(len(tt))
+    for h in range(1, 14):
+        fh = f * h
+        if fh > SR * 0.45: break
+        y += (np.exp(-((fh - vowel[0]) / 160) ** 2) + 0.5 * np.exp(-((fh - vowel[1]) / 260) ** 2) + 0.12 / h) * np.sin(h * ph)
+    air = fft_filter(RNG.standard_normal(len(tt)), lo=vowel[0] * 0.8, hi=vowel[1] * 2.5) * 0.06
+    return (y * 0.5 + air) * env_adsr(len(tt), 0.07, 0.1, 0.85, min(0.25, dur / 3)) * level
+
+
+def child_cantiga(beat, notes=None, transpose=0.75, stretch=1.0, level=0.5, sloppy=0.0):
+    """A cantiga do Breu cantarolada por uma criança: mono, para ser posta longe e de lado."""
+    notes = CANTIGA if notes is None else notes
+    out = np.zeros(int((len(notes) * beat * stretch + 2) * SR))
+    for i, nm in enumerate(notes):
+        if nm == "-": continue
+        dur = beat * stretch * (1.9 if i + 1 < len(notes) and notes[i + 1] == "-" else 0.95)
+        sharp = sloppy * math.sin(i * 1.7)
+        add(out, child_voice(midi(n(nm)) * transpose, dur, level=level, sharp=sharp), i * beat * stretch)
+    return out
+
+
+def breath(sec=2.6, level=0.6):
+    """Respiração bem perto do ouvido: inspira, segura, solta."""
+    y = np.zeros(int(sec * SR))
+    nz = RNG.standard_normal(len(y))
+    tt = t(sec)
+    inh = np.interp(tt, [0, 0.15, 0.8, 1.0], [0, 1, 0.8, 0])
+    exh = np.interp(tt, [1.25, 1.35, 2.1, 2.5], [0, 1, 0.5, 0])
+    y = fft_filter(nz, lo=900, hi=4200) * inh * 0.8 + fft_filter(nz, lo=250, hi=1600) * exh
+    return y / (np.std(y) or 1) * level * 0.25
+
+
+def scream(level=1.0, sec=1.6, f0=380):
+    """Grito ao longe, atrás de paredes: vogal 'a' que sobe e quebra, abafada."""
+    tt = t(sec)
+    f = f0 * (1 + 0.8 * np.sin(np.pi * np.clip(tt / (sec * 0.8), 0, 1)) ** 0.7) * (1 + 0.02 * np.sin(2 * np.pi * 6 * tt))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = np.zeros(len(tt))
+    for h in range(1, 16):
+        amp = np.exp(-((f * h - 900) / 260) ** 2) + 0.6 * np.exp(-((f * h - 1400) / 300) ** 2) + 0.15 / h
+        y += amp * np.sin(h * ph)
+    y += fft_filter(RNG.standard_normal(len(tt)), lo=800, hi=3000) * 0.25
+    return fft_filter(y, hi=1600) * env_adsr(len(tt), 0.08, 0.2, 0.8, 0.5) * level * 0.25
+
+
+def creak(sec=1.6, level=1.0, slow=1.0):
+    """Madeira que range (porta, cadeira de rodas, casco de barco)."""
+    N = int(sec * SR)
+    y = np.zeros(N)
+    pos = 0.0
+    i = 0
+    while pos < sec - 0.01:
+        rate = (140 + 90 * math.sin(i * 0.03) - 60 * (pos / sec)) / slow
+        add(y, np.exp(-np.arange(int(0.004 * SR)) / (0.0008 * SR)) * RNG.uniform(0.6, 1.0), pos)
+        pos += 1 / max(25, rate) * RNG.uniform(0.85, 1.15)
+        i += 1
+    y = fft_filter(y, lo=300, hi=3500)
+    body = fft_conv(y, np.sin(2 * np.pi * 420 * t(0.03)) * np.exp(-t(0.03) * 120))[:N]
+    return (y + body * 0.3) * np.sin(np.linspace(0, math.pi, N)) ** 0.3 * level
+
+
+def knock(level=0.6):
+    """Uma batida em madeira."""
+    return fft_filter(drum(170, 0.18, 0.7, 0.4), lo=120, hi=2600) * level
+
+
+def knocks(count=3, gap=0.42, level=0.6):
+    y = np.zeros(int((count * gap + 0.4) * SR))
+    for k in range(count):
+        add(y, knock(level * RNG.uniform(0.8, 1.0)), k * gap * RNG.uniform(0.95, 1.05))
+    return y
+
+
+def sub(sec, f=38.0, level=0.3, period=7.0):
+    """Grave que se sente mais do que se ouve (no fone), respirando devagar; o segundo harmônico aparece no alto-falante."""
+    tt = t(sec)
+    am = 0.55 + 0.45 * np.sin(2 * np.pi * tt / period) ** 2
+    return (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt + 1.0)) * am * level
+
+
+def screech(sec=1.6, level=1.0):
+    """Cordas agudas raspando perto do cavalete: o 'susto' dos filmes."""
+    fs = [midi(n(x)) for x in ("C6", "C#6", "D6", "Eb6", "F#6")]
+    y = strings(fs, sec, a=0.01, r=sec * 0.7, trem=0.4, bright=0.85, voices=2, vib=0.012)
+    y += fft_filter(RNG.standard_normal(len(y)), lo=3000, hi=9000) * 0.15 * np.exp(-t(sec) * 2.5)
+    return y * level
+
+
+# ----------------------------------------------------------------------------------------------- trilhas de terror
 @seeded(1)
 def m_nevoa():
-    """A vila na neblina: bordão grave, vento, nevoeiro de buzina distante e um piano que erra a nota."""
-    beat, L = song(56, 4, 12)
-    buf = np.zeros(int((L + 5) * SR))
-    buf[:int(L * SR)] += drone([midi(n("D2")), midi(n("A2"))], L, 0.5, beat=0.09, lp=900)
-    buf[:int(L * SR)] += noise_bed(L, 200, 1400, 0.05, swell=7.0)                               # vento
-    for bar in (0, 6):                                                                          # buzina de nevoeiro
-        add(buf, fft_filter(glide(midi(n("D2")), midi(n("C#2")), beat * 9, 0.35, harm=6, a=1.5, r=2.5), hi=500), bar * 4 * beat + beat)
+    """A vila na neblina: bordão e vento que envolvem, buzina de nevoeiro, um piano que erra a nota,
+    metal que geme e, longe, uma criança cantarolando a cantiga."""
+    L = 84.0
+    buf = stbuf(L + 6)
+    N = int(L * SR)
+    buf[:N] += both(lambda: drone([midi(n("D2")), midi(n("A2"))], L, 0.5, beat=0.09, lp=900))
+    buf[:N, 0] += noise_bed(L, 200, 1400, 0.05, swell=7.0)
+    buf[:N, 1] += noise_bed(L, 200, 1400, 0.05, swell=9.5)
+    beat = 60 / 56
+    for at in (2.0, 44.0):                                                                    # buzina de nevoeiro
+        sadd(buf, fft_filter(glide(midi(n("D2")), midi(n("C#2")), beat * 9, 0.35, harm=6, a=1.5, r=2.5), hi=500), at, -0.3)
     phrase = ["D4", "F4", "E4", "-", "D4", "A3", "Bb3", "-", "A3", "-", "G#3", "-"]
     for i, nm in enumerate(phrase * 2):
         if nm == "-": continue
-        det = 0.0 if (i % 7) else 0.035                                                         # uma nota sempre desafinada
-        add(buf, piano_far(midi(n(nm)) * (1 + det), beat * 3, 0.5), beat * 2 * i + beat * 0.5)
-    add(buf, bell(midi(n("A3")), 5, 0.25) * 0.5, 9 * 4 * beat)
-    return finish_loop(buf, L, wet=0.5, ir=reverb_ir(3.5, 1800, 1.4))
+        det = 0.0 if (i % 7) else 0.035                                                        # uma nota sempre desafinada
+        sadd(buf, piano_far(midi(n(nm)) * (1 + det), beat * 3, 0.45), 8 + beat * 2 * i, 0.3)
+    sadd(buf, waterphone(midi(n("D3")), 7.0, 0.5), 33.0, 0.65)
+    sadd(buf, waterphone(midi(n("Ab2")), 8.0, 0.45), 70.0, -0.6)
+    sadd(buf, bell(midi(n("A3")), 5, 0.25) * 0.5, 40.0, 0.1)
+    child = fft_filter(child_cantiga(60 / 84, CANTIGA[:12], level=0.5, sloppy=0.006), lo=250, hi=2600)
+    sadd(buf, pan_path(child * 0.55, [-0.85, -0.6]), 54.0)                                      # longe, à esquerda
+    sadd(buf, knocks(3, 0.45, 0.35), 78.5, 0.85)
+    return finish_loop_st(buf, L, wet=0.55, ir=(3.5, 1800, 1.4))
 
 
 CANTIGA = ["E5", "G5", "A5", "-", "A5", "G5", "E5", "D5", "E5", "-", "C5", "D5", "E5", "D5", "B4", "-",
@@ -743,179 +950,263 @@ CANTIGA = ["E5", "G5", "A5", "-", "A5", "G5", "E5", "D5", "E5", "-", "C5", "D5",
 
 @seeded(2)
 def m_caixa_musica():
-    """A cantiga do Breu numa caixinha de música que vai perdendo a corda e saindo do tom."""
-    beat, L = song(84, 4, 8)
-    buf = np.zeros(int((L + 4) * SR))
-    for i, nm in enumerate(CANTIGA):
+    """A cantiga do Breu três vezes: na caixinha; com uma criança cantando junto, atrasada; e a corda acabando,
+    a melodia afundando e falhando até a catraca dar corda de novo (e o loop recomeça)."""
+    beat = 60 / 84
+    pos = 1.0
+    plan = []                                                                                 # (instante, nota, desafino, volume)
+    for rep in range(3):
+        for i, nm in enumerate(CANTIGA):
+            u = i / len(CANTIGA)
+            if rep < 2:
+                step = beat
+                drift = 0.012 * math.sin(i * 0.7) + (0.03 if i in (13, 27) else 0)
+                vol = 0.9
+            else:                                                                             # a corda acabando
+                step = beat * (1 + 0.9 * u ** 1.6)
+                drift = 0.012 * math.sin(i * 0.7) - 0.05 * u ** 1.5
+                vol = 0.9 * (1 - 0.5 * u)
+                if u > 0.6 and i % 3 == 1: nm = "-"                                            # lâminas que não tocam mais
+            plan.append((pos, nm, drift, vol, rep))
+            pos += step
+    L = pos + 2.5
+    buf = stbuf(L + 4)
+    for at, nm, drift, vol, rep in plan:
         if nm == "-": continue
-        at = i * beat
-        drift = 0.012 * math.sin(i * 0.7) + (0.03 if i in (13, 27) else 0)                     # mola cansada
-        add(buf, musicbox(midi(n(nm)), 1.6, 0.9, drift), at + 0.01 * math.sin(i * 1.3))
-        if i % 4 == 0: add(buf, musicbox(midi(n(nm)) / 2, 1.6, 0.45, drift * 0.5), at)
-    tt = t(L)
-    buf[:len(tt)] += drone([midi(n("A2"))], L, 0.18, beat=0.05, lp=400)
-    buf[:len(tt)] += noise_bed(L, 2000, 8000, 0.008)                                            # chiado de disco
-    return finish_loop(buf, L, wet=0.45, ir=reverb_ir(2.5, 2500, 2.0))
+        sadd(buf, musicbox(midi(n(nm)), 1.6, vol, drift), at, -0.1)
+    # segunda vez: a criança canta junto, um pouco atrasada e à direita
+    start2 = plan[len(CANTIGA)][0]
+    child = fft_filter(child_cantiga(beat, level=0.45, sloppy=0.01), lo=220, hi=3000)
+    sadd(buf, pan_path(child * 0.6, [0.55, 0.75]), start2 + 0.12)
+    # catraca da corda no fim (leva de volta ao começo do loop)
+    for k in range(9):
+        sadd(buf, click(1800 + 300 * (k % 2), 0.03, 1.0) * 0.25, L - 2.2 + k * 0.2, -0.1)
+    N = int(L * SR)
+    buf[:N] += both(lambda: drone([midi(n("A2"))], L, 0.16, beat=0.05, lp=400))
+    buf[:N, 0] += noise_bed(L, 2000, 8000, 0.007)                                                # chiado
+    buf[:N, 1] += noise_bed(L, 2000, 8000, 0.007)
+    for k in range(int(L / (beat * 2))):                                                       # relógio da sala
+        sadd(buf, click(2900, 0.025, 1.0) * 0.035, k * beat * 2, -0.7)
+    return finish_loop_st(buf, L, wet=0.45, ir=(2.5, 2500, 2.0))
 
 
 @seeded(3)
 def m_orgao():
-    """Órgão da matriz: acordes lentos que nunca resolvem, com a segunda menor sempre presente."""
-    beat, L = song(48, 4, 8)
-    buf = np.zeros(int((L + 6) * SR))
+    """Órgão da matriz: acordes lentos que nunca resolvem; por baixo, cordas que se aglomeram; um coro que sussurra."""
+    beat = 60 / 48
+    bars = 16
+    L = bars * 4 * beat
+    buf = stbuf(L + 7)
     prog = [("D3", "A3", "D4", "Eb4"), ("Bb2", "F3", "D4", "E4"), ("G2", "D3", "Bb3", "C#4"), ("A2", "E3", "G3", "Bb3")]
-    for bar in range(8):
+    for bar in range(bars):
         ch = prog[bar % 4]
-        add(buf, organ([midi(n(x)) for x in ch], beat * 4.3, a=0.6, r=1.2) * 0.8, bar * 4 * beat)
-        add(buf, organ([midi(n(ch[0])) / 2], beat * 4.3, a=0.8, r=1.2) * 0.5, bar * 4 * beat)
-    add(buf, choir([midi(n("D4")), midi(n("Ab4"))], beat * 8, vowel=(450, 800), a=3, r=3) * 0.35, 4 * 4 * beat)
-    return finish_loop(buf, L, wet=0.55, ir=reverb_ir(4.5, 2200, 1.1))
+        sadd(buf, organ([midi(n(x)) for x in ch], beat * 4.3, a=0.6, r=1.2) * 0.8, bar * 4 * beat, 0.0)
+        sadd(buf, organ([midi(n(ch[0])) / 2], beat * 4.3, a=0.8, r=1.2) * 0.5, bar * 4 * beat, 0.0)
+    sadd(buf, choir([midi(n("D4")), midi(n("Ab4"))], beat * 8, vowel=(450, 800), a=3, r=3) * 0.35, 4 * 4 * beat, 0.2)
+    cl_l = cluster(midi(n("D2")), 2.0, 5, beat * 4 * 4, a=8, r=4, bright=0.5, level=0.55)
+    cl_r = cluster(midi(n("D2")), 2.0, 5, beat * 4 * 4, a=8, r=4, bright=0.5, level=0.55)
+    sadd(buf, np.stack([cl_l, cl_r], axis=1), 9 * 4 * beat)
+    sadd(buf, pan_path(whisper(4.5, 0.7), [-0.9, 0.9]), 13 * 4 * beat)
+    return finish_loop_st(buf, L, wet=0.55, ir=(4.5, 2200, 1.1))
 
 
 @seeded(4)
 def m_sussurros():
-    """Vozes sem palavras, um vidro que canta e o coração de quem escuta."""
-    beat, L = song(60, 4, 10)
-    buf = np.zeros(int((L + 4) * SR))
+    """Vozes sem palavras que andam em volta de quem escuta, respiração no ouvido, um vidro que canta e o coração."""
+    L = 92.0
+    buf = stbuf(L + 5)
+    N = int(L * SR)
+    buf[:N] += both(lambda: drone([midi(n("C2")), midi(n("F#2"))], L, 0.32, beat=0.2, lp=600))
     tt = t(L)
-    buf[:len(tt)] += drone([midi(n("C2")), midi(n("F#2"))], L, 0.35, beat=0.2, lp=600)
-    glass = np.sin(2 * np.pi * midi(n("B5")) * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / 9.0)) * 0.025
-    glass += np.sin(2 * np.pi * midi(n("C6")) * tt) * (0.5 + 0.5 * np.cos(2 * np.pi * tt / 7.0)) * 0.02
-    buf[:len(tt)] += glass
-    for k in range(9):
-        add(buf, whisper(RNG.uniform(1.5, 3.0), 0.5) * RNG.uniform(0.5, 1.0), RNG.uniform(0, L - 3))
-    for bar in range(0, 10, 2):
-        add(buf, heartbeat(52, 4 * beat, 0.45), bar * 4 * beat)
-    return finish_loop(buf, L, wet=0.5, ir=reverb_ir(3.0, 3000, 1.6))
+    buf[:N, 0] += np.sin(2 * np.pi * midi(n("B5")) * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / 9.0)) * 0.022
+    buf[:N, 1] += np.sin(2 * np.pi * midi(n("C6")) * tt) * (0.5 + 0.5 * np.cos(2 * np.pi * tt / 7.0)) * 0.02
+    buf[:N] += pan(sub(L, 36, 0.12, 9.0), 0)
+    for k in range(14):                                                                        # sussurros que dão a volta
+        p0 = RNG.uniform(-1, 1)
+        sadd(buf, pan_path(whisper(RNG.uniform(1.5, 3.2), 0.5) * RNG.uniform(0.5, 1.0), [p0, -p0 * 0.6, p0 * 0.3]), RNG.uniform(0, L - 4))
+    for at, side in ((17.0, -0.95), (49.0, 0.95), (76.0, -0.9)):                               # respiração colada no ouvido
+        sadd(buf, breath(2.6, 0.9), at, side)
+    beat = 60 / 52
+    for bar in range(0, int(L / (4 * beat)), 2):
+        sadd(buf, heartbeat(52, 4 * beat, 0.45), bar * 4 * beat, 0)
+    return finish_loop_st(buf, L, wet=0.5, ir=(3.0, 3000, 1.6), peak=0.7)   # sussurros: o Vorbis exagera os picos do ruído
 
 
 @seeded(5)
 def m_asilo():
-    """O asilo: relógio, zumbido de lâmpada, uma valsa no piano do refeitório e uma porta de ferro lá longe."""
-    beat, L = song(66, 3, 16)
-    buf = np.zeros(int((L + 4) * SR))
+    """O asilo: relógio, lâmpada zumbindo, uma valsa no piano do refeitório (que na volta sai desafinada),
+    uma cadeira de rodas que passa, batidas numa porta e um grito lá no fundo do corredor."""
+    beat = 60 / 66
+    bars = 32
+    L = bars * 3 * beat
+    buf = stbuf(L + 5)
+    N = int(L * SR)
     tt = t(L)
-    hum = sum((1 / h) * np.sin(2 * np.pi * 60 * h * tt) for h in (1, 2, 3, 5)) * 0.012          # lâmpada
-    buf[:len(tt)] += hum
+    hum = sum((1 / h) * np.sin(2 * np.pi * 60 * h * tt) for h in (1, 2, 3, 5)) * 0.012
+    buf[:N] += pan(hum, 0.15)
     for k in range(int(L / beat)):
-        add(buf, click(3200 if k % 2 else 2600, 0.03, 1.0) * 0.08, k * beat)                    # tique-taque
+        sadd(buf, click(3200 if k % 2 else 2600, 0.03, 1.0) * 0.08, k * beat, -0.35 if k % 2 else -0.25)
     waltz = ["A3", "C4", "E4", "B3", "D4", "F4", "G#3", "B3", "E4", "A3", "C4", "E4"]
     mel = ["E5", "-", "D5", "C5", "-", "B4", "A4", "-", "G#4", "A4", "-", "-", "C5", "-", "B4", "A4", "-", "G#4", "F4", "-", "E4", "E4", "-", "-"]
-    for bar in range(16):
+    for bar in range(bars):
         b0 = bar * 3 * beat
         ch = waltz[(bar % 4) * 3:(bar % 4) * 3 + 3]
-        add(buf, piano_far(midi(n(ch[0])) / 2, beat * 1.5, 0.45), b0)
-        add(buf, piano_far(midi(n(ch[1])), beat, 0.25), b0 + beat)
-        add(buf, piano_far(midi(n(ch[2])), beat, 0.25), b0 + 2 * beat)
-        if 4 <= bar < 12:
+        out = 1.0 if bar < 16 else 1 + 0.02 * math.sin(bar)                                    # na volta, desafinado
+        sadd(buf, piano_far(midi(n(ch[0])) / 2 * out, beat * 1.5, 0.45), b0, -0.05)
+        sadd(buf, piano_far(midi(n(ch[1])) * out, beat, 0.25), b0 + beat, 0.05)
+        sadd(buf, piano_far(midi(n(ch[2])) * out, beat, 0.25), b0 + 2 * beat, 0.05)
+        if 4 <= bar < 12 or 20 <= bar < 28:
             for k in range(3):
-                nm = mel[((bar - 4) * 3 + k) % len(mel)]
-                if nm != "-": add(buf, piano_far(midi(n(nm)) * (1.0 if bar != 9 else 0.97), beat * 1.4, 0.4), b0 + k * beat)
-    add(buf, clank(150, 2.0, 0.8), 10 * 3 * beat + 0.4)
-    return finish_loop(buf, L, wet=0.4, ir=reverb_ir(3.0, 2500, 1.6))
+                nm = mel[((bar % 16 - 4) * 3 + k) % len(mel)]
+                if nm != "-": sadd(buf, piano_far(midi(n(nm)) * (0.97 if bar in (9, 25, 26) else 1.0), beat * 1.4, 0.4), b0 + k * beat, 0.1)
+    sadd(buf, clank(150, 2.0, 0.8), 10 * 3 * beat + 0.4, -0.6)
+    sadd(buf, pan_path(creak(3.5, 0.35, slow=1.6), [-0.9, 0.9]), 40.0)                         # cadeira de rodas
+    sadd(buf, knocks(3, 0.5, 0.4), 58.0, 0.8)
+    sadd(buf, fft_filter(scream(0.6), hi=1200), 70.0, 0.7)                                     # grito no fim do corredor
+    return finish_loop_st(buf, L, wet=0.42, ir=(3.0, 2500, 1.6))
 
 
 @seeded(6)
 def m_pesadelo():
-    """Pesadelo: uma escada de tons que desce sem fim, aglomerados que crescem ao contrário e cortam no seco."""
-    beat, L = song(70, 4, 8)
-    buf = np.zeros(int((L + 4) * SR))
+    """Pesadelo: uma escada que desce sem fim (em cada ouvido num passo), enxames de cordas que escorregam,
+    aglomerados que crescem ao contrário e cortam no seco, batidas fora do tempo, vozes."""
+    L = 64.0
+    buf = stbuf(L + 5)
+    N = int(L * SR)
     tt = t(L)
-    # escala de Shepard descendente: oitavas sobrepostas, pesos em sino no log da frequência
-    base = 55.0
-    period = L / 2
-    y = np.zeros(len(tt))
-    for o in range(6):
-        u = ((o + 1 - (tt % period) / period * 1.0) % 6) / 6.0
-        f = base * 2 ** (u * 6)
-        w = np.exp(-((u - 0.5) / 0.2) ** 2)
-        y += w * np.sin(2 * np.pi * np.cumsum(f) / SR)
-    buf[:len(tt)] += y * 0.05
-    for bar in (1, 3, 5, 7):                                                                   # crescendos ao contrário
+    for c, period in ((0, L / 2), (1, L / 2 * 1.0)):
+        base = 55.0 * (1.0 if c == 0 else 1.012)
+        y = np.zeros(len(tt))
+        for o in range(6):
+            u = ((o + 1 - (tt % period) / period) % 6) / 6.0
+            f = base * 2 ** (u * 6)
+            w = np.exp(-((u - 0.5) / 0.2) ** 2)
+            y += w * np.sin(2 * np.pi * np.cumsum(f) / SR)
+        buf[:N, c] += y * 0.05
+    beat = 60 / 70
+    for bar in (1, 3, 5, 7, 11, 15):                                                          # crescendos ao contrário
         cl = sum(pad([midi(n(x))], beat * 3, harm=5, a=0.01, r=2.5, bright=0.7) for x in ("C4", "C#4", "D4", "F#4"))
-        add(buf, reverse(cl) * 0.9, bar * 4 * beat)
-    for k in range(14):                                                                        # batidas fora do tempo
-        add(buf, drum(55, 0.6, 0.3, 1.2) * RNG.uniform(0.3, 0.7), RNG.uniform(0, L))
-    add(buf, whisper(2.5, 0.6), 2 * 4 * beat)
-    return finish_loop(buf, L, wet=0.45, ir=reverb_ir(2.5, 2500, 1.8))
+        sadd(buf, reverse(cl) * 0.9, bar * 4 * beat, RNG.uniform(-0.5, 0.5))
+    down = np.stack([cluster(midi(n("A4")), 3, 7, 9.0, a=2, r=2, gliss=0.5, level=0.5),
+                     cluster(midi(n("A4")), 3, 7, 9.0, a=2, r=2, gliss=0.48, level=0.5)], axis=1)
+    sadd(buf, down, 18.0)
+    up = np.stack([cluster(midi(n("D3")), 4, 7, 8.0, a=3, r=1, gliss=2.2, trem=0.3, level=0.5),
+                   cluster(midi(n("D3")), 4, 7, 8.0, a=3, r=1, gliss=2.3, trem=0.3, level=0.5)], axis=1)
+    sadd(buf, up, 44.0)
+    for k in range(18):                                                                       # batidas fora do tempo
+        sadd(buf, drum(55, 0.6, 0.3, 1.2) * RNG.uniform(0.3, 0.7), RNG.uniform(0, L), RNG.uniform(-0.8, 0.8))
+    for k in range(4):
+        p0 = RNG.choice([-1, 1]) * 0.9
+        sadd(buf, pan_path(whisper(2.5, 0.6), [p0, -p0]), RNG.uniform(2, L - 4))
+    return finish_loop_st(buf, L, wet=0.45, ir=(2.5, 2500, 1.8))
 
 
 @seeded(7)
 def m_abismo():
-    """O fundo: um bordão que respira, cantos de baleia que não são baleias e um coro num trítono."""
-    beat, L = song(50, 4, 10)
-    buf = np.zeros(int((L + 6) * SR))
+    """O fundo: um bordão que respira, cantos de baleia que não são baleias, metal que geme sob a pressão
+    e um coro num trítono, muito longe."""
+    L = 96.0
+    buf = stbuf(L + 7)
+    N = int(L * SR)
     tt = t(L)
-    breath = 0.55 + 0.45 * np.sin(2 * np.pi * tt / (L / 5)) ** 2
-    buf[:len(tt)] += drone([midi(n("D1")), midi(n("A1")), midi(n("Ab2"))], L, 0.9, beat=0.06, harm=5, lp=350) * breath
-    for k in range(5):
+    breath_ = 0.55 + 0.45 * np.sin(2 * np.pi * tt / (L / 6)) ** 2
+    buf[:N] += both(lambda: drone([midi(n("D1")), midi(n("A1")), midi(n("Ab2"))], L, 0.9, beat=0.06, harm=5, lp=350)) * breath_[:, None]
+    buf[:N] += pan(sub(L, 32, 0.15, L / 6), 0)
+    for k in range(7):
         f0 = RNG.uniform(180, 320)
-        add(buf, fft_filter(glide(f0, f0 * RNG.uniform(0.55, 0.75), RNG.uniform(3, 5), 0.16, harm=4, a=0.8, r=1.2, curve=0.6), lo=120, hi=1400), RNG.uniform(1, L - 6))
-    add(buf, choir([midi(n("D3")), midi(n("Ab3"))], beat * 12, vowel=(380, 700), a=4, r=4) * 0.45, beat * 14)
-    buf[:len(tt)] += noise_bed(L, 40, 300, 0.05, swell=L / 5)
-    return finish_loop(buf, L, wet=0.6, ir=reverb_ir(5.0, 1200, 0.9))
+        g = fft_filter(glide(f0, f0 * RNG.uniform(0.55, 0.75), RNG.uniform(3, 5.5), 0.16, harm=4, a=0.8, r=1.2, curve=0.6), lo=120, hi=1400)
+        sadd(buf, pan_path(g, [RNG.uniform(-1, 1), RNG.uniform(-1, 1)]), RNG.uniform(1, L - 7))
+    for at, p, f in ((12.0, -0.7, midi(n("F2"))), (47.0, 0.7, midi(n("B1"))), (80.0, 0.0, midi(n("D2")))):
+        sadd(buf, waterphone(f, 9.0, 0.55), at, p)
+    for at, p in ((30.0, 0.85), (66.0, -0.85)):                                               # casco sob pressão
+        sadd(buf, fft_filter(clank(60, 3.0, 0.9), hi=700), at, p)
+    sadd(buf, choir([midi(n("D3")), midi(n("Ab3"))], 14.0, vowel=(380, 700), a=4, r=4) * 0.45, 52.0, -0.2)
+    buf[:N, 0] += noise_bed(L, 40, 300, 0.05, swell=L / 5)
+    buf[:N, 1] += noise_bed(L, 40, 300, 0.05, swell=L / 4)
+    return finish_loop_st(buf, L, wet=0.6, ir=(5.0, 1200, 0.9))
 
 
 @seeded(8)
 def m_terror_combate():
-    """Combate: ostinato em 7/8, cordas graves raspadas, golpes de metal e um grito de metais dissonante."""
-    beat, L = song(150, 7, 12)                                                                # 7 colcheias por compasso
-    e = beat / 2 * 2                                                                         # uma colcheia = uma "batida" do song()
-    buf = np.zeros(int((L + 3) * SR))
+    """Combate: ostinato em 7/8, cordas graves raspadas, golpes de metal de um lado e de outro, cordas agudas
+    em trêmolo que não param e um grito de metais dissonante."""
+    e = 60 / 150
+    bars = 16
+    L = bars * 7 * e
+    buf = stbuf(L + 4)
     roots = ["D2", "D2", "Eb2", "D2", "C2", "C#2", "D2", "Bb1"]
     accents = (0, 2, 4)                                                                       # 2+2+3
-    for bar in range(12):
+    for bar in range(bars):
         b0 = bar * 7 * e
         r = midi(n(roots[bar % 8]))
         for k in range(7):
             f = r * (2 if k == 5 else 1) * (1.06 if k == 6 else 1)
-            add(buf, fft_filter(pluck(f, e * 0.9, 0.6, 0.99), hi=1200) * (1.0 if k in accents else 0.55), b0 + k * e)
-        add(buf, drum(60, 0.5, 0.3, 2.0) * 0.8, b0)
-        add(buf, drum(80, 0.4, 0.5, 2.0) * 0.6, b0 + 4 * e)
-        add(buf, clank(220, 0.5, 0.35), b0 + 2 * e)
+            sadd(buf, fft_filter(pluck(f, e * 0.9, 0.6, 0.99), hi=1200) * (1.0 if k in accents else 0.55), b0 + k * e, -0.2)
+        sadd(buf, drum(60, 0.5, 0.3, 2.0) * 0.8, b0, 0)
+        sadd(buf, drum(80, 0.4, 0.5, 2.0) * 0.6, b0 + 4 * e, 0.1)
+        sadd(buf, clank(220, 0.5, 0.35), b0 + 2 * e, 0.7 if bar % 2 else -0.7)
         if bar % 4 == 3:
-            for nm in ("D4", "Eb4", "A4"): add(buf, brass(midi(n(nm)), e * 3) * 0.3, b0 + 4 * e)
-        if bar >= 4:
-            add(buf, np.sin(2 * np.pi * midi(n("D6")) * t(e * 7)) * 0.02 * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * t(e * 7))), b0)
-    return finish_loop(buf, L, wet=0.2, ir=reverb_ir(1.8, 3000, 2.6))
+            for nm in ("D4", "Eb4", "A4"): sadd(buf, brass(midi(n(nm)), e * 3) * 0.3, b0 + 4 * e, 0.35)
+    tr = 12 * 7 * e
+    hi_l = cluster(midi(n("D6")), 1.0, 3, tr, a=2.0, r=1.5, trem=0.5, bright=0.7, level=0.25)
+    hi_r = cluster(midi(n("D6")), 1.0, 3, tr, a=2.0, r=1.5, trem=0.5, bright=0.7, level=0.25)
+    sadd(buf, np.stack([hi_l, hi_r], axis=1), 4 * 7 * e)
+    sadd(buf, screech(1.2, 0.5), 8 * 7 * e, 0.0)
+    return finish_loop_st(buf, L, wet=0.22, ir=(1.8, 3000, 2.6), rms=0.15)
 
 
 @seeded(9)
 def m_arauto():
-    """O Rei Afogado: o coro canta ao contrário, tambores enormes, o sino rachado e metais num trítono."""
-    beat, L = song(80, 4, 12)
-    buf = np.zeros(int((L + 5) * SR))
+    """O Arauto: o coro canta ao contrário, tambores enormes dos dois lados, o sino rachado, metais num trítono
+    e cordas que sobem sem parar."""
+    beat = 60 / 80
+    bars = 16
+    L = bars * 4 * beat
+    buf = stbuf(L + 6)
     prog = [("D3", "Ab3", "D4"), ("C#3", "G3", "C#4"), ("D3", "Ab3", "F4"), ("Bb2", "E3", "Bb3")]
-    for bar in range(12):
+    for bar in range(bars):
         b0 = bar * 4 * beat
         ch = prog[bar % 4]
-        add(buf, reverse(choir([midi(n(x)) for x in ch], beat * 4, vowel=(500, 900), a=0.05, r=2.5)) * 1.0, b0)
-        add(buf, drum(38, 1.4, 0.25, 1.2) * 1.0, b0)
-        add(buf, drum(38, 1.4, 0.25, 1.2) * 0.6, b0 + 1.5 * beat)
-        add(buf, drum(52, 0.9, 0.4, 1.2) * 0.8, b0 + 2.5 * beat)
-        add(buf, drum(38, 1.4, 0.25, 1.2) * 0.5, b0 + 3 * beat)
-        if bar % 4 == 0: add(buf, bell(midi(n("D3")) * 1.013, 4.5, 0.6), b0)
+        rc = reverse(choir([midi(n(x)) for x in ch], beat * 4, vowel=(500, 900), a=0.05, r=2.5))
+        sadd(buf, rc, b0, -0.15)
+        sadd(buf, drum(38, 1.4, 0.25, 1.2) * 1.0, b0, -0.4)
+        sadd(buf, drum(38, 1.4, 0.25, 1.2) * 0.6, b0 + 1.5 * beat, 0.4)
+        sadd(buf, drum(52, 0.9, 0.4, 1.2) * 0.8, b0 + 2.5 * beat, 0.0)
+        sadd(buf, drum(38, 1.4, 0.25, 1.2) * 0.5, b0 + 3 * beat, -0.4)
+        if bar % 4 == 0: sadd(buf, bell(midi(n("D3")) * 1.013, 4.5, 0.6), b0, 0.2)
         if bar >= 4 and bar % 2 == 1:
-            for k, nm in enumerate(["D4", "Ab4", "D5"]): add(buf, brass(midi(n(nm)), beat * 1.2) * 0.28, b0 + k * beat)
-    tt = t(L)
-    buf[:len(tt)] += drone([midi(n("D1"))], L, 0.35, beat=0.05, lp=200)
-    return finish_loop(buf, L, wet=0.35, ir=reverb_ir(3.0, 2200, 1.6))
+            for k, nm in enumerate(["D4", "Ab4", "D5"]): sadd(buf, brass(midi(n(nm)), beat * 1.2) * 0.28, b0 + k * beat, 0.3)
+        if bar % 4 == 2:                                                                      # cordas que sobem
+            up = cluster(midi(n("D3")), 3, 5, beat * 8, a=2, r=0.6, gliss=2.0, trem=0.25, level=0.4)
+            sadd(buf, np.stack([up, np.roll(up, int(0.011 * SR))], axis=1), b0)
+    N = int(L * SR)
+    buf[:N] += both(lambda: drone([midi(n("D1"))], L, 0.35, beat=0.05, lp=200))
+    buf[:N] += pan(sub(L, 36.7, 0.12, 4 * beat * 2), 0)
+    return finish_loop_st(buf, L, wet=0.35, ir=(3.0, 2200, 1.6), rms=0.15)
 
 
 @seeded(10)
 def m_fim_terror():
-    """Depois: a cantiga outra vez, mais lenta, sobre ondas, terminando numa nota que não resolve."""
-    beat, L = song(60, 4, 10)
-    buf = np.zeros(int((L + 5) * SR))
-    buf[:int(L * SR)] += noise_bed(L, 150, 2200, 0.05, swell=6.0)
+    """Depois: ondas dos dois lados, a cantiga outra vez, mais lenta, uma criança que canta o fim baixinho
+    e uma nota que não resolve."""
+    beat = 60 / 60
+    bars = 18
+    L = bars * 4 * beat
+    buf = stbuf(L + 6)
+    N = int(L * SR)
+    buf[:N, 0] += noise_bed(L, 150, 2200, 0.05, swell=6.0)
+    buf[:N, 1] += noise_bed(L, 150, 2200, 0.05, swell=7.7)
     prog = [("A2", "E3", "C4"), ("F2", "C3", "A3"), ("D2", "A2", "F3"), ("E2", "B2", "G#3")]
-    for bar in range(10):
+    for bar in range(bars):
         ch = prog[bar % 4]
-        add(buf, pad([midi(n(x)) for x in ch], beat * 4.5, harm=3, a=1.5, r=1.8, bright=0.45) * 0.5, bar * 4 * beat)
+        sadd(buf, pad([midi(n(x)) for x in ch], beat * 4.5, harm=3, a=1.5, r=1.8, bright=0.45) * 0.5, bar * 4 * beat, 0)
     for i, nm in enumerate(CANTIGA[:28]):
         if nm == "-": continue
-        add(buf, musicbox(midi(n(nm)), 2.2, 0.7, 0.004 * math.sin(i)), 2 * 4 * beat + i * beat * 1.0)
-    return finish_loop(buf, L, wet=0.5, ir=reverb_ir(3.5, 2400, 1.4))
+        sadd(buf, musicbox(midi(n(nm)), 2.2, 0.7, 0.004 * math.sin(i)), 2 * 4 * beat + i * beat * 1.0, -0.15)
+    child = fft_filter(child_cantiga(beat * 1.1, CANTIGA[16:28], level=0.45, sloppy=0.004), lo=220, hi=3000)
+    sadd(buf, pan_path(child * 0.5, [0.7, 0.4]), 11 * 4 * beat)
+    sadd(buf, waterphone(midi(n("G#2")), 8.0, 0.35), 15 * 4 * beat, -0.5)
+    return finish_loop_st(buf, L, wet=0.5, ir=(3.5, 2400, 1.4))
 
 
 MUSIC.update({
@@ -926,9 +1217,10 @@ MUSIC.update({
 
 @seeded(101)
 def sfx_sussurro():
-    y = whisper(1.6, 1.0)
+    """Sussurro que passa de um ouvido para o outro."""
+    y = whisper(1.8, 1.0)
     y = y * np.sin(np.linspace(0, math.pi, len(y))) ** 0.5
-    return fx_finish(y, 0.6, 0.35)
+    return fx_finish_st(pan_path(y, [-0.9, 0.9]), 0.6, 0.35)
 
 
 @seeded(102)
@@ -951,19 +1243,7 @@ def sfx_sino():
 @seeded(104)
 def sfx_rangido():
     """Porta que range: atrito que prende e solta, cada vez mais devagar, num corpo de madeira."""
-    sec = 1.6
-    N = int(sec * SR)
-    y = np.zeros(N)
-    pos = 0.0
-    i = 0
-    while pos < sec - 0.01:
-        rate = 140 + 90 * math.sin(i * 0.03) - 60 * (pos / sec)
-        add(y, np.exp(-np.arange(int(0.004 * SR)) / (0.0008 * SR)) * RNG.uniform(0.6, 1.0), pos)
-        pos += 1 / max(30, rate) * RNG.uniform(0.85, 1.15)
-        i += 1
-    y = fft_filter(y, lo=300, hi=3500)
-    body = fft_conv(y, np.sin(2 * np.pi * 420 * t(0.03)) * np.exp(-t(0.03) * 120))[:N]
-    return fx_finish((y + body * 0.3) * np.sin(np.linspace(0, math.pi, N)) ** 0.3, 0.7, 0.2)
+    return fx_finish(creak(1.6), 0.7, 0.2)
 
 
 @seeded(105)
@@ -979,16 +1259,7 @@ def sfx_gotejar():
 @seeded(106)
 def sfx_grito():
     """Grito ao longe, atrás de paredes: vogal 'a' que sobe e quebra, abafada e com muito eco."""
-    tt = t(1.6)
-    f = 380 * (1 + 0.8 * np.sin(np.pi * np.clip(tt / 1.3, 0, 1)) ** 0.7) * (1 + 0.02 * np.sin(2 * np.pi * 6 * tt))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    y = np.zeros(len(tt))
-    for h in range(1, 16):
-        amp = np.exp(-((f * h - 900) / 260) ** 2) + 0.6 * np.exp(-((f * h - 1400) / 300) ** 2) + 0.15 / h
-        y += amp * np.sin(h * ph)
-    y += fft_filter(RNG.standard_normal(len(tt)), lo=800, hi=3000) * 0.25
-    y = fft_filter(y, hi=1600) * env_adsr(len(tt), 0.08, 0.2, 0.8, 0.5)
-    return fx_finish(y, 0.55, 0.6)
+    return fx_finish(scream(4.0), 0.55, 0.6)
 
 
 @seeded(107)
@@ -1010,19 +1281,41 @@ def sfx_ondas():
     return fx_finish(wave_ + fizz, 0.6, 0.25)
 
 
+@seeded(109)
+def sfx_respiracao():
+    """Alguém respirando colado no seu ouvido esquerdo."""
+    return fx_finish_st(pan(breath(2.6, 1.0), -0.92), 0.55, 0.06)
+
+
+@seeded(110)
+def sfx_susto():
+    """O susto: cordas agudas raspando, uma pancada de metal, o chão caindo (grave que despenca) e o eco."""
+    sec = 2.8
+    y = stbuf(sec)
+    sc = screech(1.6, 1.0)
+    sadd(y, np.stack([sc, np.roll(sc, int(0.013 * SR))], axis=1), 0.0)
+    sadd(y, clank(90, 1.6, 1.4), 0.0, 0.0)
+    sadd(y, drum(45, 1.2, 0.6, 2.0) * 0.9, 0.0, 0.0)
+    tt = t(2.2)
+    drop = np.sin(2 * np.pi * np.cumsum(120 * 2 ** (-tt * 1.8)) / SR) * np.exp(-tt * 1.3) * 0.7
+    sadd(y, drop, 0.05, 0.0)
+    return fx_finish_st(y, 0.92, 0.3, ir=(2.0, 3000, 2.2))
+
+
 SFX.update({
     "sussurro": sfx_sussurro, "batimento": sfx_batimento, "sino": sfx_sino, "rangido": sfx_rangido,
     "gotejar": sfx_gotejar, "grito": sfx_grito, "trovao": sfx_trovao, "ondas": sfx_ondas,
+    "respiracao": sfx_respiracao, "susto": sfx_susto,
 })
 
 
 # ----------------------------------------------------------------------------------------------- saída
 def write_ogg(y, path, quality):
-    pcm = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+    pcm = (np.clip(y, -1, 1) * 32767).astype(np.int16)          # estéreo: (N, 2), intercalado na ordem certa
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
         wav = tmp.name
     with wave.open(wav, "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+        w.setnchannels(2 if y.ndim == 2 else 1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", str(quality),
                     "-metadata", "title=" + os.path.basename(path), "-metadata", "artist=Crônicas da Maré (gerado)", path], check=True)
     os.remove(wav)
