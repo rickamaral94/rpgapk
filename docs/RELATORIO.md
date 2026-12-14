@@ -1,7 +1,36 @@
-# Relatório das versões 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.2.1
+
+**Por que esta versão existe.** O dono do projeto testou a 1.2.0 e não queria ter que rolar um d20 físico. O que pediu
+foi a animação na tela com som e vibração. Na 1.2.0 a escolha entre "Rolar d20 no app" e "Vou rolar um dado físico"
+aparecia em todo teste, e a vibração só acontecia no 20 e no 1.
+
+## O que mudou
+- O painel do teste mostra um **d20 grande para tocar**, mais o botão "Rolar o d20".
+- A opção de dado físico, no teste e no combate, fica escondida até ser ligada em "Música, efeitos e dado".
+  Ela vem desligada.
+- **Toda rolagem vibra**: um chacoalhar enquanto o dado quica e uma pancada quando ele para (mais forte no 20 e no 1).
+- O dado quica e gira por 1,2 s (antes 0,9 s), e as faces desaceleram até parar.
+- A animação do dado ignora a escala de animação do sistema. Com "remover animações" ligado, ela não pula mais direto
+  para o resultado. Isso não foi testado num celular com essa opção ligada.
+- Versão 1.2.1 (versionCode 4), mesma assinatura. APK SHA-256 `5312116e…262407dd` (completo em `docs/release-1.2.1.md`).
+
+## Testado na 1.2.1 (emulador, app final)
+| Teste | Resultado |
+|---|---|
+RESULTADOS_121
+
+- **E:**
+  - o teste toca **no próprio d20 do painel**;
+  - confere que o dado gira e para no valor do motor, com o som "dado" e o do resultado;
+  - confere que o app pediu **pelo menos duas vibrações** na rolagem (ao chacoalhar e ao parar).
+- **A1 e E:** conferem que a opção de dado físico não aparece sem ser ligada. Depois a ligam e rolam um dado físico.
+- **Vibração:** o emulador não vibra. O teste confere que o app pediu a vibração, não que o aparelho vibrou.
+  Falta sentir num celular.
 
 # Versão 1.2.0
 
