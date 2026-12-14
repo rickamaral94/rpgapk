@@ -47,3 +47,52 @@ Clique em cada cena para abrir o PNG original. O aplicativo usa os JPGs de 1024 
 | [![A alcaide encurralada](../../app/src/main/assets/img/cena_benedita.jpg)](cena_benedita.png) | [![A Noite da Bruma](../../app/src/main/assets/img/cena_bruma.jpg)](cena_bruma.png) | [![Depois da bruma](../../app/src/main/assets/img/cena_depois_bruma.jpg)](cena_depois_bruma.png) |
 
 Para o Ato III, use a imagem das salinas como referência de Quina e a da Gruta das Conchas para Saluá e Taren. A abertura escura sob o farol em *Depois da bruma* indica a entrada da Gruta do Eco.
+
+## Ato III
+
+A perseguição de barco usa `cena_barco_bruma`. A chegada dos rivais e os dois combates na gruta usam `cena_confronto`, com silhuetas que preservam a identidade da facção até a narração.
+
+### A descida
+
+[![A descida](../../app/src/main/assets/img/cena_gruta_eco.jpg)](cena_gruta_eco.png)
+
+### A parede de madrepérola
+
+[![A parede de madrepérola](../../app/src/main/assets/img/cena_porta_canto.jpg)](cena_porta_canto.png)
+
+### Vozes na gruta
+
+[![Vozes na gruta](../../app/src/main/assets/img/cena_confronto.jpg)](cena_confronto.png)
+
+### O barco na bruma
+
+[![O barco na bruma](../../app/src/main/assets/img/cena_barco_bruma.jpg)](cena_barco_bruma.png)
+
+### O destino do farol
+
+[![O destino do farol](../../app/src/main/assets/img/cena_decisao.jpg)](cena_decisao.png)
+
+<details>
+<summary>Revelar os cinco finais</summary>
+
+### A Luz Renovada
+
+[![A Luz Renovada](../../app/src/main/assets/img/fim_luz.jpg)](fim_luz.png)
+
+### A Passagem dos Afogados
+
+[![A Passagem dos Afogados](../../app/src/main/assets/img/fim_passagem.jpg)](fim_passagem.png)
+
+### A Luz Vendida
+
+[![A Luz Vendida](../../app/src/main/assets/img/fim_vendida.jpg)](fim_vendida.png)
+
+### O Pacto das Duas Marés
+
+[![O Pacto das Duas Marés](../../app/src/main/assets/img/fim_pacto.jpg)](fim_pacto.png)
+
+### A Bruma Vence
+
+[![A Bruma Vence](../../app/src/main/assets/img/fim_bruma.jpg)](fim_bruma.png)
+
+</details>
