@@ -31,7 +31,7 @@ object FarolCampaign {
             actTitles = World.actTitles,
             heroesLabel = "Heróis de Brisaleira",
             tagline = "Mistério costeiro · farol, bruma e espíritos do mar",
-            coverImage = "cena_farol",
+            coverImage = "capa_brisaleira",
             mapImage = "mapa_base",
             classIds = listOf("guardiao", "batedor", "arcanista", "vigia"),
             originIds = listOf("pescador", "erudito", "contrabandista", "novico", "ex_guarda"),

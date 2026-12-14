@@ -1,9 +1,11 @@
 package cronicas.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -130,10 +132,43 @@ fun MapTab(vm: GameViewModel, v: CampaignState) {
                 }
             }
             val density = androidx.compose.ui.platform.LocalDensity.current
+            val breu = content.mapImage == "mapa_breu"
+            val chart = breu || content.mapImage == "mapa_base"
             known.forEach { a ->
                 with(density) {
-                    Text(a.nome, Modifier.offset(x = (a.x * w).toDp() - 50.dp, y = (a.y * w).toDp() + 10.dp).width(100.dp),
-                        fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2A1E10), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    val above = if (breu) {
+                        a.id == "cemiterio" || a.id == "igreja" || a.id == "ala_leste"
+                    } else chart && (a.id == "farol" || a.id == "vila" || a.id == "casa_ilda")
+                    // Os nomes completos continuam na lista abaixo da carta.
+                    val caption = if (breu) when (a.id) {
+                        "estacao" -> "Jardineira"
+                        "pensao" -> "Pensão"
+                        "largo" -> "Largo"
+                        "igreja" -> "Sant’Ana"
+                        "cemiterio" -> "Cemitério"
+                        "cais" -> "Cais"
+                        "praia" -> "Praia"
+                        "asilo" -> "Asilo"
+                        else -> a.nome
+                    } else a.nome
+                    val offsetY = when {
+                        above -> (-40).dp
+                        chart && a.id == "gruta_eco" -> 34.dp
+                        else -> 10.dp
+                    }
+                    val left = (a.x * w).toDp() - 50.dp
+                    val x = if (chart) left.coerceIn(0.dp, maxOf(0.dp, w.toDp() - 100.dp)) else left
+                    val label = Modifier.offset(x = x, y = (a.y * w).toDp() + offsetY).width(100.dp)
+                    val position = if (above) label.height(30.dp).wrapContentSize(Alignment.BottomCenter)
+                        else label.wrapContentWidth()
+                    Text(
+                        caption,
+                        if (chart) position.background(Color(0xF5F9E7BD), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 3.dp, vertical = 1.dp) else label,
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2A1E10),
+                        lineHeight = if (chart) 12.sp else LocalTextStyle.current.lineHeight,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
                 }
             }
         }

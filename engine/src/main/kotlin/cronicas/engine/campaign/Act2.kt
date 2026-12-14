@@ -110,7 +110,7 @@ object Act2 {
             ),
         ),
         Scene(
-            "a2_ilda", 2, "A faroleira livre", "estrada", "cena_encruzilhada",
+            "a2_ilda", 2, "A faroleira livre", "estrada", "cena_ilda_livre",
             """
             Longe das salinas, Ilda Maresia bebe água de um cantil e encara vocês com olhos cinzentos e afiados. "Agora escutem, porque não vou repetir. Fui eu que apaguei a luz. E fui eu que escondi a pedra."
             """.trimIndent(),
@@ -219,7 +219,7 @@ object Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "a2_benedita", 2, "A alcaide encurralada", "vila", "cena_conselho",
+            "a2_benedita", 2, "A alcaide encurralada", "vila", "cena_benedita",
             """
             Benedita recebe vocês na sala vazia da casa de câmara. Pela janela, pescadores reforçam portas com tábuas, preparando-se para a maré grande. "Então", diz ela, sem se virar. "Vocês descobriram."
             """.trimIndent(),
@@ -282,7 +282,7 @@ object Act2 {
             ),
         ),
         Scene(
-            "a2_revelacao", 2, "Depois da bruma", "vila", "cena_conselho",
+            "a2_revelacao", 2, "Depois da bruma", "vila", "cena_depois_bruma",
             """
             O amanhecer encontra Brisaleira ferida, mas de pé. A bruma recuou para o mar e espera. Hoje à noite vem a maré grande. Seja pela boca de Ilda, pela canção de Tomé, pelos cantos do Recife ou seguindo os homens de Quina que correram para as falésias ao amanhecer, vocês agora sabem: a Pedra-Aurora está na Gruta do Eco, sob o próprio farol.
             """.trimIndent(),

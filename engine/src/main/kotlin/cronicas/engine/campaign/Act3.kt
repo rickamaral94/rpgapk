@@ -100,7 +100,7 @@ object Act3 {
             ),
         ),
         Scene(
-            "a3_perseguicao", 3, "O barco na bruma", "farol", "cena_confronto",
+            "a3_perseguicao", 3, "O barco na bruma", "farol", "cena_barco_bruma",
             """
             Lá fora, sob a lua da maré grande, o barco de Quina se afasta remando para a bruma, com a pedra brilhando na proa como uma estrela roubada. Ainda dá tempo — por pouco.
             """.trimIndent(),

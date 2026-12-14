@@ -35,7 +35,7 @@ object TerrorCampaign {
             actTitles = TerrorWorld.actTitles,
             heroesLabel = "Investigadores do Breu",
             tagline = "Terror psicológico e cósmico · 1926, vila de pescadores, asilo e o que dorme no fundo · Lucidez",
-            coverImage = "cena_asilo",
+            coverImage = "capa_breu",
             mapImage = "mapa_breu",
             classIds = listOf("combatente", "detetive", "medica", "ocultista", "reporter", "religioso"),
             originIds = listOf("policial", "marinheiro", "estudante", "herdeiro", "seminarista", "breu", "bibliofilo"),

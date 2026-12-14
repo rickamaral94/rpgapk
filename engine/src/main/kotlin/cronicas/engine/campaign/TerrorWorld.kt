@@ -83,21 +83,21 @@ object TerrorWorld {
 
     val enemies = listOf(
         EnemyDef("sonambulo", "Sonâmbulo do Breu", "Morador da vila de olhos abertos e vazios, andando para o mar de camisola, cantarolando de boca fechada. Agarra e não solta.", 8, 10, 3, "1d4", false, 0, 10, "inimigo_sonambulo", morale = false),
-        EnemyDef("tiao", "Tião, o que voltou", "O filho de Dona Iracema: a pele inchada e azulada, os olhos brancos, a boca cheia de areia. Ele pinga sem parar.", 20, 11, 4, "1d6+2", false, 0, 50, "inimigo_afogado_breu", morale = false,
+        EnemyDef("tiao", "Tião, o que voltou", "O filho de Dona Iracema: a pele inchada e azulada, os olhos brancos, a boca cheia de areia. Ele pinga sem parar.", 20, 11, 4, "1d6+2", false, 0, 50, "inimigo_tiao", morale = false,
             special = EnemySpecial("Abraço Afogado", 2, Condition.CONTIDO, 1, Attr.FOR, 12, description = "Ele abraça você e o peito dele é água gelada", lucidezLoss = "1")),
         EnemyDef("afogado", "Afogado", "Um dos que entraram no mar dormindo e voltaram. A carne parece cera molhada e se move com a maré, não com os músculos.", 14, 11, 4, "1d6+2", false, 1, 30, "inimigo_afogado_breu", morale = false),
         EnemyDef("coisa_banheira", "A coisa da banheira", "Algo que já foi um interno: pele branca de anos debaixo d'água, membros compridos demais, uma boca no lugar errado.", 24, 12, 5, "1d8+2", false, 2, 70, "inimigo_banheira", morale = false,
             special = EnemySpecial("Puxar para a água", 2, Condition.CONTIDO, 1, Attr.FOR, 13, "1d6", "Os braços compridos arrastam você para dentro da banheira", lucidezLoss = "1d2")),
         EnemyDef("enfermeiro", "Enfermeiro da Irmandade", "Enfermeiro de avental branco e olhos vermelhos de quem não dorme, com uma seringa numa mão e um cassetete na outra.", 13, 12, 4, "1d6+1", false, 1, 25, "inimigo_enfermeiro",
             special = EnemySpecial("Seringa de barbitúrico", 3, Condition.ADORMECIDO, 1, Attr.VIG, 12, description = "A agulha entra no seu pescoço e o mundo fica macio")),
-        EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "npc_damiao", morale = false,
+        EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "inimigo_damiao", morale = false,
             special = EnemySpecial("Camisa de força", 3, Condition.CONTIDO, 2, Attr.FOR, 13, description = "Ele prende seus braços com as fivelas de couro")),
-        EnemyDef("ferraz_inimigo", "Dr. Otaviano Ferraz", "O doutor não luta com as mãos: fala. A voz macia entra pelos ouvidos e encontra as portas que ele mesmo abriu em vocês em 1919.", 32, 13, 5, "1d6+2", true, 2, 150, "npc_ferraz", morale = false,
+        EnemyDef("ferraz_inimigo", "Dr. Otaviano Ferraz", "O doutor não luta com as mãos: fala. A voz macia entra pelos ouvidos e encontra as portas que ele mesmo abriu em vocês em 1919.", 32, 13, 5, "1d6+2", true, 2, 150, "inimigo_ferraz", morale = false,
             special = EnemySpecial("Voz do Médico", 3, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "'Durmam', ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d2")),
         EnemyDef("arauto", "O Rei Afogado, Arauto do Fundo", "Uma forma do tamanho de uma igreja, feita de todos os que entraram no mar: braços, rostos, cabelos, redes, tudo costurado pela água. Onde deveria haver uma cabeça, há uma porta aberta.", 60, 14, 7, "2d8+3", false, 0, 400, "inimigo_arauto", morale = false,
             special = EnemySpecial("Canto do Fundo", 2, Condition.AMEDRONTADO, 1, Attr.INU, 14, "2d6", "Mil bocas afogadas cantam a cantiga do Breu de trás para frente", lucidezLoss = "1d4"),
             saves = mapOf(Attr.INU to 4, Attr.VIG to 5)),
-        EnemyDef("arauto_fraco", "O Rei Afogado (desfazendo-se)", "O sino rachou o sonho: o Arauto se desmancha em água e rostos, mas ainda luta para não acordar.", 30, 12, 6, "2d6", false, 0, 250, "inimigo_arauto", morale = false,
+        EnemyDef("arauto_fraco", "O Rei Afogado (desfazendo-se)", "O sino rachou o sonho: o Arauto se desmancha em água e rostos, mas ainda luta para não acordar.", 30, 12, 6, "2d6", false, 0, 250, "inimigo_arauto_fraco", morale = false,
             special = EnemySpecial("Canto Quebrado", 3, Condition.AMEDRONTADO, 1, Attr.INU, 12, "1d6", "O canto sai rachado, como um disco riscado", lucidezLoss = "1")),
     )
 
@@ -233,16 +233,16 @@ object TerrorWorld {
     )
 
     val locations = listOf(
-        LocationDef("estacao", "Ponto da jardineira", 0.16f, 0.30f, "Onde o ônibus da estrada de terra deixa os viajantes, e vai embora depressa.", listOf("pensao")),
-        LocationDef("pensao", "Pensão Iracema", 0.24f, 0.44f, "Sobrado azul descascado, com cheiro de peixe frito e alfazema.", listOf("estacao", "largo")),
-        LocationDef("largo", "Largo da Matriz", 0.36f, 0.40f, "Praça de areia diante da igreja, com um coreto torto.", listOf("pensao", "igreja", "cemiterio", "cais")),
-        LocationDef("igreja", "Igreja de Sant'Ana", 0.40f, 0.26f, "Igreja caiada de 1751, com um sino que toca sozinho.", listOf("largo")),
-        LocationDef("cemiterio", "Cemitério da Encosta", 0.20f, 0.16f, "Cruzes tortas no morro, de frente para o mar.", listOf("largo")),
-        LocationDef("cais", "Cais dos Pescadores", 0.50f, 0.56f, "Trapiche de madeira podre e canoas viradas na areia.", listOf("largo", "praia", "travessia")),
-        LocationDef("praia", "Praia do Breu", 0.38f, 0.66f, "Areia escura onde os sonâmbulos entram no mar.", listOf("cais")),
-        LocationDef("travessia", "O canal", 0.64f, 0.62f, "Meia légua de água escura entre a vila e a ilha.", listOf("cais", "asilo")),
-        LocationDef("asilo", "Asilo Santa Clara do Mar", 0.80f, 0.46f, "Casarão de três andares na Ilha da Vigília, de janelas gradeadas.", listOf("travessia", "ala_leste", "fundo")),
-        LocationDef("ala_leste", "Ala Leste", 0.90f, 0.34f, "A ala fechada desde 1919.", listOf("asilo")),
+        LocationDef("estacao", "Ponto da jardineira", 0.155f, 0.28f, "Onde o ônibus da estrada de terra deixa os viajantes, e vai embora depressa.", listOf("pensao")),
+        LocationDef("pensao", "Pensão Iracema", 0.19f, 0.485f, "Sobrado azul descascado, com cheiro de peixe frito e alfazema.", listOf("estacao", "largo")),
+        LocationDef("largo", "Largo da Matriz", 0.35f, 0.385f, "Praça de areia diante da igreja, com um coreto torto.", listOf("pensao", "igreja", "cemiterio", "cais")),
+        LocationDef("igreja", "Igreja de Sant'Ana", 0.385f, 0.265f, "Igreja caiada de 1751, com um sino que toca sozinho.", listOf("largo")),
+        LocationDef("cemiterio", "Cemitério da Encosta", 0.18f, 0.135f, "Cruzes tortas no morro, de frente para o mar.", listOf("largo")),
+        LocationDef("cais", "Cais dos Pescadores", 0.46f, 0.55f, "Trapiche de madeira podre e canoas viradas na areia.", listOf("largo", "praia", "travessia")),
+        LocationDef("praia", "Praia do Breu", 0.295f, 0.66f, "Areia escura onde os sonâmbulos entram no mar.", listOf("cais")),
+        LocationDef("travessia", "O canal", 0.65f, 0.59f, "Meia légua de água escura entre a vila e a ilha.", listOf("cais", "asilo")),
+        LocationDef("asilo", "Asilo Santa Clara do Mar", 0.81f, 0.4f, "Casarão de três andares na Ilha da Vigília, de janelas gradeadas.", listOf("travessia", "ala_leste", "fundo")),
+        LocationDef("ala_leste", "Ala Leste", 0.91f, 0.33f, "A ala fechada desde 1919.", listOf("asilo")),
         LocationDef("fundo", "Igreja afogada", 0.78f, 0.74f, "A matriz de 1702, no fundo da ilha, e o que existe embaixo dela.", listOf("asilo", "porta")),
         LocationDef("porta", "A Porta", 0.84f, 0.88f, "Uma caverna sob o mar e uma porta de bronze maior que uma igreja.", listOf("fundo")),
     )
