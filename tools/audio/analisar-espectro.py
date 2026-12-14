@@ -323,7 +323,7 @@ def plot_tracks(path, segs_all, refs_music):
     names = sorted(best)
     cols = 4
     rows = (len(names) + cols - 1) // cols
-    fig, axes = plt.subplots(rows, cols, figsize=(16, 3.1 * rows), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(16, 3.4 * rows), squeeze=False, gridspec_kw=dict(hspace=0.55, wspace=0.18))
     centers = np.sqrt(BAND_LO * BAND_HI)
     for ax, n in zip(axes.flat, names):
         s = best[n]
@@ -332,7 +332,7 @@ def plot_tracks(path, segs_all, refs_music):
         ax.plot(centers, ref - ref.max(), color=ORANGE, linewidth=2, label="Arquivo original")
         ax.set_xscale("log"); style(ax); ax.set_ylim(-45, 3)
         ax.set_xticks([100, 1000, 10000]); ax.set_xticklabels(["100 Hz", "1 kHz", "10 kHz"])
-        ax.set_title(f"{n}   (correlação no tempo {s['score']:.2f}; a melhor outra trilha {s['other_best']:.2f})", fontsize=10, color=INK, loc="left")
+        ax.set_title(f"{n}\ncorrelação no tempo {s['score']:.2f}; melhor outra trilha {s['other_best']:.2f}", fontsize=9.5, color=INK, loc="left")
     for ax in list(axes.flat)[len(names):]:
         ax.axis("off")
     axes.flat[0].set_ylabel("dB (relativo)")
