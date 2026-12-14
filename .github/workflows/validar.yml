@@ -19,6 +19,7 @@ jobs:
           distribution: temurin
       - run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35"
       - run: ./gradlew :engine:test :app:assembleDebug --stacktrace --max-workers=2
+      - run: python3 tools/art/check-apk.py app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: cronicas-teste
