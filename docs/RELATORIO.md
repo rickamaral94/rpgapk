@@ -1,7 +1,49 @@
-# Relatório das versões 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.4.1
+
+**Por que esta versão existe.** O dono do projeto jogou e pediu: ao rolar, o texto da IA já aparecia enquanto o dado
+girava, "aparenta que a IA já sabe o resultado" e tira a emoção de ver o dado parar. Pediu etapas: o dado roda, o
+resultado aparece, e só então o mestre narra.
+
+**O que acontecia.** O motor já sorteava o dado antes de chamar o mestre (a regra "o mestre não pode mudar um resultado
+depois de ver o dado" sempre valeu). O problema era a ordem na tela: o app mostrava "Rolando…" e o texto da IA ia
+aparecendo; o dado animado só entrava quando a narração inteira terminava. A voz também começava a narrar o resultado
+junto com o dado girando.
+
+## O que mudou
+- `GameSession.beforeNarration` (motor): é chamado uma vez por ação, depois que o motor decidiu tudo e antes de pedir
+  qualquer texto ao mestre. Não muda o estado.
+- No app (`GameViewModel.revealDice`): nesse momento a tela recebe o estado já decidido, o dado gira e para no valor, e
+  a ação só continua quando o dado sai da tela (sozinho, ou com um toque). Aí o mestre (IA ou roteiro) começa a
+  escrever, e a voz fala no fim, como antes. A espera não tem prazo de relógio: com o app em segundo plano, o dado espera
+  a volta; fechar a campanha ou o app solta a espera.
+- Sons e vibrações de cada etapa tocam uma vez só (o que já tocou com o dado não toca de novo no fim).
+- Nada muda nas regras, nos saves nem nas recompensas.
+
+## Testado na 1.4.1
+- Motor: 94 testes, 0 falhas. Novo em `DiceFeedTest`: quando o aviso chega, o dado já está no registro com o valor do
+  motor e o mestre ainda não foi chamado; o mestre é chamado depois, uma vez por ação; um turno de combate sem narração
+  não gera aviso.
+- Emulador, `tools/emulator-tests.sh E` (dado animado, dado físico, combate, música): passou. Na rolagem pela tela, o dado
+  apareceu com a ação ainda em andamento e sem nenhum texto do mestre; com o dado parado em 3 ("3 + 1 = 4 · CD 10 →
+  FALHA"), o mestre ainda não tinha narrado; depois que o dado saiu, o mestre narrou (rolagem #5, narração #7).
+  - A primeira versão da espera tinha um prazo de 17,7 s de relógio. O teste congela o relógio das animações e o
+    emulador é lento, então o prazo venceu com o dado ainda na tela e o mestre narrou antes da hora. O prazo foi
+    retirado.
+  - Numa das rodadas o emulador acusou "app não responde" ao abrir a janela de ajustes de som, depois de toda a parte do
+    dado ter passado. A linha principal estava desenhando a janela, sem nada travado; na rodada seguinte o teste
+    passou inteiro. É o mesmo aviso visto na regressão da 1.4.0.
+- REGRESSAO_D
+- APK de release 1.4.1 (versionCode 7): mesmo pacote e mesmo certificado (DE:28:BB:A0…62:88), sem permissão de
+  microfone. SHA-256: `d41779468b307394356ca5ae0d0344b64f09eb26a3aebef836108a4ccab903b9`.
+
+## Não testado na 1.4.1
+- O Mestre IA de verdade no aparelho com esta mudança (o modelo não está no emulador). O caminho é o mesmo do mestre
+  guiado: o aviso vem antes de qualquer chamada ao mestre, e isso está testado no motor.
 
 # Versão 1.4.0
 
