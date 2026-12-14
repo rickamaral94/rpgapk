@@ -90,4 +90,49 @@ class DiceFeedTest {
         assertEquals(s.state.diceFeed, copy.diceFeed)
         assertEquals(s.state.diceSeq, copy.diceSeq)
     }
+
+    /** Mestre que anota quando foi chamado (para conferir a ordem dado → narração). */
+    private class OrderMaster(val calls: MutableList<String>) : GameMaster by GuidedMaster() {
+        override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration {
+            calls += "mestre: resultado (dado ${s.diceFeed.lastOrNull()?.seq})"
+            return GuidedMaster().outcomeNarration(e, s, facts, roll, onPartial)
+        }
+        override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration {
+            calls += "mestre: cena"
+            return GuidedMaster().sceneNarration(e, s, onPartial)
+        }
+    }
+
+    @Test fun oDadoEhDecididoEAvisadoAntesDoMestreNarrar() {
+        val calls = mutableListOf<String>()
+        val s = TestKit.newSession(1, 3, master = OrderMaster(calls))
+        s.choose("aceitar"); s.choose("ir_taverna")
+        s.choose("observar_rosa")
+        assertEquals(Phase.TESTE_PENDENTE, s.state.phase)
+        val before = s.state.diceSeq
+        val logBefore = s.state.logSeq
+        calls.clear()
+        s.beforeNarration = {
+            // o motor já decidiu: o dado está no registro e o resultado no diário, e o mestre ainda não escreveu nada
+            val e = s.state.diceFeed.last()
+            calls += "aviso (dado ${e.seq}, ${e.kept})"
+            assertEquals(before + 1, e.seq)
+            assertEquals(s.state.lastCheck!!.kept, e.kept)
+            assertTrue(s.state.log.none { it.id > logBefore && it.kind == LogKind.NARRACAO })
+        }
+        s.roll(listOf(6))
+        assertEquals("aviso (dado ${before + 1}, 6)", calls.first())
+        assertEquals(1, calls.count { it.startsWith("aviso") })
+        assertTrue("o mestre narrou depois do aviso: $calls", calls.size > 1 && calls.drop(1).all { it.startsWith("mestre") })
+        assertTrue(calls.any { it == "mestre: resultado (dado ${before + 1})" })
+    }
+
+    @Test fun semNarracaoNaoHaAviso() {
+        val s = toTaverna(1)
+        s.choose("briga")
+        var avisos = 0
+        s.beforeNarration = { avisos++ }
+        s.combatAct(CombatAction.Dodge)
+        assertEquals(0, avisos)
+    }
 }

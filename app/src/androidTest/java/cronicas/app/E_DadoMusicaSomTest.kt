@@ -74,12 +74,17 @@ class E_DadoMusicaSomTest {
         val vib0 = rule.vm.audio.vibrationRequests
         // o teste controla o relógio das animações: sem isso o dado gira, para e some num piscar de tempo virtual
         rule.mainClock.autoAdvance = false
+        val logAntes = rule.vm.view!!.logSeq
         rule.clickInScene("dado_tocar")   // toca no próprio d20 do painel
-        rule.waitUntil(120_000) { rule.vm.busy == null }
+        // dado primeiro, mestre depois: o dado aparece com a ação ainda em andamento e o mestre não escreveu nada
+        rule.waitUntil(120_000) { rule.vm.diceQueue.isNotEmpty() }
         rule.mainClock.advanceTimeByFrame()
         rule.waitUntil(30_000) { has("dado_animado") }
         assertTrue("o dado começa girando", has("dado_girando"))
         assertFalse(has("dado_valor"))
+        fun mestreJaNarrou() = rule.vm.view!!.log.any { it.id > logAntes && it.kind == LogKind.NARRACAO }
+        assertNotNull("a ação ainda não terminou", rule.vm.busy)
+        assertTrue("o mestre espera o dado parar", rule.vm.streaming.isEmpty() && !mestreJaNarrou())
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
         shot("dado_girando")
@@ -92,6 +97,7 @@ class E_DadoMusicaSomTest {
         val ev = rule.vm.view!!.diceFeed.last()
         assertEquals(r.kept, ev.kept)
         assertEquals("${r.kept}", textOf("dado_valor").trim())
+        assertTrue("com o dado parado na tela, o mestre ainda não narrou", rule.vm.streaming.isEmpty() && !mestreJaNarrou())
         val line = textOf("dado_resultado")
         assertTrue("explicação mostra o total ($line)", line.contains("${r.total}"))
         assertTrue(line.contains(if (r.success) "SUCESSO" else "FALHA"))
@@ -100,8 +106,14 @@ class E_DadoMusicaSomTest {
         rule.mainClock.advanceTimeBy(1_500)
         rule.mainClock.autoAdvance = true
         rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
+        // só agora o mestre narra o resultado
+        rule.waitUntil(300_000) { rule.vm.busy == null }
         rule.waitForIdle()
         assertFalse(has("dado_animado"))
+        val rolagem = rule.vm.view!!.log.last { it.id > logAntes && it.kind == LogKind.ROLAGEM }
+        val narracao = rule.vm.view!!.log.firstOrNull { it.id > logAntes && it.kind == LogKind.NARRACAO }
+        assertTrue("o mestre narrou depois do dado", narracao != null && narracao.id > rolagem.id)
+        say("ordem: dado parou e só depois o mestre narrou (rolagem #${rolagem.id}, narração #${narracao!!.id})")
         assertTrue("som do dado", "dado" in rule.vm.audio.played)
         // rolar pede duas vibrações: o chacoalhar enquanto o dado quica e a pancada quando ele para
         assertTrue("vibração ao rolar e ao parar", rule.vm.audio.vibrationRequests - vib0 >= 2)
@@ -120,7 +132,7 @@ class E_DadoMusicaSomTest {
         if (rule.has("dado_fisico_1")) rule.type("dado_fisico_1", "20")
         rule.mainClock.autoAdvance = false
         rule.clickInScene("confirmar_dado")
-        rule.waitUntil(120_000) { rule.vm.busy == null }
+        rule.waitUntil(120_000) { rule.vm.diceQueue.isNotEmpty() }
         rule.mainClock.advanceTimeBy(200)
         rule.waitUntil(30_000) { has("dado_valor") }
         assertFalse("dado físico não gira", has("dado_girando"))
@@ -131,6 +143,7 @@ class E_DadoMusicaSomTest {
         shot("dado_fisico_20")
         rule.mainClock.autoAdvance = true
         rule.waitUntil(30_000) { rule.vm.diceQueue.isEmpty() }
+        rule.waitUntil(300_000) { rule.vm.busy == null }
         assertTrue("critico" in rule.vm.audio.played)
         assertFalse("dado físico não toca o som de rolar", "dado" in rule.vm.audio.played)
         rule.runOnUiThread { rule.vm.audio.updatePhysicalDice(false) }

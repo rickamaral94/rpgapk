@@ -18,7 +18,9 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -80,6 +82,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var session: GameSession? = null
     private var llm: LlamaNative? = null
     private var pollJob: Job? = null
+    /** Estado que a tela já mostrou nesta ação (para não animar o mesmo dado duas vezes). Só durante uma ação. */
+    @Volatile private var shownState: CampaignState? = null
 
     init {
         refreshAi()
@@ -146,6 +150,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun attach(s: GameSession) {
         s.onPartial = { txt -> streaming = txt }
+        s.beforeNarration = { revealDice(s) }
         activeMode = s.mode
     }
 
@@ -197,6 +202,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val prev = view
         val prevActive = view?.activeCharacter?.playerName
         val prevSeq = view?.logSeq ?: 0
+        shownState = prev
         viewModelScope.launch {
             val err = withContext(worker) {
                 try { block(); null }
@@ -213,16 +219,42 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 activeMode = s.mode
                 val newLevels = withContext(worker) { s.pendingLevelUps.toList().also { s.pendingLevelUps.clear() } }
                 levelUps.addAll(newLevels)
-                if (feedback && prev != null && prev.id == snap.id) runCatching { feedback(prev, snap, newLevels.isNotEmpty()) }
+                val base = shownState ?: prev
+                if (feedback && base != null && base.id == snap.id) runCatching { feedback(base, snap, newLevels.isNotEmpty()) }
                 val newActive = snap.activeCharacter
                 if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
                 val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { it.text to (it.kind != LogKind.NARRACAO) }
                 if (spoken.isNotEmpty()) narrator.speakParts(spoken)
             }
             streaming = ""
+            shownState = null
             busy = null
             uiTick++
             if (err != null) message = err
+        }
+    }
+
+    /**
+     * Dado primeiro, mestre depois. A sessão chama isto (na linha do motor) quando o motor já decidiu a rolagem e
+     * ANTES de pedir o texto ao mestre: a tela mostra o resultado, o dado gira e para no valor, e só então o mestre
+     * (IA ou roteiro) começa a escrever. Assim ninguém vê a narração do resultado com o dado ainda girando.
+     * Não muda nada no jogo: o valor já está decidido e é o que a IA vai receber.
+     */
+    private fun revealDice(s: GameSession) {
+        val base = shownState ?: return
+        if (base.id != s.state.id) return
+        val mid = s.state.deepCopy()
+        if (mid.diceFeed.none { it.seq > base.diceSeq && !it.byEnemy }) return
+        runBlocking {
+            withContext(Dispatchers.Main) {
+                view = mid
+                shownState = mid
+                runCatching { feedback(base, mid, false) }
+                busy = "O mestre está narrando…"
+                // espera a animação acabar (ou o toque para pular). Sem prazo de relógio: com o app em segundo plano o
+                // dado espera a volta. A fila é esvaziada ao fechar a campanha e ao encerrar o app, o que solta a espera.
+                while (diceQueue.isNotEmpty()) delay(50)
+            }
         }
     }
 
@@ -432,6 +464,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        diceQueue.clear()   // solta uma ação que esteja esperando o dado sair da tela
         narrator.release()
         audio.release()
         llm?.close()

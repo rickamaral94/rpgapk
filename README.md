@@ -90,6 +90,8 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
   - Com vantagem ou desvantagem aparecem os dois dados.
   - Com dado físico só aparece o valor digitado.
   - Toque para pular.
+  - **Dado primeiro, mestre depois:** a narração do resultado (do Mestre IA ou do roteiro) e a voz só começam depois
+    que o dado para e some da tela. Ninguém lê o que aconteceu com o dado ainda girando.
   - O número que passa durante o giro é só enfeite: o resultado já está decidido e gravado antes da animação.
 - **Música e efeitos**:
   - a trilha muda com o lugar (taverna, vila, floresta, cavernas, castelo, mar, tensão, combate, batalha decisiva, final);

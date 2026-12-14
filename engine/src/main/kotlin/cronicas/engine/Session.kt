@@ -16,6 +16,12 @@ class GameSession(
     var lastFallback: String? = null
         private set
     var onPartial: ((String) -> Unit)? = null
+    /**
+     * Chamado uma vez por ação, depois que o motor já decidiu tudo (dados, efeitos, recompensas) e ANTES de pedir o
+     * texto ao mestre. O app usa para mostrar o dado parando no valor e só então deixar o mestre narrar. Não pode mudar
+     * o estado: o resultado já está decidido.
+     */
+    var beforeNarration: (() -> Unit)? = null
     val pendingLevelUps = mutableListOf<LevelUpReport>()
 
     val mode: DmMode get() = master.mode
@@ -37,14 +43,16 @@ class GameSession(
     /** Converte eventos do motor em narração (IA ou roteiro) e salva. */
     private fun process(events: List<GameEvent>) {
         var lastRoll: CheckResult? = null
+        var announced = false
+        fun ready() { if (!announced) { announced = true; beforeNarration?.invoke() } }
         for (e in events) when (e) {
             is GameEvent.Rolled -> lastRoll = e.result
-            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial))
+            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) { ready(); narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial)) }
             is GameEvent.SceneEntered -> {
                 val sc = engine.content.scene(e.sceneId)
                 if (sc.ending) {
                     engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO)
-                } else narrate(master.sceneNarration(engine, state, onPartial))
+                } else { ready(); narrate(master.sceneNarration(engine, state, onPartial)) }
             }
             is GameEvent.Vision -> engine.log(state, LogKind.VISAO, e.text, Source.ROTEIRO, e.characterName)
             is GameEvent.LevelUp -> pendingLevelUps += e.report
