@@ -1,6 +1,8 @@
 # A Luz de Brisaleira
 
-Clique em cada cena para abrir o PNG original. O aplicativo usa os JPGs de 1024 × 576 em `app/src/main/assets/img`.
+[Retratos dos NPCs](#retratos-dos-npcs)
+
+Clique em cada cena para abrir o PNG original. O aplicativo usa os JPGs de 1024 × 576 para cenas e de 384 × 384 para retratos em `app/src/main/assets/img`.
 
 ## Ato I
 
@@ -96,3 +98,27 @@ A perseguição de barco usa `cena_barco_bruma`. A chegada dos rivais e os dois 
 [![A Bruma Vence](../../app/src/main/assets/img/fim_bruma.jpg)](fim_bruma.png)
 
 </details>
+
+## Retratos dos NPCs
+
+Cada retrato abre o PNG original. Para manter a continuidade visual em novas cenas, use o rosto e o figurino do personagem como referência.
+
+| Benedita Coralina | Joca Ferrugem |
+| --- | --- |
+| [![Benedita Coralina](../../app/src/main/assets/img/npc_benedita.jpg)](npc_benedita.png) | [![Joca Ferrugem](../../app/src/main/assets/img/npc_joca.jpg)](npc_joca.png) |
+
+| Rosa Vidal | Tomé Maresia |
+| --- | --- |
+| [![Rosa Vidal](../../app/src/main/assets/img/npc_rosa.jpg)](npc_rosa.png) | [![Tomé Maresia](../../app/src/main/assets/img/npc_tome.jpg)](npc_tome.png) |
+
+| Nilo das Redes | Lázaro Quina |
+| --- | --- |
+| [![Nilo das Redes](../../app/src/main/assets/img/npc_nilo.jpg)](npc_nilo.png) | [![Lázaro Quina](../../app/src/main/assets/img/npc_quina.jpg)](npc_quina.png) |
+
+| Saluá | Taren |
+| --- | --- |
+| [![Saluá](../../app/src/main/assets/img/npc_salua.jpg)](npc_salua.png) | [![Taren](../../app/src/main/assets/img/npc_taren.jpg)](npc_taren.png) |
+
+| Frei Anselmo | Ilda Maresia |
+| --- | --- |
+| [![Frei Anselmo](../../app/src/main/assets/img/npc_anselmo.jpg)](npc_anselmo.png) | [![Ilda Maresia](../../app/src/main/assets/img/npc_ilda.jpg)](npc_ilda.png) |
