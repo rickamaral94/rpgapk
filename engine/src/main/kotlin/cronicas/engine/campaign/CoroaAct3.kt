@@ -163,7 +163,7 @@ object CoroaAct3 {
             improv = Improv(successEffects = listOf(xp(5)), note = "Morvan é vaidoso e despreza Aldemar; o dragão está quase acordando e cada barulho alto o agita."),
         ),
         Scene(
-            "c3_ritual", 3, "A coroação sombria", "covil", "cena_salao_dragao",
+            "c3_ritual", 3, "A coroação sombria", "covil", "cena_ritual",
             """
             Morvan sobe no focinho do dragão, a Coroa de Brasa erguida acima da cabeça, recitando a última linha do ritual. A coroa começa a descer devagar entre os chifres de Vharzul, que abre um olho. Ainda dá tempo, por um fio.
             """.trimIndent(),
@@ -223,7 +223,7 @@ object CoroaAct3 {
             improv = Improv(note = "O dragão é vaidoso, antiquíssimo e odeia ladrões; bajulação ganha tempo, mas não resolve nada sozinha."),
         ),
         Scene(
-            "c3_furia", 3, "A fúria da Fauce Rubra", "covil", "cena_dragao",
+            "c3_furia", 3, "A fúria da Fauce Rubra", "covil", "cena_furia",
             """
             Vharzul se ergue inteiro, e as asas abertas tocam as duas paredes do salão. O calor queima a pele e seca os olhos. Não há mais conversa possível: ou vocês lutam, ou correm.
             """.trimIndent(),

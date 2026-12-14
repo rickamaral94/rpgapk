@@ -42,3 +42,29 @@ Para os retratos seguintes, use como referência o manto ocre e a barba de Bento
 | [![Bosque Velho](../app/src/main/assets/img/cena_bosque.jpg)](coroa/cena_bosque.png) Bosque Velho | [![Acampamento da Horda](../app/src/main/assets/img/cena_acampamento_orc.jpg)](coroa/cena_acampamento_orc.png) Acampamento da Horda | [![Conselho de guerra](../app/src/main/assets/img/cena_conselho_guerra.jpg)](coroa/cena_conselho_guerra.png) Conselho de guerra |
 
 Use o salão como referência dos rostos de Isolda, Rodrigo e Brunilda. O conselho reúne Isolda e Brunilda no mesmo ambiente. A cena do salão retrata a audiência inicial e continua sendo usada nas revisitas, mesmo se Rodrigo já tiver saído. Bico tem uma mancha clara no peito tanto na porta quanto no laboratório. O Monte Fendido visto na encruzilhada reaparece no mapa do conselho.
+
+## Ato III • oito cenas e cinco finais
+
+| Caminhos e encontros | A montanha |
+| --- | --- |
+| [![Sopé do Monte Fendido](../app/src/main/assets/img/cena_monte.jpg)](coroa/cena_monte.png) Sopé do Monte Fendido | [![Ponte do troll](../app/src/main/assets/img/cena_ponte.jpg)](coroa/cena_ponte.png) Ponte do troll |
+| [![Minas velhas](../app/src/main/assets/img/cena_minas.jpg)](coroa/cena_minas.png) Minas velhas | [![Ossário dos mineiros](../app/src/main/assets/img/cena_ossario.jpg)](coroa/cena_ossario.png) Ossário dos mineiros |
+| [![Salão da Fauce Rubra](../app/src/main/assets/img/cena_salao_dragao.jpg)](coroa/cena_salao_dragao.png) Salão da Fauce Rubra | [![Coroação sombria](../app/src/main/assets/img/cena_ritual.jpg)](coroa/cena_ritual.png) Coroação sombria |
+| [![Despertar do dragão](../app/src/main/assets/img/cena_dragao.jpg)](coroa/cena_dragao.png) Despertar do dragão | [![Fúria da Fauce Rubra](../app/src/main/assets/img/cena_furia.jpg)](coroa/cena_furia.png) Fúria da Fauce Rubra |
+
+Ao integrar este lote, inclua as referências de CoroaAct3.kt e CoroaWorld.kt. A imagem do despertar acompanha a conversa. A fúria aparece quando o diálogo se encerra em confronto e nos dois encontros de combate com Vharzul. Os PNGs ficam fora do APK.
+
+<details>
+<summary>Ver os cinco desfechos da campanha (spoilers)</summary>
+
+[![O Sono do Dragão](../app/src/main/assets/img/fim_sono.jpg)](coroa/fim_sono.png) O Sono do Dragão
+
+[![A Queda da Fauce Rubra](../app/src/main/assets/img/fim_dragao.jpg)](coroa/fim_dragao.png) A Queda da Fauce Rubra
+
+[![O Pacto do Fogo](../app/src/main/assets/img/fim_pacto_fogo.jpg)](coroa/fim_pacto_fogo.png) O Pacto do Fogo
+
+[![O Vale em Chamas](../app/src/main/assets/img/fim_chamas.jpg)](coroa/fim_chamas.png) O Vale em Chamas
+
+[![O Senhor do Dragão](../app/src/main/assets/img/fim_sombrio.jpg)](coroa/fim_sombrio.png) O Senhor do Dragão
+
+</details>
