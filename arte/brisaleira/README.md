@@ -1,6 +1,6 @@
 # A Luz de Brisaleira
 
-[Retratos dos NPCs](#retratos-dos-npcs)
+[Retratos dos NPCs](#retratos-dos-npcs) · [Criaturas e inimigos](#criaturas-e-inimigos)
 
 Clique em cada cena para abrir o PNG original. O aplicativo usa os JPGs de 1024 × 576 para cenas e de 384 × 384 para retratos em `app/src/main/assets/img`.
 
@@ -122,3 +122,29 @@ Cada retrato abre o PNG original. Para manter a continuidade visual em novas cen
 | Frei Anselmo | Ilda Maresia |
 | --- | --- |
 | [![Frei Anselmo](../../app/src/main/assets/img/npc_anselmo.jpg)](npc_anselmo.png) | [![Ilda Maresia](../../app/src/main/assets/img/npc_ilda.jpg)](npc_ilda.png) |
+
+## Criaturas e inimigos
+
+Os dois Afogados têm silhuetas distintas. O errante tem olhos vazios e pele translúcida. O marinheiro da bruma tem algas e olhos luminosos. A coroa de corais negros identifica o Capitão.
+
+Taren e Quina usam os retratos abaixo em combate e os da seção de NPCs nos diálogos.
+
+| Estivador brigão | Lanterna Parda · Espadachim |
+| --- | --- |
+| [![Estivador brigão](../../app/src/main/assets/img/inimigo_estivador.jpg)](inimigo_estivador.png) | [![Lanterna Parda · Espadachim](../../app/src/main/assets/img/inimigo_mercenario.jpg)](inimigo_mercenario.png) |
+
+| Lanterna Parda · Besteiro | Guarda do Consórcio |
+| --- | --- |
+| [![Lanterna Parda · Besteiro](../../app/src/main/assets/img/inimigo_besteiro.jpg)](inimigo_besteiro.png) | [![Guarda do Consórcio](../../app/src/main/assets/img/inimigo_guarda.jpg)](inimigo_guarda.png) |
+
+| Guerreiro do Recife | Afogado errante |
+| --- | --- |
+| [![Guerreiro do Recife](../../app/src/main/assets/img/inimigo_recife.jpg)](inimigo_recife.png) | [![Afogado errante](../../app/src/main/assets/img/inimigo_afogado_errante.jpg)](inimigo_afogado_errante.png) |
+
+| Afogado da bruma | Capitão Afogado |
+| --- | --- |
+| [![Afogado da bruma](../../app/src/main/assets/img/inimigo_afogado.jpg)](inimigo_afogado.png) | [![Capitão Afogado](../../app/src/main/assets/img/inimigo_capitao.jpg)](inimigo_capitao.png) |
+
+| Taren em combate | Lázaro Quina em combate |
+| --- | --- |
+| [![Taren em combate](../../app/src/main/assets/img/inimigo_taren.jpg)](inimigo_taren.png) | [![Lázaro Quina em combate](../../app/src/main/assets/img/inimigo_quina.jpg)](inimigo_quina.png) |

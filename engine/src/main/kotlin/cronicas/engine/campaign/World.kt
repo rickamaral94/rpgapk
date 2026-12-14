@@ -113,14 +113,14 @@ object World {
         EnemyDef("mercenario", "Lanterna Parda (espadachim)", "Mercenário de casaco pardo com espada curta e lanterna no cinto.", 13, 14, 4, "1d8+2", false, 1, 25, "inimigo_mercenario"),
         EnemyDef("besteiro", "Lanterna Parda (besteiro)", "Mercenário com besta leve, prefere ficar à distância.", 10, 13, 4, "1d8+1", true, 2, 25, "inimigo_besteiro"),
         EnemyDef("guarda", "Guarda do Consórcio", "Soldado de uniforme branco e couraça polida.", 15, 15, 4, "1d8+2", false, 0, 30, "inimigo_guarda"),
-        EnemyDef("afogado_menor", "Afogado errante", "Vulto pálido e gotejante, de olhos vazios.", 7, 10, 3, "1d6", false, 0, 10, "inimigo_afogado", morale = false),
+        EnemyDef("afogado_menor", "Afogado errante", "Vulto pálido e gotejante, de olhos vazios.", 7, 10, 3, "1d6", false, 0, 10, "inimigo_afogado_errante", morale = false),
         EnemyDef("afogado", "Afogado da bruma", "Espírito de marinheiro com algas no lugar dos cabelos; seu toque gela os ossos.", 14, 11, 4, "1d6+2", false, 0, 25, "inimigo_afogado", morale = false),
         EnemyDef("capitao_afogado", "Capitão Afogado", "O espírito do capitão da Estrela de Ondral, coroado de corais negros.", 30, 12, 5, "1d10+3", false, 1, 80, "inimigo_capitao", morale = false,
             special = EnemySpecial("Lamento das Profundezas", 3, Condition.AMEDRONTADO, 1, Attr.INU, 12, description = "solta um lamento que gela a alma")),
         EnemyDef("guerreiro_recife", "Guerreiro do Recife", "Lutador ágil que arremessa dardos de osso.", 12, 13, 4, "1d6+2", true, 2, 25, "inimigo_recife"),
-        EnemyDef("taren_inimigo", "Taren", "O jovem guerreiro do Recife, rápido e furioso com seu arpão.", 30, 14, 5, "1d8+3", false, 3, 90, "npc_taren", morale = false,
+        EnemyDef("taren_inimigo", "Taren", "O jovem guerreiro do Recife, rápido e furioso com seu arpão.", 30, 14, 5, "1d8+3", false, 3, 90, "inimigo_taren", morale = false,
             special = EnemySpecial("Arpão Puxador", 2, Condition.CAIDO, 1, Attr.FOR, 13, description = "arremessa o arpão e puxa a corda")),
-        EnemyDef("quina_inimigo", "Lázaro Quina", "O inspetor luta com uma bengala-espada e truques sujos.", 38, 15, 6, "2d6+3", false, 3, 120, "npc_quina", morale = false,
+        EnemyDef("quina_inimigo", "Lázaro Quina", "O inspetor luta com uma bengala-espada e truques sujos.", 38, 15, 6, "2d6+3", false, 3, 120, "inimigo_quina", morale = false,
             special = EnemySpecial("Sal nos Olhos", 3, Condition.ATORDOADO, 1, Attr.DES, 13, description = "atira um punhado de sal grosso nos olhos")),
     )
 
