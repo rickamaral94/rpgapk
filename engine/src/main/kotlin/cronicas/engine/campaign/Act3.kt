@@ -82,7 +82,7 @@ object Act3 {
                     requer = any(item("diario_primeiro"), flag("verdade_revelada")), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(flag("ilda_resgatada"), flag("rosa_aliada")), porque = "Ilda / Rosa confirmam suas palavras"),
                     sucesso = out("""
-                        Sua voz ecoa pela gruta como se cem vozes lessem junto. Quando a confissão termina, até os mercenários abaixam as armas. Rosa, ou o mais velho dos homens de Quina, diz: "Não vou morrer por um roubo de cento e vinte anos." Quina, sozinho, recua para as sombras e some. Taren crava o arpão na areia.
+                        Sua voz ecoa pela gruta como se cem vozes lessem junto. Quando a confissão termina, até os mercenários abaixam as armas. Uma voz se destaca entre os mercenários: "Não vou morrer por um roubo de cento e vinte anos." Quina, sozinho, recua para as sombras e some. Taren crava o arpão na areia.
                         """, marca("paz_mediada"), marca("quina_recuou"), relacao("recife", 1), xp(100), next = "a3_decisao"),
                     falha = out("As palavras se perdem no barulho da água e dos insultos. Ninguém está ouvindo — as armas sobem."),
                     palavras = listOf("ler", "confissão", "diário", "mediar", "paz")),
@@ -132,7 +132,7 @@ object Act3 {
             """.trimIndent(),
             variants = listOf(
                 flag("pedra_rachada") to "A rachadura na pedra brilha mais do que o resto, como uma ferida.",
-                flag("ilda_resgatada") to "Ilda está ao lado de vocês, com a mão no berço de bronze.",
+                flag("ilda_resgatada") to "Ilda está ao lado de vocês, com a mão no suporte de bronze.",
                 aliadoRecife to "Na praia lá embaixo, os Filhos do Recife esperam com tochas, e Saluá ergue o rosto para o farol.",
                 flag("acordo_consorcio") to "Um mensageiro do Consórcio espera ao pé da escada, com um cofre de ferro aberto.",
             ),
@@ -140,12 +140,12 @@ object Act3 {
             npcs = listOf("ilda", "salua"),
             onEnter = listOf(missao("q_farol", 2)),
             choices = listOf(
-                opcao("reacender", "Recolocar a pedra no berço e reacender o farol", DECIDIR, "A vila fica protegida; os mortos continuam presos.",
+                opcao("reacender", "Recolocar a pedra no suporte e reacender o farol", DECIDIR, "A vila fica protegida; os mortos continuam presos.",
                     requer = item("pedra_aurora"),
                     teste = testeAtributo(Attr.INU, 12, vantagemSe = flag("ilda_resgatada"), porque = "Ilda canta com vocês"),
                     sucesso = out("A canção sai firme. A luz explode pelas lentes e varre a bruma.", next = "fim_luz"),
                     falha = out("A luz acende, mas fraca e trêmula: falta a voz certa.", marca("luz_fraca"), next = "fim_luz"),
-                    palavras = listOf("reacender", "acender", "berço", "luz")),
+                    palavras = listOf("reacender", "acender", "suporte", "berço", "luz")),
                 opcao("libertar", "Devolver o Coração e cantar a Passagem dos Afogados", DECIDIR, "Os mortos descansam; o farol passa a arder com óleo comum.",
                     requer = all(item("pedra_aurora"), any(flag("canto_passagem"), all(flag("ilda_resgatada"), rel("recife", 1)))), mostrarBloqueada = true,
                     teste = testeAtributo(Attr.INU, 12, vantagemSe = aliadoRecife, porque = "Os Filhos do Recife cantam com vocês"),

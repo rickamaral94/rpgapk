@@ -122,7 +122,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration = safe("narração da cena", {
         val facts = e.sceneText(s)
-        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n${e.scene(s).aiBrief}\n$facts\n\n" +
+        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
             "TAREFA: Descreva esta cena para os jogadores em 3 a 5 frases claras. Situe o grupo, descreva o que mudou e inclua um detalhe sensorial dos fatos. " +
             "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
         val out = gen(e, user, null, 220, 0.75f, onPartial)
@@ -147,7 +147,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val npcs = e.npcsHere(s)
         // Fala dirigida a alguém presente vai direto para a conversa (a IA escreve a resposta do personagem).
         Prompts.addressedNpc(npcs, text)?.let { return FreeActionPlan.Talk(it.id, null) }
-        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA: ${e.scene(s).aiBrief}\n" +
+        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA: ${e.sceneText(s)}\n" +
             "OPÇÕES DA CENA (id: descrição):\n" + choices.joinToString("\n") { "${it.choice.id}: ${it.choice.label}" } +
             (if (npcs.isNotEmpty()) "\nPERSONAGENS PRESENTES (id: nome, papel): " + npcs.joinToString("; ") { "${it.id}: ${it.name}, ${it.role}" } else "") +
             "\nPERÍCIAS: " + Skill.entries.joinToString(", ") { it.name } +
@@ -293,7 +293,7 @@ ${c.worldBrief}"""
         val stop = Regex("(?im)^\\s*(tarefas?\\s*:|op[cç][oõ]es\\s*:|aqui est[aã]o|o grupo (pode|deve) (escolher|optar|decidir)|\\d+[.)]\\s|[-•]\\s)")
         stop.find(t)?.let { m -> if (m.range.first > 60) t = t.substring(0, m.range.first) }
         val rules = Regex("SUCESSO|FALHA|(?i:\\bd20\\b|\\bCD\\s*\\d|\\bXP\\b|→|dado físico)")
-        val boundary = Regex("""(?<!\bDr\.)(?<!\bDra\.)(?<!\bSr\.)(?<!\bSra\.)(?<=[.!?…])\s+""")
+        val boundary = Regex("""(?<!\bDr\.)(?<!\bDra\.)(?<!\bSr\.)(?<!\bSra\.)(?:(?<=[.!?…])|(?<=[.!?…]["”»]))\s+""")
         val seen = recent.flatMap { it.split(boundary) }.toMutableList()
         val paragraphs = t.split(Regex("\\n\\s*\\n")).mapNotNull { p ->
             val kept = p.trim().split(boundary).filter { sent ->
@@ -305,9 +305,10 @@ ${c.worldBrief}"""
         }
         t = paragraphs.joinToString("\n\n").trim()
         // frase final cortada
-        if (t.isNotEmpty() && t.last() !in ".!?…\"”»") {
-            val cut = t.lastIndexOfAny(charArrayOf('.', '!', '?', '…'))
-            if (cut >= 15) t = t.substring(0, cut + 1)
+        val endsInTitle = Regex("""\b(?:Dr|Dra|Sr|Sra)\.$""").containsMatchIn(t)
+        if (endsInTitle || (t.isNotEmpty() && t.last() !in ".!?…\"”»")) {
+            val cut = boundary.findAll(t).lastOrNull()?.range?.first ?: 0
+            t = t.substring(0, cut).trimEnd()
         }
         if (t.length < 25) throw IllegalStateException("texto gerado ficou vazio após a limpeza")
         return t

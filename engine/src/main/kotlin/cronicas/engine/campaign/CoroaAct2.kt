@@ -156,7 +156,7 @@ object CoroaAct2 {
             choices = listOf(
                 opcao("runas", "Decifrar as runas dos elmos e dar a senha", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 13, vantagemSe = any(classe("mago"), origem("aprendiz")), porque = "Você já viu guardiões assim nos livros"),
-                    sucesso = out("As runas formam uma charada simples para quem lê o alfabeto dos magos: 'O que sobe e nunca desce?' Você responde 'fumaça', e as armaduras se afastam com uma reverência metálica.", xp(20), next = "c2_torre_topo"),
+                    sucesso = out("Você decifra a charada escrita nas runas. 'Nasço do fogo, subo pelo ar e me desfaço ao vento. Quem sou?' Você responde 'fumaça'. As armaduras se curvam e abrem passagem.", xp(20), next = "c2_torre_topo"),
                     falha = out("Você diz uma palavra qualquer. As runas acendem em vermelho: 'ERRADO.'", combate = "e_armaduras"),
                     palavras = listOf("runas", "senha", "decifrar", "charada")),
                 opcao("bico", "Convencer o corvo a chamar o mago", CONVERSAR, "Teste de Persuasão. O corvo é muito, muito mal-educado.",

@@ -39,7 +39,7 @@ object CoroaWorld {
             listOf(
                 Topic("ataques", "O que tem atacado a aldeia?", "Goblins, à noite. Levam comida, ferramentas... e agora a filha do Hugo. Uns dizem que viram mortos andando junto, mas isso eu só acredito vendo."),
                 Topic("coroa", "O que o senhor sabe da Coroa de Brasa?", "Quando eu era guarda do castelo, todo inverno o barão descia à cripta com a coroa e dizia umas palavras antigas. A montanha ficava quieta o ano todo. Este inverno, o barão morreu antes de descer.", clue = "tremores"),
-                Topic("goblins", "Os goblins sempre foram um problema?", "Nunca! Viviam nas minas velhas de Monte Fendido e só desciam para trocar cogumelos por sal. Alguma coisa expulsou eles lá de dentro."),
+                Topic("goblins", "Os goblins sempre foram um problema?", "Nunca! Viviam nas minas velhas de Monte Fendido e só desciam para trocar cogumelos por sal. Alguma coisa os expulsou das minas."),
             )),
         Npc("hugo", "Hugo Moleiro", "Moleiro de Pedravau",
             "Homem enorme coberto de farinha, com os olhos vermelhos de chorar e um forcado na mão.",

@@ -66,8 +66,8 @@ object CoroaAct1 {
                 opcao("bento", "Conversar com o velho Bento", CONVERSAR, "O regedor serviu no castelo. Teste de Perspicácia para ganhar a confiança dele.",
                     teste = teste(Skill.PERSPICACIA, 11, vantagemSe = origem("escudeiro"), porque = "Você também serviu a um senhor"),
                     sucesso = out("""
-                        Bento estuda vocês por um bom tempo e por fim fala: "Quando eu era guarda do castelo, todo inverno o barão descia à cripta com a Coroa de Brasa e dizia umas palavras antigas. A montanha ficava quieta o ano todo. Este inverno, o barão morreu antes de descer." Ele aponta a fumaça com a bengala. "E olhem lá."
-                        Antes de vocês saírem, ele acrescenta: "Os goblins nunca foram problema. Viviam nas minas da montanha. Alguma coisa expulsou eles de lá."
+                        Bento observa vocês antes de responder. "Fui guarda do castelo. Todo inverno, o barão levava a Coroa de Brasa até a cripta e repetia umas palavras antigas. A montanha ficava quieta o ano todo. Este inverno, o barão morreu antes de descer." Ele aponta a fumaça com a bengala. "E olhem lá."
+                        Antes de vocês saírem, ele acrescenta: "Os goblins nunca foram problema. Viviam nas minas da montanha. Alguma coisa os expulsou de lá."
                         """, pista("tremores"), relacao("vila", 1), xp(15)),
                     falha = out("'Forasteiros', resmunga Bento. 'Tragam a menina de volta e aí a gente conversa.'"),
                     palavras = listOf("bento", "regedor", "velho", "conversar")),
@@ -256,7 +256,7 @@ object CoroaAct1 {
                     palavras = listOf("capitã", "castelo", "perguntar", "brunilda")),
                 opcao("partir", "Descansar e partir para o castelo ao amanhecer (fim do Ato I)", DECIDIR, "Descanso longo. Começa o Ato II.",
                     sucesso = out("""
-                        Vocês dormem no Javali Dourado, em camas de verdade pela primeira vez em dias. Ao amanhecer, Berta embrulha pão e queijo para a viagem, e a estrada sobe para o rochedo onde o Castelo de Corvalto espera, cinzento contra o céu, com a fumaça do Monte Fendido ao fundo.
+                        Vocês dormem no Javali Dourado, em camas de verdade pela primeira vez em dias. Ao amanhecer, Berta embrulha pão e queijo para a viagem. A estrada sobe até o Castelo de Corvalto, no alto de um rochedo. Atrás das torres, vocês veem a fumaça do Monte Fendido.
                         """, se(flag("elinor_resgatada"), ouro(40)), marca("convocados"), marco("ato1"), xp(60), descanso(true),
                         missao("q_coroa", 0), next = "c2_encruzilhada"),
                     palavras = listOf("partir", "descansar", "castelo", "amanhecer", "dormir")),

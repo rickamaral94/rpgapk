@@ -12,19 +12,19 @@ object Act1 {
 
             Uma mulher de xale verde vem depressa ao encontro de vocês. "Sou Benedita Coralina. É minha responsabilidade cuidar desta vila. O farol está apagado há três noites e Ilda, a faroleira, desapareceu. Ontem, um barco bateu nas pedras. Vocês podem nos ajudar?"
             """.trimIndent(),
-            aiBrief = "Os heróis chegam ao entardecer à praça de Brisaleira. A alcaide Benedita Coralina pede ajuda: o farol está apagado há três noites, a faroleira Ilda Maresia desapareceu e o barco Gaivota Rubra naufragou ontem. Ela oferece 50 moedas de sal.",
+            aiBrief = "Os heróis chegam ao entardecer à praça de Brisaleira. Benedita Coralina pede ajuda: o farol está apagado há três noites, a faroleira Ilda Maresia desapareceu e o barco Gaivota Rubra naufragou ontem. Ela oferece 50 moedas de sal.",
             npcs = listOf("benedita"),
             onEnter = listOf(revela("vila"), conhece("benedita"), marco("chegada")),
             choices = listOf(
                 opcao("aceitar", "Aceitar a missão e pedir detalhes", CONVERSAR, "Benedita explica o que sabe e indica por onde começar.",
                     sucesso = out("""
-                        "Obrigada." Benedita solta o ar. "Comecem por onde quiserem: a taverna Âncora Torta sabe de tudo; o neto da Ilda, Tomé, mora na casa amarela lá no alto; o único sobrevivente da Gaivota Rubra está nas docas. E o passadiço para o farol aparece na maré baixa, perto da meia-noite. Pago cinquenta moedas de sal quando a luz voltar."
+                        Benedita respira aliviada. "Obrigada. Se quiserem ouvir o que se comenta na vila, passem na taverna Âncora Torta. Tomé, o neto de Ilda, mora na casa amarela no alto da vila. O único sobrevivente do naufrágio da Gaivota Rubra está nas docas. Para chegar ao farol, esperem a maré baixar perto da meia-noite. Quando a luz voltar, pago cinquenta moedas de sal."
                         """, marca("aceitou"), missao("q_farol", 0), missao("q_ilda", 0),
                         revela("docas"), revela("casa_ilda"), revela("passadico"), next = "a1_vila"),
                     palavras = listOf("aceitar", "ajudar", "missão", "detalhes", "sim")),
-                opcao("observar", "Observar a alcaide enquanto ela fala", INVESTIGAR, "Teste de Perspicácia para notar algo que ela não diz.",
+                opcao("observar", "Observar Benedita enquanto ela fala", INVESTIGAR, "Teste de Perspicácia para notar algo que ela não diz.",
                     teste = teste(Skill.PERSPICACIA, 13, oculta = true),
-                    sucesso = out("Você repara que Benedita desvia o olhar toda vez que fala do farol — e que ela aperta o xale quando um homem de casaco pardo cruza a praça. Ela sabe mais do que diz.", marca("desconfia_benedita"), xp(10)),
+                    sucesso = out("Benedita desvia o olhar sempre que fala do farol. Quando um homem de casaco pardo cruza a praça, ela aperta o xale. Ela sabe mais do que diz.", marca("desconfia_benedita"), xp(10)),
                     falha = out("Benedita parece apenas uma mulher exausta, carregando a vila nas costas."),
                     palavras = listOf("observar", "perceber", "mentira", "olhar", "desconfiar")),
             ),
@@ -67,7 +67,7 @@ object Act1 {
             choices = listOf(
                 opcao("boatos", "Pagar uma rodada e ouvir os boatos", CONVERSAR, "Teste de Persuasão. Custa algumas moedas.",
                     teste = teste(Skill.PERSUASAO, 10, vantagemSe = origem("pescador"), porque = "Pescadores locais confiam em você"),
-                    sucesso = out("Com as canecas cheias, as línguas se soltam: seis forasteiros de casaco pardo chegaram há uma semana, pagam com moeda nova do Consórcio e passam as noites rondando o passadiço.", ouro(-2), pista("casacos_pardos"), xp(10)),
+                    sucesso = out("Depois da primeira rodada, os clientes contam o que viram. Seis forasteiros de casaco pardo chegaram há uma semana. Pagam com moedas novas do Consórcio e rondam o passadiço à noite.", ouro(-2), pista("casacos_pardos"), xp(10)),
                     falha = out("Os pescadores bebem a rodada e desconversam. Só Joca, ao recolher o dinheiro, resmunga: 'Pergunte aos casacos pardos que rondam o passadiço...'", ouro(-4), pista("casacos_pardos")),
                     palavras = listOf("boatos", "rodada", "beber", "perguntar", "fofoca")),
                 opcao("observar_rosa", "Observar a mulher de capa cinzenta", INVESTIGAR, "Teste de Perspicácia.",
@@ -80,7 +80,7 @@ object Act1 {
                     requer = all(clue("insignia_rosa"), noFlag("rosa_alerta")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = origem("ex_guarda"), porque = "Vocês falam a mesma língua de caserna"),
                     sucesso = out("""
-                        Ela suspira. "Rosa Vidal. Capitã dos Lanternas Pardas. Fomos contratados pelo Inspetor Lázaro Quina para 'recuperar propriedade da Companhia'." Ela gira a caneca. "Não gosto do rumo que isso está tomando. Se precisarem de mim, sabem onde beber."
+                        Ela suspira. "Rosa Vidal. Capitã dos Lanternas Pardas. Fomos contratados pelo Inspetor Lázaro Quina para 'recuperar propriedade do Consórcio'." Ela gira a caneca. "Não gosto do rumo que isso está tomando. Se precisarem de mim, sabem onde beber."
                         """, pista("nome_quina"), relacao("rosa", 1), conhece("rosa"), xp(15)),
                     falha = out("'Cuide da sua vida, forasteiro.' Ela se levanta devagar, deixando bem à vista a espada curta no cinto, e sai.", relacao("rosa", -1), marca("rosa_alerta")),
                     palavras = listOf("insígnia", "confrontar", "consórcio", "rosa")),
@@ -206,19 +206,19 @@ object Act1 {
 
             A névoa cobre as janelas. Daqui de cima, já não dá para ver a vila.
             """.trimIndent(),
-            aiBrief = "Topo do farol: lentes intactas, berço de bronze vazio onde ficava a pedra luminosa. Sinais de que alguém esteve ali. Bruma pressionando as janelas.",
+            aiBrief = "Topo do farol: lentes intactas, suporte de bronze vazio onde ficava a pedra luminosa. Sinais de que alguém esteve ali. Bruma pressionando as janelas.",
             onEnter = listOf(missao("q_farol", 1)),
             choices = listOf(
                 opcao("examinar", "Examinar a sala com cuidado", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
-                    sucesso = out("Marcas de botas cravejadas vão até a escada — vários homens, arrastando alguém. E sob o berço, caída, uma flauta de concha entalhada com espirais: um objeto do povo do Recife. Curiosamente, o berço não foi arrombado: a pedra foi retirada com cuidado.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
-                    falha = out("No meio da bagunça, a única coisa que salta aos olhos é uma flauta de concha caída sob o berço.", pista("concha_farol"), ganha("concha_canto")),
-                    palavras = listOf("examinar", "procurar", "berço", "sala", "pistas")),
-                opcao("arcanismo", "Estudar o berço de bronze", INVESTIGAR, "Teste de Arcanismo.",
+                    sucesso = out("Marcas de botas e dois riscos no chão indicam que várias pessoas arrastaram alguém até a escada. Sob o suporte há uma flauta de concha com espirais, típica do povo do Recife. O bronze está intacto. Quem retirou a pedra teve cuidado.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
+                    falha = out("No meio da bagunça, a única coisa que salta aos olhos é uma flauta de concha caída sob o suporte.", pista("concha_farol"), ganha("concha_canto")),
+                    palavras = listOf("examinar", "procurar", "suporte", "berço", "sala", "pistas")),
+                opcao("arcanismo", "Estudar o suporte de bronze", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 12, vantagemSe = classe("arcanista"), porque = "Sua formação arcana ajuda"),
-                    sucesso = out("O bronze ainda vibra, como um sino depois da última nota. A pedra não foi arrancada: foi CANTADA para fora do berço. E o eco aponta para baixo — muito abaixo do farol.", marca("berco_cantado"), xp(15)),
+                    sucesso = out("O bronze ainda vibra, como um sino depois da última nota. Alguém usou um canto para soltar a pedra do suporte. E o eco aponta para baixo — muito abaixo do farol.", marca("berco_cantado"), xp(15)),
                     falha = out("O bronze está frio e mudo para você."),
-                    palavras = listOf("berço", "bronze", "magia", "arcanismo", "estudar")),
+                    palavras = listOf("suporte", "berço", "bronze", "magia", "arcanismo", "estudar")),
                 opcao("descer", "Descer e voltar à vila ao amanhecer", MOVER, "Encerra a investigação desta noite.",
                     sucesso = out("O céu clareia quando vocês cruzam o passadiço de volta. A maré começa a subir atrás de vocês.", next = "a1_conselho"), umaVez = false,
                     palavras = listOf("descer", "voltar", "vila", "amanhecer")),
@@ -234,7 +234,7 @@ object Act1 {
                 flag("humilhados") to "Vocês ainda têm as marcas das cordas nos pulsos.",
                 clue("nome_quina") to "Quando vocês dizem o nome 'Quina', a xícara de Benedita para no ar.",
             ),
-            aiBrief = "Manhã cinzenta na casa da alcaide Benedita. O grupo relata o que descobriu. Benedita fica nervosa com qualquer menção ao Consórcio.",
+            aiBrief = "Manhã cinzenta na casa de Benedita. O grupo relata o que descobriu. Benedita fica nervosa com qualquer menção ao Consórcio.",
             npcs = listOf("benedita"),
             choices = listOf(
                 opcao("pressionar", "Pressionar Benedita sobre o Consórcio", CONVERSAR, "Teste de Intimidação.",

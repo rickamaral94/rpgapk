@@ -30,7 +30,7 @@ object TerrorAct1 {
                 opcao("carta", "Reler a carta à luz do lampião", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
                     sucesso = out("""
-                        O carimbo do correio é de Sant'Ana do Breu, de três semanas atrás: todas as cartas foram postadas no mesmo dia, às 3h33 da madrugada. O correio da vila fecha às cinco da tarde. E tem mais uma coisa: a tinta. Depois de três semanas, ela ainda borra quando você passa o dedo. Como se tivesse acabado de ser escrita.
+                        Os carimbos mostram que todas as cartas foram postadas em Sant'Ana do Breu há três semanas, no mesmo dia, às 3h33. A essa hora, o correio estava fechado. Você passa o dedo no papel e a tinta ainda borra.
                         """, pista("carimbo"), xp(10)),
                     falha = out("O carimbo diz Sant'Ana do Breu, três semanas atrás, 3h33. Alguém carimbou uma carta de madrugada. Você guarda o papel e limpa os dedos na calça: a tinta borrou.", pista("carimbo")),
                     palavras = listOf("carta", "reler", "ler", "carimbo", "lampião")),
@@ -157,7 +157,7 @@ object TerrorAct1 {
                         """, pista("obitos"), ganha("registro_1919"), marca("obitos_vistos"), marco("obitos"), missao("q_1919", 0),
                         horror(13, "1", "1d6", "os próprios nomes entre os mortos"), xp(25)),
                     falha = out("""
-                        O assoalho range. "Ladrões na casa de Deus", diz o padre, sem se levantar. "Levem o livro. Leiam. Depois não digam que eu não avisei." Ele joga o livro aberto no chão da nave. Na última semana de junho de 1919, entre os mortos da febre do asilo: os nomes de vocês.
+                        O assoalho range. "Ladrões na casa de Deus", diz o padre, sem se levantar. "Levem o livro. Leiam. Depois não digam que eu não avisei." Ele joga o livro aberto no chão da igreja. Na última semana de junho de 1919, entre os mortos da febre do asilo: os nomes de vocês.
                         """, pista("obitos"), ganha("registro_1919"), marca("obitos_vistos"), marco("obitos"), missao("q_1919", 0), relacao("vila", -1),
                         horror(14, "1", "1d6", "os próprios nomes entre os mortos")),
                     palavras = listOf("sacristia", "escondido", "roubar", "livro")),
@@ -241,7 +241,7 @@ object TerrorAct1 {
                 opcao("agua", "Olhar a água entre os pilares do trapiche", INVESTIGAR, "Teste de Percepção.",
                     teste = teste(Skill.PERCEPCAO, 12),
                     sucesso = out("""
-                        A água entre os pilares é transparente demais para um mar de inverno. Lá embaixo, a três braças, há uma rua. Uma rua de pedra, com casas, no fundo do canal, e luzinhas verdes acesas nas janelas. "Não olha muito", diz Arrais sem se virar. "Quem olha muito, desce."
+                        A água entre os pilares é transparente demais para um mar de inverno. Lá embaixo, a cerca de seis metros, há uma rua. Uma rua de pedra, com casas, no fundo do canal, e luzinhas verdes acesas nas janelas. "Não olha muito", diz Arrais sem se virar. "Quem olha muito, desce."
                         """, pista("igreja_afundada"), horror(12, "0", "1d2", "a rua no fundo do mar"), xp(15)),
                     falha = out("Só água preta e o reflexo da lua que não existe. Lua nova. De onde vem esse reflexo?", abala("1")),
                     palavras = listOf("água", "agua", "olhar", "pilares", "fundo")),

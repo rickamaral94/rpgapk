@@ -25,7 +25,7 @@ object Act2 {
                 ir("ir_gruta", "Descer à Gruta das Conchas", "a2_gruta", dica = "Os Filhos do Recife.", palavras = listOf("gruta", "conchas", "recife", "praia")),
                 ir("ir_arquivo", "Pesquisar no Arquivo do Templo das Marés", "a2_arquivo", dica = "O passado da vila.", palavras = listOf("arquivo", "templo", "pesquisar", "biblioteca")),
                 ir("ir_armazem", "Ir resgatar Ilda no armazém de sal", "a2_armazem", requer = all(clue("paradeiro_ilda"), noFlag("ilda_resgatada")), dica = "Vocês sabem onde ela está.", palavras = listOf("resgatar", "ilda", "armazém")),
-                ir("ir_benedita", "Confrontar a alcaide Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), Cond.NotVisited("a2_benedita")), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
+                ir("ir_benedita", "Confrontar Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), Cond.NotVisited("a2_benedita")), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
                 opcao("descanso_curto", "Fazer um descanso curto à beira da estrada", DESCANSAR, "Recupera PV e habilidades de descanso curto. Só uma vez neste ato.",
                     sucesso = out("Vocês comem pão de algas e cochilam ao abrigo de uma rocha.", descanso(false))),
                 opcao("preparar", "Voltar à vila e se preparar para a maré grande", DECIDIR, "Leva à Noite da Bruma. Exige ter investigado pelo menos dois caminhos.",
@@ -52,7 +52,7 @@ object Act2 {
                 opcao("ouvir_quina", "Sentar e ouvir a proposta de Quina", CONVERSAR, "Quina explica o lado do Consórcio.",
                     requer = noFlag("quina_fugiu"),
                     sucesso = out("""
-                        "Sejamos adultos", diz Quina. "A alcaide vendeu o farol ao Consórcio para pagar as dívidas da vila; tenho o contrato assinado. A pedra é nossa por direito. Em Porto Aurífero, ela guiaria cem navios. A senhora Maresia escondeu nossa propriedade e se recusa a cooperar." Ele pousa a xícara. "Tragam-me a pedra, e ela volta para casa hoje mesmo. Pago duzentas moedas de sal."
+                        "Sejamos adultos", diz Quina. "Benedita vendeu o farol ao Consórcio para pagar as dívidas da vila; tenho o contrato assinado. A pedra é nossa por direito. Em Porto Aurífero, ela guiaria cem navios. A senhora Maresia escondeu nossa propriedade e se recusa a cooperar." Ele pousa a xícara. "Tragam-me a pedra, e ela volta para casa hoje mesmo. Pago duzentas moedas de sal."
                         """, pista("benedita_acordo"), pista("plano_quina"), pista("nome_quina"), pista("paradeiro_ilda"), missao("q_faccoes", 0)),
                     palavras = listOf("ouvir", "proposta", "sentar", "chá", "conversar")),
                 opcao("aceitar_acordo", "Aceitar o acordo do Consórcio", DECIDIR, "Aliança com o Consórcio: dinheiro e apoio, mas o Recife verá vocês como inimigos.",
@@ -225,11 +225,11 @@ object Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "a2_benedita", 2, "A alcaide encurralada", "vila", "cena_benedita",
+            "a2_benedita", 2, "Benedita sob pressão", "vila", "cena_benedita",
             """
             A sala do conselho está vazia. Benedita observa pela janela os pescadores que reforçam as portas com tábuas para enfrentar a maré grande. Sem se virar, ela diz em voz baixa. "Então vocês descobriram."
             """.trimIndent(),
-            aiBrief = "A alcaide Benedita, encurralada, sabe que o grupo descobriu segredos (o acordo com o Consórcio e/ou o crime dos fundadores). Lá fora, a vila se prepara para a maré grande.",
+            aiBrief = "Benedita, encurralada, sabe que o grupo descobriu segredos (o acordo com o Consórcio e/ou o crime dos fundadores). Lá fora, a vila se prepara para a maré grande.",
             npcs = listOf("benedita"),
             choices = listOf(
                 opcao("revelar", "Convocar a vila e revelar a verdade sobre as Lanternas Falsas", DECIDIR, "Teste de Persuasão para que a vila aceite a verdade.",

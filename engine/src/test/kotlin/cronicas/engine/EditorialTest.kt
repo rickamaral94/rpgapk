@@ -48,4 +48,23 @@ class EditorialTest {
         s.flags["recife_inimigo"] = 1
         assertFalse(g.engine.sceneText(s).contains("remendam redes"))
     }
+
+    @Test fun respostaInterrompidaNaoTerminaEmTitulo() {
+        val first = "Vocês encontram a porta do consultório aberta."
+        for (tail in listOf("O Dr. Ferraz aponta para", "O Dr.", "A Dra. Celeste")) {
+            assertEquals(first, Prompts.polish("$first $tail", emptyList()))
+        }
+    }
+
+    @Test fun roteiroInteiroMantemAsPalavrasComLimiteCurto() {
+        for (line in VoiceCorpusDump.campaignTexts()) {
+            val input = listOf(line to false)
+            val normal = SpeechScript.build(input)
+            val short = SpeechScript.build(input, maxChars = 80)
+            assertTrue(line, short.isNotEmpty() && short.all { it.text.isNotBlank() && it.text.length <= 80 })
+            fun letters(parts: List<SpeechSegment>) =
+                parts.joinToString("") { it.text }.filter { it.isLetterOrDigit() }
+            assertEquals(line, letters(normal), letters(short))
+        }
+    }
 }

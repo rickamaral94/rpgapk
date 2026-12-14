@@ -32,7 +32,7 @@ object TerrorAct2 {
                 opcao("olhar_agua", "Olhar para baixo, pela borda do barco", INVESTIGAR, "Teste de Percepção. Arrais pediu para não olhar.",
                     teste = teste(Skill.PERCEPCAO, 13),
                     sucesso = out("""
-                        A lanterna afunda na água preta e encontra pedra: a ponta de uma torre de igreja, de telhado quebrado, a dez braças, coberta de algas que se mexem contra a corrente. Dentro do campanário há uma luz verde. E na beira da luz, uma coisa se afasta, imensa e lenta, levando a luz com ela.
+                        A luz da lanterna revela o topo de uma torre de igreja a uns vinte metros de profundidade. As algas no telhado quebrado se movem contra a corrente. Uma luz verde brilha onde deveria estar o sino. Algo enorme se afasta devagar, levando a luz consigo.
                         """, pista("igreja_afundada"), horror(12, "0", "1d3", "a coisa embaixo do barco"), xp(20)),
                     falha = out("""
                         Na água, logo abaixo da superfície, vocês veem rostos. Os seus rostos. De olhos fechados, de camisola de hospital, flutuando de pé, como quem dorme. Um deles abre os olhos.
@@ -66,7 +66,7 @@ object TerrorAct2 {
                 opcao("ler_ferraz", "Estudar o rosto do doutor enquanto ele fala", INVESTIGAR, "Teste de Perspicácia.",
                     teste = teste(Skill.PERSPICACIA, 13, vantagemSe = origem("policial"), porque = "Você já interrogou muita gente que sorri demais"),
                     sucesso = out("""
-                        Ele não pisca. Quase nunca. E toda vez que fala da Irmã Celeste, os olhos dele vão, por um instante, para o chão, para baixo, para algum lugar sob o asilo, como quem confere se uma porta continua fechada. Ele não está mentindo sobre vocês. Ele está mentindo sobre ela.
+                        O doutor quase não pisca. Sempre que menciona a Irmã Celeste, olha para o chão, como se tentasse ouvir algo sob o asilo. Ele disse a verdade sobre vocês, mas mentiu sobre ela.
                         """, xp(15)),
                     falha = out("O doutor é exatamente o que parece: um médico paciente e educado. É isso que dá medo."),
                     palavras = listOf("rosto", "estudar", "doutor", "mentira", "perspicácia")),
@@ -104,7 +104,7 @@ object TerrorAct2 {
                 opcao("noite", "Ficar no pátio e observar a rotina da noite", INVESTIGAR, "Teste de Percepção.",
                     teste = teste(Skill.PERCEPCAO, 12),
                     sucesso = out("""
-                        À meia-noite, os enfermeiros passam com bandejas de copinhos: o remédio da noite. Mas não são todos os enfermeiros. Os de olhos vermelhos, os que não dormem, usam um terço de contas pretas no pulso e, quando passam pela capela, não se benzem: põem a mão aberta no chão. Eles rezam para baixo.
+                        À meia-noite, os enfermeiros distribuem o remédio em copinhos. Os que nunca dormem têm olhos vermelhos e usam um terço de contas pretas no pulso. Ao passar pela capela, eles se ajoelham e põem a palma da mão no chão. É assim que rezam.
                         """, xp(15)),
                     falha = out("Enfermeiros passam com bandejas. Internos cantarolam. A noite se arrasta como um corpo molhado."),
                     palavras = listOf("observar", "rotina", "pátio", "patio", "noite", "vigiar")),
@@ -181,7 +181,7 @@ object TerrorAct2 {
                     sucesso = out("""
                         Sessão 12: "Os pacientes relatam o mesmo sonho." Sessão 23: "Os pacientes desenham a mesma porta." Sessão 31: "Os pacientes falam, dormindo, uma língua que não existe." Sessão 40: "Um dos pacientes pede para ficar do lado de lá. Os outros o puxam de volta." Sessão 46: "A noviça Celeste se recusa a continuar. Transferida." Vocês terminam de ler com as mãos firmes. Vocês entendem: vocês já fecharam essa porta uma vez.
                         """, acalma("1"), xp(20)),
-                    falha = out("A letra do doutor fica cada vez menor, cada vez mais apertada, até que nas últimas páginas não é mais letra: são ondas, desenhadas uma em cima da outra, até o papel rasgar.", abala("1d3")),
+                    falha = out("A letra do doutor vai encolhendo. Nas últimas páginas, ele só desenhou ondas. Em alguns pontos, passou a caneta tantas vezes que rasgou o papel.", abala("1d3")),
                     palavras = listOf("ler", "anotações", "sessões")),
                 ir("voltar", "Descer de volta ao pátio", "c2_patio", palavras = listOf("voltar", "descer", "pátio", "patio")),
             ),
@@ -222,7 +222,7 @@ object TerrorAct2 {
                 opcao("estante", "Examinar os livros sem título da estante", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 12, vantagemSe = any(origem("bibliofilo"), classe("ocultista")), porque = "Você já viu livros como esses"),
                     sucesso = out("""
-                        São livros que não deviam existir: um tratado em latim sobre 'os que sonham sob as águas', um caderno de marinheiro holandês de 1749 descrevendo uma igreja que afundou 'puxada de baixo', e uma conferência do próprio Ferraz, em Viena, com a palavra 'inconsciente' riscada e trocada por 'Ele'. Uma frase sublinhada várias vezes: "O nome, dito ao contrário, faz o sonhador virar de lado e dormir mais fundo."
+                        Um livro em latim descreve pessoas que sonham sob a água. No diário de bordo de 1749, um marinheiro holandês conta que algo puxou uma igreja para o fundo do mar. Nas anotações de uma palestra em Viena, Ferraz riscou a palavra "inconsciente" e escreveu "Ele". Uma frase está sublinhada várias vezes. "Diga o nome ao contrário e o sonhador vai se virar e dormir mais fundo."
                         """, pista("igreja_afundada"), xp(20)),
                     falha = out("As letras dos livros não ficam paradas. Você fecha o primeiro antes de entender por quê.", abala("1")),
                     palavras = listOf("estante", "livros", "ler", "arcanismo")),
@@ -292,7 +292,7 @@ object TerrorAct2 {
                 opcao("cama", "Deitar na cama do seu antigo quarto e fechar os olhos", ARRISCAR, "Teste de Intuição. Talvez uma lembrança volte.",
                     teste = testeAtributo(Attr.INU, 13),
                     sucesso = out("""
-                        O ferro da cama é frio nas costas. Você fecha os olhos e, por um instante, lembra: o cheiro de éter, a mão de uma noviça segurando a sua, a voz dela cantando a cantiga do Breu, e você dizendo para ela, com a boca dormente: "Promete. Quando a porta abrir de novo, chama a gente pelo nome." Ela prometeu.
+                        Você sente o metal frio da cama nas costas. Ao fechar os olhos, lembra do cheiro de éter. Uma noviça segurava sua mão e cantava a cantiga do Breu. Mesmo com a boca dormente, você conseguiu pedir a ela uma promessa. "Quando a porta abrir de novo, chama a gente pelo nome." Ela prometeu.
                         """, pista("promessa"), acalma("1d2"), xp(30)),
                     falha = out("Você fecha os olhos e cai. Cai por muito tempo, dentro de água morna, até bater em alguma coisa de bronze. Você acorda no chão do quarto, com a boca cheia de gosto de sal.", abala("1d3")),
                     palavras = listOf("deitar", "cama", "quarto", "lembrar", "fechar os olhos")),
