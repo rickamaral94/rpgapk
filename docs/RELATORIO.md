@@ -22,7 +22,16 @@ aparecia em todo teste, e a vibração só acontecia no 20 e no 1.
 ## Testado na 1.2.1 (emulador, app final)
 | Teste | Resultado |
 |---|---|
-RESULTADOS_121
+| E (dado, música, som) | **passou** (6,4 min) |
+| A1, A2 (aceite da 1.0.0) | **passaram** (A1 em 9 min, A2 em 2,6 min) |
+| D (aventura medieval) | **passou** (3 de 3, 18,7 min) |
+| B (campanhas guiadas) | **passou** (3 de 3, 16,9 min) |
+
+**Atualização 1.2.0 → 1.2.1 com os APKs de distribuição.**
+- Uma campanha foi criada na 1.2.0 e a 1.2.1 foi instalada por cima. O Android aceitou, e o pacote passou a `versionCode=4`.
+- "Continuar" voltou à campanha.
+- Num teste de Investigação, o painel mostrou o d20 grande, sem opção de dado físico.
+- Um toque no dado fez o d20 cair e girar na tela, e o resultado foi 17 → SUCESSO.
 
 - **E:**
   - o teste toca **no próprio d20 do painel**;
