@@ -13,3 +13,4 @@ keystore.properties
 signing/
 # Modelos de IA são baixados pelo app, não versionados
 *.gguf
+__pycache__/
