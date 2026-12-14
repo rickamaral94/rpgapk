@@ -37,8 +37,8 @@ SR = 44100
 N = 1024
 FREQS = np.fft.rfftfreq(N, 1 / SR)
 WIN = np.hanning(N)
-# faixas logarítmicas de ~130 Hz a 11 kHz, definidas em bins de 43 Hz para nenhuma ficar vazia
-_EDGES = np.unique(np.round(np.geomspace(3, 256, 26)).astype(int))
+# faixas logarítmicas de 43 Hz a 11 kHz, definidas em bins de 43 Hz para nenhuma ficar vazia (os bordões graves ficam abaixo de 130 Hz)
+_EDGES = np.unique(np.round(np.geomspace(1, 256, 30)).astype(int))
 BAND_IDX = [np.arange(a, b) for a, b in zip(_EDGES[:-1], _EDGES[1:])]
 BAND_LO = FREQS[_EDGES[:-1]]
 BAND_HI = FREQS[_EDGES[1:]]
