@@ -6,7 +6,7 @@
 #   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->
 #   G  (aventura de terror: aviso, classes de 1926, barra de Lucidez, campanha completa)  ->
 #   E  (dado animado com o valor do motor, música por cena, efeitos sonoros, ajustes de som)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|C|all]   (F: uma partida de cada aventura com som; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|FT|C|all]   (F: uma partida de cada aventura com som, FT só a de terror; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -46,13 +46,15 @@ fi
 if [[ "$what" == G || "$what" == all ]]; then
   run G_AventuraTerrorTest
 fi
-if [[ "$what" == F ]]; then   # partidas inteiras com música e efeitos (para gravar o som com "emulator -audio wav")
+if [[ "$what" == F || "$what" == FT ]]; then   # partidas inteiras com música e efeitos (FT: só a de terror)
   # a partida é longa: grava os eventos de som e de cena (com hora em segundos) enquanto ela roda
   adb logcat -G 16M >/dev/null 2>&1 || true
+  adb shell su 0 rm -rf "/sdcard/Android/data/$PKG/files/som" >/dev/null 2>&1 || true   # só as gravações desta rodada
   adb logcat -c
   adb logcat -v epoch -s CronicasAudio:I CronicasTeste:I > "$OUT/F_PartidaComSomTest.eventos.log" &
   logpid=$!
-  run F_PartidaComSomTest
+  if [[ "$what" == FT ]]; then run "F_PartidaComSomTest#c_partidaTerror"; mv "$OUT/F_PartidaComSomTest#c_partidaTerror.txt" "$OUT/F_PartidaComSomTest.txt"
+  else run F_PartidaComSomTest; fi
   sleep 2; kill $logpid 2>/dev/null || true
   # as gravações do espectro (Visualizer) ficam em files/som do app
   local_som="/sdcard/Android/data/$PKG/files/som"; mkdir -p "$OUT/som"
