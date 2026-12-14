@@ -1,6 +1,6 @@
 # Direção de arte • Crônicas da Maré
 
-[A Luz de Brisaleira · Capa, três atos, finais, NPCs e inimigos](brisaleira/README.md)
+[A Luz de Brisaleira · Capa, três atos, finais, NPCs, inimigos e mapa](brisaleira/README.md)
 
 Comece por [A Coroa de Brasa](coroa/). As pinturas originais deste lote foram geradas para o projeto com IA. Use os PNGs como referências visuais nas próximas ilustrações. As cópias leves já estão em app/src/main/assets/img. Não empacote os originais no aplicativo.
 

@@ -315,16 +315,16 @@ object World {
     )
 
     val locations = listOf(
-        LocationDef("vila", "Vila de Brisaleira", 0.56f, 0.42f, "Casas de pedra caiada no alto das falésias.", listOf("docas", "casa_ilda", "templo", "passadico", "estrada")),
-        LocationDef("docas", "Docas", 0.45f, 0.56f, "Cais de madeira e o casco partido da Gaivota Rubra.", listOf("vila")),
-        LocationDef("casa_ilda", "Casa da Faroleira", 0.66f, 0.27f, "Casinha amarela no ponto mais alto da vila.", listOf("vila")),
-        LocationDef("templo", "Templo das Marés", 0.72f, 0.48f, "Templo de pedra azulada com o Arquivo de Sal.", listOf("vila")),
-        LocationDef("passadico", "Passadiço", 0.36f, 0.36f, "Caminho de pedra que só aparece na maré baixa.", listOf("vila", "farol")),
-        LocationDef("farol", "Farol da Vigília", 0.21f, 0.30f, "Torre branca no Penedo do Vigia.", listOf("passadico", "gruta_eco")),
-        LocationDef("gruta_eco", "Gruta do Eco", 0.17f, 0.45f, "Caverna marinha sob o farol.", listOf("farol")),
-        LocationDef("estrada", "Estrada das Falésias", 0.70f, 0.66f, "Encruzilhada entre a vila, as salinas e a praia sul.", listOf("vila", "salinas", "gruta_conchas")),
-        LocationDef("salinas", "Salinas do Sal Branco", 0.84f, 0.80f, "Tanques de sal e o acampamento do Consórcio.", listOf("estrada")),
-        LocationDef("gruta_conchas", "Gruta das Conchas", 0.36f, 0.82f, "Lar dos Filhos do Recife.", listOf("estrada")),
+        LocationDef("vila", "Vila de Brisaleira", 0.53f, 0.37f, "Casas de pedra caiada no alto das falésias.", listOf("docas", "casa_ilda", "templo", "passadico", "estrada")),
+        LocationDef("docas", "Docas", 0.44f, 0.42f, "Cais de madeira e o casco partido da Gaivota Rubra.", listOf("vila")),
+        LocationDef("casa_ilda", "Casa da Faroleira", 0.7f, 0.28f, "Casinha amarela no ponto mais alto da vila.", listOf("vila")),
+        LocationDef("templo", "Templo das Marés", 0.76f, 0.49f, "Templo de pedra azulada com o Arquivo de Sal.", listOf("vila")),
+        LocationDef("passadico", "Passadiço", 0.34f, 0.32f, "Caminho de pedra que só aparece na maré baixa.", listOf("vila", "farol")),
+        LocationDef("farol", "Farol da Vigília", 0.195f, 0.245f, "Torre branca no Penedo do Vigia.", listOf("passadico", "gruta_eco")),
+        LocationDef("gruta_eco", "Gruta do Eco", 0.135f, 0.29f, "Caverna marinha sob o farol.", listOf("farol")),
+        LocationDef("estrada", "Estrada das Falésias", 0.63f, 0.625f, "Encruzilhada entre a vila, as salinas e a praia sul.", listOf("vila", "salinas", "gruta_conchas")),
+        LocationDef("salinas", "Salinas do Sal Branco", 0.8f, 0.76f, "Tanques de sal e o acampamento do Consórcio.", listOf("estrada")),
+        LocationDef("gruta_conchas", "Gruta das Conchas", 0.37f, 0.79f, "Lar dos Filhos do Recife.", listOf("estrada")),
     )
 
     val milestones = listOf(

@@ -1,6 +1,6 @@
 # A Luz de Brisaleira
 
-[Retratos dos NPCs](#retratos-dos-npcs) · [Criaturas e inimigos](#criaturas-e-inimigos)
+[Retratos dos NPCs](#retratos-dos-npcs) · [Criaturas e inimigos](#criaturas-e-inimigos) · [Mapa regional](#mapa-regional)
 
 Clique em cada cena para abrir o PNG original. O aplicativo usa os JPGs de 1024 × 576 para cenas e de 384 × 384 para retratos em `app/src/main/assets/img`.
 
@@ -148,3 +148,11 @@ Taren e Quina usam os retratos abaixo em combate e os da seção de NPCs nos di�
 | Taren em combate | Lázaro Quina em combate |
 | --- | --- |
 | [![Taren em combate](../../app/src/main/assets/img/inimigo_taren.jpg)](inimigo_taren.png) | [![Lázaro Quina em combate](../../app/src/main/assets/img/inimigo_quina.jpg)](inimigo_quina.png) |
+
+## Mapa regional
+
+[![Carta da Costa de Ondral e do Mar Cinzento](../../app/src/main/assets/img/mapa_base.jpg)](mapa_base.png)
+
+O PNG é o original da carta. O jogo usa o JPG quadrado de 1024 × 1024. A torre fica no Penedo do Vigia e os rochedos entre a ilha e a vila marcam o passadiço na maré baixa.
+
+Os dez pontos seguem coordenadas normalizadas a partir do canto superior esquerdo em `World.kt`. Mantenha nomes, rotas e marcadores fora da pintura. A aba de mapa revela essas informações conforme o grupo avança.
