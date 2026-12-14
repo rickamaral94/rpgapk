@@ -123,9 +123,9 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration = safe("narração da cena", {
         val facts = e.sceneText(s)
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
-            "TAREFA: Descreva esta cena para os jogadores em 3 a 5 frases claras. Situe o grupo, descreva o que mudou e inclua um detalhe sensorial dos fatos. " +
+            "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
             "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
-        val out = gen(e, user, null, 220, 0.75f, onPartial)
+        val out = gen(e, user, null, 220, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
 
@@ -137,8 +137,8 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "$rollTxt\n" +
             (if (facts.freeAction) "FATOS: a tentativa ${if (facts.success == true) "funciona" else "não funciona"}. Ela não revela pistas novas nem dá itens.\n"
             else "FATOS DO RESULTADO (obrigatórios, não contradiga):\n${facts.text}\n") +
-            "\nTAREFA: Narre o que acontece em 2 a 4 frases, começando pelo resultado e explicando sua consequência. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
-        val out = gen(e, user, null, 160, 0.7f, onPartial)
+            "\nTAREFA: Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação. Em seguida, explique a consequência concreta e preserve as pistas. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
+        val out = gen(e, user, null, 160, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts.text + " " + e.sceneText(s)), Source.IA)
     }, { fallback.outcomeNarration(e, s, facts, roll) })
 
@@ -234,8 +234,7 @@ object SpoilerGuard {
 
 object Prompts {
     /** Tom da aventura de terror: medo pelo que não se vê, sem gore gratuito e sem mexer na Lucidez (só o motor mexe). */
-    private const val TERROR_TONE = """Tom: terror psicológico e cósmico, lento e opressivo. Assuste pelo detalhe errado, pelo som, pelo que quase se vê; nunca descreva a criatura inteira.
-Use sentidos: cheiro de sal e éter, umidade, frio, ruídos. Sem violência explícita nem gore. Quando um personagem estiver abalado ou delirante, descreva a percepção estranha dele com clareza, mas nunca diga que ele perdeu ou ganhou Lucidez.
+    private const val TERROR_TONE = """No terror, mostre o fato estranho em linguagem comum. Deixe a causa em aberto. Diferencie sonho, lembrança e presente. Não invente visões nem descreva violência explícita. Não fale de pontos de Lucidez.
 """
     fun system(c: CampaignContent): String = """Você é o Mestre de Jogo de um RPG de mesa de ${if (c.mood == "terror") "terror psicológico" else "fantasia"}, narrando em português do Brasil para um grupo de jogadores.
 ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:
@@ -245,7 +244,10 @@ ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:
 - Nunca decida nem mude o resultado de dados: o motor de regras já decidiu.
 - Não fale de mecânicas, números, pontos de vida ou XP: o aplicativo mostra isso.
 - Mantenha a continuidade com o que já aconteceu.
-${c.worldBrief}"""
+${c.worldBrief.substringBefore(" Tom:")}
+- Fale como numa conversa à mesa. Uma ideia por frase. Use palavras do dia a dia. Evite floreios, comparações, enigmas e frases soltas.
+- Se o roteiro já está claro, preserve a frase. Só mencione sons, cheiros ou objetos que ajudem a entender a ação. Não acrescente uma conclusão poética.
+- Use o mesmo nome para cada pessoa, objeto ou lugar. Explique termos incomuns na primeira vez que aparecerem."""
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
     fun context(e: GameEngine, s: CampaignState): String = buildString {

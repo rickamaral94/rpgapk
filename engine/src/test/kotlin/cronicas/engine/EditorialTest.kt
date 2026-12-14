@@ -67,4 +67,19 @@ class EditorialTest {
             assertEquals(line, letters(normal), letters(short))
         }
     }
+
+    @Test fun oResgateMudaAFlorestaEAPrisaoMudaOCastelo() {
+        val g = TestKit.newSession(content = CoroaCampaign.content)
+        val s = g.state
+        s.sceneId = "c2_bosque"
+        assertTrue(g.engine.sceneText(s).contains("preso numa teia"))
+        s.flags["aranhas_vencidas"] = 1
+        s.flags["batedor_salvo"] = 1
+        assertFalse(g.engine.sceneText(s).contains("preso numa teia"))
+        s.sceneId = "c2_castelo"
+        assertTrue(g.engine.npcsHere(s).any { it.id == "rodrigo" })
+        s.flags["rodrigo_preso"] = 1
+        assertFalse(g.engine.npcsHere(s).any { it.id == "rodrigo" })
+        assertFalse(g.engine.sceneText(s).contains("gira um anel"))
+    }
 }

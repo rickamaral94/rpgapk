@@ -8,9 +8,9 @@ object Act1 {
         Scene(
             "a1_chegada", 1, "Chegada a Brisaleira", "vila", "cena_brisaleira_chegada",
             """
-            A carroça para na praça de Brisaleira ao pôr do sol. O vento traz o cheiro de sal e de peixe seco. Do outro lado da baía, no alto do Penedo do Vigia, o Farol da Vigília está às escuras.
+            Quando vocês chegam a Brisaleira, já está escurecendo. Do outro lado da baía, o farol continua apagado.
 
-            Uma mulher de xale verde vem depressa ao encontro de vocês. "Sou Benedita Coralina. É minha responsabilidade cuidar desta vila. O farol está apagado há três noites e Ilda, a faroleira, desapareceu. Ontem, um barco bateu nas pedras. Vocês podem nos ajudar?"
+            Benedita, a líder da vila, vem ao encontro de vocês. "O farol está apagado há três noites. Ontem um barco bateu nas pedras. Ilda, que cuida do farol, desapareceu. Vocês podem procurar por ela?"
             """.trimIndent(),
             aiBrief = "Os heróis chegam ao entardecer à praça de Brisaleira. Benedita Coralina pede ajuda: o farol está apagado há três noites, a faroleira Ilda Maresia desapareceu e o barco Gaivota Rubra naufragou ontem. Ela oferece 50 moedas de sal.",
             npcs = listOf("benedita"),
@@ -18,14 +18,16 @@ object Act1 {
             choices = listOf(
                 opcao("aceitar", "Aceitar a missão e pedir detalhes", CONVERSAR, "Benedita explica o que sabe e indica por onde começar.",
                     sucesso = out("""
-                        Benedita respira aliviada. "Obrigada. Se quiserem ouvir o que se comenta na vila, passem na taverna Âncora Torta. Tomé, o neto de Ilda, mora na casa amarela no alto da vila. O único sobrevivente do naufrágio da Gaivota Rubra está nas docas. Para chegar ao farol, esperem a maré baixar perto da meia-noite. Quando a luz voltar, pago cinquenta moedas de sal."
+                        "Obrigada. Comecem pelas docas, onde está o único sobrevivente do naufrágio, ou pela casa amarela no alto da vila. É lá que mora Tomé, o neto de Ilda. Na taverna Âncora Torta também podem ter notícias dela."
+
+                        "Perto da meia-noite, a maré baixa e dá para ir a pé até o farol. Pago cinquenta moedas de sal quando a luz voltar."
                         """, marca("aceitou"), missao("q_farol", 0), missao("q_ilda", 0),
                         revela("docas"), revela("casa_ilda"), revela("passadico"), next = "a1_vila"),
                     palavras = listOf("aceitar", "ajudar", "missão", "detalhes", "sim")),
                 opcao("observar", "Observar Benedita enquanto ela fala", INVESTIGAR, "Teste de Perspicácia para notar algo que ela não diz.",
                     teste = teste(Skill.PERSPICACIA, 13, oculta = true),
                     sucesso = out("Benedita desvia o olhar sempre que fala do farol. Quando um homem de casaco pardo cruza a praça, ela aperta o xale. Ela sabe mais do que diz.", marca("desconfia_benedita"), xp(10)),
-                    falha = out("Benedita parece apenas uma mulher exausta, carregando a vila nas costas."),
+                    falha = out("Benedita parece exausta. Você não consegue saber se ela esconde algo."),
                     palavras = listOf("observar", "perceber", "mentira", "olhar", "desconfiar")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),
@@ -33,9 +35,9 @@ object Act1 {
         Scene(
             "a1_vila", 1, "A praça de Brisaleira", "vila", "cena_vila",
             """
-            Já é noite em Brisaleira. À luz dos lampiões, vocês veem a placa da taverna Âncora Torta balançar ao vento. No alto da ladeira fica a casa amarela de Ilda. Lá embaixo, a névoa começa a cobrir as docas.
+            Da praça, vocês veem a casa amarela de Ilda no alto da ladeira. A taverna Âncora Torta fica perto dali. Lá embaixo, a névoa começa a cobrir as docas.
 
-            Além das docas, uma trilha de pedras liga a vila ao farol. É o passadiço. Só dá para atravessar quando a maré baixa.
+            O passadiço é o caminho de pedras que leva ao farol. Por enquanto está debaixo d’água. É preciso esperar a maré baixar para atravessar.
             """.trimIndent(),
             variants = listOf(
                 all(visited("a1_taverna"), visited("a1_casa"), visited("a1_docas")) to "Vocês já percorreram a vila inteira. Só falta o farol.",
@@ -54,9 +56,9 @@ object Act1 {
         Scene(
             "a1_taverna", 1, "Taverna Âncora Torta", "vila", "cena_taverna",
             """
-            O salão da Âncora Torta está quente e barulhento. Há cheiro de peixe frito e vinho de algas. Atrás do balcão, Joca Ferrugem, o taverneiro ruivo, enxuga canecas.
+            Na taverna Âncora Torta, alguns trabalhadores das docas fazem piadas sobre o desaparecimento de Ilda. O barulho das conversas dificulta ouvir o que dizem.
 
-            Numa mesa, alguns homens que trabalham nas docas bebem e fazem piadas sobre a faroleira.
+            Joca Ferrugem, o dono da taverna, está atrás do balcão, secando as canecas.
             """.trimIndent(),
             variants = listOf(
                 noFlag("rosa_alerta") to "Num canto escuro, uma mulher de capa cinza bebe sozinha. Está de costas para a parede, de olho na porta.",
@@ -80,11 +82,11 @@ object Act1 {
                     requer = all(clue("insignia_rosa"), noFlag("rosa_alerta")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = origem("ex_guarda"), porque = "Vocês falam a mesma língua de caserna"),
                     sucesso = out("""
-                        Ela suspira. "Rosa Vidal. Capitã dos Lanternas Pardas. Fomos contratados pelo Inspetor Lázaro Quina para 'recuperar propriedade do Consórcio'." Ela gira a caneca. "Não gosto do rumo que isso está tomando. Se precisarem de mim, sabem onde beber."
+                        "Sou Rosa Vidal, capitã dos Lanternas Pardas. O inspetor Lázaro Quina nos contratou para recuperar uma coisa que, segundo ele, pertence ao Consórcio. Já estou desconfiando desse serviço. Se precisarem de mim, voltem aqui."
                         """, pista("nome_quina"), relacao("rosa", 1), conhece("rosa"), xp(15)),
                     falha = out("'Cuide da sua vida, forasteiro.' Ela se levanta devagar, deixando bem à vista a espada curta no cinto, e sai.", relacao("rosa", -1), marca("rosa_alerta")),
                     palavras = listOf("insígnia", "confrontar", "consórcio", "rosa")),
-                opcao("briga", "Enfrentar os estivadores que zombam da faroleira", LUTAR, "Uma briga de taverna, sem intenção de matar.",
+                opcao("briga", "Confrontar os homens que zombam de Ilda", LUTAR, "Uma briga de taverna, sem intenção de matar.",
                     combate = "e_briga", sucesso = out("Você bate na mesa dos estivadores e exige respeito pela faroleira."),
                     palavras = listOf("briga", "estivadores", "socar", "lutar", "zombam")),
                 ir("voltar", "Voltar à praça", "a1_vila", palavras = listOf("voltar", "sair", "praça")),
@@ -94,9 +96,9 @@ object Act1 {
         Scene(
             "a1_casa", 1, "A casa da faroleira", "casa_ilda", "cena_casa",
             """
-            Na casa amarela de Ilda Maresia, o vento faz as conchas da janela baterem umas nas outras. Tudo está em ordem, exceto a escrivaninha, coberta de papéis e restos de velas.
+            Tomé, o neto de Ilda, recebe vocês na casa amarela. O garoto está com os olhos vermelhos e segura um molho de chaves junto ao peito.
 
-            Tomé, o neto de Ilda, tem catorze anos. Ele aperta um molho de chaves contra o peito. Seus olhos estão vermelhos e ele parece não dormir há dias.
+            A casa está arrumada. Só a mesa de trabalho de Ilda está coberta de papéis e restos de velas.
             """.trimIndent(),
             aiBrief = "Casa simples da faroleira. Tomé, o neto de 14 anos, está sozinho, assustado e desconfiado. A escrivaninha de Ilda está bagunçada, com velas derretidas e papéis.",
             npcs = listOf("tome"),
@@ -105,7 +107,7 @@ object Act1 {
                 opcao("acalmar", "Acalmar Tomé e prometer encontrar a avó dele", CONVERSAR, "Teste de Persuasão.",
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("pescador"), origem("novico")), porque = "Você sabe lidar com gente da vila / com quem sofre"),
                     sucesso = out("""
-                        Tomé funga e estende a chave grande de ferro. "É do farol. A vovó cantava uma canção estranha para a pedra, de noite. Dizia: 'o coração só abre com a canção'. E falava da Gruta do Eco, embaixo do farol." Ele cantarola três notas tímidas.
+                        Tomé entrega a chave do farol. "Toda noite a vovó cantava para a pedra. Ela dizia que só a canção abria o coração. Também falava de uma gruta debaixo do farol, a Gruta do Eco." O garoto canta três notas para vocês.
                         """, ganha("chave_farol"), pista("cancao_ilda"), relacao("tome", 1), xp(15)),
                     falha = out("Tomé se encolhe. Entrega a chave do farol sem dizer palavra — 'é pra devolver a luz' — e se tranca no quarto.", ganha("chave_farol"), marca("tome_fechado")),
                     palavras = listOf("acalmar", "tomé", "prometer", "consolar", "menino")),
@@ -126,9 +128,9 @@ object Act1 {
         Scene(
             "a1_docas", 1, "As docas", "docas", "cena_docas",
             """
-            A névoa cobre a água nas docas. O casco da Gaivota Rubra está partido ao meio nas pedras. A cada onda, pedaços de madeira batem no cais.
+            Nas docas, vocês veem os destroços do barco Gaivota Rubra. O casco se partiu ao meio nas pedras. Entre uma onda e outra, vocês ouvem o que parecem ser vozes.
 
-            Nilo das Redes, o único sobrevivente, está sentado num caixote com o braço numa tipoia. Ele olha para o mar sem piscar. Entre uma onda e outra, vocês ouvem algo parecido com vozes.
+            Nilo das Redes, o único sobrevivente do naufrágio, está sentado num caixote. Com um braço na tipoia, ele olha fixamente para o mar.
             """.trimIndent(),
             aiBrief = "Docas enevoadas, destroços do barco Gaivota Rubra, o marinheiro Nilo (sobrevivente) em choque. Da bruma vêm murmúrios estranhos.",
             npcs = listOf("nilo"),
@@ -154,9 +156,9 @@ object Act1 {
         Scene(
             "a1_passadico", 1, "O passadiço", "passadico", "cena_passadico",
             """
-            Perto da meia-noite, a maré baixa e o passadiço aparece. As pedras que levam ao Penedo do Vigia estão escorregadias. A névoa é tão espessa que vocês mal enxergam onde pisar.
+            Perto da meia-noite, a maré baixa e revela o caminho de pedras até o farol. As pedras estão escorregadias. A névoa mal deixa vocês verem onde pisam.
 
-            Perto da entrada do farol, luzes de lanternas se movem na escuridão. Alguém chegou antes de vocês.
+            Na entrada do farol, luzes de lanternas se movem. Alguém chegou antes de vocês.
             """.trimIndent(),
             aiBrief = "Passadiço de pedras molhadas na maré baixa, à meia-noite, sob bruma densa. Há lanternas de outras pessoas lá na frente, no farol.",
             onEnter = listOf(revela("passadico")),
@@ -172,7 +174,9 @@ object Act1 {
         Scene(
             "a1_farol", 1, "O Farol da Vigília", "farol", "cena_farol",
             """
-            A porta de ferro do farol está aberta. Lá dentro, homens de casaco pardo reviram baús à luz de lanternas. Um deles arranca uma tábua do chão e grita. "Não está aqui! Quina vai arrancar nosso couro!"
+            A porta do farol está aberta. Lá dentro, homens de casaco pardo reviram os baús. Um deles arranca uma tábua do chão e grita para os outros.
+
+            "Também não está aqui! O que vamos dizer ao Quina?"
             """.trimIndent(),
             variants = listOf(flag("chegou_furtivo") to "Eles ainda não perceberam vocês, escondidos na bruma junto à porta."),
             aiBrief = "Térreo do farol, porta arrombada. Mercenários de casaco pardo procuram algo freneticamente e não encontram. Mencionam um chefe chamado Quina.",
@@ -182,7 +186,9 @@ object Act1 {
                     requer = flag("chegou_furtivo"),
                     teste = teste(Skill.FURTIVIDADE, 12),
                     sucesso = out("""
-                        "A velha não canta nem com fome", diz um. "Quina quer a pedra antes da maré grande. Ela tá no armazém das salinas, amarrada." Outro responde: "E se a pedra estiver com o povo da gruta? Achei uma flauta deles lá em cima." Eles desistem e saem resmungando pelo passadiço.
+                        "Ilda está presa no armazém das salinas. Ela não quer cantar, e Quina quer a pedra antes da maré grande."
+
+                        Outro homem responde. "E se o povo da gruta estiver com a pedra? Achei uma flauta deles lá em cima." Os homens saem pelo caminho de pedras.
                         """, pista("nome_quina"), pista("paradeiro_ilda"), xp(25), next = "a1_farol_topo"),
                     falha = out("Uma pedra rola sob seu pé. 'Quem está aí?!' As lanternas se viram para vocês.", combate = "e_farol"),
                     palavras = listOf("escutar", "ouvir", "esconder", "espiar")),
@@ -202,16 +208,16 @@ object Act1 {
         Scene(
             "a1_farol_topo", 1, "A sala da lâmpada", "farol", "cena_farol_topo",
             """
-            Depois de subir duzentos e doze degraus, vocês chegam à sala da lâmpada. As lentes de vidro estão inteiras. No centro da sala, o suporte de bronze está vazio. É ali que deveria estar a Pedra-Aurora.
+            No alto da escada, vocês encontram a lâmpada do farol. As lentes estão inteiras, mas falta a pedra que produz a luz, a Pedra-Aurora.
 
-            A névoa cobre as janelas. Daqui de cima, já não dá para ver a vila.
+            Só o suporte de bronze ficou no lugar.
             """.trimIndent(),
             aiBrief = "Topo do farol: lentes intactas, suporte de bronze vazio onde ficava a pedra luminosa. Sinais de que alguém esteve ali. Bruma pressionando as janelas.",
             onEnter = listOf(missao("q_farol", 1)),
             choices = listOf(
                 opcao("examinar", "Examinar a sala com cuidado", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
-                    sucesso = out("Marcas de botas e dois riscos no chão indicam que várias pessoas arrastaram alguém até a escada. Sob o suporte há uma flauta de concha com espirais, típica do povo do Recife. O bronze está intacto. Quem retirou a pedra teve cuidado.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
+                    sucesso = out("As marcas no chão indicam que alguém foi arrastado até a escada. Sob o suporte há uma flauta de concha com espirais, típica do povo do Recife. Quem tirou a pedra não danificou o suporte.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
                     falha = out("No meio da bagunça, a única coisa que salta aos olhos é uma flauta de concha caída sob o suporte.", pista("concha_farol"), ganha("concha_canto")),
                     palavras = listOf("examinar", "procurar", "suporte", "berço", "sala", "pistas")),
                 opcao("arcanismo", "Estudar o suporte de bronze", INVESTIGAR, "Teste de Arcanismo.",
@@ -228,7 +234,7 @@ object Act1 {
         Scene(
             "a1_conselho", 1, "Conselho ao amanhecer", "vila", "cena_conselho",
             """
-            Ao amanhecer, vocês se reúnem na casa de Benedita. A sala cheira a café de cevada. Enquanto vocês contam o que descobriram, ela ouve em silêncio e gira uma xícara lascada entre as mãos.
+            Ao amanhecer, vocês voltam à casa de Benedita para contar o que encontraram no farol. Ela escuta sem interromper, girando uma xícara de café nas mãos.
             """.trimIndent(),
             variants = listOf(
                 flag("humilhados") to "Vocês ainda têm as marcas das cordas nos pulsos.",
@@ -246,7 +252,7 @@ object Act1 {
                     palavras = listOf("pressionar", "consórcio", "benedita", "verdade", "acordo")),
                 opcao("fim_ato1", "Descansar e seguir as pistas (fim do Ato I)", DECIDIR, "Descanso longo. As pistas apontam para as salinas do Consórcio e para a Gruta das Conchas.",
                     sucesso = out("""
-                        Benedita paga metade da recompensa adiantada e indica o caminho: "Os casacos pardos estão acampados nas salinas do Consórcio, ao sul. E o povo do Recife vive na Gruta das Conchas, na praia. Ilda andava indo para lá." Vocês dormem até o meio-dia.
+                        Benedita adianta metade do pagamento. "Os homens de casaco pardo estão nas salinas do Consórcio, ao sul. Ilda costumava visitar o povo do Recife na Gruta das Conchas, na praia." Vocês descansam até o meio-dia.
                         """, se(flag("aceitou"), ouro(25)), marco("ato1"), xp(60), descanso(true), missao("q_ilda", 1), next = "a2_encruzilhada"),
                     palavras = listOf("descansar", "dormir", "seguir", "continuar")),
             ),

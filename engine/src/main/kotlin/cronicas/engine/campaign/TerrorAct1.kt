@@ -9,17 +9,13 @@ object TerrorAct1 {
 
     val scenes = listOf(
         Scene(
-            "c1_chegada", 1, "A última jardineira", "estacao", "cena_chegada",
+            "c1_chegada", 1, "O último ônibus", "estacao", "cena_chegada",
             """
-            A jardineira, o ônibus que trouxe vocês pela estrada de terra, para com um tranco. O motorista mantém o motor ligado e abre a porta. "Sant'Ana do Breu."
-
-            Chove fino. À luz de um lampião, vocês veem as casas descascadas da vila, a igreja branca e o cais de madeira. Do outro lado do canal, numa ilha de pedra negra, há um casarão de três andares. Só uma janela está acesa.
-
-            Vocês nunca se viram, mas cada um traz uma cópia da mesma carta. O papel está úmido e a letra parece apressada.
+            É junho de 1926. O último ônibus da noite para em Sant'Ana do Breu. Vocês se conhecem ao descer do ônibus e descobrem que todos receberam a mesma carta.
 
             "Venham ao Breu antes da lua nova. Ele sabe o nome de vocês. Vocês prometeram."
 
-            Quem assina é a Irmã Celeste, do Asilo Santa Clara do Mar. A lua nova começa amanhã.
+            Quem escreveu foi a Irmã Celeste, do Asilo Santa Clara do Mar. A lua nova começa amanhã. Do outro lado do canal, na ilha onde fica o asilo, só uma janela está acesa.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "A janela acesa na ilha pisca. Você tem certeza: ela piscou na hora em que você olhou.",
@@ -37,14 +33,16 @@ object TerrorAct1 {
                 opcao("motorista", "Perguntar ao motorista por que tanta pressa", CONVERSAR, "Teste de Persuasão.",
                     teste = teste(Skill.PERSUASAO, 10),
                     sucesso = out("""
-                        O motorista segura o volante com as duas mãos. "Ninguém dorme no Breu na lua nova, moço. Quem dorme, anda. E quem anda, vai pro mar." Ele finalmente olha para vocês pelo retrovisor, e o rosto dele muda. "Eu já não trouxe vocês aqui uma vez? Não... não. Esquece. Boa noite." A jardineira some na chuva antes de vocês fecharem a boca.
+                        O motorista segura o volante. "Na lua nova, quem dorme aqui acaba andando até o mar sem acordar."
+
+                        Pelo retrovisor, ele olha para vocês. "Espera aí. Eu já trouxe vocês aqui antes, não foi?" O motorista arranca sem esperar resposta.
                         """, xp(10)),
                     falha = out("'Boa noite', diz o motorista, e arranca com a porta ainda aberta."),
                     palavras = listOf("motorista", "pressa", "perguntar", "jardineira", "ônibus")),
                 opcao("ilha", "Olhar a janela acesa do outro lado do canal", INVESTIGAR, "Teste de Percepção.",
                     teste = teste(Skill.PERCEPCAO, 12, vantagemSe = origem("breu"), porque = "Você nasceu aqui e conhece essa ilha"),
                     sucesso = out("""
-                        A luz da janela pisca. Três vezes. Pausa. Três vezes. Pausa. Três vezes, três vezes. Três e trinta e três. Por um segundo, contra a luz, há uma silhueta de mulher, de véu, com a mão espalmada no vidro. Depois a luz se apaga, e a ilha inteira some no escuro.
+                        A luz da janela pisca em três grupos de três. Uma mulher de véu encosta a mão no vidro. Antes que vocês reconheçam o rosto dela, a luz se apaga.
                         """, horror(10, "0", "1", "a janela que pisca"), xp(10)),
                     falha = out("A chuva embaça tudo. A janela acesa parece uma vela num quarto muito longe."),
                     palavras = listOf("ilha", "janela", "asilo", "luz", "olhar", "canal")),
@@ -55,11 +53,11 @@ object TerrorAct1 {
         Scene(
             "c1_pensao", 1, "Pensão Iracema", "pensao", "cena_pensao",
             """
-            A Pensão Iracema é um sobrado azul de janelas verdes. Lá dentro há cheiro de peixe frito, alfazema e mofo. O relógio de pêndulo parou às 3h33.
+            Ao entrarem na Pensão Iracema, vocês ouvem a dona cantarolar uma música familiar. O relógio atrás do balcão parou às 3h33.
 
-            Atrás do balcão, uma senhora de coque branco e xale preto cantarola uma melodia que parece familiar. Ao ver vocês, ela sorri. "Boa noite, meus filhos. Os quartos estão prontos."
+            "Boa noite, meus filhos. Os quartos estão prontos."
 
-            Há uma fileira de chaves de latão no balcão. Cada uma traz o nome de um de vocês.
+            Vocês ainda nem se apresentaram. Mesmo assim, cada chave no balcão já tem o nome de um de vocês.
             """.trimIndent(),
             variants = listOf(
                 visited("c1_igreja") to "Dona Iracema não canta mais quando vocês passam. Ela segura o terço com força e reza baixo.",
@@ -71,12 +69,16 @@ object TerrorAct1 {
             choices = listOf(
                 opcao("chaves", "Examinar as chaves com os seus nomes", INVESTIGAR, "Sem teste; o que vocês veem pode abalar.",
                     sucesso = out("""
-                        As plaquinhas são velhas, de latão gasto pelo uso, e os nomes foram gravados à mão, com capricho. Embaixo de cada nome, quase apagada, uma data: junho de 1919. Dona Iracema percebe o olhar de vocês. "Foi a irmã que encomendou, meu filho. Faz tempo. Ela disse que vocês iam voltar."
+                        Embaixo de cada nome há uma data quase apagada. Junho de 1919.
+
+                        Dona Iracema explica. "Foi a Irmã Celeste que encomendou essas chaves. Ela me disse que um dia vocês iam voltar."
                         """, horror(10, "0", "1", "as chaves com os seus nomes"), xp(10)),
                     palavras = listOf("chaves", "nomes", "plaquinhas", "examinar", "balcão")),
                 opcao("jantar", "Aceitar o caldo de peixe de Dona Iracema", CONVERSAR, "Descanso curto. Ela canta enquanto vocês comem.",
                     sucesso = out("""
-                        O caldo é quente, grosso, salgado demais. Dona Iracema senta com vocês e canta, baixinho, olhando pela janela para o mar: "Dorme, dorme, sem descer, que lá embaixo tem quem quer. Dorme, dorme, sem sonhar, que quem sonha vai pro mar." Vocês sabem a letra. Vocês sabem a letra inteira, e nenhum de vocês sabe de onde.
+                        Enquanto vocês tomam o caldo, Dona Iracema canta baixinho. "Dorme, dorme, sem descer, que lá embaixo tem quem quer. Dorme, dorme, sem sonhar, que quem sonha vai pro mar."
+
+                        Vocês sabem a letra inteira. Ninguém lembra onde aprendeu a música.
                         """, marca("cantiga"), acalma("1"), descanso(false)),
                     palavras = listOf("caldo", "jantar", "comer", "sopa", "cantiga")),
                 ir("ir_largo", "Sair para o Largo da Matriz", "c1_largo", dica = "A igreja, o cemitério e o cais ficam a poucos passos.", palavras = listOf("largo", "sair", "rua", "praça", "matriz", "vila")),
@@ -88,11 +90,11 @@ object TerrorAct1 {
         Scene(
             "c1_largo", 1, "O Largo da Matriz", "largo", "cena_largo",
             """
-            O largo diante da igreja tem um coreto torto e bancos de pedra. Uma mulher de véu preto reza o terço nos degraus da igreja. Das janelas escuras, os moradores observam vocês.
+            Na praça da vila, uma mulher reza nos degraus da igreja. Os moradores observam vocês pelas janelas.
 
-            Alguém desenhou dezenas de portas a giz no chão do coreto. Todas estão fechadas. A chuva apagou as palavras escritas debaixo de cada desenho.
+            No chão do coreto há dezenas de portas desenhadas a giz. A chuva apagou o que estava escrito abaixo delas.
 
-            Ao norte ficam a igreja e o morro do cemitério. Ao sul, o caminho desce até o cais.
+            Ao norte ficam a igreja e o cemitério. A rua ao sul desce até o cais.
             """.trimIndent(),
             variants = listOf(
                 flag("obitos_vistos") to "As pessoas nas janelas se afastam quando vocês passam. Alguém fecha uma veneziana com força.",
@@ -108,14 +110,16 @@ object TerrorAct1 {
                 opcao("beata", "Sentar ao lado da beata que reza nos degraus", CONVERSAR, "Teste de Perspicácia.",
                     teste = teste(Skill.PERSPICACIA, 11, vantagemSe = origem("breu"), porque = "Ela reconhece o sotaque da terra"),
                     sucesso = out("""
-                        A beata não para de passar as contas. "A gente reza pra não dormir, meu filho. Quem dorme, anda. O sino chama às três e trinta e três e a gente desce pra praia, de olho aberto, e entra na água. Uns voltam. A maioria não." Ela segura o pulso de você com a mão gelada. "O sino toca sozinho desde a quaresma. Ninguém sobe lá. Ninguém."
+                        A mulher aperta seu pulso. "Eu rezo pra ficar acordada. Às 3h33 o sino toca e quem está dormindo desce pra praia e entra no mar. Poucos voltam."
+
+                        Ela aponta para a torre. "Desde a Quaresma, o sino toca sozinho."
                         """, pista("sino_sozinho"), relacao("vila", 1), xp(10)),
                     falha = out("A beata não responde. Só reza mais rápido, olhando para o mar."),
                     palavras = listOf("beata", "velha", "terço", "rezar", "senhora")),
                 opcao("coreto", "Examinar os desenhos de portas no coreto", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
                     sucesso = out("""
-                        São desenhos de criança, quase todos. Mas por baixo dos mais recentes há outros, mais antigos, gravados a prego na madeira do piso, de anos atrás. As mesmas portas. E embaixo de uma delas, gravado fundo, ainda legível: "NÃO ESQUEÇA". A letra é estranhamente parecida com a sua.
+                        Debaixo dos desenhos de giz, vocês encontram portas iguais riscadas na madeira há anos. Sob uma delas ainda dá para ler "Não esqueça". A letra parece a sua.
                         """, horror(11, "0", "1", "a letra no coreto"), xp(15)),
                     falha = out("Portas e mais portas a giz, borradas pela chuva. Crianças desenham coisas estranhas em vilas estranhas."),
                     palavras = listOf("coreto", "desenhos", "portas", "giz", "chão")),
@@ -125,11 +129,9 @@ object TerrorAct1 {
         Scene(
             "c1_igreja", 1, "A Igreja de Sant'Ana", "igreja", "cena_igreja",
             """
-            A igreja está fria e cheira a cera e maresia. Panos roxos ainda cobrem as imagens dos santos, embora a Quaresma tenha terminado há dois meses. Há uma poça de água salgada junto à pia batismal.
+            O padre está sentado no primeiro banco, com uma garrafa de cachaça aos pés. Ele reconhece vocês de imediato. "São vocês que a Irmã Celeste chamou? Podem se sentar."
 
-            Um padre magro de batina manchada está sentado no primeiro banco. Entre os pés dele há uma garrafa de cachaça. "Vocês são os forasteiros da Irmã Celeste. Sentem se quiserem. Deus anda ocupado aqui no Breu."
-
-            Pela porta entreaberta da sacristia, vocês veem os livros de batismos, casamentos e óbitos da paróquia.
+            Há uma poça de água salgada junto à pia onde o padre faz os batismos. Pela porta aberta da sacristia, vocês veem os livros que registram os batismos, casamentos e mortes da vila.
             """.trimIndent(),
             variants = listOf(
                 flag("obitos_vistos") to "O padre evita olhar para vocês. Na estante da sacristia falta um livro.",
@@ -142,9 +144,9 @@ object TerrorAct1 {
                 opcao("livro", "Pedir ao padre para ver o livro de óbitos de 1919", CONVERSAR, "Teste de Persuasão. O padre não quer mostrar.",
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("seminarista"), origem("herdeiro"), classe("religioso")), porque = "Você sabe falar com padres"),
                     sucesso = out("""
-                        O padre fecha os olhos, bebe um gole longo e vai buscar o livro. Ele abre na última semana de junho de 1919 e vira para vocês sem olhar. "Febre do asilo", está escrito trinta e uma vezes, na letra dele. E ali, no meio dos mortos, com data, hora e causa, estão os nomes de vocês. Todos. Vocês morreram em 1919.
+                        O padre abre o livro de mortes da vila. Na última semana de junho de 1919, ele registrou trinta e uma mortes por febre no asilo. Os nomes de vocês estão na lista.
 
-                        "Eu assinei sem ver os corpos", diz o padre. "O doutor mandou os caixões lacrados." Ele arranca a página com um puxão e põe na mão de vocês. "Levem. Eu não quero mais isso na minha igreja."
+                        "Assinei sem ver os corpos. O doutor mandou os caixões fechados." O padre arranca a página e entrega a vocês.
                         """, pista("obitos"), ganha("registro_1919"), marca("obitos_vistos"), marco("obitos"), missao("q_1919", 0), relacao("vila", 1),
                         horror(13, "1", "1d6", "os próprios nomes entre os mortos"), xp(25)),
                     falha = out("'Os mortos são de Deus e do livro', diz o padre, e põe a garrafa no colo. 'Não são de forasteiro.' Os olhos dele vão até a sacristia, e voltam depressa."),
@@ -153,18 +155,20 @@ object TerrorAct1 {
                     requer = all(Cond.Used("c1_igreja", "livro"), noFlag("obitos_vistos")),
                     teste = teste(Skill.FURTIVIDADE, 11),
                     sucesso = out("""
-                        Enquanto o padre cochila, vocês entram na sacristia e acham o livro de 1919. Última semana de junho: "febre do asilo", trinta e uma vezes. E no meio dos mortos, com data, hora e causa, os nomes de vocês. Todos. Vocês morreram em 1919. Vocês arrancam a página com as mãos tremendo.
+                        Enquanto o padre cochila, vocês encontram o livro de 1919 na sacristia. Segundo o registro, trinta e uma pessoas morreram de febre no asilo na última semana de junho. Os nomes de vocês estão entre os mortos. Vocês levam a página.
                         """, pista("obitos"), ganha("registro_1919"), marca("obitos_vistos"), marco("obitos"), missao("q_1919", 0),
                         horror(13, "1", "1d6", "os próprios nomes entre os mortos"), xp(25)),
                     falha = out("""
-                        O assoalho range. "Ladrões na casa de Deus", diz o padre, sem se levantar. "Levem o livro. Leiam. Depois não digam que eu não avisei." Ele joga o livro aberto no chão da igreja. Na última semana de junho de 1919, entre os mortos da febre do asilo: os nomes de vocês.
+                        O chão range e o padre ouve vocês. "Querem o livro? Então leiam." Ele joga o livro aberto aos pés de vocês. A página lista os mortos da febre do asilo em junho de 1919. Os nomes de vocês estão lá.
                         """, pista("obitos"), ganha("registro_1919"), marca("obitos_vistos"), marco("obitos"), missao("q_1919", 0), relacao("vila", -1),
                         horror(14, "1", "1d6", "os próprios nomes entre os mortos")),
                     palavras = listOf("sacristia", "escondido", "roubar", "livro")),
                 opcao("torre", "Subir a escada da torre do sino", ARRISCAR, "Teste de Atletismo. A escada é podre.",
                     teste = teste(Skill.ATLETISMO, 11),
                     sucesso = out("""
-                        No alto da torre o vento corta. O sino é grande, de bronze esverdeado, e está molhado: água salgada escorre pela boca dele e pinga lá embaixo. Dentro, grudadas no bronze, há cracas, como no casco de um barco que passou anos no fundo. Da janela da torre se vê a ilha. No telhado do asilo, alguém de véu acena devagar. Acena para vocês.
+                        No alto da torre, água salgada pinga do sino. Há cracas grudadas no bronze, como no casco de um barco.
+
+                        Pela janela, vocês veem uma pessoa de véu no telhado do asilo. Ela acena para vocês.
                         """, pista("sino_sozinho"), horror(11, "0", "1d2", "o sino molhado de mar"), xp(15)),
                     falha = out("Um degrau quebra sob o seu pé e você fica pendurado no escuro, com o coração na boca, até conseguir voltar. Lá em cima, o sino balança uma vez, sozinho, sem tocar.", dano("1d4")),
                     palavras = listOf("torre", "sino", "subir", "escada")),
@@ -177,11 +181,9 @@ object TerrorAct1 {
         Scene(
             "c1_cemiterio", 1, "O Cemitério da Encosta", "cemiterio", "cena_cemiterio",
             """
-            Degraus de terra sobem a encosta entre túmulos de azulejos gastos pelo sal. Todas as cruzes de madeira estão viradas para o mar.
+            No alto do morro, vocês encontram trinta e uma sepulturas sem nome. Todas as cruzes estão voltadas para o mar e trazem a mesma inscrição. "Febre, 1919."
 
-            Num canto, há trinta e uma cruzes iguais. Nenhuma tem nome. Em todas, vocês leem a mesma inscrição. "Febre, 1919." A terra cedeu sobre as sepulturas.
-
-            Perto do portão, flores murchas cercam uma cruz nova, de madeira ainda clara.
+            A terra afundou sobre os túmulos. Perto do portão, há flores murchas ao redor de uma cruz nova.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Você ouve, muito baixinho, alguém cantando a cantiga do Breu debaixo da terra. A voz vem de uma das trinta e uma covas.",
@@ -191,20 +193,24 @@ object TerrorAct1 {
             choices = listOf(
                 opcao("cruz", "Ler a cruz nova perto do portão", INVESTIGAR, "Sem teste.",
                     sucesso = out("""
-                        "Irmã Celeste do Mar. 1901–1926. Que o mar a devolva." A data da morte é de três semanas atrás. A terra não foi remexida: a cova é rasa e está vazia, só uma cruz e flores. Vocês tiram as cartas do bolso. Foram postadas no mesmo dia. Às 3h33. Ela escreveu para vocês no dia em que morreu. Ou depois.
+                        A cruz traz o nome de Irmã Celeste e a data da morte, três semanas atrás. A cova está vazia.
+
+                        Vocês conferem os carimbos das cartas. Todas foram enviadas no dia em que Celeste morreu.
                         """, pista("tumulo_celeste"), missao("q_celeste", 0), horror(12, "0", "1d3", "a data no túmulo"), xp(15)),
                     palavras = listOf("cruz", "nova", "celeste", "túmulo", "ler")),
                 opcao("covas", "Examinar as covas afundadas de 1919", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = origem("estudante"), porque = "Você já viu covas antes, por dentro"),
                     sucesso = out("""
-                        Numa das covas, a terra cedeu tanto que a tampa do caixão aparece, podre. Vocês afastam a madeira. Não há ossos. O caixão está cheio de areia molhada, conchas e algas, e no meio da areia, um pente de osso, uma medalha, um botão de camisola de hospital. A areia está úmida, embora não chova aqui em cima desde a tarde. E está quente.
+                        A terra cedeu e deixou parte de um caixão à vista. Dentro dele vocês encontram um pente, uma medalha e um botão de roupa de hospital. Não há ossos. Só areia molhada, ainda quente, misturada com conchas e algas.
                         """, pista("febre_1919"), horror(12, "0", "1d3", "os caixões cheios de mar"), xp(20)),
                     falha = out("A terra das covas é úmida e cheira a mar, não a terra. Vocês não têm coragem de cavar mais."),
                     palavras = listOf("covas", "1919", "febre", "caixão", "cavar", "examinar")),
                 opcao("cova_aberta", "Deitar na cova afundada (só você ouve alguém chamando lá de baixo)", ARRISCAR, "Só quem delira vê esta opção. Custa Lucidez, mas mostra a verdade.",
                     requer = delirio(4),
                     sucesso = out("""
-                        Você deita na terra fria e fecha os olhos, e a terra é água. Você afunda devagar, através da cova, através do morro, até ver: uma igreja inteira no fundo do mar, de torre quebrada, com gente sentada nos bancos. Debaixo da igreja, uma porta de bronze do tamanho de um navio. Alguém puxa você pelo colarinho. Você está de volta ao morro, cuspindo areia.
+                        Você se deita sobre a cova e sente o corpo afundar. Por um instante, vê uma igreja no fundo do mar. Há pessoas sentadas nos bancos e uma enorme porta de bronze sob o prédio.
+
+                        Alguém puxa sua camisa. Você está de volta ao cemitério, cuspindo areia.
                         """, pista("igreja_afundada"), abala("1d2"), xp(20)),
                     palavras = listOf("deitar", "cova", "chamado")),
                 ir("ir_largo", "Descer de volta ao largo", "c1_largo", palavras = listOf("descer", "largo", "voltar")),
@@ -214,11 +220,9 @@ object TerrorAct1 {
         Scene(
             "c1_cais", 1, "O Cais dos Pescadores", "cais", "cena_cais",
             """
-            As tábuas do cais rangem a cada onda. Há canoas viradas na areia e redes de pesca estendidas para secar. O ar cheira a óleo de peixe.
+            Só há um barco a motor no cais. Um velho fuma na parte da frente do barco branco. Para a chuva não apagar o fumo, ele vira o cachimbo de cabeça para baixo.
 
-            Um único barco a motor está preso ao cais. Um velho fuma na proa do barco branco. Ele segura o cachimbo com a abertura virada para baixo, protegido da chuva.
-
-            Do outro lado do canal fica a ilha. Na escuridão, vocês ouvem a água bater nos pilares. O som lembra alguém engolindo em seco.
+            Do outro lado do canal, vocês avistam a ilha do asilo.
             """.trimIndent(),
             variants = listOf(
                 flag("arrais_aceita") to "Mestre Arrais já preparou o barco. 'Hoje de madrugada, na maré cheia', ele lembra.",
@@ -241,7 +245,7 @@ object TerrorAct1 {
                 opcao("agua", "Olhar a água entre os pilares do trapiche", INVESTIGAR, "Teste de Percepção.",
                     teste = teste(Skill.PERCEPCAO, 12),
                     sucesso = out("""
-                        A água entre os pilares é transparente demais para um mar de inverno. Lá embaixo, a cerca de seis metros, há uma rua. Uma rua de pedra, com casas, no fundo do canal, e luzinhas verdes acesas nas janelas. "Não olha muito", diz Arrais sem se virar. "Quem olha muito, desce."
+                        Entre os pilares do cais, vocês veem uma rua de pedra no fundo do canal. Há luzes verdes acesas nas janelas das casas submersas. Arrais avisa sem se virar. "Não olha por muito tempo. Dá vontade de descer."
                         """, pista("igreja_afundada"), horror(12, "0", "1d2", "a rua no fundo do mar"), xp(15)),
                     falha = out("Só água preta e o reflexo da lua que não existe. Lua nova. De onde vem esse reflexo?", abala("1")),
                     palavras = listOf("água", "agua", "olhar", "pilares", "fundo")),
@@ -252,9 +256,9 @@ object TerrorAct1 {
         Scene(
             "c1_pensao_noite", 1, "A noite na pensão", "pensao", "cena_quarto_noite",
             """
-            Os quartos da pensão têm camas de ferro, colchas de crochê e quadros de santos. O calendário na parede ainda marca 1919.
+            Já passa da meia-noite. O calendário do quarto ainda marca 1919, sete anos atrás.
 
-            Já passa da meia-noite. A chuva parou. No quarto de um de vocês, a porta do guarda-roupa está entreaberta. Vocês têm certeza de que a deixaram fechada.
+            A porta do guarda-roupa está entreaberta. Vocês têm certeza de que a fecharam.
             """.trimIndent(),
             variants = listOf(
                 all(noFlag("tiao_dorme"), noFlag("tiao_desfeito")) to "No fim do corredor, uma porta está trancada por fora. Do outro lado, algo arranha a madeira. Vocês ouvem gotas caírem no assoalho.",
@@ -271,13 +275,17 @@ object TerrorAct1 {
                 opcao("cantar", "Pedir a Dona Iracema que cante na porta dos fundos", CONVERSAR, "Precisa conhecer a cantiga do Breu. Acalma o grupo.",
                     requer = flag("cantiga"), mostrarBloqueada = true,
                     sucesso = out("""
-                        Dona Iracema senta no chão do corredor, de camisola, encostada na porta dos fundos, e canta a cantiga do Breu, devagar. O arranhar para. O pingar fica mais lento. Vocês cantam junto, sem perceber. Pela primeira vez desde a chegada, alguma coisa dentro de vocês relaxa.
+                        Dona Iracema se senta junto à porta dos fundos e canta a cantiga do Breu. O barulho de unhas arranhando a porta para. Vocês cantam com ela e, aos poucos, o medo passa.
                         """, acalma("1d3"), relacao("vila", 1)),
                     palavras = listOf("cantar", "cantiga", "iracema")),
                 opcao("armario", "Responder à voz que chama seu nome de dentro do guarda-roupa", ARRISCAR, "Só quem delira ouve a voz. Custa Lucidez.",
                     requer = delirio(4),
                     sucesso = out("""
-                        Você abre o guarda-roupa. Lá dentro, no escuro, entre os cabides, está você. Você com sete anos a menos, de camisola de hospital, a cabeça raspada, os olhos fundos. O outro você segura o seu pulso com a mão molhada e diz, muito rápido: "A porta é o sino. O sino acorda. Não deixe ser a criança." Depois o guarda-roupa está vazio, e cheira a mar.
+                        Dentro do guarda-roupa você vê uma versão de si de sete anos atrás, de cabeça raspada e roupa de hospital. Uma mão molhada agarra seu pulso.
+
+                        "O sino acorda as pessoas. Não deixe que seja a criança."
+
+                        Quando você olha de novo, só há cabides.
                         """, pista("sino_acorda"), abala("1d2"), xp(20)),
                     palavras = listOf("guarda-roupa", "armário", "armario", "voz", "responder")),
                 opcao("dormir", "Apagar o lampião e dormir", DESCANSAR, "Descanso longo. O sono, aqui, não é só sono.",
@@ -289,18 +297,18 @@ object TerrorAct1 {
         Scene(
             "c1_sonho", 1, "O sonho", "pensao", "cena_sonho",
             """
-            Vocês caminham de mãos dadas pelo fundo do mar. Estão de camisola de hospital. Ninguém respira, mas ninguém sente falta de ar. Uma luz verde vem da areia.
+            No sonho, vocês caminham pelo fundo do mar usando roupas de hospital. Conseguem andar sem respirar.
 
-            Uma escadaria de pedra coberta de algas leva a uma igreja de torre quebrada. Há pessoas sentadas nos bancos. Sob a igreja, vocês veem uma porta de bronze maior que o próprio prédio. As letras gravadas nela se movem como enguias.
+            Uma escada leva a uma igreja de torre quebrada. Debaixo dela há uma enorme porta de bronze. As letras gravadas no metal se movem.
 
-            A porta está aberta um palmo. Do outro lado, uma voz chama cada um de vocês pelo nome. Parece água escorrendo por um ralo.
+            A porta está aberta só um palmo. Do outro lado, uma voz chama cada um de vocês pelo nome.
             """.trimIndent(),
             aiBrief = "O primeiro sonho compartilhado: os investigadores andam de mãos dadas no fundo do mar, de camisola de hospital, até uma igreja afundada e uma porta de bronze entreaberta, de onde algo diz seus nomes com um som de ralo.",
             onEnter = listOf(descanso(true), pista("sonho_comum"), marco("sonho"), horror(12, "1", "1d4", "o sonho da porta")),
             choices = listOf(
                 opcao("porta", "Encostar a mão na porta de bronze", ARRISCAR, "Custa Lucidez. Vocês vão entender alguma coisa.",
                     sucesso = out("""
-                        O bronze é morno e macio como pele, e pulsa. Por um instante, vocês veem outra mão encostada na sua, do mesmo jeito, no mesmo lugar: a sua mão, mais magra, com uma pulseira de hospital escrito "Sessão 47". Vocês já estiveram aqui. Vocês já encostaram nesta porta.
+                        Ao tocar o bronze morno, você vê por um instante a própria mão, mais magra, com uma pulseira de hospital. Nela está escrito "Sessão 47". Você se lembra de ter tocado nessa porta antes.
                         """, abala("1d2", Alvo.TODOS), xp(20)),
                     palavras = listOf("porta", "encostar", "tocar", "mão")),
                 opcao("olhar_atras", "Olhar para trás, para a escadaria", INVESTIGAR, "Teste de Percepção.",
@@ -316,11 +324,9 @@ object TerrorAct1 {
         Scene(
             "c1_madrugada", 1, "Três e trinta e três", "largo", "cena_madrugada",
             """
-            O sino toca, mas a torre está vazia. Da janela da pensão, vocês veem as portas das casas se abrirem uma a uma.
+            Às 3h33, o sino da igreja toca. Da janela da pensão, vocês veem os moradores saírem descalços, de olhos abertos. Todos cantarolam a mesma música.
 
-            Os moradores saem descalços, ainda de pijama ou camisola. Estão de olhos abertos e cantarolam a mesma melodia. Entre eles, vocês reconhecem a mulher que rezava na igreja e Dona Iracema, de xale preto.
-
-            A fila chega à praia. Ninguém para. Os primeiros já estão entrando no mar.
+            Dona Iracema e a mulher que rezava na igreja estão na fila. Ao chegar à praia, os primeiros entram no mar sem parar de andar.
             """.trimIndent(),
             aiBrief = "Às 3h33 o sino toca sozinho e a vila inteira sai de casa dormindo, de olhos abertos, cantarolando, e desce em procissão para o mar. Dona Iracema está entre eles.",
             onEnter = listOf(revela("praia")),
@@ -331,13 +337,13 @@ object TerrorAct1 {
                 opcao("seguir", "Seguir a procissão escondidos, para ver aonde vai", FURTIVO, "Teste de Furtividade.",
                     teste = teste(Skill.FURTIVIDADE, 12),
                     sucesso = out("""
-                        Vocês seguem de longe, colados às paredes. Na praia, os moradores entram na água até a cintura e param, todos virados para a ilha, cantarolando. No meio deles, uma freira de véu cinza anda entre as pessoas e toca o ombro de cada uma. Quem é tocado acorda, cambaleia, volta para a areia. Quando vocês chegam mais perto, a freira não está mais lá.
+                        Vocês seguem os moradores à distância. Na praia, eles entram na água até a cintura. Uma freira de véu cinza passa entre eles. Cada pessoa que ela toca acorda e volta à areia. Quando vocês se aproximam, a freira desaparece.
                         """, xp(25), next = "c1_praia"),
                     falha = out("Um galho estala sob o seu pé. Trinta cabeças se viram ao mesmo tempo, com os mesmos olhos abertos e vazios, e começam a andar na direção de vocês.", combate = "e_sonambulos"),
                     palavras = listOf("seguir", "esconder", "escondidos", "procissão")),
                 opcao("janela", "Ficar na janela, olhando", DECIDIR, "Ver tudo tem um preço.",
                     sucesso = out("""
-                        Vocês ficam. Vocês veem as pessoas entrarem no mar até o peito, até o queixo, e pararem ali, com as cabeças para fora, cantando. Vocês veem uma cabeça pequena afundar e não voltar. Quando conseguem se mexer de novo, estão correndo escada abaixo, para a praia, sem lembrar de ter decidido.
+                        Da janela, vocês veem a água chegar ao queixo dos moradores. Uma das pessoas mais baixas afunda e não volta à superfície. Vocês correm para a praia.
                         """, horror(13, "1", "1d4", "a vila entrando no mar"), next = "c1_praia"),
                     palavras = listOf("janela", "olhar", "ficar", "assistir")),
             ),
@@ -345,11 +351,11 @@ object TerrorAct1 {
         Scene(
             "c1_praia", 1, "A Praia do Breu", "praia", "cena_praia",
             """
-            Na água escura, dezenas de pessoas continuam imóveis, de frente para a ilha. Alguns moradores já acordaram. Sentados na areia e enrolados em cobertores, eles choram sem saber como chegaram à praia.
+            Dezenas de moradores estão parados dentro do mar, de frente para a ilha. Os que acordaram na areia não sabem como chegaram ali.
 
-            No fim do cais, o barco branco de Mestre Arrais está com o motor ligado. À luz da lanterna, o velho acena para vocês. "Agora! A maré tá cheia! É agora ou só na próxima lua!"
+            No cais, Mestre Arrais liga o motor do barco branco e acena para vocês. "A maré tá cheia! Se quiserem chegar à ilha, tem que ser agora. Depois, só na próxima lua!"
 
-            Na ilha, a janela do asilo volta a se acender.
+            Uma janela do asilo volta a se acender.
             """.trimIndent(),
             variants = listOf(
                 flag("puxados_mar") to "Vocês ainda tossem água salgada. A areia gruda nas roupas molhadas como mãos.",
@@ -361,7 +367,7 @@ object TerrorAct1 {
                 opcao("acordar_gente", "Entrar na água e acordar quem ainda está dormindo", CONVERSAR, "Teste de Medicina. Cada minuto conta.",
                     teste = teste(Skill.MEDICINA, 12, vantagemSe = flag("cantiga"), porque = "Vocês cantam a cantiga do Breu enquanto acordam as pessoas"),
                     sucesso = out("""
-                        Vocês entram na água gelada até a cintura e acordam as pessoas uma por uma: um tapa leve, um nome dito no ouvido, a cantiga. Uma menina acorda nos braços de vocês e pergunta pela mãe. A mãe está do lado, acordando também. Vocês tiram da água mais de vinte pessoas antes do barco apitar.
+                        Vocês entram no mar gelado e chamam os moradores pelo nome. Uma menina acorda nos braços de vocês e pede pela mãe. A mãe desperta ao lado dela. Quando o barco apita, vocês já tiraram mais de vinte pessoas da água.
                         """, relacao("vila", 1), acalma("1"), xp(30)),
                     falha = out("Vocês puxam, gritam, sacodem. As pessoas não acordam; só andam de novo para dentro do mar assim que vocês soltam. Arrais apita, desesperado.", abala("1", Alvo.ATIVO)),
                     palavras = listOf("acordar", "água", "agua", "gente", "pessoas", "salvar")),

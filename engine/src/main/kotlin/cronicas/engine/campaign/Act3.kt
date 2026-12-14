@@ -17,7 +17,9 @@ object Act3 {
         Scene(
             "a3_descida", 3, "A descida", "farol", "cena_gruta_eco",
             """
-            A maré já está subindo quando vocês chegam ao Penedo do Vigia. Há duas entradas para a Gruta do Eco. Pelo porão do farol, vocês podem descer pelo alçapão da antiga cisterna. Pelo mar, terão de enfrentar as ondas que batem na entrada da gruta.
+            A maré já começa a subir. Vocês precisam entrar na Gruta do Eco, debaixo do farol.
+
+            Há dois caminhos. Um alçapão no porão do farol dá acesso ao antigo reservatório de água. A outra entrada fica no mar, onde as ondas já batem com força nas pedras.
             """.trimIndent(),
             variants = listOf(flag("ilda_resgatada") to "Ilda vem junto, com a chave pendurada no pescoço e o queixo erguido."),
             aiBrief = "Início do Ato III, ao entardecer da maré grande, no Penedo do Vigia. Duas entradas para a Gruta do Eco: o alçapão da cisterna no porão do farol (exige chave) ou a boca da gruta pelo mar.",
@@ -41,9 +43,9 @@ object Act3 {
         Scene(
             "a3_porta", 3, "A parede de madrepérola", "gruta_eco", "cena_porta_canto",
             """
-            No fundo da Gruta do Eco, uma parede lisa e brilhante bloqueia a passagem. É feita de madrepérola, o material que reveste o interior das conchas. Atrás dela, a luz dourada da Pedra-Aurora fica mais forte e depois enfraquece, num ritmo constante.
+            No fundo da Gruta do Eco, uma parede de madrepérola, o material brilhante das conchas, bloqueia a passagem. Dá para ver a luz dourada da Pedra-Aurora através dela.
 
-            Cada som que vocês fazem volta em ecos que parecem vozes.
+            Cada passo de vocês produz um eco. Por um instante, parece que alguém responde do outro lado.
             """.trimIndent(),
             aiBrief = "Fundo da Gruta do Eco: uma parede de madrepérola luminosa esconde a pedra, cujo brilho dourado pulsa atrás dela. A gruta ecoa cada som. A parede responde a canto.",
             onEnter = listOf(revela("gruta_eco")),
@@ -52,7 +54,7 @@ object Act3 {
                     requer = conheceCanto, mostrarBloqueada = true,
                     sucesso = out("Três notas para a maré, duas para a lua, uma para quem se foi. A madrepérola se abre como uma flor, e a Pedra-Aurora flutua devagar até as mãos de vocês, quente como um coração.", ganha("pedra_aurora"), marco("pedra"), xp(40), next = "a3_confronto"),
                     palavras = listOf("cantar", "canção", "canto")),
-                opcao("decifrar", "Decifrar o padrão dos ecos", INVESTIGAR, "Teste de Arcanismo.",
+                opcao("decifrar", "Ouvir como os sons se repetem na gruta", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 15, vantagemSe = any(clue("coracao_recife"), flag("berco_cantado")), porque = "Vocês entendem a natureza da pedra"),
                     sucesso = out("Você percebe que os ecos formam uma melodia e a imita nota por nota. A parede se abre, relutante, e a pedra desliza até vocês.", ganha("pedra_aurora"), marco("pedra"), xp(40), next = "a3_confronto"),
                     falha = out("Os ecos se embaralham em sua cabeça até virar dor."),
@@ -67,7 +69,7 @@ object Act3 {
         Scene(
             "a3_confronto", 3, "Vozes na gruta", "gruta_eco", "cena_confronto",
             """
-            Assim que vocês pegam a Pedra-Aurora, a luz de tochas e lanternas ilumina a entrada da gruta. Vocês ouvem passos na água. Alguém se aproxima.
+            Vocês pegam a Pedra-Aurora. Logo em seguida, a luz de várias tochas ilumina a entrada da gruta. Pelo barulho dos passos na água, há gente se aproximando.
             """.trimIndent(),
             variants = listOf(
                 not(flag("acordo_consorcio")) to "Lázaro Quina entra com seus homens, ajeitando as luvas brancas. \"Obrigado por fazerem o trabalho difícil. Agora, a pedra.\"",
@@ -82,7 +84,7 @@ object Act3 {
                     requer = any(item("diario_primeiro"), flag("verdade_revelada")), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(flag("ilda_resgatada"), flag("rosa_aliada")), porque = "Ilda / Rosa confirmam suas palavras"),
                     sucesso = out("""
-                        Sua voz ecoa pela gruta como se cem vozes lessem junto. Quando a confissão termina, até os mercenários abaixam as armas. Uma voz se destaca entre os mercenários: "Não vou morrer por um roubo de cento e vinte anos." Quina, sozinho, recua para as sombras e some. Taren crava o arpão na areia.
+                        Ao ouvir a confissão, os mercenários abaixam as armas. Um deles protesta. "Não vou morrer por causa de um roubo de cento e vinte anos atrás." Sem apoio, Quina foge. Taren finca o arpão na areia.
                         """, marca("paz_mediada"), marca("quina_recuou"), relacao("recife", 1), xp(100), next = "a3_decisao"),
                     falha = out("As palavras se perdem no barulho da água e dos insultos. Ninguém está ouvindo — as armas sobem."),
                     palavras = listOf("ler", "confissão", "diário", "mediar", "paz")),
@@ -104,7 +106,7 @@ object Act3 {
         Scene(
             "a3_perseguicao", 3, "O barco na bruma", "farol", "cena_barco_bruma",
             """
-            Os homens de Quina remam em direção à névoa. A Pedra-Aurora brilha na frente do barco. Se vocês agirem agora, ainda podem alcançá-los.
+            Os homens de Quina estão fugindo de barco com a Pedra-Aurora. A luz da pedra ainda permite seguir o barco. Em poucos instantes, a névoa vai encobri-lo.
             """.trimIndent(),
             aiBrief = "Quina fugiu com a pedra num barco a remo para dentro da bruma. Última chance de recuperá-la.",
             choices = listOf(
@@ -126,9 +128,9 @@ object Act3 {
         Scene(
             "a3_decisao", 3, "O destino do farol", "farol", "cena_decisao",
             """
-            No alto do Farol da Vigília, o vento faz as janelas vibrarem. A névoa sobe pelas pedras e traz consigo um coro de vozes. A Pedra-Aurora pulsa nas mãos de vocês.
+            Vocês voltam ao alto do farol com a Pedra-Aurora nas mãos. O suporte de bronze está à frente de vocês. Lá fora, as vozes na névoa ficam mais altas.
 
-            O destino do farol depende do que vocês fizerem com a pedra.
+            Agora vocês precisam decidir o que fazer com a pedra.
             """.trimIndent(),
             variants = listOf(
                 flag("pedra_rachada") to "A rachadura na pedra brilha mais do que o resto, como uma ferida.",
@@ -140,13 +142,13 @@ object Act3 {
             npcs = listOf("ilda", "salua"),
             onEnter = listOf(missao("q_farol", 2)),
             choices = listOf(
-                opcao("reacender", "Recolocar a pedra no suporte e reacender o farol", DECIDIR, "A vila fica protegida; os mortos continuam presos.",
+                opcao("reacender", "Recolocar a pedra no suporte e reacender o farol", DECIDIR, "A luz protege os barcos, mas os mortos continuam presos na névoa.",
                     requer = item("pedra_aurora"),
                     teste = testeAtributo(Attr.INU, 12, vantagemSe = flag("ilda_resgatada"), porque = "Ilda canta com vocês"),
                     sucesso = out("A canção sai firme. A luz explode pelas lentes e varre a bruma.", next = "fim_luz"),
                     falha = out("A luz acende, mas fraca e trêmula: falta a voz certa.", marca("luz_fraca"), next = "fim_luz"),
                     palavras = listOf("reacender", "acender", "suporte", "berço", "luz")),
-                opcao("libertar", "Devolver o Coração e cantar a Passagem dos Afogados", DECIDIR, "Os mortos descansam; o farol passa a arder com óleo comum.",
+                opcao("libertar", "Devolver a pedra ao Recife e cantar para libertar os mortos", DECIDIR, "Os mortos descansam. A vila terá de usar óleo para iluminar o farol.",
                     requer = all(item("pedra_aurora"), any(flag("canto_passagem"), all(flag("ilda_resgatada"), rel("recife", 1)))), mostrarBloqueada = true,
                     teste = testeAtributo(Attr.INU, 12, vantagemSe = aliadoRecife, porque = "Os Filhos do Recife cantam com vocês"),
                     sucesso = out("O canto sobe, e a bruma inteira responde em coro.", relacao("recife", 2), next = "fim_passagem"),
@@ -156,7 +158,7 @@ object Act3 {
                     requer = all(item("pedra_aurora"), any(flag("acordo_consorcio"), rel("consorcio", 1))), mostrarBloqueada = true,
                     sucesso = out("O mensageiro fecha o cofre com um estalo. A bolsa de moedas pesa nas mãos de vocês.", perde("pedra_aurora"), marca("vendeu_pedra"), ouro(150), relacao("consorcio", 2), next = "fim_vendida"),
                     palavras = listOf("entregar", "vender", "consórcio", "cofre")),
-                opcao("pacto", "Propor o Pacto das Duas Marés", DECIDIR, "A vila e o Recife dividem o farol. Exige verdade revelada, confiança do Recife e alguém que saiba cantar a pedra.",
+                opcao("pacto", "Propor que a vila e o Recife cuidem juntos do farol", DECIDIR, "A vila e o Recife dividem o farol. Exige verdade revelada, confiança do Recife e alguém que saiba cantar a pedra.",
                     requer = all(item("pedra_aurora"), flag("verdade_revelada"), aliadoRecife, any(flag("ilda_resgatada"), flag("canto_passagem"))), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = flag("paz_mediada"), porque = "Vocês já evitaram uma guerra hoje"),
                     sucesso = out("Saluá sobe os 212 degraus devagar. Quando chega ao topo, segura a mão de Ilda — ou a de vocês — sobre a pedra.", marco("verdade"), xp(50), next = "fim_pacto"),

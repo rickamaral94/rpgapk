@@ -74,7 +74,7 @@ object CoroaWorld {
             listOf(
                 Topic("barao", "Como foi a morte do barão?", "Uma tragédia. O coração dele, coitado. Eu mesmo servi o vinho naquela noite... quero dizer, eu estava presente.", effects = listOf(marca("desconfia_rodrigo"))),
                 Topic("cripta", "Alguém entrou na cripta?", "Impossível. As chaves nunca saem de perto de mim. E da senhora, claro."),
-            )),
+            ), presentIf = all(noFlag("rodrigo_preso"), noFlag("rodrigo_fugiu"))),
         Npc("brunilda", "Capitã Brunilda Ferraz", "Capitã da guarda de Corvalto",
             "Mulher de quarenta anos, alta, de cabelo grisalho curto, cota de malha amassada e um machado de batalha nas costas.",
             "Proteger Dona Isolda e o vale; acha que a guarda está pequena demais para o que vem aí.", "npc_brunilda", "castelo",

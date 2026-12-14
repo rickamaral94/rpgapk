@@ -10,9 +10,9 @@ object Act2 {
         Scene(
             "a2_encruzilhada", 2, "A Estrada das Falésias", "estrada", "cena_encruzilhada",
             """
-            Do alto das falésias, vocês veem ao sul os tanques das salinas e o acampamento do Consórcio. A oeste, uma trilha desce até a praia e a Gruta das Conchas, onde vivem os Filhos do Recife.
+            Falta pouco mais de um dia para a maré grande. Do alto do penhasco, vocês veem o acampamento do Consórcio nas salinas, ao sul.
 
-            Atrás de vocês fica a estrada de volta à vila. No Templo das Marés, vocês podem consultar o Arquivo de Sal. Falta pouco mais de um dia para a maré grande.
+            A trilha a oeste desce para a Gruta das Conchas, onde vivem os Filhos do Recife. A estrada de volta à vila leva ao templo. Lá, o Arquivo de Sal guarda os registros antigos de Brisaleira.
             """.trimIndent(),
             variants = listOf(
                 flag("ilda_resgatada") to "Ilda caminha com vocês, apoiada num cajado, resmungando do frio.",
@@ -37,11 +37,11 @@ object Act2 {
         Scene(
             "a2_salinas", 2, "As salinas do Consórcio", "salinas", "cena_salinas",
             """
-            Entre os tanques das salinas e as pilhas de sal, guardas de uniforme branco vigiam as barracas do Consórcio. Um armazém de madeira chama a atenção. Uma corrente prende a porta.
+            Vocês chegam às salinas do Consórcio. Atrás das pilhas de sal há um armazém de madeira com uma corrente na porta.
             """.trimIndent(),
             variants = listOf(
-                noFlag("quina_fugiu") to "Sob um toldo, um homem magro, de casaco cinza e luvas brancas, toma chá numa xícara de porcelana. Ele olha para vocês e sorri. \"Os famosos investigadores. Por favor, sentem-se.\"",
-                flag("quina_alerta") to "Os guardas estão de mãos nas armas: Quina foi avisado sobre vocês.",
+                noFlag("quina_fugiu") to "Guardas circulam entre as barracas. O inspetor Quina toma chá sob um toldo. Ao ver vocês, ele sorri. \"Os famosos investigadores. Por favor, sentem-se.\"",
+                all(flag("quina_alerta"), noFlag("quina_fugiu")) to "Os guardas estão de mãos nas armas: Quina foi avisado sobre vocês.",
                 flag("rosa_aliada") to "Rosa Vidal pisca para vocês de longe, encostada numa barraca.",
                 flag("quina_fugiu") to "O toldo está vazio: Quina fugiu. Só restam guardas feridos e barracas reviradas.",
             ),
@@ -52,7 +52,9 @@ object Act2 {
                 opcao("ouvir_quina", "Sentar e ouvir a proposta de Quina", CONVERSAR, "Quina explica o lado do Consórcio.",
                     requer = noFlag("quina_fugiu"),
                     sucesso = out("""
-                        "Sejamos adultos", diz Quina. "Benedita vendeu o farol ao Consórcio para pagar as dívidas da vila; tenho o contrato assinado. A pedra é nossa por direito. Em Porto Aurífero, ela guiaria cem navios. A senhora Maresia escondeu nossa propriedade e se recusa a cooperar." Ele pousa a xícara. "Tragam-me a pedra, e ela volta para casa hoje mesmo. Pago duzentas moedas de sal."
+                        Quina mostra um contrato. "Benedita vendeu o farol ao Consórcio para pagar as dívidas da vila. A pedra também é nossa. Vamos usá-la em Porto Aurífero."
+
+                        "Ilda escondeu a pedra. Tragam a pedra para mim e eu solto Ilda ainda hoje. Pago duzentas moedas de sal."
                         """, pista("benedita_acordo"), pista("plano_quina"), pista("nome_quina"), pista("paradeiro_ilda"), missao("q_faccoes", 0)),
                     palavras = listOf("ouvir", "proposta", "sentar", "chá", "conversar")),
                 opcao("aceitar_acordo", "Aceitar o acordo do Consórcio", DECIDIR, "Aliança com o Consórcio: dinheiro e apoio, mas o Recife verá vocês como inimigos.",
@@ -65,11 +67,11 @@ object Act2 {
                     requer = all(any(rel("rosa", 1), clue("insignia_rosa")), noFlag("rosa_aliada")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = rel("rosa", 1), porque = "Rosa já simpatiza com vocês"),
                     sucesso = out("""
-                        Atrás de um monte de sal, Rosa cospe no chão. "Chega. Não fui paga para isso." Ela conta que Ilda está no armazém, vigiada por poucos homens, e que Quina pretende forçá-la a cantar a pedra para fora do esconderijo. "Quando for a hora, os Lanternas Pardas vão estar do lado certo."
+                        Rosa chama vocês para trás de uma pilha de sal. "Ilda está no armazém. Tem poucos guardas lá. Quina quer obrigar Ilda a cantar para tirar a pedra do esconderijo. Podem contar comigo e com os Lanternas Pardas."
                         """, marca("rosa_aliada"), relacao("rosa", 2), pista("paradeiro_ilda"), pista("plano_quina"), xp(30)),
                     falha = out("Rosa balança a cabeça. 'Contrato é contrato.' E, pelo olhar que ela troca com Quina, ele agora sabe que vocês tentaram.", relacao("rosa", -1), marca("quina_alerta")),
                     palavras = listOf("rosa", "conversa", "convencer", "mercenária")),
-                opcao("infiltrar", "Esgueirar-se até o armazém acorrentado", FURTIVO, "Teste de Furtividade. Falhar chama os guardas.",
+                opcao("infiltrar", "Chegar ao armazém sem que os guardas vejam", FURTIVO, "Teste de Furtividade. Falhar chama os guardas.",
                     requer = noFlag("ilda_resgatada"),
                     teste = teste(Skill.FURTIVIDADE, 14, vantagemSe = any(origem("contrabandista"), flag("rosa_aliada")), porque = "Você conhece rotas escondidas / Rosa distrai os guardas"),
                     sucesso = out("Agachados entre os montes de sal, vocês contornam as barracas até a porta dos fundos do armazém.", marca("infiltrado"), xp(15), next = "a2_armazem"),
@@ -86,9 +88,12 @@ object Act2 {
         Scene(
             "a2_armazem", 2, "O armazém de sal", "salinas", "cena_armazem",
             """
-            O armazém cheira a madeira úmida e água salgada. Os sacos de sal chegam até o teto. Ao fundo, dois homens jogam dados à luz de uma lanterna, de costas para vocês. Atrás deles há uma porta reforçada com um cadeado novo.
+            Dentro do armazém, sacos de sal empilhados até o teto formam um corredor. No fim dele há uma porta reforçada com um cadeado novo.
             """.trimIndent(),
-            variants = listOf(flag("ilda_resgatada") to "O depósito está vazio agora: Ilda já está livre."),
+            variants = listOf(
+                noFlag("ilda_resgatada") to "Dois guardas jogam dados perto da porta. Estão de costas para vocês.",
+                flag("ilda_resgatada") to "Ilda já está livre. Não há mais ninguém no depósito.",
+            ),
             aiBrief = "Interior do armazém de sal. Uma porta reforçada com cadeado ao fundo (Ilda está presa lá). Carcereiros jogando dados.",
             onEnter = listOf(missao("q_ilda", 1)),
             choices = listOf(
@@ -115,14 +120,20 @@ object Act2 {
         Scene(
             "a2_ilda", 2, "A faroleira livre", "estrada", "cena_ilda_livre",
             """
-            Já longe das salinas, Ilda Maresia faz uma pausa e bebe água do cantil. Ela encara vocês. "Escutem bem, porque só vou dizer isso uma vez. Fui eu que apaguei o farol. E fui eu que escondi a pedra."
+            Quando vocês já estão longe das salinas, Ilda para e toma um gole de água. Depois olha para vocês.
+
+            "Fui eu que apaguei o farol. Também escondi a Pedra-Aurora."
             """.trimIndent(),
             aiBrief = "Ilda Maresia, recém-libertada, explica que ela mesma apagou o farol e escondeu a pedra. Ela pode contar a verdade sobre a pedra e ensinar a canção dos faroleiros.",
             npcs = listOf("ilda"),
             choices = listOf(
                 opcao("ouvir_ilda", "Pedir que Ilda conte tudo", CONVERSAR, "Ilda revela o que descobriu.",
                     sucesso = out("""
-                        "Li o diário de Aurélio Brisa, o primeiro faroleiro. Há cento e vinte anos, os fundadores desta vila acenderam lanternas falsas e afundaram a Estrela de Ondral, um navio do povo do Recife. Saquearam tudo — inclusive o coração deles, a pedra que hoje chamamos de Aurora. Enquanto ela brilha no farol, os mortos ficam presos na bruma. E ela está rachando. Escondi a pedra na Gruta do Eco, atrás da parede de madrepérola, e fui negociar com Saluá. Os homens de Quina me pegaram no passadiço."
+                        Ilda conta o que leu no diário do primeiro faroleiro. "Há cento e vinte anos, os fundadores da vila usaram lanternas para atrair um navio do Recife para as pedras. O navio se chamava Estrela de Ondral."
+
+                        "Eles roubaram a Pedra-Aurora dos passageiros. Enquanto a pedra ilumina o farol, as almas dos mortos ficam presas na névoa. E a pedra está rachando."
+
+                        "Escondi a pedra na Gruta do Eco, atrás da parede de concha. Fui falar com Saluá, mas os homens de Quina me pegaram no caminho do farol."
                         """, pista("lanternas_falsas"), pista("coracao_recife"), pista("local_pedra"), pista("rachadura"), missao("q_verdade", 0), xp(20)),
                     palavras = listOf("contar", "explicar", "por que", "tudo", "verdade")),
                 opcao("aprender_cancao", "Pedir que Ilda ensine a canção dos faroleiros", CONVERSAR, "Ilda ensina a canção que abre a parede de madrepérola.",
@@ -134,10 +145,10 @@ object Act2 {
         Scene(
             "a2_gruta", 2, "A Gruta das Conchas", "gruta_conchas", "cena_gruta_conchas",
             """
-            O vento do mar faz as conchas nas paredes da gruta soarem como pequenos sinos.
+            Vocês chegam à Gruta das Conchas, onde vivem os Filhos do Recife. O vento faz as conchas penduradas nas paredes baterem umas nas outras.
             """.trimIndent(),
             variants = listOf(
-                noFlag("recife_inimigo") to "À luz das fogueiras, famílias remendam redes de pesca.\n\nUma senhora de tranças brancas canta baixinho. Ao lado dela, um rapaz tatuado se levanta com um arpão de osso na mão. \"Gente da vila. O que vieram roubar agora?\"",
+                noFlag("recife_inimigo") to "À luz das fogueiras, famílias remendam redes de pesca.\n\nSaluá, uma senhora de tranças brancas, canta baixinho. Ao lado dela, um jovem chamado Taren se levanta com um arpão na mão. \"Gente da vila. O que vieram roubar agora?\"",
                 flag("recife_inimigo") to "Não há mais ninguém aqui. As fogueiras estão frias.",
                 all(flag("taren_respeita"), noFlag("recife_inimigo")) to "Taren acena para vocês com o queixo — quase um cumprimento.",
             ),
@@ -154,7 +165,7 @@ object Act2 {
                 opcao("mostrar_pagina", "Falar da Estrela de Ondral", CONVERSAR, "Mostrar que vocês conhecem parte da história.",
                     requer = all(clue("estrela_ondral"), noFlag("recife_inimigo")),
                     sucesso = out("""
-                        O silêncio toma a gruta. "Estrela de Ondral", repete Saluá, "o navio que levava nosso povo e nosso coração para a nova terra. Luzes mentiram na costa. O navio se partiu. Os de Brisaleira levaram tudo." Taren aperta o arpão, mas não diz nada.
+                        Saluá para de cantar. "A Estrela de Ondral levava nosso povo para uma nova terra. Seguimos as luzes na costa e batemos nas pedras. Os moradores de Brisaleira roubaram tudo, até a pedra que chamamos de coração."
                         """, relacao("recife", 1), pista("coracao_recife"), xp(15)),
                     palavras = listOf("estrela", "ondral", "navio", "página", "naufrágio")),
                 opcao("prova", "Aceitar a Prova da Maré: nadar até o Sino Afogado", ARRISCAR, "Teste de Atletismo. Quem tenta ganha respeito; quem consegue, mais ainda.",
@@ -190,9 +201,9 @@ object Act2 {
         Scene(
             "a2_arquivo", 2, "O Arquivo de Sal", "templo", "cena_arquivo",
             """
-            Uma escada sob o Templo das Marés leva ao Arquivo de Sal. Nas estantes de madeira escura há mapas das correntes marítimas e livros encadernados em couro de peixe.
+            Debaixo do Templo das Marés fica o Arquivo de Sal. As estantes guardam mapas e livros antigos sobre a vila.
 
-            Frei Anselmo se inclina para a frente e ergue uma vela. A chama se reflete nas lentes grossas dos óculos. "Poucos descem até aqui. O que procuram?"
+            Frei Anselmo aproxima uma vela para enxergar vocês. "Quase ninguém vem aqui. O que vocês querem consultar?"
             """.trimIndent(),
             aiBrief = "Arquivo subterrâneo do Templo das Marés, com livros antigos e mapas. Frei Anselmo, monge idoso, gentil e visivelmente culpado por algo.",
             npcs = listOf("anselmo"),
@@ -202,7 +213,9 @@ object Act2 {
                     requer = noFlag("diario_obtido"),
                     teste = teste(Skill.INVESTIGACAO, 14, vantagemSe = origem("erudito"), porque = "Você conhece este arquivo como a palma da mão"),
                     sucesso = out("""
-                        Num fundo falso de estante, embrulhado em lona encerada, está o Diário do Primeiro Faroleiro. A letra de Aurélio Brisa treme: "Acendemos as lanternas falsas. A Estrela de Ondral se partiu. Ouvi os gritos até o amanhecer. Tomamos tudo, até o coração deles, que hoje brilha na torre como castigo e penitência."
+                        Atrás de uma tábua solta na estante, vocês encontram o diário do primeiro faroleiro, Aurélio Brisa. Ele escreveu sobre o naufrágio.
+
+                        "Acendemos as lanternas para enganar a tripulação. A Estrela de Ondral bateu nas pedras. Roubamos até a pedra que eles chamavam de coração. Hoje ela ilumina o farol."
                         """, ganha("diario_primeiro"), pista("lanternas_falsas"), pista("estrela_ondral"), marca("diario_obtido"), xp(30)),
                     falha = out("Horas de poeira e nada. Frei Anselmo observa vocês o tempo todo, com as mãos tremendo."),
                     palavras = listOf("pesquisar", "crônicas", "livros", "procurar", "fundação")),
@@ -210,11 +223,11 @@ object Act2 {
                     requer = noFlag("diario_obtido"),
                     teste = teste(Skill.PERSUASAO, 13, vantagemSe = clue("estrela_ondral"), porque = "Vocês já sabem o nome do navio"),
                     sucesso = out("""
-                        O monge tira os óculos e chora em silêncio. Depois busca, de um fundo falso, um diário embrulhado em lona. "Os fundadores afundaram a Estrela de Ondral com lanternas falsas. Todo frei deste templo jura guardar o segredo. Estou cansado de jurar."
+                        Frei Anselmo tira um diário do esconderijo. "Os fundadores da vila enganaram os marinheiros com luzes falsas e provocaram o naufrágio da Estrela de Ondral. Todos aqui no templo juramos guardar segredo. Não quero mais esconder isso."
                         """, ganha("diario_primeiro"), pista("lanternas_falsas"), pista("estrela_ondral"), marca("diario_obtido"), xp(30)),
                     falha = out("'Há coisas que é melhor deixar no fundo do mar', murmura Anselmo, e apaga a vela.", relacao("vila", -1)),
                     palavras = listOf("convencer", "anselmo", "frei", "monge", "contar")),
-                opcao("simbolos", "Estudar as runas de um mapa antigo do farol", INVESTIGAR, "Teste de História.",
+                opcao("simbolos", "Estudar os símbolos no mapa antigo do farol", INVESTIGAR, "Teste de História.",
                     requer = any(origem("erudito"), classe("arcanista"), classe("vigia")),
                     teste = teste(Skill.HISTORIA, 12),
                     sucesso = out("As runas em volta do desenho do suporte do farol não são de Brisaleira: são do Recife. Dizem: 'coração emprestado, a ser devolvido quando a dívida for paga'.", pista("coracao_recife"), xp(15)),
@@ -227,7 +240,9 @@ object Act2 {
         Scene(
             "a2_benedita", 2, "Benedita sob pressão", "vila", "cena_benedita",
             """
-            A sala do conselho está vazia. Benedita observa pela janela os pescadores que reforçam as portas com tábuas para enfrentar a maré grande. Sem se virar, ela diz em voz baixa. "Então vocês descobriram."
+            Vocês encontram Benedita sozinha na sala do conselho. Pela janela, ela vê os pescadores reforçando as portas das casas para a maré grande.
+
+            "Pelo jeito, vocês já descobriram o que aconteceu." Ela continua de costas para vocês.
             """.trimIndent(),
             aiBrief = "Benedita, encurralada, sabe que o grupo descobriu segredos (o acordo com o Consórcio e/ou o crime dos fundadores). Lá fora, a vila se prepara para a maré grande.",
             npcs = listOf("benedita"),
@@ -256,9 +271,9 @@ object Act2 {
         Scene(
             "a2_noite_bruma", 2, "A Noite da Bruma", "vila", "cena_bruma",
             """
-            Os sinos do templo tocam sem parar. A névoa avança do mar, cobre as docas e alcança as primeiras casas. Centenas de figuras pálidas caminham em silêncio pelas ruas.
+            Os sinos dão o alarme. Centenas de figuras pálidas saem da névoa e avançam das docas para as casas da vila.
 
-            À frente delas, um espírito com uma coroa de corais negros ergue a mão. Um rosnado vem de dentro da névoa.
+            O espírito que vai à frente usa uma coroa de coral negro. Ele levanta a mão. Vocês ouvem um rosnado na névoa.
             """.trimIndent(),
             variants = listOf(
                 any(rel("recife", 2), flag("rosa_aliada"), rel("consorcio", 2)) to "Seus aliados chegam correndo para ajudar a defender a praça.",
@@ -278,7 +293,7 @@ object Act2 {
                     requer = any(flag("canto_passagem"), flag("ilda_resgatada"), clue("cancao_ilda")), mostrarBloqueada = true,
                     teste = testeAtributo(Attr.INU, 13, vantagemSe = any(flag("canto_passagem"), flag("ilda_resgatada")), porque = "Você aprendeu o canto com quem sabe"),
                     sucesso = out("""
-                        Sua voz treme no começo, depois firma. Os vultos param. O Capitão Afogado inclina a coroa de corais e fala com voz de onda quebrando: "Até a maré grande, cantor. Devolvam o coração — ele está na Gruta do Eco, onde a guardiã o escondeu." A bruma recua para o mar.
+                        Quando você começa a cantar, os espíritos param. O Capitão Afogado aponta para o farol. "A guardiã escondeu nosso coração na Gruta do Eco. Devolvam a pedra antes da maré grande." A névoa recua.
                         """, pista("local_pedra"), relacao("recife", 1), relacao("vila", 1), xp(50), next = "a2_revelacao"),
                     falha = out("Sua voz falha na terceira nota. O Capitão Afogado ruge, e a bruma avança.", combate = "e_bruma_vila"),
                     palavras = listOf("cantar", "canto", "acalmar", "canção")),
@@ -292,9 +307,9 @@ object Act2 {
         Scene(
             "a2_revelacao", 2, "Depois da bruma", "vila", "cena_depois_bruma",
             """
-            Ao amanhecer, a névoa recua para o mar. Brisaleira sofreu danos durante a noite, mas a vila resistiu.
+            Ao amanhecer, a névoa se afasta. A vila resistiu ao ataque.
 
-            Agora vocês sabem onde está a Pedra-Aurora. Ela fica na Gruta do Eco, bem debaixo do farol. A maré grande chega hoje à noite.
+            Vocês descobriram onde está a Pedra-Aurora. Ela fica na Gruta do Eco, bem debaixo do farol. A maré grande chega hoje à noite.
             """.trimIndent(),
             aiBrief = "Manhã após a noite da bruma. A vila está ferida mas sobreviveu. O grupo sabe que a pedra está na Gruta do Eco, sob o farol, e que a maré grande chega esta noite.",
             onEnter = listOf(pista("local_pedra"), revela("gruta_eco"), marco("noite_bruma"), missao("q_farol", 1)),
