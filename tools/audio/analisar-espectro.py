@@ -276,6 +276,7 @@ def plot_game(path, title, data, summary):
     rt, power, rms, peak, marks, sfx, scenes, t0 = data
     cmap = LinearSegmentedColormap.from_list("azul", SEQ)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(18, 7.5), sharex=True, gridspec_kw=dict(height_ratios=[3, 1.3], hspace=0.08))
+    fig.subplots_adjust(top=0.9)
     fig.patch.set_facecolor("white")
     m = rt / 60
     centers = np.sqrt(BAND_LO * BAND_HI)
@@ -285,23 +286,27 @@ def plot_game(path, title, data, summary):
     a1.set_yticks([100, 300, 1000, 3000, 10000]); a1.set_yticklabels(["100", "300", "1k", "3k", "10k"])
     style(a1); a1.grid(False)
     ok = {round(s["start"], 1): s for s in summary["music_segments"]}
-    for ts, tr in marks:
+    for i, (ts, tr) in enumerate(marks):
         x = (ts - t0) / 60
         a1.axvline(x, color=INK, linewidth=0.8, alpha=0.55)
         s = ok.get(round(ts - t0, 1))
-        tag = "" if s is None or s.get("skipped") else ("  ✓" if s["rank"] == 1 else f"  ✗ ({s['best']})")
-        a1.text(x, 11500, f" {tr}{tag}", rotation=90, va="top", ha="left", fontsize=8, color=INK)
-    a1.set_title(title, loc="left", fontsize=13, color=INK, pad=10)
-    a1.text(0, 1.005, "Espectrograma do som que o aparelho tocou (Visualizer do Android). Linhas: troca de trilha; ✓ = o espectro "
-            "do trecho bate com a trilha pedida.", transform=a1.transAxes, fontsize=9, color=INK2, va="bottom")
+        # nome só nos trechos de 45 s ou mais (os curtos ficam só com a linha, para não amontoar)
+        if s is None or s["dur"] < 45:
+            continue
+        tag = "" if s.get("skipped") else ("  ✓" if s["rank"] == 1 else f"  ✗ ({s['best']})")
+        a1.text(x, 11500, f" {tr}{tag}", rotation=90, va="top", ha="left", fontsize=8, color=INK,
+                bbox=dict(facecolor="white", alpha=0.75, edgecolor="none", pad=1))
+    fig.suptitle(title, x=0.125, y=0.975, ha="left", fontsize=14, color=INK)
+    fig.text(0.125, 0.935, "Espectrograma do som que o aparelho tocou (Visualizer do Android). Linhas: troca de trilha "
+             "(nome nos trechos de 45 s ou mais); ✓ = o espectro do trecho bate com a trilha pedida.", fontsize=9.5, color=INK2, ha="left")
     a2.plot(m, rms, color=BLUE, linewidth=1.2, label="RMS")
     a2.plot(m, peak, color=ORANGE, linewidth=1.0, label="Pico")
     for ts, n in sfx:
         a2.plot([(ts - t0) / 60], [-2], marker="|", color=INK2, markersize=7)
     a2.set_ylabel("Nível (dBFS)"); a2.set_xlabel("Tempo de partida (min)")
     a2.set_ylim(-70, 3); style(a2)
+    a2.plot([], [], marker="|", linestyle="none", color=INK2, markersize=7, label="Efeito sonoro (traço no topo)")
     a2.legend(loc="lower right", frameon=False, fontsize=9, labelcolor=INK2)
-    a2.text(0.002, 0.92, "Traços no topo: efeitos sonoros", transform=a2.transAxes, fontsize=8, color=INK2)
     fig.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(fig)
 
