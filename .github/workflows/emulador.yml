@@ -1,0 +1,51 @@
+name: Jogar três aventuras no Android
+on:
+  push:
+    branches: [teste/emulador-final]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  jogar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Preparar um aparelho Android 13 temporário
+        run: |
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "emulator" "system-images;android-33;default;x86_64"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -f -n teste -p "$ANDROID_AVD_HOME/teste.avd" -k 'system-images;android-33;default;x86_64' -d pixel_2
+          test -s "$ANDROID_AVD_HOME/teste.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/teste.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" >"$ANDROID_AVD_HOME/teste.ini"
+          emulator -list-avds
+          sudo setfacl -m u:$USER:rw /dev/kvm
+          emulator -avd teste -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim -cores 2 -memory 2048 > /tmp/emulator.log 2>&1 &
+          sleep 5
+          kill -0 $! || { tail -30 /tmp/emulator.log; exit 1; }
+          timeout 120 adb wait-for-device || { tail /tmp/emulator.log; exit 1; }
+      - name: Compilar aplicativo e testes
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pandroid.injected.build.abi=x86_64 -PtesteIsolado=true --max-workers=2
+      - name: Verificar um final de cada campanha
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          adb shell getprop sys.boot_completed
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent 82
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          for test in B_CampanhaGuiadaTest#finalDaLuz_solo D_AventuraMedievalTest#finalOSonoDoDragao_doisJogadores G_AventuraTerrorTest#campanhaCompletaDeTerror_doisJogadores; do
+            adb shell am instrument -w -e class "cronicas.app.$test" io.github.rickamaral94.cronicasdamare.teste.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result
+            grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s AndroidRuntime | tail -50; exit 1; }
+          done
