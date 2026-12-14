@@ -92,7 +92,24 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
 | G1: aviso, criação pela interface, barra de Lucidez | **passou** (10 min) |
 | G2: campanha de terror completa, dois jogadores, modo guiado | **passou**: O Sino que Acorda, Lucidez mínima 4, nenhuma narração da IA |
 | FT: partida de terror inteira com som e espectro | **passou** (69 min) |
-(REGRESSAO)
+| A1 (criação e jogo pela interface) | **passou** (12 a 14 min, três vezes) |
+| A2 (reabrir, exportar e restaurar backup) | **passou** (3,7 min) depois de corrigir o teste (abaixo) |
+| B (campanhas guiadas) | **passou** (3 de 3, 24 min) |
+| D (aventura medieval) | **passou** (3 de 3, 25 min) na segunda rodada; na primeira, o 3º teste parou por ANR (abaixo) |
+| E (dado, música, som) | **passou** (14 min) |
+
+**A2** falhou duas vezes antes de passar, as duas por causa do teste:
+- O teste via a campanha restaurada na lista e mandava abrir enquanto o app ainda estava em "Restaurando backup…". Com
+  o app ocupado, o pedido de abrir é ignorado. O teste agora espera o app terminar.
+- Uma das rodadas foi do A2 sozinho, sem o A1 antes, e nesse caso "Continuar" abre outra campanha.
+
+**D:** na primeira rodada, o terceiro teste parou por "app não responde" logo depois de uma luta. A causa foi o
+sistema esperar 5 s para dar o foco à tela. Dessa vez nada mais rodava no computador. Oito rastreamentos da thread
+principal durante o teste mostram só o trabalho normal da tela, sem código do app preso, com ela uns 70% ocupada.
+Na segunda rodada, os 3 testes passaram.
+
+A explicação mais provável é a lentidão do emulador sem aceleração (cada quadro leva dezenas de vezes mais que num
+celular), mas não está provado. Fica como risco a conferir num celular de verdade.
 
 **G1** achou dois problemas, os dois corrigidos:
 - **No app:** o resumo da ficha, na criação, não mostrava a Lucidez, porque ela só era calculada ao começar a campanha.
@@ -123,10 +140,9 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
 - **Efeitos que subiram o nível do som:** terror 204 de 219, Coroa 228 de 241, Brisaleira 139 de 148.
 - **Clipping:** 1 amostra no terror, 4 na Coroa, nenhuma na Brisaleira.
 
-**Três tentativas de FT pararam por "app não responde" (ANR)** no começo da partida. Nelas, o teste da IA rodava no
-mesmo computador e disputava o processador com o emulador. Os rastreamentos tirados durante a lentidão mostram a
-thread principal ocupada desenhando a tela, sem trava. Com o teste da IA pausado, a partida rodou inteira.
-Isso é forte indício de falta de processador no emulador sem aceleração, mas não é prova.
+**Três tentativas de FT pararam por "app não responde" (ANR)** no começo da partida, com o mesmo sinal do D (o
+sistema esperou 5 s para dar o foco à tela). Nelas, o teste da IA também rodava no computador, disputando o
+processador. Os rastreamentos não mostram trava. Com o teste da IA pausado, a partida rodou inteira.
 
 **Limites dessa medição:**
 - o Visualizer tem 8 bits;
