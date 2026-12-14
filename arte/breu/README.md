@@ -1,6 +1,6 @@
 # O Que Sonha Sob o Sal
 
-Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens para abrir as pinturas originais. O aplicativo usa cópias JPG de 1024 × 576 em `app/src/main/assets/img`.
+Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens para abrir as pinturas originais. O aplicativo usa cópias JPG de 1024 × 576 para as cenas e de 384 × 384 para os retratos em `app/src/main/assets/img`.
 
 [![Santa Clara do Mar](../../app/src/main/assets/img/capa_breu.jpg)](capa_breu.png)
 
@@ -98,6 +98,28 @@ Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens par
 [![A Turma de 1926](../../app/src/main/assets/img/fim_internados.jpg)](fim_internados.png)
 
 </details>
+
+## Retratos dos NPCs
+
+### Sant’Ana do Breu
+
+| Dona Iracema | Padre Elias Montenegro | Mestre Joaquim Arrais |
+| --- | --- | --- |
+| [![Dona Iracema](../../app/src/main/assets/img/npc_iracema.jpg)](npc_iracema.png) | [![Padre Elias Montenegro](../../app/src/main/assets/img/npc_elias.jpg)](npc_elias.png) | [![Mestre Joaquim Arrais](../../app/src/main/assets/img/npc_arrais.jpg)](npc_arrais.png) |
+
+### Santa Clara do Mar
+
+| Dr. Otaviano Ferraz | Irmã Celeste | Lúcio | Damião |
+| --- | --- | --- | --- |
+| [![Dr. Otaviano Ferraz](../../app/src/main/assets/img/npc_ferraz.jpg)](npc_ferraz.png) | [![Irmã Celeste](../../app/src/main/assets/img/npc_celeste.jpg)](npc_celeste.png) | [![Lúcio](../../app/src/main/assets/img/npc_lucio.jpg)](npc_lucio.png) | [![Damião](../../app/src/main/assets/img/npc_damiao.jpg)](npc_damiao.png) |
+
+### Sessão 47 · Referências de 1919
+
+Os retratos de 1919 ficam apenas na galeria. O jogo usa os de 1926.
+
+| Dr. Otaviano Ferraz · 1919 | Irmã Celeste · 1919 |
+| --- | --- |
+| [![Dr. Otaviano Ferraz · 1919](npc_ferraz_1919.png)](npc_ferraz_1919.png) | [![Irmã Celeste · 1919](npc_celeste_1919.png)](npc_celeste_1919.png) |
 
 ## Continuidade visual
 
