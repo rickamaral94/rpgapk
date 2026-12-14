@@ -233,16 +233,16 @@ object TerrorWorld {
     )
 
     val locations = listOf(
-        LocationDef("estacao", "Ponto da jardineira", 0.16f, 0.30f, "Onde o ônibus da estrada de terra deixa os viajantes, e vai embora depressa.", listOf("pensao")),
-        LocationDef("pensao", "Pensão Iracema", 0.24f, 0.44f, "Sobrado azul descascado, com cheiro de peixe frito e alfazema.", listOf("estacao", "largo")),
-        LocationDef("largo", "Largo da Matriz", 0.36f, 0.40f, "Praça de areia diante da igreja, com um coreto torto.", listOf("pensao", "igreja", "cemiterio", "cais")),
-        LocationDef("igreja", "Igreja de Sant'Ana", 0.40f, 0.26f, "Igreja caiada de 1751, com um sino que toca sozinho.", listOf("largo")),
-        LocationDef("cemiterio", "Cemitério da Encosta", 0.20f, 0.16f, "Cruzes tortas no morro, de frente para o mar.", listOf("largo")),
-        LocationDef("cais", "Cais dos Pescadores", 0.50f, 0.56f, "Trapiche de madeira podre e canoas viradas na areia.", listOf("largo", "praia", "travessia")),
-        LocationDef("praia", "Praia do Breu", 0.38f, 0.66f, "Areia escura onde os sonâmbulos entram no mar.", listOf("cais")),
-        LocationDef("travessia", "O canal", 0.64f, 0.62f, "Meia légua de água escura entre a vila e a ilha.", listOf("cais", "asilo")),
-        LocationDef("asilo", "Asilo Santa Clara do Mar", 0.80f, 0.46f, "Casarão de três andares na Ilha da Vigília, de janelas gradeadas.", listOf("travessia", "ala_leste", "fundo")),
-        LocationDef("ala_leste", "Ala Leste", 0.90f, 0.34f, "A ala fechada desde 1919.", listOf("asilo")),
+        LocationDef("estacao", "Ponto da jardineira", 0.155f, 0.28f, "Onde o ônibus da estrada de terra deixa os viajantes, e vai embora depressa.", listOf("pensao")),
+        LocationDef("pensao", "Pensão Iracema", 0.19f, 0.485f, "Sobrado azul descascado, com cheiro de peixe frito e alfazema.", listOf("estacao", "largo")),
+        LocationDef("largo", "Largo da Matriz", 0.35f, 0.385f, "Praça de areia diante da igreja, com um coreto torto.", listOf("pensao", "igreja", "cemiterio", "cais")),
+        LocationDef("igreja", "Igreja de Sant'Ana", 0.385f, 0.265f, "Igreja caiada de 1751, com um sino que toca sozinho.", listOf("largo")),
+        LocationDef("cemiterio", "Cemitério da Encosta", 0.18f, 0.135f, "Cruzes tortas no morro, de frente para o mar.", listOf("largo")),
+        LocationDef("cais", "Cais dos Pescadores", 0.46f, 0.55f, "Trapiche de madeira podre e canoas viradas na areia.", listOf("largo", "praia", "travessia")),
+        LocationDef("praia", "Praia do Breu", 0.295f, 0.66f, "Areia escura onde os sonâmbulos entram no mar.", listOf("cais")),
+        LocationDef("travessia", "O canal", 0.65f, 0.59f, "Meia légua de água escura entre a vila e a ilha.", listOf("cais", "asilo")),
+        LocationDef("asilo", "Asilo Santa Clara do Mar", 0.81f, 0.4f, "Casarão de três andares na Ilha da Vigília, de janelas gradeadas.", listOf("travessia", "ala_leste", "fundo")),
+        LocationDef("ala_leste", "Ala Leste", 0.91f, 0.33f, "A ala fechada desde 1919.", listOf("asilo")),
         LocationDef("fundo", "Igreja afogada", 0.78f, 0.74f, "A matriz de 1702, no fundo da ilha, e o que existe embaixo dela.", listOf("asilo", "porta")),
         LocationDef("porta", "A Porta", 0.84f, 0.88f, "Uma caverna sob o mar e uma porta de bronze maior que uma igreja.", listOf("fundo")),
     )

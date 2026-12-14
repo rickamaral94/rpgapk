@@ -132,10 +132,25 @@ fun MapTab(vm: GameViewModel, v: CampaignState) {
                 }
             }
             val density = androidx.compose.ui.platform.LocalDensity.current
-            val chart = content.mapImage == "mapa_base"
+            val breu = content.mapImage == "mapa_breu"
+            val chart = breu || content.mapImage == "mapa_base"
             known.forEach { a ->
                 with(density) {
-                    val above = chart && (a.id == "farol" || a.id == "vila" || a.id == "casa_ilda")
+                    val above = if (breu) {
+                        a.id == "cemiterio" || a.id == "igreja" || a.id == "ala_leste"
+                    } else chart && (a.id == "farol" || a.id == "vila" || a.id == "casa_ilda")
+                    // Os nomes completos continuam na lista abaixo da carta.
+                    val caption = if (breu) when (a.id) {
+                        "estacao" -> "Jardineira"
+                        "pensao" -> "Pensão"
+                        "largo" -> "Largo"
+                        "igreja" -> "Sant’Ana"
+                        "cemiterio" -> "Cemitério"
+                        "cais" -> "Cais"
+                        "praia" -> "Praia"
+                        "asilo" -> "Asilo"
+                        else -> a.nome
+                    } else a.nome
                     val offsetY = when {
                         above -> (-40).dp
                         chart && a.id == "gruta_eco" -> 34.dp
@@ -147,7 +162,7 @@ fun MapTab(vm: GameViewModel, v: CampaignState) {
                     val position = if (above) label.height(30.dp).wrapContentSize(Alignment.BottomCenter)
                         else label.wrapContentWidth()
                     Text(
-                        a.nome,
+                        caption,
                         if (chart) position.background(Color(0xF5F9E7BD), RoundedCornerShape(4.dp))
                             .padding(horizontal = 3.dp, vertical = 1.dp) else label,
                         fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2A1E10),

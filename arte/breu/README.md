@@ -4,6 +4,12 @@ Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens par
 
 [![Santa Clara do Mar](../../app/src/main/assets/img/capa_breu.jpg)](capa_breu.png)
 
+## Mapa regional
+
+[![Carta náutica de Sant’Ana do Breu, junho de 1926](../../app/src/main/assets/img/mapa_breu.jpg)](mapa_breu.png)
+
+O app usa a carta de 1024 × 1024 pixels. O diário acrescenta os nomes e as rotas conforme o grupo descobre os locais. Os pontos de referência estão em `TerrorWorld.kt`.
+
 ## Ato I — A Vila que Não Dorme
 
 | A última jardineira | Pensão Iracema |
