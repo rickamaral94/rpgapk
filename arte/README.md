@@ -68,3 +68,57 @@ Ao integrar este lote, inclua as referências de CoroaAct3.kt e CoroaWorld.kt. A
 [![O Senhor do Dragão](../app/src/main/assets/img/fim_sombrio.jpg)](coroa/fim_sombrio.png) O Senhor do Dragão
 
 </details>
+
+## Acervo da campanha
+
+As 64 imagens referenciadas pela campanha têm originais PNG em [coroa](coroa/) e versões JPEG em app/src/main/assets/img. Há 24 cenários narrativos, cinco finais, 11 retratos de NPCs, 14 de adversários, oito de heróis, uma capa e um fundo de mapa. Algumas situações reutilizam a mesma pintura. O retrato extra de [Bico](coroa/extra_bico.png) fica apenas na pasta de arte.
+
+### Castelo e mapa
+
+| Corvalto | Vale de Corvalto |
+| --- | --- |
+| [![Corvalto](../app/src/main/assets/img/cena_castelo.jpg)](coroa/cena_castelo.png) | [![Vale de Corvalto](../app/src/main/assets/img/mapa_coroa.jpg)](coroa/mapa_coroa.png) |
+
+O exterior do castelo serve de capa e de fundo no encontro com os guardas. Os 12 locais e as rotas do vale são desenhados por MapTab conforme as descobertas. Na validação em telas estreitas, confira a margem esquerda do nome da Torre de Vidro-Negro e a legibilidade onde os caminhos passam sob os nomes. Não grave os nomes na pintura.
+
+### Heróis
+
+| Bruna | Tália | Fino | Orlando |
+| --- | --- | --- | --- |
+| [![Bruna](../app/src/main/assets/img/retrato_m01.jpg)](coroa/retrato_m01.png) | [![Tália](../app/src/main/assets/img/retrato_m02.jpg)](coroa/retrato_m02.png) | [![Fino](../app/src/main/assets/img/retrato_m03.jpg)](coroa/retrato_m03.png) | [![Orlando](../app/src/main/assets/img/retrato_m04.jpg)](coroa/retrato_m04.png) |
+
+| Zara | Benício | Anã | Bárbaro |
+| --- | --- | --- | --- |
+| [![Zara](../app/src/main/assets/img/retrato_m05.jpg)](coroa/retrato_m05.png) | [![Benício](../app/src/main/assets/img/retrato_m06.jpg)](coroa/retrato_m06.png) | [![Anã](../app/src/main/assets/img/retrato_m07.jpg)](coroa/retrato_m07.png) | [![Bárbaro](../app/src/main/assets/img/retrato_m08.jpg)](coroa/retrato_m08.png) |
+
+### Personagens
+
+Hugo e Berta aparecem na abertura deste guia.
+
+| Isolda | Rodrigo | Brunilda | Bento |
+| --- | --- | --- | --- |
+| [![Isolda](../app/src/main/assets/img/npc_isolda.jpg)](coroa/npc_isolda.png) | [![Rodrigo](../app/src/main/assets/img/npc_rodrigo.jpg)](coroa/npc_rodrigo.png) | [![Brunilda](../app/src/main/assets/img/npc_brunilda.jpg)](coroa/npc_brunilda.png) | [![Bento](../app/src/main/assets/img/npc_bento.jpg)](coroa/npc_bento.png) |
+
+| Aldemar | Morvan | Gorgolho | Ugra |
+| --- | --- | --- | --- |
+| [![Aldemar](../app/src/main/assets/img/npc_aldemar.jpg)](coroa/npc_aldemar.png) | [![Morvan](../app/src/main/assets/img/npc_morvan.jpg)](coroa/npc_morvan.png) | [![Gorgolho](../app/src/main/assets/img/npc_gorgolho.jpg)](coroa/npc_gorgolho.png) | [![Ugra](../app/src/main/assets/img/npc_ugra.jpg)](coroa/npc_ugra.png) |
+
+### Criaturas e adversários
+
+Vharzul, Gorgolho, Ugra, Rodrigo e Morvan usam o próprio retrato em combate. O troll jovem e Grumbo compartilham imagem.
+
+| Vharzul | Troll | Lobo | Lobo-alfa |
+| --- | --- | --- | --- |
+| [![Vharzul](../app/src/main/assets/img/npc_vharzul.jpg)](coroa/npc_vharzul.png) | [![Troll](../app/src/main/assets/img/inimigo_troll.jpg)](coroa/inimigo_troll.png) | [![Lobo](../app/src/main/assets/img/inimigo_lobo.jpg)](coroa/inimigo_lobo.png) | [![Lobo-alfa](../app/src/main/assets/img/inimigo_lobo_alfa.jpg)](coroa/inimigo_lobo_alfa.png) |
+
+| Goblin | Goblin arqueiro | Guerreiro orc | Lenhador |
+| --- | --- | --- | --- |
+| [![Goblin](../app/src/main/assets/img/inimigo_goblin.jpg)](coroa/inimigo_goblin.png) | [![Goblin arqueiro](../app/src/main/assets/img/inimigo_goblin_arqueiro.jpg)](coroa/inimigo_goblin_arqueiro.png) | [![Guerreiro orc](../app/src/main/assets/img/inimigo_orc.jpg)](coroa/inimigo_orc.png) | [![Lenhador](../app/src/main/assets/img/inimigo_valentao.jpg)](coroa/inimigo_valentao.png) |
+
+| Esqueleto | Esqueleto arqueiro | Carniçal | Armadura animada |
+| --- | --- | --- | --- |
+| [![Esqueleto](../app/src/main/assets/img/inimigo_esqueleto.jpg)](coroa/inimigo_esqueleto.png) | [![Esqueleto arqueiro](../app/src/main/assets/img/inimigo_esqueleto_arqueiro.jpg)](coroa/inimigo_esqueleto_arqueiro.png) | [![Carniçal](../app/src/main/assets/img/inimigo_carnical.jpg)](coroa/inimigo_carnical.png) | [![Armadura animada](../app/src/main/assets/img/inimigo_armadura.jpg)](coroa/inimigo_armadura.png) |
+
+| Aranha gigante | Aranha caçadora | Guarda de Corvalto |
+| --- | --- | --- |
+| [![Aranha gigante](../app/src/main/assets/img/inimigo_aranha.jpg)](coroa/inimigo_aranha.png) | [![Aranha caçadora](../app/src/main/assets/img/inimigo_aranha_filhote.jpg)](coroa/inimigo_aranha_filhote.png) | [![Guarda de Corvalto](../app/src/main/assets/img/inimigo_guarda_castelo.jpg)](coroa/inimigo_guarda_castelo.png) |
