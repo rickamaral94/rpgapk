@@ -26,9 +26,36 @@ Sant’Ana do Breu, litoral sul do Brasil, junho de 1926. Clique nas imagens par
 | --- | --- |
 | [![Três e trinta e três](../../app/src/main/assets/img/cena_madrugada.jpg)](cena_madrugada.png) | [![A Praia do Breu](../../app/src/main/assets/img/cena_praia.jpg)](cena_praia.png) |
 
+## Ato II — Santa Clara do Mar
+
+| A travessia | Santa Clara do Mar |
+| --- | --- |
+| [![A travessia](../../app/src/main/assets/img/cena_travessia.jpg)](cena_travessia.png) | [![Santa Clara do Mar](../../app/src/main/assets/img/cena_asilo.jpg)](cena_asilo.png) |
+
+| O pátio interno | A enfermaria geral |
+| --- | --- |
+| [![O pátio interno](../../app/src/main/assets/img/cena_patio.jpg)](cena_patio.png) | [![A enfermaria geral](../../app/src/main/assets/img/cena_enfermaria.jpg)](cena_enfermaria.png) |
+
+| O arquivo | O gabinete do diretor |
+| --- | --- |
+| [![O arquivo](../../app/src/main/assets/img/cena_arquivo_asilo.jpg)](cena_arquivo_asilo.png) | [![O gabinete do diretor](../../app/src/main/assets/img/cena_diretor.jpg)](cena_diretor.png) |
+
+| A hidroterapia | A Ala Leste |
+| --- | --- |
+| [![A hidroterapia](../../app/src/main/assets/img/cena_hidroterapia.jpg)](cena_hidroterapia.png) | [![A Ala Leste](../../app/src/main/assets/img/cena_ala_leste.jpg)](cena_ala_leste.png) |
+
+| A capela do asilo | Contenção |
+| --- | --- |
+| [![A capela do asilo](../../app/src/main/assets/img/cena_capela.jpg)](cena_capela.png) | [![Contenção](../../app/src/main/assets/img/cena_contencao.jpg)](cena_contencao.png) |
+
+### A Grande Sessão
+
+[![A Grande Sessão](../../app/src/main/assets/img/cena_sessao.jpg)](cena_sessao.png)
+
 ## Continuidade visual
 
 - Use a capa como referência para o asilo na Ilha da Vigília. Preserve a escada em zigue-zague, o frontão triangular e a única janela acesa na chegada.
 - Para os retratos, consulte a pensão de Dona Iracema, a igreja de Padre Elias e o cais de Mestre Arrais.
 - Reserve o verde luminoso para o sonho e as manifestações do fundo do mar. Na vila, a luz quente vem das velas e dos lampiões.
 - Os PNGs nesta pasta protegem os JPGs de mesmo nome durante a execução de `generate-art-terror.js`. Mantenha os originais fora do APK.
+- Para os retratos de Ferraz e Celeste, use a chegada ao portão. Lúcio aparece na enfermaria. A Grande Sessão mostra a frente da fila para preservar as escolhas do grupo.
