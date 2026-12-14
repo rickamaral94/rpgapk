@@ -59,7 +59,7 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
   - folga para a compressão: nenhuma trilha decodificada passa de 0,95 de pico.
 - **Mestre IA**: o prompt ganha o tom de terror (assustar pelo detalhe, nunca descrever a criatura inteira, sem gore,
   nunca anunciar perda de Lucidez). A IA continua só narrando.
-- Versão 1.3.0 (versionCode 5), mesma assinatura. APK SHA-256 em `docs/release-1.3.0.md`.
+- Versão 1.3.0 (versionCode 5), mesma assinatura. APK SHA-256 `a79a6733…0dabcab0` (completo em `docs/release-1.3.0.md`).
 
 ## Testado na 1.3.0
 ### Motor (JVM, `./gradlew :engine:test`): 83 testes, 0 falhas (4 pulados: os da IA, que precisam do modelo)

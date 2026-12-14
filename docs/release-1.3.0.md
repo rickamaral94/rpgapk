@@ -41,4 +41,4 @@
 - **APK:** `CronicasDaMare-1.3.0.apk`. Android 8.0 ou superior.
 - **Versão:** 1.3.0 (5). Instale por cima de qualquer versão anterior: os saves continuam.
 - **Assinatura:** a mesma de todas as versões, certificado SHA-256 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`.
-- **SHA-256 do APK:** `(preenchido na compilação)`
+- **SHA-256 do APK:** `a79a6733b9e4ff5a9bfa39bc4663759fd80941c0f795b5016bc99c8f0dabcab0`
