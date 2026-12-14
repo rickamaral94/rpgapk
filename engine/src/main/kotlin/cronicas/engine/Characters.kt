@@ -43,8 +43,12 @@ object Calc {
         return list.getOrElse(c.level - 1) { list.last() }
     }
 
+    /** Itens que estabilizam um aliado caído sem teste (gastam usos de KIT). */
+    val KIT_ITEMS = setOf("kit_curandeiro", "maleta_medica")
+    fun kitItem(c: Character): String? = KIT_ITEMS.firstOrNull { c.itemCount(it) > 0 }
+
     fun resourceList(c: Character): List<Resource> =
-        clazz(c).recursosPorNivel.keys.toList() + (if (c.itemCount("kit_curandeiro") > 0) listOf(Resource.KIT) else emptyList())
+        clazz(c).recursosPorNivel.keys.toList() + (if (kitItem(c) != null) listOf(Resource.KIT) else emptyList())
 
     fun hpForLevel(cd: ClassDef, vig: Int, level: Int, solo: Boolean): Int {
         val m = Rules.mod(vig)

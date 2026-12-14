@@ -37,6 +37,11 @@ class Character(
     var gold: Int = 0,
     var pendingAttrPoints: Int = 0,
     var notes: String = "",
+    /** Terror: Lucidez atual e máxima. maxLucidez 0 = aventura sem essa mecânica. Só o motor altera. */
+    var lucidez: Int = 0,
+    var maxLucidez: Int = 0,
+    /** Vezes em que a mente quebrou fora de combate (cada uma tira 1 de Lucidez máxima para sempre). */
+    var scars: Int = 0,
 ) {
     fun has(c: Condition) = conditions.any { it.condition == c }
     fun remove(c: Condition) { conditions.removeAll { it.condition == c } }
@@ -45,7 +50,7 @@ class Character(
         if (existing != null) { if (rounds == -1 || (existing.rounds != -1 && rounds > existing.rounds)) existing.rounds = rounds }
         else conditions.add(ActiveCondition(c, rounds))
     }
-    val isDown: Boolean get() = hp <= 0 || has(Condition.INCONSCIENTE)
+    val isDown: Boolean get() = hp <= 0 || has(Condition.INCONSCIENTE) || has(Condition.PERDIDO)
     fun itemCount(id: String) = inventory.filter { it.itemId == id }.sumOf { it.qty }
 }
 

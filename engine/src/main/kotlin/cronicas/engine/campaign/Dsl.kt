@@ -44,3 +44,11 @@ fun visited(id: String) = Cond.Visited(id)
 fun used(scene: String, choice: String) = Cond.Used(scene, choice)
 fun origem(id: String) = Cond.Origin(id)
 fun classe(id: String) = Cond.Clazz(id)
+
+// ---- Terror (Lucidez)
+/** Teste de Lucidez do grupo (ou só de quem age): perde [sucesso] se passar, [falha] se não. */
+fun horror(cd: Int, sucesso: String, falha: String, oQue: String = "", alvo: Alvo = Alvo.TODOS) = Effect.Horror(cd, sucesso, falha, alvo, oQue)
+fun acalma(dados: String, alvo: Alvo = Alvo.TODOS) = Effect.Lucidez(dados, false, alvo)
+fun abala(dados: String, alvo: Alvo = Alvo.ATIVO) = Effect.Lucidez(dados, true, alvo)
+/** Alguém do grupo com Lucidez até [n]: o que só quem delira enxerga. */
+fun delirio(n: Int = Lucidity.DELIRIUM_AT) = Cond.LucidezAtMost(n)

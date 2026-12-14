@@ -64,7 +64,11 @@ enum class Condition(val nome: String, val efeito: String) {
     ESCONDIDO("Escondido", "Seu próximo ataque tem vantagem; atacar revela sua posição."),
     AJUDADO("Ajudado", "Seu próximo ataque ou teste tem vantagem."),
     INCONSCIENTE("Inconsciente", "Com 0 PV: fora de ação até ser curado ou estabilizado."),
-    EXAUSTO("Exausto", "Desvantagem em testes de perícia até um descanso longo.");
+    EXAUSTO("Exausto", "Desvantagem em testes de perícia até um descanso longo."),
+    // Terror: estados da mente, ligados à Lucidez (o motor põe e tira conforme o valor)
+    ABALADO("Abalado", "Mãos trêmulas e voz falhando: desvantagem em testes de Destreza e de Presença."),
+    DELIRANTE("Delirante", "Você vê e ouve o que os outros não veem: desvantagem em Percepção e Investigação. Mas certas portas só se abrem para quem delira."),
+    PERDIDO("Perdido", "A mente se fechou: fora de ação até alguém trazer você de volta (Medicina, uma prece ou o fim do combate).");
 }
 
 enum class Resource(val nome: String, val descricao: String, val recarga: Rest) {
@@ -73,7 +77,8 @@ enum class Resource(val nome: String, val descricao: String, val recarga: Rest) 
     ESQUIVA("Esquiva Instintiva", "Usos da Esquiva Instintiva.", Rest.CURTO),
     FOCO("Pontos de Foco", "Energia mágica de quem conjura magias arcanas.", Rest.LONGO),
     GRACA("Pontos de Graça", "Bênçãos divinas para curar e proteger.", Rest.LONGO),
-    KIT("Usos do kit de curandeiro", "Bandagens e ervas.", Rest.NUNCA);
+    KIT("Usos do kit de curandeiro", "Bandagens e ervas.", Rest.NUNCA),
+    SUPRIMENTOS("Suprimentos médicos", "Ataduras, seringas e frascos da maleta.", Rest.LONGO);
 }
 
 enum class Rest(val nome: String) { CURTO("descanso curto"), LONGO("descanso longo"), NUNCA("não recarrega") }
@@ -95,6 +100,8 @@ sealed class AbilityEffect {
     data class SaveCondition(val condition: Condition, val rounds: Int, val save: Attr, val attr: Attr, val maxTargets: Int = 1) : AbilityEffect()
     data class Heal(val dice: String, val attr: Attr?, val plusLevel: Boolean = false) : AbilityEffect()
     data class GiveCondition(val condition: Condition, val rounds: Int, val maxTargets: Int = 1) : AbilityEffect()
+    /** Devolve Lucidez a um aliado (terror). Traz de volta quem está Perdido. */
+    data class Calm(val dice: String, val attr: Attr?) : AbilityEffect()
 }
 
 data class Ability(
@@ -108,8 +115,14 @@ data class Ability(
     val efeitos: List<AbilityEffect> = emptyList(),
     val isSpell: Boolean = false,
     val nivelMinimo: Int = 1,
+    /** Magias proibidas cobram também da mente: Lucidez gasta ao usar. */
+    val custoLucidez: Int = 0,
 ) {
-    fun custoTexto(): String = custo?.let { "${it.second} ${it.first.nome} (recupera em ${it.first.recarga.nome})" } ?: "Sem custo"
+    fun custoTexto(): String {
+        val base = custo?.let { "${it.second} ${it.first.nome} (recupera em ${it.first.recarga.nome})" }
+        val mente = if (custoLucidez > 0) "$custoLucidez de Lucidez" else null
+        return listOfNotNull(base, mente).joinToString(" + ").ifBlank { "Sem custo" }
+    }
 }
 
 enum class WeaponKind { CORPO, DISTANCIA, ARREMESSO }
@@ -233,6 +246,34 @@ object Rules {
         ItemDef("coroa_brasa", "Coroa de Brasa", "Aro de ferro escuro com uma pedra que arde por dentro. Foi forjada para fazer um dragão dormir.", ItemType.MISSAO, missao = true),
         ItemDef("pergaminho_sono", "Pergaminho da Palavra de Sono", "As sílabas antigas que, ditas com a Coroa, devolvem um dragão ao sono.", ItemType.MISSAO, missao = true),
         ItemDef("mapa_minas", "Mapa das Minas de Monte Fendido", "Desenho anão dos túneis sob a montanha, com uma passagem secreta marcada.", ItemType.MISSAO, missao = true),
+        // Terror (1926)
+        ItemDef("revolver", "Revólver calibre 38", "Seis tiros. Ataque à distância com Destreza.", ItemType.ARMA, "1d8", Attr.DES, WeaponKind.DISTANCIA, valor = 40),
+        ItemDef("pistola", "Pistola automática", "Pequena e escondida no paletó. Ataque à distância com Destreza.", ItemType.ARMA, "1d6", Attr.DES, WeaponKind.DISTANCIA, valor = 35),
+        ItemDef("espingarda", "Espingarda de caça", "Dois canos, estrondo enorme. Ataque à distância com Destreza.", ItemType.ARMA, "1d10", Attr.DES, WeaponKind.DISTANCIA, valor = 50),
+        ItemDef("faca", "Faca de cozinha", "Leve: usa Destreza. Pode ser arremessada.", ItemType.ARMA, "1d4", Attr.DES, WeaponKind.ARREMESSO, acuidade = true, valor = 1),
+        ItemDef("pe_de_cabra", "Pé de cabra", "Abre caixões e portas. Também abre cabeças.", ItemType.ARMA, "1d6", Attr.FOR, WeaponKind.CORPO, valor = 2),
+        ItemDef("bengala", "Bengala de castão de prata", "Elegante e pesada. Usa Destreza ou Força, a que for maior.", ItemType.ARMA, "1d6", Attr.DES, WeaponKind.CORPO, acuidade = true, valor = 10),
+        ItemDef("casaco_couro", "Casaco de couro", "Defesa 11 + Destreza.", ItemType.ARMADURA, defesaBase = 11, valor = 10),
+        ItemDef("sobretudo", "Sobretudo de lã grossa", "Defesa 12 + Destreza (máx. +2). Pesado quando molhado.", ItemType.ARMADURA, defesaBase = 12, desMax = 2, valor = 20),
+        ItemDef("lanterna_eletrica", "Lanterna elétrica", "Pilha fraca, luz amarela. Melhor que nada.", ItemType.FERRAMENTA, valor = 5),
+        ItemDef("caderno_notas", "Caderno de notas", "Para anotar o que você não quer esquecer. Você vai precisar.", ItemType.FERRAMENTA, valor = 1),
+        ItemDef("distintivo", "Distintivo de polícia", "Ainda abre portas, mesmo que você não esteja mais na corporação.", ItemType.FERRAMENTA, valor = 0),
+        ItemDef("bussola", "Bússola de bolso", "A agulha treme quando o mar está perto. Treme demais.", ItemType.FERRAMENTA, valor = 3),
+        ItemDef("rosario", "Rosário de contas pretas", "Para rezar quando as mãos não param de tremer.", ItemType.FERRAMENTA, valor = 1),
+        ItemDef("camera", "Câmera fotográfica", "Flash de magnésio. Fotografa o que os olhos se recusam a lembrar.", ItemType.FERRAMENTA, valor = 30),
+        ItemDef("relogio_bolso", "Relógio de bolso", "Herança de família. Às vezes para às 3h33.", ItemType.FERRAMENTA, valor = 15),
+        ItemDef("medalha_navegantes", "Medalha de Nossa Senhora dos Navegantes", "Presente de batizado. Você nasceu no Breu.", ItemType.FERRAMENTA, valor = 1),
+        ItemDef("livro_proibido", "Livro de capa sem título", "Herança de um tio que ninguém menciona. As páginas cheiram a maresia.", ItemType.FERRAMENTA, valor = 0),
+        ItemDef("maleta_medica", "Maleta médica", "Estetoscópio, ataduras, morfina. Estabiliza um aliado caído (1 PV) como um kit de curandeiro.", ItemType.FERRAMENTA, valor = 20),
+        ItemDef("cantil", "Cantil com cachaça", "Esquenta o peito e cala os pensamentos. Por um tempo.", ItemType.CONSUMIVEL, valor = 1),
+        // Itens de missão (terror)
+        ItemDef("carta_celeste", "Carta de Irmã Celeste", "Papel úmido, letra apressada: \"Venham. Ele sabe o nome de vocês.\"", ItemType.MISSAO, missao = true),
+        ItemDef("registro_1919", "Página do livro de óbitos de 1919", "Arrancada do livro da paróquia. Os nomes de vocês estão nela.", ItemType.MISSAO, missao = true),
+        ItemDef("ficha_paciente", "Fichas de pacientes de 1919", "Fotos de vocês mais jovens, de olhos vazios. Tratamento: Sono Profundo.", ItemType.MISSAO, missao = true),
+        ItemDef("chave_ala_leste", "Chave da Ala Leste", "Ferro frio, sempre molhado, mesmo guardado no bolso.", ItemType.MISSAO, missao = true),
+        ItemDef("desenho_lucio", "Desenho do menino Lúcio", "Uma porta no meio do mar, e vocês de mãos dadas na frente dela.", ItemType.MISSAO, missao = true),
+        ItemDef("diario_ferraz", "Diário clínico do Dr. Ferraz", "Anotações de sete anos sobre o Sono Profundo e o que fala dentro dele.", ItemType.MISSAO, missao = true),
+        ItemDef("badalo", "Badalo do sino afogado", "Bronze verde de séculos no fundo do mar. Ainda vibra quando ninguém toca.", ItemType.MISSAO, missao = true),
         // Itens de missão
         ItemDef("chave_farol", "Chave do Farol da Vigília", "Abre a porta de ferro do farol e o alçapão da cisterna.", ItemType.MISSAO, missao = true),
         ItemDef("pagina_diario", "Página rasgada de diário", "Fala de um navio chamado Estrela de Ondral e de 'luzes que mentiram'.", ItemType.MISSAO, missao = true),
@@ -357,6 +398,67 @@ object Rules {
         Ability("expulsar_mortos", "Expulsar Mortos-Vivos", "Você ergue o símbolo sagrado e a luz da aurora queima: até 3 inimigos fazem teste de Intuição ou ficam Amedrontados por 2 rodadas. Feito para esqueletos e outros mortos, mas assusta qualquer um.",
             "Em combate, como ação.", AbilityUse.ACAO, Resource.GRACA to 1, TargetType.ENEMY_GROUP,
             listOf(AbilityEffect.SaveCondition(Condition.AMEDRONTADO, 2, Attr.INU, Attr.INU, maxTargets = 3)), isSpell = true, nivelMinimo = 2),
+        // ---- Terror (1926): Ex-combatente
+        Ability("disparo_calculado", "Disparo Calculado", "Você respira, conta até três e atira: +1d8 de dano se acertar.",
+            "Em combate, no seu turno, com o alvo ao alcance da arma.", AbilityUse.ACAO, Resource.FOLEGO to 1, TargetType.ENEMY,
+            listOf(AbilityEffect.WeaponAttack(extraDice = "1d8"))),
+        Ability("sangue_frio", "Sangue-Frio", "Você se abriga como aprendeu nas trincheiras: fica Protegido (+2 de Defesa) até o seu próximo turno.",
+            "Em combate, no seu turno, junto com outra ação.", AbilityUse.ACAO_BONUS, null, TargetType.SELF,
+            listOf(AbilityEffect.GiveCondition(Condition.PROTEGIDO, 1)), nivelMinimo = 2),
+        // Médica
+        Ability("primeiros_socorros", "Primeiros Socorros", "Um aliado (ou você) recupera 1d8 + Intelecto PV. Levanta quem está inconsciente.",
+            "Em combate como ação.", AbilityUse.ACAO, Resource.SUPRIMENTOS to 1, TargetType.ALLY,
+            listOf(AbilityEffect.Heal("1d8", Attr.INT))),
+        Ability("injecao_sedativa", "Injeção Sedativa", "Você crava a seringa: o alvo faz teste de Vigor contra sua CD ou fica Adormecido por 2 rodadas (acorda se sofrer dano).",
+            "Em combate, como ação, Perto do alvo.", AbilityUse.ACAO, Resource.SUPRIMENTOS to 1, TargetType.ENEMY,
+            listOf(AbilityEffect.SaveCondition(Condition.ADORMECIDO, 2, Attr.VIG, Attr.INT))),
+        Ability("calmante", "Calmante", "Brometo e voz firme: um aliado recupera 1d4 + Intelecto de Lucidez. Traz de volta quem está Perdido.",
+            "Em combate como ação.", AbilityUse.ACAO, Resource.SUPRIMENTOS to 1, TargetType.ALLY,
+            listOf(AbilityEffect.Calm("1d4", Attr.INT)), nivelMinimo = 2),
+        Ability("triagem", "Triagem de Guerra", "Todos os aliados recuperam 1d6 + Intelecto PV.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.SUPRIMENTOS to 2, TargetType.ALL_ALLIES,
+            listOf(AbilityEffect.Heal("1d6", Attr.INT)), nivelMinimo = 3),
+        // Ocultista
+        Ability("palavra_que_fere", "Palavra que Fere", "Você pronuncia uma sílaba que não deveria existir: ataque mágico de Longe, 1d10 de dano (Intelecto).",
+            "Em combate, como ação. Funciona de Longe.", AbilityUse.ACAO, null, TargetType.ENEMY,
+            listOf(AbilityEffect.SpellAttack("1d10", Attr.INT)), isSpell = true),
+        Ability("olho_que_ve", "Olho que Vê", "Você enxerga marcas e selos invisíveis para os outros, e sabe quando algo não pertence a este mundo.",
+            "Fora de combate, à vontade. Dá vantagem para notar o sobrenatural.", AbilityUse.EXPLORACAO, null, TargetType.SELF, isSpell = true),
+        Ability("sinal_antigo", "Sinal Antigo", "Você traça no ar um sinal mais velho que a humanidade: até 2 inimigos fazem teste de Intuição ou ficam Amedrontados por 2 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 1, TargetType.ENEMY_GROUP,
+            listOf(AbilityEffect.SaveCondition(Condition.AMEDRONTADO, 2, Attr.INU, Attr.INT, maxTargets = 2)), isSpell = true, custoLucidez = 1),
+        Ability("circulo_sal", "Círculo de Sal", "Um círculo de sal grosso no chão: até 3 aliados ficam Protegidos (+2 de Defesa) por 3 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 1, TargetType.ALL_ALLIES,
+            listOf(AbilityEffect.GiveCondition(Condition.PROTEGIDO, 3, maxTargets = 3)), isSpell = true),
+        Ability("nome_que_queima", "Nome que Queima", "Você diz um nome que arde na boca: um inimigo faz teste de Intuição e sofre 3d6 de dano (metade se passar).",
+            "Em combate, como ação. Funciona de Longe.", AbilityUse.ACAO, Resource.FOCO to 1, TargetType.ENEMY,
+            listOf(AbilityEffect.SaveDamage("3d6", Attr.INU, Attr.INT, halfOnSave = true)), isSpell = true, custoLucidez = 1),
+        Ability("sono_alheio", "Sono Alheio", "Você empurra o sono dos outros para dentro deles: até 2 inimigos fazem teste de Vigor ou ficam Adormecidos por 2 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 1, TargetType.ENEMY_GROUP,
+            listOf(AbilityEffect.SaveCondition(Condition.ADORMECIDO, 2, Attr.VIG, Attr.INT, maxTargets = 2)), isSpell = true),
+        Ability("voz_do_abismo", "Voz do Abismo", "Você deixa falar o que ouve nos sonhos: todos os inimigos Perto fazem teste de Vigor, sofrem 3d8 de dano e são empurrados para Longe (metade e sem empurrão se passarem).",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 2, TargetType.ALL_ENEMIES_NEAR,
+            listOf(AbilityEffect.SaveDamage("3d8", Attr.VIG, Attr.INT, halfOnSave = true, pushAway = true)), isSpell = true, nivelMinimo = 3, custoLucidez = 2),
+        // Repórter
+        Ability("flash_magnesio", "Flash de Magnésio", "O flash da câmera explode na cara do alvo: ele faz teste de Destreza ou fica Atordoado por 1 rodada.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOLEGO to 1, TargetType.ENEMY,
+            listOf(AbilityEffect.SaveCondition(Condition.ATORDOADO, 1, Attr.DES, Attr.PRE))),
+        Ability("palavras_coragem", "Palavras de Coragem", "Você fala o que todos precisam ouvir: até 3 aliados ficam Abençoados (+1d4 em ataques e testes) por 3 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOLEGO to 1, TargetType.ALL_ALLIES,
+            listOf(AbilityEffect.GiveCondition(Condition.ABENCOADO, 3, maxTargets = 3))),
+        Ability("piada_nervosa", "Piada Nervosa", "Uma piada péssima na hora certa: um aliado recupera 1d4 + Presença de Lucidez. Traz de volta quem está Perdido.",
+            "Em combate, junto com outra ação.", AbilityUse.ACAO_BONUS, Resource.FOLEGO to 1, TargetType.ALLY,
+            listOf(AbilityEffect.Calm("1d4", Attr.PRE)), nivelMinimo = 2),
+        Ability("manchete", "Manchete", "Você grita o que as coisas são de verdade: até 3 inimigos fazem teste de Intuição ou ficam Amedrontados por 2 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOLEGO to 2, TargetType.ENEMY_GROUP,
+            listOf(AbilityEffect.SaveCondition(Condition.AMEDRONTADO, 2, Attr.INU, Attr.PRE, maxTargets = 3)), nivelMinimo = 3),
+        // Religioso(a)
+        Ability("prece_serena", "Prece Serena", "Você reza baixinho segurando a mão de alguém: um aliado recupera 1d6 + Intuição de Lucidez. Traz de volta quem está Perdido.",
+            "Em combate como ação.", AbilityUse.ACAO, Resource.GRACA to 1, TargetType.ALLY,
+            listOf(AbilityEffect.Calm("1d6", Attr.INU)), isSpell = true),
+        Ability("exorcismo", "Exorcismo", "Você ergue o crucifixo e recita o ritual em latim: até 3 inimigos fazem teste de Intuição ou ficam Amedrontados por 2 rodadas.",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.GRACA to 1, TargetType.ENEMY_GROUP,
+            listOf(AbilityEffect.SaveCondition(Condition.AMEDRONTADO, 2, Attr.INU, Attr.INU, maxTargets = 3)), isSpell = true, nivelMinimo = 2),
     ).associateBy { it.id }
 
     fun ability(id: String): Ability = abilities[id] ?: error("Habilidade desconhecida: $id")
@@ -475,6 +577,73 @@ object Rules {
             magiasEscolhas = 1, magiasOpcoes = listOf("bencao_divina", "palavra_comando", "escudo_da_fe"),
             magiasRecomendadas = listOf("bencao_divina"), atributoMagia = Attr.INU,
         ),
+        // ---- Terror (1926)
+        ClassDef(
+            "combatente", "Ex-combatente", "Voltou da Grande Guerra com uma medalha, um revólver e noites sem dormir.",
+            "Linha de frente: atira bem, aguenta o tranco e protege o grupo.", 10, Attr.DES,
+            mapOf(Attr.DES to 15, Attr.VIG to 14, Attr.FOR to 13, Attr.INU to 12, Attr.PRE to 10, Attr.INT to 8),
+            listOf(Skill.ATLETISMO, Skill.INTIMIDACAO, Skill.PERCEPCAO, Skill.SOBREVIVENCIA, Skill.MEDICINA, Skill.FURTIVIDADE), 2,
+            listOf(Skill.PERCEPCAO, Skill.INTIMIDACAO),
+            listOf("faca", "lanterna_eletrica", "cantil"), "revolver", "casaco_couro", false,
+            mapOf(1 to listOf("disparo_calculado", "segundo_folego"), 2 to listOf("sangue_frio"), 3 to listOf("ataque_extra")),
+            mapOf(Resource.FOLEGO to listOf(2, 2, 3, 3, 4), Resource.SEGUNDO_FOLEGO to listOf(1, 1, 1, 2, 2)),
+        ),
+        ClassDef(
+            "detetive", "Detetive", "Investigador(a) particular: segue pistas, mente bem e atira quando ninguém espera.",
+            "Pistas e furtividade; dano alto com Ataque Furtivo.", 8, Attr.DES,
+            mapOf(Attr.DES to 15, Attr.INT to 14, Attr.INU to 13, Attr.VIG to 12, Attr.PRE to 10, Attr.FOR to 8),
+            listOf(Skill.INVESTIGACAO, Skill.FURTIVIDADE, Skill.LADINAGEM, Skill.PERCEPCAO, Skill.ENGANACAO, Skill.PERSPICACIA, Skill.ACROBACIA, Skill.INTIMIDACAO), 3,
+            listOf(Skill.INVESTIGACAO, Skill.PERCEPCAO, Skill.FURTIVIDADE),
+            listOf("faca", "lanterna_eletrica", "caderno_notas", "ferramentas_ladrao"), "pistola", "sobretudo", false,
+            mapOf(1 to listOf("ataque_furtivo", "passo_sombrio"), 2 to listOf("esquiva_instintiva")),
+            mapOf(Resource.ESQUIVA to listOf(0, 1, 1, 1, 2)),
+        ),
+        ClassDef(
+            "medica", "Médico(a)", "Formado(a) para salvar corpos. Ninguém ensinou o que fazer com as mentes.",
+            "Suporte: cura ferimentos, seda inimigos e acalma quem está perdendo a razão.", 8, Attr.INT,
+            mapOf(Attr.INT to 15, Attr.INU to 14, Attr.VIG to 13, Attr.DES to 12, Attr.PRE to 10, Attr.FOR to 8),
+            listOf(Skill.MEDICINA, Skill.PERSPICACIA, Skill.INVESTIGACAO, Skill.PERCEPCAO, Skill.PERSUASAO, Skill.HISTORIA), 2,
+            listOf(Skill.MEDICINA, Skill.PERSPICACIA),
+            listOf("maleta_medica", "lanterna_eletrica", "caderno_notas"), "bengala", "sobretudo", false,
+            mapOf(1 to listOf("primeiros_socorros", "injecao_sedativa"), 2 to listOf("calmante"), 3 to listOf("triagem")),
+            mapOf(Resource.SUPRIMENTOS to listOf(3, 4, 5, 6, 7)),
+            atributoMagia = Attr.INT,
+        ),
+        ClassDef(
+            "ocultista", "Ocultista", "Leu os livros que não se deve ler. Cada palavra de poder cobra um pedaço da mente.",
+            "Magias fortes e estranhas, de Longe; algumas custam Lucidez. Frágil Perto dos inimigos.", 6, Attr.INT,
+            mapOf(Attr.INT to 15, Attr.INU to 14, Attr.DES to 13, Attr.VIG to 12, Attr.PRE to 10, Attr.FOR to 8),
+            listOf(Skill.ARCANISMO, Skill.HISTORIA, Skill.INVESTIGACAO, Skill.PERSPICACIA, Skill.ENGANACAO, Skill.PERCEPCAO), 2,
+            listOf(Skill.ARCANISMO, Skill.HISTORIA),
+            listOf("faca", "caderno_notas", "lanterna_eletrica"), "bengala", null, false,
+            mapOf(1 to listOf("palavra_que_fere", "olho_que_ve"), 3 to listOf("voz_do_abismo")),
+            mapOf(Resource.FOCO to listOf(3, 4, 6, 7, 8)),
+            magiasEscolhas = 2, magiasOpcoes = listOf("sinal_antigo", "circulo_sal", "nome_que_queima", "sono_alheio"),
+            magiasRecomendadas = listOf("circulo_sal", "nome_que_queima"), atributoMagia = Attr.INT,
+        ),
+        ClassDef(
+            "reporter", "Repórter", "Jornalista de faro fino e coragem barata, com uma câmera e um prazo.",
+            "Conversa, encoraja o grupo, cega inimigos com o flash e segura a sanidade de todos com uma piada.", 8, Attr.PRE,
+            mapOf(Attr.PRE to 15, Attr.DES to 14, Attr.INU to 13, Attr.INT to 12, Attr.VIG to 10, Attr.FOR to 8),
+            listOf(Skill.PERSUASAO, Skill.ENGANACAO, Skill.PERSPICACIA, Skill.INVESTIGACAO, Skill.FURTIVIDADE, Skill.HISTORIA, Skill.PERCEPCAO), 3,
+            listOf(Skill.PERSUASAO, Skill.INVESTIGACAO, Skill.PERSPICACIA),
+            listOf("camera", "caderno_notas", "lanterna_eletrica"), "pistola", "casaco_couro", false,
+            mapOf(1 to listOf("flash_magnesio", "palavras_coragem"), 2 to listOf("piada_nervosa"), 3 to listOf("manchete")),
+            mapOf(Resource.FOLEGO to listOf(2, 3, 3, 4, 4)),
+            atributoMagia = Attr.PRE,
+        ),
+        ClassDef(
+            "religioso", "Religioso(a)", "Padre, freira ou pastor: a fé é a última luz acesa quando todas as outras se apagam.",
+            "Suporte: cura, devolve a Lucidez e expulsa o que não deveria estar aqui.", 8, Attr.INU,
+            mapOf(Attr.INU to 15, Attr.VIG to 14, Attr.PRE to 13, Attr.INT to 12, Attr.DES to 10, Attr.FOR to 8),
+            listOf(Skill.MEDICINA, Skill.PERSPICACIA, Skill.HISTORIA, Skill.PERSUASAO, Skill.ARCANISMO, Skill.PERCEPCAO), 2,
+            listOf(Skill.PERSPICACIA, Skill.HISTORIA),
+            listOf("rosario", "lanterna_eletrica", "kit_curandeiro"), "bengala", "sobretudo", false,
+            mapOf(1 to listOf("toque_restaurador", "prece_serena"), 2 to listOf("exorcismo"), 3 to listOf("onda_revigorante")),
+            mapOf(Resource.GRACA to listOf(3, 4, 6, 7, 8)),
+            magiasEscolhas = 1, magiasOpcoes = listOf("bencao_divina", "palavra_comando", "escudo_da_fe"),
+            magiasRecomendadas = listOf("bencao_divina"), atributoMagia = Attr.INU,
+        ),
     ).associateBy { it.id }
 
     fun clazz(id: String): ClassDef = classes[id] ?: error("Classe desconhecida: $id")
@@ -515,6 +684,28 @@ object Rules {
         OriginDef("acolito", "Acólito(a) do Templo da Aurora", "Foi criado no templo, entre preces ao sol nascente e ritos para os mortos.",
             listOf(Skill.MEDICINA, Skill.PERSPICACIA), mapOf(Attr.INU to 1, Attr.VIG to 1), "kit_curandeiro",
             "Rito dos mortos: você sabe como os mortos-vivos se erguem e como fazê-los descansar."),
+        // ---- Terror (1926)
+        OriginDef("policial", "Policial afastado(a)", "Saiu da polícia do Rio depois de um caso que ninguém quis registrar.",
+            listOf(Skill.INVESTIGACAO, Skill.INTIMIDACAO), mapOf(Attr.INU to 1, Attr.FOR to 1), "distintivo",
+            "Olho de tira: você sabe quando alguém mente sobre um morto, e as pessoas ainda obedecem quando você mostra o distintivo."),
+        OriginDef("marinheiro", "Marinheiro(a) da Esquadra de 1918", "Esteve nos navios que foram à guerra e voltaram com metade da tripulação.",
+            listOf(Skill.ATLETISMO, Skill.SOBREVIVENCIA), mapOf(Attr.VIG to 1, Attr.FOR to 1), "bussola",
+            "Pé de mar: você nada, lê as marés e já viu coisas na água que nunca contou a ninguém."),
+        OriginDef("estudante", "Estudante de medicina", "Largou a faculdade no último ano, depois de uma noite no necrotério.",
+            listOf(Skill.MEDICINA, Skill.INVESTIGACAO), mapOf(Attr.INT to 1, Attr.INU to 1), "maleta_medica",
+            "Sangue-frio de anatomista: cadáveres não te fazem desviar os olhos."),
+        OriginDef("herdeiro", "Herdeiro(a) arruinado(a)", "A família perdeu tudo na crise do café; sobraram o sobrenome e os modos.",
+            listOf(Skill.PERSUASAO, Skill.HISTORIA), mapOf(Attr.PRE to 1, Attr.INT to 1), "relogio_bolso",
+            "Bom nome: gente importante te recebe, e você sabe conversar com médicos, padres e coronéis."),
+        OriginDef("seminarista", "Ex-seminarista", "Estudou para padre até ler, na biblioteca do seminário, o livro errado.",
+            listOf(Skill.PERSPICACIA, Skill.ARCANISMO), mapOf(Attr.INU to 1, Attr.INT to 1), "rosario",
+            "Latim e demonologia: você reconhece ritos, rezas e as heresias que se escondem dentro delas."),
+        OriginDef("breu", "Nascido(a) no Breu", "Nasceu em Sant'Ana do Breu e foi embora criança. Nunca soube direito por quê.",
+            listOf(Skill.PERCEPCAO, Skill.SOBREVIVENCIA), mapOf(Attr.INU to 1, Attr.VIG to 1), "medalha_navegantes",
+            "Filho da terra: os velhos do Breu falam com você. E você sonha com o mar desde que se entende por gente."),
+        OriginDef("bibliofilo", "Sobrinho(a) do tio proibido", "Herdou a biblioteca de um tio que morreu num asilo e cujo nome a família não diz.",
+            listOf(Skill.ARCANISMO, Skill.INVESTIGACAO), mapOf(Attr.INT to 1, Attr.PRE to 1), "livro_proibido",
+            "Leitura proibida: você reconhece símbolos, idiomas mortos e os nomes que não se deve dizer em voz alta."),
     ).associateBy { it.id }
 
     fun origin(id: String): OriginDef = origins[id] ?: error("Origem desconhecida: $id")

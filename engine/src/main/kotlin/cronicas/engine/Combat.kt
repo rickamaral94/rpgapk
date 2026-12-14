@@ -187,6 +187,9 @@ class CombatEngine(private val g: GameEngine) {
                 line += ", fica ${sp.condition.nome}"
             }
             say(s, cs, ev, line)
+            if (!ok && sp.lucidezLoss.isNotBlank() && t.maxLucidez > 0 && !t.isDown) {
+                g.changeLucidez(s, t, -Dice.roll(rng, sp.lucidezLoss).total, ev)
+            }
         }
     }
 
@@ -349,13 +352,13 @@ class CombatEngine(private val g: GameEngine) {
                         consume(c, it.id)
                         say(s, cs, ev, "${c.name} usa ${it.nome} em ${target.name}: recupera ${r.total} PV (${r.describe()}). ${target.name}: ${target.hp}/${target.maxHp}.")
                     }
-                    "kit_curandeiro" -> {
-                        if (!target.isDown) throw RuleViolation("O kit só serve para estabilizar quem está caído.")
+                    in Calc.KIT_ITEMS -> {
+                        if (target.hp > 0 && !target.has(Condition.INCONSCIENTE)) throw RuleViolation("O kit só serve para estabilizar quem está caído.")
                         val uses = c.resources[Resource.KIT] ?: 0
                         if (uses <= 0) throw RuleViolation("O kit de curandeiro acabou.")
                         c.resources[Resource.KIT] = uses - 1
                         heal(target, 1)
-                        say(s, cs, ev, "${c.name} usa o kit de curandeiro: ${target.name} volta a si com 1 PV.")
+                        say(s, cs, ev, "${c.name} usa ${it.nome}: ${target.name} volta a si com 1 PV.")
                     }
                     else -> throw RuleViolation("${it.nome} não pode ser usado em combate.")
                 }
@@ -375,8 +378,10 @@ class CombatEngine(private val g: GameEngine) {
                 val ally = s.char(action.allyId)
                 if (!ally.isDown) throw RuleViolation("${ally.name} não está caído.")
                 val (r, line) = skillRoll(s, c, Skill.MEDICINA, 10, d20)
-                if (r) heal(ally, 1)
-                say(s, cs, ev, "Estabilizar ${ally.name} — $line" + if (r) " ${ally.name} volta com 1 PV." else "", manual = manualFlag(manual))
+                val wounded = ally.hp <= 0 || ally.has(Condition.INCONSCIENTE)
+                if (r && wounded) heal(ally, 1)
+                say(s, cs, ev, "Estabilizar ${ally.name} — $line" + if (r && wounded) " ${ally.name} volta com 1 PV." else if (r) " ${c.name} segura o rosto de ${ally.name} e o chama pelo nome até ele voltar." else "", manual = manualFlag(manual))
+                if (r && ally.has(Condition.PERDIDO)) g.changeLucidez(s, ally, 1, ev)
                 cs.acted = true
             }
             is CombatAction.Negotiate -> {
@@ -438,7 +443,7 @@ class CombatEngine(private val g: GameEngine) {
     }
 
     private fun heal(t: Character, amount: Int) {
-        if (t.isDown) { t.hp = 0; t.remove(Condition.INCONSCIENTE) }
+        if (t.hp <= 0 || t.has(Condition.INCONSCIENTE)) { t.hp = 0; t.remove(Condition.INCONSCIENTE) }
         t.hp = (t.hp + amount).coerceAtMost(t.maxHp)
     }
 
@@ -539,6 +544,7 @@ class CombatEngine(private val g: GameEngine) {
             else -> throw RuleViolation("${a.nome} não é usada assim em combate.")
         }
         a.custo?.let { (res, n) -> if ((c.resources[res] ?: 0) < n) throw RuleViolation("Sem ${res.nome} suficiente (precisa de $n).") }
+        if (a.custoLucidez > 0 && c.maxLucidez > 0 && c.lucidez <= 0) throw RuleViolation("${c.name} não tem mais Lucidez para pagar ${a.nome}.")
         // validações antes de gastar o recurso
         val enemies = action.targets.mapNotNull { uid -> cs.enemies.firstOrNull { it.uid == uid && it.active } }
         val allies = action.targets.mapNotNull { id -> s.characters.firstOrNull { it.id == id } }
@@ -551,6 +557,11 @@ class CombatEngine(private val g: GameEngine) {
             is AbilityEffect.SpellAttack, is AbilityEffect.SaveDamage -> if (a.alvo == TargetType.ENEMY && enemies.isEmpty()) throw RuleViolation("Escolha um inimigo.")
             is AbilityEffect.SaveCondition -> if (enemies.isEmpty()) throw RuleViolation("Escolha ao menos um inimigo.")
             is AbilityEffect.Heal -> if (a.alvo == TargetType.ALLY && allies.isEmpty()) throw RuleViolation("Escolha um aliado.")
+            is AbilityEffect.Calm -> {
+                val t = allies.firstOrNull() ?: throw RuleViolation("Escolha um aliado.")
+                if (t.maxLucidez <= 0) throw RuleViolation("Nesta aventura não há Lucidez a recuperar.")
+                if (t.lucidez >= t.maxLucidez) throw RuleViolation("${t.name} já está com a Lucidez cheia.")
+            }
             else -> {}
         }
         if (a.id in Calc.HIDE) {
@@ -560,6 +571,7 @@ class CombatEngine(private val g: GameEngine) {
         if (a.uso == AbilityUse.ACAO) cs.acted = true else cs.bonusUsed = true
         val costTxt = a.custo?.let { " (gasta ${it.second} ${it.first.nome}; restam ${c.resources[it.first]})" } ?: ""
         say(s, cs, ev, "${c.name} usa ${a.nome}$costTxt.")
+        if (a.custoLucidez > 0 && c.maxLucidez > 0) g.changeLucidez(s, c, -a.custoLucidez, ev)
         if (a.id in Calc.HIDE) { hide(s, cs, c, d20, ev); return }
         val dc = Calc.spellDc(c)
         when (eff) {
@@ -634,6 +646,13 @@ class CombatEngine(private val g: GameEngine) {
                 }
                 for (t in ts) { t.add(eff.condition, eff.rounds); say(s, cs, ev, "${t.name} fica ${eff.condition.nome}: ${eff.condition.efeito}") }
             }
+            is AbilityEffect.Calm -> {
+                val t = allies.first()
+                var amount = Dice.roll(rng, eff.dice).total
+                if (eff.attr != null) amount += Calc.mod(c, eff.attr)
+                g.changeLucidez(s, t, amount.coerceAtLeast(1), ev)
+                say(s, cs, ev, "${t.name}: Lucidez ${t.lucidez}/${t.maxLucidez}.")
+            }
             null -> {}
         }
     }
@@ -655,6 +674,10 @@ class CombatEngine(private val g: GameEngine) {
             }
         }
         s.combat = null
+        for (c in s.characters.filter { it.maxLucidez > 0 && it.lucidez <= 0 }) {
+            g.changeLucidez(s, c, 1, ev)
+            ev += GameEvent.Info("${c.name} volta a si, tremendo, com 1 de Lucidez.")
+        }
         s.phase = Phase.CENA
         cs.outcomeApplied = true
         val out = enc.outcomes[outcome] ?: Outcome("O confronto termina.")

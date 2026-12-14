@@ -69,6 +69,16 @@ sealed class Cond {
         override fun eval(s: CampaignState) = items.count { it.eval(s) } >= n
         override fun describe(c: CampaignContent) = "pelo menos $n entre: " + items.joinToString(", ") { it.describe(c) }
     }
+    /** Alguém do grupo (de pé ou não) com Lucidez até [max]. Abre caminhos que só quem delira enxerga. */
+    data class LucidezAtMost(val max: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.any { it.maxLucidez > 0 && it.lucidez <= max }
+        override fun describe(c: CampaignContent) = "alguém com Lucidez $max ou menos"
+    }
+    /** Todo o grupo com Lucidez de pelo menos [min]. */
+    data class LucidezAtLeast(val min: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.all { it.maxLucidez == 0 || it.lucidez >= min }
+        override fun describe(c: CampaignContent) = "todo o grupo com Lucidez $min ou mais"
+    }
     object Always : Cond() {
         override fun eval(s: CampaignState) = true
         override fun describe(c: CampaignContent) = "sempre"
@@ -102,6 +112,13 @@ sealed class Effect {
     data class Milestone(val id: String) : Effect()
     data class Rest(val long: Boolean) : Effect()
     data class Meet(val npcId: String) : Effect()
+    /**
+     * Horror: cada alvo rola d20 + Intuição contra [dc] (o motor rola, à vista de todos) e perde [onSuccess] ou [onFail]
+     * de Lucidez. Acontece uma vez só por origem: rever a mesma coisa não assusta de novo.
+     */
+    data class Horror(val dc: Int, val onSuccess: String, val onFail: String, val target: Alvo = Alvo.TODOS, val what: String = "") : Effect()
+    /** Ganha (ou perde, se [loss]) Lucidez direto, sem teste. Uma vez por origem. */
+    data class Lucidez(val dice: String, val loss: Boolean = false, val target: Alvo = Alvo.TODOS) : Effect()
     /** Efeito aplicado apenas se a condição for verdadeira no momento. */
     data class If(val cond: Cond, val then: List<Effect>, val otherwise: List<Effect> = emptyList()) : Effect()
 }
@@ -171,6 +188,8 @@ data class EnemySpecial(
     val dc: Int = 12,
     val areaDamage: String = "",
     val description: String,
+    /** Terror: quem falhar no teste também perde esta quantidade de Lucidez. */
+    val lucidezLoss: String = "",
 )
 
 data class EnemyDef(
@@ -228,6 +247,8 @@ data class Npc(
     val faction: String? = null,
     val persona: String,
     val topics: List<Topic>,
+    /** Quando o personagem aparece nas cenas em que está listado (null = sempre). */
+    val presentIf: Cond? = null,
 )
 
 data class ClueDef(val id: String, val nome: String, val texto: String)
@@ -280,12 +301,22 @@ class CampaignContent(
     val locationMusic: Map<String, String> = emptyMap(),
     val sceneMusic: Map<String, String> = emptyMap(),
     val encounterMusic: Map<String, String> = emptyMap(),
+    /** Usa a mecânica de Lucidez (terror). */
+    val lucidez: Boolean = false,
+    /** Clima visual e sonoro da aventura: "aventura" ou "terror" (tema escuro, voz grave, sussurros). */
+    val mood: String = "aventura",
+    /** Trilhas padrão: do final, do combate comum e de quando nenhum local define outra. */
+    val finalTrack: String = "final",
+    val combatTrack: String = "combate",
+    val defaultTrack: String = "vila",
+    /** Efeito sonoro tocado ao entrar numa cena (sino, rangido, grito ao longe...). Nomes de assets/audio/sfx. */
+    val sceneSfx: Map<String, String> = emptyMap(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {
-        s.phase == Phase.FIM || hasScene(s.sceneId) && scene(s.sceneId).ending -> "final"
-        s.combat != null && s.combat!!.outcome == null -> encounterMusic[s.combat!!.encounterId] ?: "combate"
-        else -> sceneMusic[s.sceneId] ?: hasScene(s.sceneId).let { if (it) locationMusic[scene(s.sceneId).location] else null } ?: "vila"
+        s.phase == Phase.FIM || hasScene(s.sceneId) && scene(s.sceneId).ending -> finalTrack
+        s.combat != null && s.combat!!.outcome == null -> encounterMusic[s.combat!!.encounterId] ?: combatTrack
+        else -> sceneMusic[s.sceneId] ?: hasScene(s.sceneId).let { if (it) locationMusic[scene(s.sceneId).location] else null } ?: defaultTrack
     }
 
     init {

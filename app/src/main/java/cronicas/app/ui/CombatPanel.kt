@@ -175,10 +175,10 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
             Picker.MoveNear -> ChoiceDialog("Avançar até qual inimigo?", active.map { it.uid to "${it.name} (${it.zone.nome})" }, close) { perform(CombatAction.Move(Zone.PERTO, it)); close() }
             Picker.Potion -> ChoiceDialog("Dar a poção a quem?", v.characters.map { it.id to "${it.name} (PV ${it.hp}/${it.maxHp})" }, close) { perform(CombatAction.UseItem("pocao_cura", it)); close() }
             Picker.Help -> ChoiceDialog("Ajudar quem? (vantagem no próximo ataque ou teste)", otherAllies.map { it.id to it.name }, close) { perform(CombatAction.Help(it)); close() }
-            Picker.Stabilize -> ChoiceDialog("Estabilizar quem? (Medicina CD 10" + if (c.itemCount("kit_curandeiro") > 0) "; ou use o kit)" else ")",
-                v.characters.filter { it.isDown }.flatMap { a -> listOfNotNull("med:${a.id}" to "${a.name} — teste de Medicina", if (c.itemCount("kit_curandeiro") > 0) "kit:${a.id}" to "${a.name} — usar kit (sem teste)" else null) }, close) {
+            Picker.Stabilize -> ChoiceDialog("Estabilizar quem? (Medicina CD 10" + if (Calc.kitItem(c) != null) "; ou use o kit)" else ")",
+                v.characters.filter { it.isDown }.flatMap { a -> listOfNotNull("med:${a.id}" to "${a.name} — teste de Medicina" + if (a.has(Condition.PERDIDO) && a.hp > 0) " (trazer de volta à razão)" else "", if (Calc.kitItem(c) != null && !(a.has(Condition.PERDIDO) && a.hp > 0)) "kit:${a.id}" to "${a.name} — usar kit (sem teste)" else null) }, close) {
                 val (how, id) = it.split(":", limit = 2)
-                perform(if (how == "kit") CombatAction.UseItem("kit_curandeiro", id) else CombatAction.Stabilize(id)); close()
+                perform(if (how == "kit") CombatAction.UseItem(Calc.kitItem(c) ?: "kit_curandeiro", id) else CombatAction.Stabilize(id)); close()
             }
             is Picker.Negotiate -> ChoiceDialog("${p.n.pitch} — CD ${p.n.dc}. Qual perícia?", p.n.skills.map { s -> s.name to "${s.nome} (${Text.signed(Calc.skillBonus(c, s))})" }, close) {
                 perform(CombatAction.Negotiate(Skill.valueOf(it))); close()

@@ -249,7 +249,7 @@ ${c.worldBrief}"""
         val sum = e.summary(s)
         if (sum.isNotBlank()) append("RESUMO ATÉ AGORA: $sum\n")
         if (s.clues.isNotEmpty()) append("PISTAS JÁ DESCOBERTAS: " + s.clues.joinToString("; ") { e.content.clue(it).let { c -> "${c.nome} (${c.texto})" } } + "\n")
-        append("PERSONAGENS DO GRUPO: " + s.characters.joinToString("; ") { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}, ${Rules.origin(it.origin).nome.lowercase()}" + if (it.hp <= it.maxHp / 3) ", muito ferido" else "" } + "\n")
+        append("PERSONAGENS DO GRUPO: " + s.characters.joinToString("; ") { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}, ${Rules.origin(it.origin).nome.lowercase()}" + (if (it.hp <= it.maxHp / 3) ", muito ferido" else "") + Lucidity.state(it).let { m -> if (m.isNotBlank() && m != "lúcido(a)") ", $m" else "" } } + "\n")
         val rels = s.relations.filter { it.value != 0 }.map { "${e.content.factionName(it.key)}: ${if (it.value > 0) "amistosa" else "hostil"}" }
         if (rels.isNotEmpty()) append("RELAÇÕES: ${rels.joinToString("; ")}\n")
         val recent = s.log.filter { it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)

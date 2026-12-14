@@ -17,6 +17,8 @@ sealed class GameEvent {
     data class NpcAnswer(val npcId: String, val topicId: String, val text: String) : GameEvent()
     data class Info(val text: String) : GameEvent()
     data class Ending(val endingId: String) : GameEvent()
+    /** Terror: a Lucidez de alguém mudou (a interface toca sussurros, batimentos, vibra). */
+    data class LucidezChanged(val characterName: String, val delta: Int, val value: Int, val max: Int) : GameEvent()
 }
 
 class RuleViolation(msg: String) : Exception(msg)
@@ -44,6 +46,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         require(characters.size in 1..4) { "A mesa comporta de 1 a 4 personagens." }
         val s = CampaignState(id = id, name = name, createdAt = now, updatedAt = now, contentId = content.id, contentVersion = content.version, dmPreference = dm)
         s.characters.addAll(characters)
+        if (content.lucidez) characters.forEach { Lucidity.init(it) }
         s.passDeviceScreen = characters.map { it.playerName.trim().lowercase() }.distinct().size > 1
         val ev = mutableListOf<GameEvent>()
         log(s, LogKind.SISTEMA, "Campanha \"${name}\" iniciada com ${characters.joinToString { "${it.name} (${it.playerName})" }}.")
@@ -184,6 +187,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         if (c.has(Condition.AJUDADO)) adv += "ajudado"
         if (c.has(Condition.ENVENENADO)) dis += "envenenado"
         if (c.has(Condition.EXAUSTO)) dis += "exausto"
+        if (c.has(Condition.ABALADO) && pc.attr in setOf(Attr.DES, Attr.PRE)) dis += "abalado"
+        if (c.has(Condition.DELIRANTE) && pc.skill in setOf(Skill.PERCEPCAO, Skill.INVESTIGACAO)) dis += "delirante"
         return adv to dis
     }
 
@@ -266,6 +271,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
 
     // ------------------------------------------------------------------ conversa com NPCs
     fun npcsHere(s: CampaignState): List<Npc> = scene(s).npcs.map { content.npc(it) }.filter { n ->
+        if (n.presentIf != null) return@filter n.presentIf.eval(s)
         // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada
         when (n.id) {
             "ilda" -> s.flag("ilda_resgatada") > 0
@@ -386,6 +392,33 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Rest -> {
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
+                if (e.long && once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {
+                    // o sono devolve só um pouco da mente; e quem estava Perdido acorda
+                    if (c.lucidez <= 0) c.lucidez = 0
+                    changeLucidez(s, c, Dice.roll(rng, "1d4").total, ev)
+                }
+                s.characters.forEach { Lucidity.sync(it) }
+            }
+            is Effect.Horror -> if (once(s, "horror:$key")) {
+                for (c in targets(s, e.target)) {
+                    if (c.maxLucidez <= 0 || c.isDown) continue
+                    val nat = rng.roll(20)
+                    var bonus = Calc.mod(c, Attr.INU)
+                    if (c.has(Condition.ABENCOADO)) bonus += rng.roll(4)
+                    val ok = nat + bonus >= e.dc
+                    s.recordDice { DiceEvent(it, c.name, "Lucidez" + if (e.what.isNotBlank()) " — ${e.what}" else "", listOf(nat), nat, nat + bonus, e.dc, ok, DiceKind.RESISTENCIA) }
+                    log(s, LogKind.ROLAGEM, "${c.name} — teste de Lucidez${if (e.what.isNotBlank()) " (${e.what})" else ""}: d20 $nat ${Text.signed(bonus)} = ${nat + bonus} contra CD ${e.dc} → ${if (ok) "SUCESSO" else "FALHA"}", Source.MOTOR, c.playerName)
+                    val loss = Dice.roll(rng, if (ok) e.onSuccess else e.onFail).total
+                    if (loss > 0) changeLucidez(s, c, -loss, ev)
+                    else log(s, LogKind.SISTEMA, "${c.name} se mantém firme.")
+                }
+            }
+            is Effect.Lucidez -> if (once(s, "lucidez:$key")) {
+                for (c in targets(s, e.target)) {
+                    if (c.maxLucidez <= 0) continue
+                    val n = Dice.roll(rng, e.dice).total
+                    changeLucidez(s, c, if (e.loss) -n else n, ev)
+                }
             }
             is Effect.Meet -> if (e.npcId !in s.metNpcs) s.metNpcs.add(e.npcId)
             is Effect.If -> {
@@ -393,6 +426,15 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev) }
             }
         }
+    }
+
+    /** Único caminho para mudar a Lucidez fora das contas do combate. */
+    fun changeLucidez(s: CampaignState, c: Character, delta: Int, ev: MutableList<GameEvent>) {
+        if (c.maxLucidez <= 0 || delta == 0) return
+        val text = Lucidity.change(c, delta, inCombat = s.combat?.outcome == null && s.combat != null)
+        if (text.isBlank()) return
+        log(s, if (delta < 0) LogKind.SISTEMA else LogKind.RECOMPENSA, text)
+        ev += GameEvent.LucidezChanged(c.name, delta, c.lucidez, c.maxLucidez)
     }
 
     fun grantXp(s: CampaignState, amount: Int, ev: MutableList<GameEvent>) {
