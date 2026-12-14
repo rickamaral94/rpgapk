@@ -32,3 +32,13 @@ O plano de implementação está em [PROMPT-MESA.md](../docs/PROMPT-MESA.md).
 A abertura está no início deste guia. A cena c1_convocacao ainda reutiliza a vista da praça com Bento. Uma arte exclusiva para a chegada de Brunilda poderia usar a praça noturna após a batalha. A placa dos goblins reproduz a frase da aventura.
 
 Para os retratos seguintes, use como referência o manto ocre e a barba de Bento na praça e a panela amassada e o manto de farinha de Gorgolho no salão. Para o ato II, confira CoroaAct2.kt e CoroaWorld.kt antes de compor o salão do castelo.
+
+## Ato II • nove cenários
+
+| Vale e castelo | Investigação e alianças | Descobertas e decisões |
+| --- | --- | --- |
+| [![Cruz dos Três Caminhos](../app/src/main/assets/img/cena_encruzilhada_medieval.jpg)](coroa/cena_encruzilhada_medieval.png) Cruz dos Três Caminhos | [![Salão de Corvalto](../app/src/main/assets/img/cena_salao_castelo.jpg)](coroa/cena_salao_castelo.png) Salão de Corvalto | [![Cripta dos barões](../app/src/main/assets/img/cena_cripta.jpg)](coroa/cena_cripta.png) Cripta dos barões |
+| [![Aposentos do mordomo](../app/src/main/assets/img/cena_aposentos.jpg)](coroa/cena_aposentos.png) Aposentos do mordomo | [![Torre de Vidro-Negro](../app/src/main/assets/img/cena_torre.jpg)](coroa/cena_torre.png) Torre de Vidro-Negro | [![Laboratório de Aldemar](../app/src/main/assets/img/cena_torre_topo.jpg)](coroa/cena_torre_topo.png) Laboratório de Aldemar |
+| [![Bosque Velho](../app/src/main/assets/img/cena_bosque.jpg)](coroa/cena_bosque.png) Bosque Velho | [![Acampamento da Horda](../app/src/main/assets/img/cena_acampamento_orc.jpg)](coroa/cena_acampamento_orc.png) Acampamento da Horda | [![Conselho de guerra](../app/src/main/assets/img/cena_conselho_guerra.jpg)](coroa/cena_conselho_guerra.png) Conselho de guerra |
+
+Use o salão como referência dos rostos de Isolda, Rodrigo e Brunilda. O conselho reúne Isolda e Brunilda no mesmo ambiente. A cena do salão retrata a audiência inicial e continua sendo usada nas revisitas, mesmo se Rodrigo já tiver saído. Bico tem uma mancha clara no peito tanto na porta quanto no laboratório. O Monte Fendido visto na encruzilhada reaparece no mapa do conselho.
