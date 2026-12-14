@@ -86,7 +86,9 @@ dividindo a CPU com o emulador), a síntese levou de 0,04 a 0,10 segundo por seg
 - **Bug achado pelo teste e corrigido:** a saída de áudio era criada na mesma linha da síntese. Numa narração de um trecho
   só com duas frases, o som da primeira esperava a segunda ser gerada. Agora a saída de áudio é criada à parte e a
   primeira frase toca assim que fica pronta.
-- PULAR_E_DESLIGAR
+- **Pular e desligar (emulador, com a correção):** a primeira frase ("Silêncio.", 1,1 s de áudio) começou a tocar 0,2 s
+  depois de ficar pronta; o botão de pular parou a fala em 195 ms e ela não voltou nos 3 s seguintes. Desligar a voz
+  neural fez o status voltar para a voz do Android; religar voltou para a voz neural.
 
 ## Não testado na 1.4.0
 - **Velocidade num celular de verdade.** Não há aparelho ARM aqui, e a velocidade no emulador não vale como medida (acima).
