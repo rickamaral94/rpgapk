@@ -50,6 +50,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (providers.gradleProperty("testeIsolado").orNull == "true") {
+                applicationIdSuffix = ".teste"
+                versionNameSuffix = "-teste"
+            }
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
