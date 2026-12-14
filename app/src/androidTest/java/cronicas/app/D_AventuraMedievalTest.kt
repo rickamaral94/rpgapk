@@ -20,7 +20,11 @@ class D_AventuraMedievalTest {
 
     private fun createAndroidComposeRule() = androidx.compose.ui.test.junit4.createAndroidComposeRule<MainActivity>()
 
-    @Test fun escolherAventuraCriarFeiticeiraEUsarMagia() {
+    // sem música: no emulador sem aceleração o áudio é decodificado e mixado em software e disputa a CPU com a tela
+    // (as janelas de ajustes passavam do prazo de 5 s do Android). O dado animado continua ligado. Som: teste E.
+    @Test fun escolherAventuraCriarFeiticeiraEUsarMagia() = rule.withoutMusic { escolherECombater() }
+
+    private fun escolherECombater() {
         rule.idle()
         rule.click("nova_campanha")
         rule.click("aventura_coroa_de_brasa")

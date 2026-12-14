@@ -37,7 +37,12 @@ junto com o dado girando.
   - Numa das rodadas o emulador acusou "app não responde" ao abrir a janela de ajustes de som, depois de toda a parte do
     dado ter passado. A linha principal estava desenhando a janela, sem nada travado; na rodada seguinte o teste
     passou inteiro. É o mesmo aviso visto na regressão da 1.4.0.
-- REGRESSAO_D
+- Emulador, `tools/emulator-tests.sh D` (aventura medieval pela interface, com o dado animado ligado no primeiro teste,
+  e os dois finais): passou, 3 de 3 numa rodada só (28,5 min). Antes disso, duas rodadas pararam com "app não
+  responde" ao abrir a janela de ajustes de voz, antes de qualquer rolagem (o mesmo da regressão da 1.4.0). O sistema
+  registrava 2 a 4 s para o app tratar cada troca de foco de janela, com a música sendo decodificada e mixada em
+  software no emulador; acima de 5 s o Android encerra o teste. O primeiro teste do D agora roda sem música, como os
+  testes B e G já faziam (o som é testado no E). Num celular de verdade essa troca de foco leva milissegundos.
 - APK de release 1.4.1 (versionCode 7): mesmo pacote e mesmo certificado (DE:28:BB:A0…62:88), sem permissão de
   microfone. SHA-256: `d41779468b307394356ca5ae0d0344b64f09eb26a3aebef836108a4ccab903b9`.
 
