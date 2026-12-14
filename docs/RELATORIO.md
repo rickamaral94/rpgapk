@@ -1,7 +1,88 @@
-# Relatório das versões 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.3.0
+
+**Por que esta versão existe.** O dono do projeto pediu uma campanha de terror psicológico no estilo dos mitos de
+Cthulhu, "a mais horripilante e imersiva possível". Os nomes, criaturas e lugares dos contos de H. P. Lovecraft e dos jogos
+comerciais baseados neles têm donos e marcas, então a aventura é **original**: o mesmo tipo de horror (algo antigo e
+indiferente que sonha no fundo do mar, gente comum perdendo a razão), com uma entidade criada aqui, **Thal-Nhuun,
+Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
+
+## O que mudou
+- **Terceira aventura, "O Que Sonha Sob o Sal"**:
+  - 3 atos: a vila de Sant'Ana do Breu, o Asilo Santa Clara do Mar na Ilha da Vigília, e a descida até a igreja afundada;
+  - 5 finais: O Sino que Acorda, A Vigília, Maré Alta, A Turma de 1926 (internados) e Bom Dia, Turma de 1919 (o sonho);
+  - classes de 1926 (combatente, detetive, médica, ocultista, repórter, religioso), 7 origens, 8 retratos e 7 personagens prontos;
+  - termos secretos que a IA não pode citar antes da pista certa (a noviça morta, a turma de 1919, o nome verdadeiro,
+    o plano do Dr. Ferraz, a igreja afundada).
+- **Lucidez** (só nessa aventura), sempre aplicada pelo motor, nunca pelo mestre:
+  - máxima = 10 + Intuição + Presença (mínimo 6), menos as cicatrizes;
+  - Abalado (metade ou menos): desvantagem em Destreza e Presença;
+  - Delirante (3 ou menos): desvantagem em Percepção e Investigação, e algumas escolhas só aparecem para quem delira;
+  - Perdido (zero em combate): fora de ação até ser acalmado. Zero fora de combate deixa uma cicatriz (máxima −1 para sempre);
+  - o horror de cada cena só cobra uma vez (registro de recompensas), descanso curto devolve 1 e longo 1d4+1;
+  - quem joga sozinho rola dois dados nos testes de horror.
+- **Alucinações**:
+  - ao entrar numa cena nova, quem está Delirante percebe algo que não está lá; quem está Abalado, uma vez em cada três;
+  - aparecem como "Só <nome> percebe", com a etiqueta Roteiro, um sussurro e uma vibração curta;
+  - são 24 frases do roteiro, sem repetir até acabar, e entre duas visões passa pelo menos uma cena;
+  - a escolha não usa o dado da campanha, então não muda nenhum resultado.
+- **Imersão no app** quando a aventura é de terror:
+  - paleta escura;
+  - vinheta que escurece com a pior Lucidez do grupo, pisca vermelho a cada perda e fica esverdeada no delírio;
+  - barra de Lucidez na faixa do jogador, na ficha e no combate;
+  - voz do narrador 12% mais lenta e 10% mais grave;
+  - efeito de ambiente ao entrar nas cenas (ondas, sino, rangido, gotejar, grito ao longe, batimento);
+  - aviso de conteúdo na escolha da aventura.
+- **Arte**:
+  - 34 cenas e finais em preto e branco com grão e arranhões de filme;
+  - 8 retratos de 1926, 8 personagens do roteiro e 4 criaturas que nunca aparecem inteiras;
+  - o mapa do Breu, gerado por `tools/art/generate-art-terror.js`.
+- **Som**:
+  - 10 trilhas: névoa, caixa de música com a cantiga do Breu, órgão, sussurros, asilo, pesadelo (escala de Shepard que
+    desce sem fim), abismo, combate em 7/8, o Arauto e o final;
+  - 8 efeitos novos, todos sintetizados por `tools/audio/generate-audio.py`.
+- **Mestre IA**: o prompt ganha o tom de terror (assustar pelo detalhe, nunca descrever a criatura inteira, sem gore,
+  nunca anunciar perda de Lucidez). A IA continua só narrando.
+- Versão 1.3.0 (versionCode 5), mesma assinatura. APK SHA-256 em `docs/release-1.3.0.md`.
+
+## Testado na 1.3.0
+### Motor (JVM, `./gradlew :engine:test`): 82 testes, 0 falhas (3 pulados: os da IA, que precisam do modelo)
+- Campanhas completas do terror no modo guiado:
+  - a investigação inteira até O Sino que Acorda;
+  - ficar do lado de lá (A Vigília), fugir da Porta (Maré Alta), ser vencido na Grande Sessão (internados);
+  - delirar e ficar em 1919 (o sonho);
+  - falhar todas as rolagens sem travar;
+  - 120 partidas aleatórias, todas terminando com Lucidez e PV dentro dos limites e sem recompensa repetida.
+    Finais: internados 36, sonho 42, vigília 19, maré 19, despertar 4.
+- Lucidez: máxima por atributos, limiares, cicatriz, desvantagens, horror cobrado uma vez só, save guarda Lucidez e cicatrizes.
+- Alucinações: aparecem para quem delira e depois da narração; não repetem até acabar; Abalado vê às vezes; quem está
+  bem, os finais e as outras aventuras nunca.
+- Equilíbrio, com a investigação completa e o dado do motor (30 campanhas por tamanho de grupo):
+
+  | Jogadores | Cicatrizes por personagem (média) | Lucidez na Porta (média) | O Sino que Acorda |
+  |---|---|---|---|
+  | 1 | 1,77 | 2,9 | 9 de 30 |
+  | 2 | 1,25 | 5,2 | 13 de 30 |
+  | 4 | 0,60 | 5,7 | 14 de 30 |
+
+  As outras campanhas dessas sondas terminam internadas: o grupo chega à Porta, mas perde a luta final. É de propósito:
+  o final bom exige a investigação e um pouco de sorte. Numa partida com dado médio (10) aparecem 7 visões sozinho,
+  3 com dois jogadores e 20 com quatro.
+- Arte, músicas e efeitos citados pela aventura existem (teste de conteúdo).
+
+### Emulador
+(EMULADOR)
+
+## Não testado na 1.3.0
+- **Celular de verdade.** O emulador não vibra (o teste confere que o app pediu a vibração) e não tem voz pt-BR
+  instalada, então a voz mais grave não foi ouvida.
+- **Mestre IA na aventura de terror com o modelo real.** O tom novo do prompt não foi validado com o modelo; o modo IA
+  continua marcado como validado só nas duas primeiras aventuras.
+- O efeito da vinheta e do vermelho em telas de outros tamanhos e brilhos.
 
 # Versão 1.2.1
 

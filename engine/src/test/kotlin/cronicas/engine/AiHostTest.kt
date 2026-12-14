@@ -115,7 +115,48 @@ class AiHostTest {
         runCampaign(c, "campanha_ia_medieval_transcricao.txt", prefs, free)
     }
 
-    private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>) {
+    @Test fun campanhaDeTerrorComIA() {
+        val c = cronicas.engine.campaign.TerrorCampaign.content
+        val prefs = mapOf(
+            "c1_chegada" to listOf("carta", "ir_pensao"),
+            "c1_pensao" to listOf("jantar", "ir_largo", "dormir"),
+            "c1_largo" to listOf("beata", "ir_igreja", "ir_cemiterio", "ir_pensao"),
+            "c1_igreja" to listOf("livro", "ir_largo"),
+            "c1_cemiterio" to listOf("covas", "ir_largo"),
+            "c1_pensao_noite" to listOf("cantar", "dormir"),
+            "c1_praia" to listOf("embarcar"),
+            "c2_travessia" to listOf("ouvir", "chegar"),
+            "c2_portao" to listOf("ler_ferraz", "entrar"),
+            "c2_patio" to listOf("ir_enfermaria", "ir_diretor", "ir_capela", "sessao"),
+            "c2_enfermaria" to listOf("examinar", "esconder_lucio", "voltar"),
+            "c2_diretor" to listOf("gaveta", "forcar", "voltar"),
+            "c2_capela" to listOf("altar", "voltar"),
+            "c2_sessao" to listOf("descer"),
+            "c3_descida" to listOf("esgueirar"),
+            "c3_igreja_afogada" to listOf("badalo", "rampa"),
+            "c3_1919" to listOf("lembrar"),
+            "c3_porta" to listOf("sino"),
+            "c3_silencio" to listOf("sino"),
+        )
+        val free = mapOf(
+            "c1_chegada" to "Olho bem para o motorista e pergunto por que ninguém da vila sai de casa",
+            "c1_pensao" to "Pergunto à dona da pensão se ela também sonha com o mar",
+            "c1_cemiterio" to "Encosto o ouvido na terra de uma das covas de 1919",
+            "c2_patio" to "Procuro alguma janela do asilo com luz acesa",
+            "c3_descida" to "Seguro a lanterna bem firme e conto os degraus em voz alta",
+        )
+        val talks = mapOf(
+            "c1_pensao" to listOf("iracema" to "cantiga"),
+            "c2_enfermaria" to listOf("lucio" to "desenho", "lucio" to "sino"),
+        )
+        val state = runCampaign(c, "campanha_ia_terror_transcricao.txt", prefs, free, talks)
+        val ia = state.log.filter { it.source == Source.IA }
+        // a Lucidez só muda pelo motor: toda mudança aparece em linha das regras, nunca numa fala da IA
+        assertTrue(ia.none { Regex("perde \\d+ de Lucidez|recupera \\d+ de Lucidez").containsMatchIn(it.text) })
+    }
+
+    private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>,
+                            talks: Map<String, List<Pair<String, String>>> = emptyMap()): CampaignState {
         val l = llm()
         val timed = Timed(l)
         val ai = AiMaster(timed)
@@ -124,7 +165,7 @@ class AiHostTest {
         val out = File(System.getProperty("java.io.tmpdir"), file).also { it.writeText("") }
         val session = GameSession(engine, state, ai) {}
         session.start(ev)
-        val bot = Bot(session, prefs, dice = 17, freeActions = free, log = { out.appendText(it + "\n") })
+        val bot = Bot(session, prefs, dice = 17, freeActions = free, talks = talks, log = { out.appendText(it + "\n") })
         val ending = bot.play(4000)
         // transcrição completa para revisão humana
         out.appendText("\n===== DIÁRIO =====\n")
@@ -139,5 +180,6 @@ class AiHostTest {
         // a IA nunca altera o estado: toda recompensa está no livro-razão do motor
         assertEquals(state.rewardLedger.size, state.rewardLedger.toSet().size)
         l.close()
+        return state
     }
 }
