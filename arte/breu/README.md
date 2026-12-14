@@ -121,6 +121,28 @@ Os retratos de 1919 ficam apenas na galeria. O jogo usa os de 1926.
 | --- | --- |
 | [![Dr. Otaviano Ferraz · 1919](npc_ferraz_1919.png)](npc_ferraz_1919.png) | [![Irmã Celeste · 1919](npc_celeste_1919.png)](npc_celeste_1919.png) |
 
+## Criaturas e inimigos
+
+Os retratos de combate têm 384 × 384 pixels. Tião e o Afogado têm imagens próprias. Ferraz e Damião mantêm seus retratos de NPC fora dos confrontos.
+
+| Tião, o que voltou | Sonâmbulo do Breu | Afogado |
+| --- | --- | --- |
+| [![Tião, o que voltou](../../app/src/main/assets/img/inimigo_tiao.jpg)](inimigo_tiao.png) | [![Sonâmbulo do Breu](../../app/src/main/assets/img/inimigo_sonambulo.jpg)](inimigo_sonambulo.png) | [![Afogado](../../app/src/main/assets/img/inimigo_afogado_breu.jpg)](inimigo_afogado_breu.png) |
+
+| A coisa da banheira | Enfermeiro da Irmandade | Damião, o enfermeiro-chefe |
+| --- | --- | --- |
+| [![A coisa da banheira](../../app/src/main/assets/img/inimigo_banheira.jpg)](inimigo_banheira.png) | [![Enfermeiro da Irmandade](../../app/src/main/assets/img/inimigo_enfermeiro.jpg)](inimigo_enfermeiro.png) | [![Damião, o enfermeiro-chefe](../../app/src/main/assets/img/inimigo_damiao.jpg)](inimigo_damiao.png) |
+
+| Dr. Otaviano Ferraz | O Rei Afogado, Arauto do Fundo | O Rei Afogado se desfaz |
+| --- | --- | --- |
+| [![Dr. Otaviano Ferraz](../../app/src/main/assets/img/inimigo_ferraz.jpg)](inimigo_ferraz.png) | [![O Rei Afogado, Arauto do Fundo](../../app/src/main/assets/img/inimigo_arauto.jpg)](inimigo_arauto.png) | [![O Rei Afogado se desfaz](../../app/src/main/assets/img/inimigo_arauto_fraco.jpg)](inimigo_arauto_fraco.png) |
+
+### Cenários de combate
+
+| O quarto dos fundos | A procissão das 3h33 | A Irmandade do Sono |
+| --- | --- | --- |
+| [![O quarto dos fundos](../../app/src/main/assets/img/cena_quarto_fundos.jpg)](cena_quarto_fundos.png) | [![A procissão das 3h33](../../app/src/main/assets/img/cena_sonambulos.jpg)](cena_sonambulos.png) | [![A Irmandade do Sono](../../app/src/main/assets/img/cena_corredor.jpg)](cena_corredor.png) |
+
 ## Continuidade visual
 
 - Use a capa como referência para o asilo na Ilha da Vigília. Preserve a escada em zigue-zague, o frontão triangular e a única janela acesa na chegada.
