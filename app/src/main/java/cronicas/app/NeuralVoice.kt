@@ -150,8 +150,8 @@ class NeuralVoiceFiles(private val ctx: Context, private val scope: CoroutineSco
 
     /** Importa o .onnx escolhido pelo usuário (para quem baixou no computador). */
     fun import(v: NeuralVoiceSpec.Spec, uri: Uri) {
+        states[v.id] = NeuralVoiceState(false, working = "Copiando…")   // já, para a tela não mostrar o erro anterior
         scope.launch {
-            states[v.id] = NeuralVoiceState(false, working = "Copiando…")
             val err = withContext(Dispatchers.IO) {
                 runCatching {
                     ctx.contentResolver.openInputStream(uri)?.use { input -> part(v).outputStream().use { input.copyTo(it, 1 shl 20) } }

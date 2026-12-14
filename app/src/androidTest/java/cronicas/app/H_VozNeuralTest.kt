@@ -18,6 +18,7 @@ import java.io.File
  * Precisa de files/teste-vozes/pt_BR-faber-medium.onnx e pt_BR-cadu-medium.onnx no armazenamento do app.
  */
 @RunWith(AndroidJUnit4::class)
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class H_VozNeuralTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
@@ -26,7 +27,7 @@ class H_VozNeuralTest {
 
     private fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 
-    @Test fun vozNeural() {
+    @Test fun a_importarEFalar() {
         val n = rule.vm.narrator
         val files = n.neuralFiles
         val faber = NeuralVoiceSpec.FABER; val cadu = NeuralVoiceSpec.CADU
@@ -81,12 +82,26 @@ class H_VozNeuralTest {
         val rms = kotlin.math.sqrt(pcm.map { it * it }.average())
         say("áudio gravado: ${pcm.size} amostras, pico ${"%.2f".format(peak)}, RMS ${"%.3f".format(rms)}")
         assertTrue(peak > 0.5f && rms > 0.03)
+        say("ok a")
+    }
 
-        // 4) pular corta a fala na hora
-        onMain { n.speakParts(listOf("Uma frase longa o bastante para ser interrompida no meio, enquanto a névoa cobre o porto inteiro." to false)) }
+    /** Usa as vozes que o teste anterior instalou (ficam no aparelho). */
+    @Test fun b_pularEDesligar() {
+        val n = rule.vm.narrator
+        assumeTrue("rode antes a_importarEFalar", n.neuralFiles.states[NeuralVoiceSpec.FABER.id]?.installed == true)
+        onMain { n.setNeural(true); n.setOn(true) }
+        assertTrue(n.neuralActive)
+
+        // 4) pular corta a fala na hora (a primeira frase é curta para o som começar logo; a segunda é longa)
+        onMain { n.speakParts(listOf("Silêncio. Uma frase longa o bastante para ser interrompida no meio, enquanto a névoa cobre o porto inteiro." to false)) }
         rule.waitUntil(1_800_000) { n.speaking }
+        say("falando; pulando")
+        val t = System.currentTimeMillis()
         onMain { n.skip() }
         rule.waitUntil(5_000) { !n.speaking }
+        say("parou em ${System.currentTimeMillis() - t} ms")
+        Thread.sleep(3_000)
+        assertFalse("a fala não pode voltar depois de pular", n.speaking)
 
         // 5) com a voz neural desligada, a situação diz que é a voz do Android
         onMain { n.setNeural(false) }

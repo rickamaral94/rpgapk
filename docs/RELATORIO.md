@@ -1,7 +1,98 @@
-# Relatório das versões 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.4.0
+
+**Por que esta versão existe.** O dono do projeto pediu "voz neural offline para todas as jornadas/histórias/aventuras".
+A voz do Android varia muito de aparelho para aparelho e muitas vezes soa robótica. Agora o narrador pode falar com uma
+voz neural que roda no próprio aparelho, nas três aventuras, no modo guiado e no Mestre IA.
+
+## O que mudou
+- **Voz neural do narrador** (`app/.../NeuralVoice.kt`, `Narrator.kt`):
+  - vozes Piper/VITS pt-BR **Faber** (narrador) e **Cadu** (personagens), ambas masculinas, 22 050 Hz, treinadas em dados
+    CC0. São baixadas uma vez (63 MB cada) de `rhasspy/piper-voices` **numa revisão fixa do repositório**, com tamanho e
+    SHA-256 conferidos antes do uso; também dá para importar o `.onnx`. A configuração das vozes vai no APK;
+  - síntese com o ONNX Runtime 1.22 (otimização básica, até 4 linhas) numa linha própria, frase por frase, enquanto a
+    frase anterior toca (`AudioTrack` em fluxo). As pausas entre trechos são as mesmas da voz do Android;
+  - a velocidade vira a duração do modelo. O tom é feito por reamostragem, compensando a duração; o terror usa os
+    mesmos fatores da voz do Android (0,88 e 0,9);
+  - sem Cadu, as falas dos personagens saem com o Faber num tom mais grave;
+  - a tela de ajustes e a tela inicial dizem **qual voz está falando**: "Voz neural do app: Faber…" ou "Voz neural
+    não instalada; usando a voz do Android". Se a voz neural falhar, o motivo aparece e o jogo volta à voz do Android
+    na mesma hora. Se o aparelho gerar a voz mais devagar do que ela fala, a tela avisa que pode haver pausas.
+- **Pronúncia própria, sem eSpeak** (`engine/.../voice/`):
+  - `PtText` escreve por extenso números, horas, ordinais, porcentagens, siglas, numerais romanos e abreviações, e
+    troca travessões, parênteses e "·" por pausas;
+  - `PtPhonemizer` faz o português do Brasil no formato de fonemas das vozes Piper:
+    - sílaba tônica, vogais abertas e fechadas (tabela tirada da referência) e nasais;
+    - "ti/di" chiados, "r" forte e fraco, "s" sonoro, "l" no fim da sílaba;
+    - ditongos, advérbios em -mente, palavras com hífen;
+    - ligação entre palavras ("de uma" → dʒj ˌumɐ, "com elas" → kõŋ…);
+    - palavras gramaticais átonas;
+    - léxico de 566 exceções, gerado da referência por `VoiceG2PEval`;
+  - `PiperVoiceConfig` lê o `.onnx.json` e monta a entrada do modelo, juntando os ditongos como o Piper.
+  - O eSpeak NG e o `piper-tts` são GPL e **não vão no app**: servem só no computador como régua (`tools/voice`).
+- APK com as bibliotecas nativas comprimidas (o ONNX Runtime ocupa ~40 MB sem compressão).
+
+## Testado na 1.4.0
+### Motor (JVM, `./gradlew :engine:test`): 91 testes, 0 falhas
+Os testes de ferramenta pulam sem as variáveis de ambiente. Os novos de voz (`VoiceTest`) conferem:
+- o texto preparado para a voz (horas, romanos, abreviações, "·", vírgulas);
+- seis frases das aventuras idênticas à pronúncia de referência, a ligação entre palavras, a divisão em frases e o
+  formato dos números de entrada do Piper;
+- **todo o texto das três aventuras (mais de 3 000 frases)** vira só fonemas que a voz conhece e treinou.
+
+### Pronúncia contra o eSpeak (computador)
+Referência: `piper-tts` 1.9.1, com o eSpeak NG que as vozes usaram, sobre o corpus de todo texto das aventuras mais as
+falas da IA de uma partida gravada.
+
+| Conjunto | Palavras idênticas: só regras | Palavras idênticas: regras + léxico | Erro por fonema |
+|---|---|---|---|
+| Texto das três aventuras (39 162 palavras) | 55,9% | 98,3% | 0,38% |
+| Aventuras + falas da IA (48 968 palavras) | 55,6% | 98,3% | 0,37% |
+| Palavras que só a IA usou, com o léxico tirado só das aventuras (1 159) | — | 92,2% | — |
+
+A última linha é a medida honesta para texto novo da IA. O que sobra é quase todo timbre de "e"/"o" (aberto ou
+fechado) e casos em que o próprio eSpeak varia.
+
+### Inteligibilidade (computador, `tools/voice/inteligibilidade.py`)
+120 frases (60 das aventuras, 60 só da IA), sintetizadas com cada voz duas vezes: com a pronúncia do app e com a do
+eSpeak. O áudio foi transcrito pelo Whisper "small" e comparado com o texto (taxa de erro de palavras).
+
+| Voz | Pronúncia do app | Pronúncia do eSpeak |
+|---|---|---|
+| Faber | **12,2%** | 12,5% |
+| Cadu | **10,9%** | 11,3% |
+
+A pronúncia própria é entendida tão bem quanto a do eSpeak. Os piores casos são iguais nos dois e quase todos são
+nomes das aventuras ("Frei Anselmo", "Ilda Maresia", "alçapão") que o Whisper não conhece. No computador (4 núcleos,
+dividindo a CPU com o emulador), a síntese levou de 0,04 a 0,10 segundo por segundo de fala.
+
+### Android (emulador x86_64 sem aceleração, rede desligada, `tools/emulator-tests.sh H`)
+- Um arquivo errado foi recusado ("Tamanho inesperado…") e nada foi instalado.
+- Faber e Cadu foram importadas e conferidas por SHA-256 (72 s e 56 s).
+- A tela mostrou "Voz neural do app: Faber · no aparelho, offline · personagens: Cadu".
+- Narração ("A maré sobe devagar sobre o cais.", Faber) seguida de fala de personagem ("Quem vem lá?", Cadu): 2 frases,
+  4,0 s de áudio. O áudio que saiu foi gravado: pico 0,92, RMS 0,10.
+  - O Whisper transcreveu o WAV gravado no aparelho como "Amareço a me devagar sobre o cais. Quem vem lá?".
+  - Com a pronúncia do eSpeak, no computador, a mesma frase sai "Amareço a…" em 2 de 3 tentativas: o tropeço está nessa
+    frase curta para o Whisper, não no caminho do Android.
+- **Velocidade no emulador não serve de medida.** A CPU é emulada em software, inclusive as instruções vetoriais que o
+  ONNX Runtime usa: carregar o Faber levou 142 s e a primeira frase (2,6 s de áudio) levou 26 minutos, cerca de 600 vezes
+  mais lento que o tempo real. No computador a mesma frase leva menos de 0,3 s. O teste no emulador prova que o caminho
+  inteiro funciona (importar, conferir, carregar, sintetizar, tocar, gravar), não o tempo.
+- PULAR_E_DESLIGAR
+
+## Não testado na 1.4.0
+- **Velocidade num celular de verdade.** Não há aparelho ARM aqui, e a velocidade no emulador não vale como medida (acima).
+  Num aparelho que gere a voz mais devagar do que ela fala, haverá pausas entre as frases; a tela avisa, e a voz do
+  Android continua disponível.
+- **O download das vozes pelo próprio app.** O teste usou a importação, que passa pela mesma conferência de tamanho e
+  SHA-256. Os endereços foram conferidos do computador: respondem, e o tamanho e o SHA-256 batem com os arquivos testados.
+- A voz neural ouvida por uma pessoa. A qualidade foi medida por transcrição automática.
+- As duas vozes são masculinas. Uma voz feminina para as personagens fica para uma próxima versão.
 
 # Versão 1.3.0
 

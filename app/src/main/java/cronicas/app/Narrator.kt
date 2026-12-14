@@ -168,7 +168,10 @@ class Narrator(ctx: Context) {
                 out.drain()
             }
             producer.cancel()
-            if (started) neuralStats = NeuralStats(firstAudioMs, audioSamples / sampleRate.toFloat(), synthNs / 1e9f, sentences)
+            if (started) {
+                neuralStats = NeuralStats(firstAudioMs, audioSamples / sampleRate.toFloat(), synthNs / 1e9f, sentences)
+                statusText = describe()
+            }
             if (rec != null && recBuf != null) withContext(Dispatchers.IO) { writeWav(rec, recBuf.toByteArray(), sampleRate) }
             if (gen == neuralGen) speaking = false
         }
@@ -265,8 +268,10 @@ class Narrator(ctx: Context) {
 
     private fun describe(): String {
         if (neuralActive) {
+            val slow = neuralStats?.let { it.sentences >= 2 && it.realTimeFactor > 1f } == true
             return "Voz neural do app: ${NeuralVoiceSpec.FABER.name} · no aparelho, offline" +
-                if (!characterVoices) "" else if (dialogueVoiceInstalled()) " · personagens: ${NeuralVoiceSpec.CADU.name}" else " · personagens com outro tom"
+                (if (!characterVoices) "" else if (dialogueVoiceInstalled()) " · personagens: ${NeuralVoiceSpec.CADU.name}" else " · personagens com outro tom") +
+                if (slow) ". Este aparelho gera a voz neural mais devagar do que ela fala, então pode haver pausas entre as frases; a voz do Android é mais leve." else ""
         }
         val prefix = when {
             preferNeural && neuralFailed != null -> "A voz neural falhou neste aparelho ($neuralFailed). Usando a voz do Android. "
