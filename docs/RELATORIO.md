@@ -62,7 +62,7 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
 - Versão 1.3.0 (versionCode 5), mesma assinatura. APK SHA-256 em `docs/release-1.3.0.md`.
 
 ## Testado na 1.3.0
-### Motor (JVM, `./gradlew :engine:test`): 82 testes, 0 falhas (3 pulados: os da IA, que precisam do modelo)
+### Motor (JVM, `./gradlew :engine:test`): 83 testes, 0 falhas (4 pulados: os da IA, que precisam do modelo)
 - Campanhas completas do terror no modo guiado:
   - a investigação inteira até O Sino que Acorda;
   - ficar do lado de lá (A Vigília), fugir da Porta (Maré Alta), ser vencido na Grande Sessão (internados);
@@ -87,7 +87,52 @@ Aquele que Sonha Sob o Sal**, no litoral do Brasil em 1926.
 - Arte, músicas e efeitos citados pela aventura existem (teste de conteúdo).
 
 ### Emulador
-(EMULADOR)
+| Teste | Resultado |
+|---|---|
+| G1: aviso, criação pela interface, barra de Lucidez | **passou** (10 min) |
+| G2: campanha de terror completa, dois jogadores, modo guiado | **passou**: O Sino que Acorda, Lucidez mínima 4, nenhuma narração da IA |
+| FT: partida de terror inteira com som e espectro | **passou** (69 min) |
+(REGRESSAO)
+
+**G1** achou dois problemas, os dois corrigidos:
+- **No app:** o resumo da ficha, na criação, não mostrava a Lucidez, porque ela só era calculada ao começar a campanha.
+  A prévia agora usa a mesma regra do motor.
+- **No teste:** o aviso de conteúdo fica dentro do cartão clicável da aventura, e o teste o procurava no lugar errado
+  da árvore de acessibilidade.
+
+**FT, a partida de terror com som:**
+- 2 jogadores, final A Turma de 1926 (internados), 118 passos e 35 rolagens no dado animado.
+- Tocaram **as 10 trilhas de terror**.
+- Efeitos pedidos:
+  - 18 sussurros e 18 batimentos;
+  - 12 gotejares, 7 sinos e 5 respirações;
+  - 1 susto;
+  - 136 vibrações.
+- A Lucidez terminou em 2/11 e 6/11.
+
+**O espectro gravado** (Visualizer do Android, 8 bits; `tools/audio/analisar-espectro.py`):
+- **Trilhas, trechos de 30 s ou mais, pelo timbre (espectro médio, longe dos efeitos):**
+  - terror: **16 de 18** certas;
+  - Coroa: 20 de 22; Brisaleira: 15 de 17.
+- **Alinhamento no tempo:** terror 9 de 18, Coroa 21 de 22, Brisaleira 11 de 17.
+  - As trilhas de terror são texturas sem ritmo nem notas, e por isso alinham mal no tempo. A medida pelo timbre
+    entrou no analisador para elas.
+  - As duas que falharam são trechos do *abismo*. Quase toda a energia dele está num grave de 32 a 38 Hz, abaixo da
+    faixa que a análise mede (a partir de 43 Hz). Nesses trechos, a gravação tem o grave forte e o médio
+    30 dB abaixo, como o original.
+- **Efeitos que subiram o nível do som:** terror 204 de 219, Coroa 228 de 241, Brisaleira 139 de 148.
+- **Clipping:** 1 amostra no terror, 4 na Coroa, nenhuma na Brisaleira.
+
+**Três tentativas de FT pararam por "app não responde" (ANR)** no começo da partida. Nelas, o teste da IA rodava no
+mesmo computador e disputava o processador com o emulador. Os rastreamentos tirados durante a lentidão mostram a
+thread principal ocupada desenhando a tela, sem trava. Com o teste da IA pausado, a partida rodou inteira.
+Isso é forte indício de falta de processador no emulador sem aceleração, mas não é prova.
+
+**Limites dessa medição:**
+- o Visualizer tem 8 bits;
+- o áudio do emulador engasga e atrasa até alguns segundos;
+- o emulador não tem voz pt-BR;
+- o emulador não vibra: o teste confere que o app pediu a vibração.
 
 ## Não testado na 1.3.0
 - **Celular de verdade.** O emulador não vibra (o teste confere que o app pediu a vibração) e não tem voz pt-BR
