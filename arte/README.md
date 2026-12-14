@@ -15,14 +15,20 @@ A cena mostra a mão de Hugo pedindo socorro. O forcado descrito no roteiro fico
 
 Use pintura a óleo figurativa, textura visível nas bordas, expressões naturais e contraste entre fogo âmbar e chuva azul-petróleo. Escolha o instante anterior à decisão. Não fixe a aparência dos heróis dos jogadores nem revele resultados possíveis. Evite letras, molduras, marcas e interface dentro da pintura.
 
-## Próximo lote
-
-Leia a cena correspondente em CoroaAct1 antes de ilustrar. Use cena_javali.png como referência de atmosfera e os retratos como referência de identidade quando aparecerem.
-
-1. cena_pedravau.jpg • mostrar a praça na escala de uma pessoa que acaba de sair da estalagem. Conservar a continuidade do clima e as saídas descritas.
-2. cena_moinho.jpg • destacar a roda e o terreno molhado. Evitar pistas explícitas antes da investigação.
-3. cena_estrada_floresta.jpg • caminho entre árvores, profundidade em camadas, sem revelar encontros futuros.
-
 Para ampliar a coleção, guarde o PNG com o mesmo nome-base em arte/coroa. Exporte JPEG sRGB sem metadados em app/src/main/assets/img, 1024 × 576 para cena e 384 × 384 para retrato. Preserve os 22% inferiores da cena para a faixa do título e centralize o rosto para recorte circular. Confira o resultado na escala de um chip de 24 dp. O gerador medieval ignora nomes com PNG nesta pasta. Se a arte ainda não existir, preserve o JPG anterior e registre a pendência.
 
 O plano de implementação está em [PROMPT-MESA.md](../docs/PROMPT-MESA.md).
+
+## Ato I • sete cenários em oito cenas
+
+| Pedravau | O moinho saqueado |
+| --- | --- |
+| ![Bento e o poço](../app/src/main/assets/img/cena_pedravau.jpg) | ![Moinho](../app/src/main/assets/img/cena_moinho.jpg) |
+| **Estrada da floresta** | **Boca da Toca Funda** |
+| ![Estrada](../app/src/main/assets/img/cena_estrada_floresta.jpg) | ![Sentinelas](../app/src/main/assets/img/cena_toca_entrada.jpg) |
+| **Salão de Gorgolho** | **Os mortos marcham** |
+| ![Gorgolho](../app/src/main/assets/img/cena_toca_salao.jpg) | ![A praça à noite](../app/src/main/assets/img/cena_vila_noite.jpg) |
+
+A abertura está no início deste guia. A cena c1_convocacao ainda reutiliza a vista da praça com Bento. Uma arte exclusiva para a chegada de Brunilda poderia usar a praça noturna após a batalha. A placa dos goblins reproduz a frase da aventura.
+
+Para os retratos seguintes, use como referência o manto ocre e a barba de Bento na praça e a panela amassada e o manto de farinha de Gorgolho no salão. Para o ato II, confira CoroaAct2.kt e CoroaWorld.kt antes de compor o salão do castelo.
