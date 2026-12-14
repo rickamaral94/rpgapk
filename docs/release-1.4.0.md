@@ -22,5 +22,12 @@
 - Números, horas, siglas, numerais romanos e abreviações são escritos por extenso antes de falar.
 
 ### Outras mudanças
-- APK um pouco maior por causa do ONNX Runtime (bibliotecas comprimidas). As vozes não vão dentro do APK.
+- APK de 36,2 MB: um pouco maior por causa do ONNX Runtime (bibliotecas comprimidas). As vozes não vão dentro do APK.
 - Mesmo identificador de pacote e mesma assinatura das versões anteriores: instala por cima, sem perder saves.
+
+### Limites conhecidos
+- A velocidade da voz neural num celular de verdade não foi medida (só computador e emulador). Se o aparelho gerar a
+  voz mais devagar do que ela fala, a tela avisa e a voz do Android continua disponível.
+- As duas vozes são masculinas.
+
+**SHA-256 do APK** (`CronicasDaMare-1.4.0.apk`): `cbeab04a2977ab18a32e67ee877f973dada5e83e4c955ed305438dd7c2fcfd83`

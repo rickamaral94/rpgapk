@@ -37,7 +37,7 @@ voz neural que roda no próprio aparelho, nas três aventuras, no modo guiado e 
 - APK com as bibliotecas nativas comprimidas (o ONNX Runtime ocupa ~40 MB sem compressão).
 
 ## Testado na 1.4.0
-### Motor (JVM, `./gradlew :engine:test`): 91 testes, 0 falhas
+### Motor (JVM, `./gradlew :engine:test`): 92 testes, 0 falhas
 Os testes de ferramenta pulam sem as variáveis de ambiente. Os novos de voz (`VoiceTest`) conferem:
 - o texto preparado para a voz (horas, romanos, abreviações, "·", vírgulas);
 - seis frases das aventuras idênticas à pronúncia de referência, a ligação entre palavras, a divisão em frases e o
@@ -89,6 +89,17 @@ dividindo a CPU com o emulador), a síntese levou de 0,04 a 0,10 segundo por seg
 - **Pular e desligar (emulador, com a correção):** a primeira frase ("Silêncio.", 1,1 s de áudio) começou a tocar 0,2 s
   depois de ficar pronta; o botão de pular parou a fala em 195 ms e ela não voltou nos 3 s seguintes. Desligar a voz
   neural fez o status voltar para a voz do Android; religar voltou para a voz neural.
+
+- **Sem as vozes neurais (regressão, `tools/emulator-tests.sh D`, APK final):** a aventura medieval passou inteira
+  (feiticeira criada pela interface, Raio de Fogo num combate real, ajustes de voz, os dois finais). A tela de ajustes
+  disse "Voz neural não instalada; usando a voz do Android. Narração em voz do Android indisponível neste aparelho. O
+  jogo segue em texto." (o emulador não tem voz pt-BR). Na primeira rodada o emulador acusou "app não responde" no meio
+  da partida, com o app ocupado desenhando e recompondo a tela (não travado); rodando de novo, os três testes passaram
+  (13 min e 13,5 min). Não se repetiu, e não há nada da voz neural nesse caminho sem as vozes instaladas.
+- **APK de release** (`app-release.apk`, 36,2 MB, versionCode 6): mesmo pacote e mesmo certificado das versões
+  anteriores (SHA-256 DE:28:BB:A0…62:88), sem permissão de microfone, ONNX Runtime para arm64 e x86_64, sem minificação.
+  Instalado no emulador, abriu sem erro. SHA-256 do arquivo:
+  `cbeab04a2977ab18a32e67ee877f973dada5e83e4c955ed305438dd7c2fcfd83`.
 
 ## Não testado na 1.4.0
 - **Velocidade num celular de verdade.** Não há aparelho ARM aqui, e a velocidade no emulador não vale como medida (acima).
