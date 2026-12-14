@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Só no build de debug (testes no emulador): o teste F_PartidaComSomTest usa o Visualizer do Android para medir o
+  espectro do som que o aparelho está tocando, e o Visualizer exige estas permissões.
+  O APK de distribuição (release) NÃO tem estas permissões: o jogo não usa microfone.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+</manifest>

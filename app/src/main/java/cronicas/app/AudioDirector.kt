@@ -87,6 +87,7 @@ class AudioDirector(private val ctx: Context) {
         mp.setOnPreparedListener {
             if (player === it && musicOn && foreground) {
                 runCatching { it.start() }
+                Log.i(TAG, "musica $track")
                 playingTrack = track
                 fadeIn(it)
             }
@@ -158,6 +159,7 @@ class AudioDirector(private val ctx: Context) {
         played += name
         if (!effectsOn) return
         val id = sounds[name] ?: return
+        Log.i(TAG, "efeito $name")
         val v = (effectsVolume * volume).coerceIn(0f, 1f)
         pool.play(id, v, v, 1, 0, rate)
     }
@@ -173,6 +175,7 @@ class AudioDirector(private val ctx: Context) {
     fun vibrate(pattern: LongArray) {
         if (!vibration) return
         vibrationRequests++
+        Log.i(TAG, "vibrar ${pattern.size / 2}")
         runCatching {
             val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) (ctx.getSystemService(VibratorManager::class.java)).defaultVibrator
             else @Suppress("DEPRECATION") (ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
@@ -186,7 +189,7 @@ class AudioDirector(private val ctx: Context) {
         val was = musicOn
         musicOn = on; prefs.edit().putBoolean("musica", on).apply()
         if (on) { if (!was && foreground) startTrack(currentTrack) }
-        else { player?.let { fadeOut(it) }; player = null; playingTrack = null }
+        else { player?.let { fadeOut(it) }; player = null; playingTrack = null; Log.i(TAG, "musica desligada") }
     }
     fun updateEffectsOn(on: Boolean) { effectsOn = on; prefs.edit().putBoolean("efeitos", on).apply() }
     fun updateMusicVolume(v: Float) { musicVolume = v; prefs.edit().putFloat("vol_musica", v).apply(); applyVolume() }

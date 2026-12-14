@@ -5,7 +5,7 @@
 #   B  (campanhas guiadas completas, finais diferentes)  ->
 #   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->
 #   E  (dado animado com o valor do motor, música por cena, efeitos sonoros, ajustes de som)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|D|E|C|all]   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|B|D|E|F|C|all]   (F: uma partida de cada aventura com som; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -41,6 +41,18 @@ if [[ "$what" == B || "$what" == all ]]; then
 fi
 if [[ "$what" == D || "$what" == all ]]; then
   run D_AventuraMedievalTest
+fi
+if [[ "$what" == F ]]; then   # partidas inteiras com música e efeitos (para gravar o som com "emulator -audio wav")
+  # a partida é longa: grava os eventos de som e de cena (com hora em segundos) enquanto ela roda
+  adb logcat -G 16M >/dev/null 2>&1 || true
+  adb logcat -c
+  adb logcat -v epoch -s CronicasAudio:I CronicasTeste:I > "$OUT/F_PartidaComSomTest.eventos.log" &
+  logpid=$!
+  run F_PartidaComSomTest
+  sleep 2; kill $logpid 2>/dev/null || true
+  # as gravações do espectro (Visualizer) ficam em files/som do app
+  local_som="/sdcard/Android/data/$PKG/files/som"; mkdir -p "$OUT/som"
+  for f in $(adb shell su 0 ls "$local_som" 2>/dev/null | tr -d '\r'); do adb exec-out su 0 cat "$local_som/$f" > "$OUT/som/$f"; done
 fi
 if [[ "$what" == E || "$what" == all ]]; then
   run E_DadoMusicaSomTest
