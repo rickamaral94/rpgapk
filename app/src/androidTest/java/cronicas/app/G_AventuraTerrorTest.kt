@@ -3,6 +3,7 @@ package cronicas.app
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cronicas.engine.*
 import cronicas.engine.campaign.TerrorCampaign
+import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -20,10 +21,12 @@ class G_AventuraTerrorTest {
     @Test fun avisoClassesDe1926EBarraDeLucidez() {
         rule.idle()
         rule.click("nova_campanha")
-        assertFalse("sem aviso antes de escolher o terror", rule.has("aviso_terror"))
+        // o aviso fica dentro do cartão clicável da aventura, que junta a semântica dos filhos: procura na árvore sem junção
+        val aviso = { rule.onAllNodesWithTag("aviso_terror", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        assertFalse("sem aviso antes de escolher o terror", aviso())
         rule.click("aventura_o_que_sonha")
         assertEquals("o_que_sonha", rule.vm.content.id)
-        rule.waitTag("aviso_terror")
+        rule.waitUntil(120_000) { aviso() }
         say("aviso de conteúdo visível")
         rule.type("nome_campanha", "Sal pela interface")
         rule.click("criar_guiado")

@@ -48,7 +48,7 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignC
                 if (!guided || steps[st] == "Perícias") SkillSection(d, ::changed)
                 if ((!guided || steps[st] == "Magias") && cd.magiasEscolhas > 0) SpellSection(d, ::changed)
                 if (!guided || steps[st] == "Retrato") PortraitSection(d, content, ::changed)
-                if (!guided || steps[st] == "Resumo") SummarySection(d, solo)
+                if (!guided || steps[st] == "Resumo") SummarySection(d, solo, content)
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -246,14 +246,15 @@ private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed
 }
 
 @Composable
-private fun SummarySection(d: CharacterDraft, solo: Boolean) {
+private fun SummarySection(d: CharacterDraft, solo: Boolean, content: CampaignContent) {
     SectionTitle("Resumo da ficha")
     val errors = d.validate()
     if (errors.isNotEmpty()) {
         InfoCard { Text("Falta ajustar:", fontWeight = FontWeight.Bold, color = Coral); errors.forEach { Text("• $it", color = Coral) } }
         return
     }
-    val c = d.build(solo, id = "previa")
+    // a Lucidez é calculada pelo motor ao começar a campanha; aqui só a prévia, com a mesma regra
+    val c = d.build(solo, id = "previa").also { if (content.lucidez) Lucidity.init(it) }
     CharacterSheet(c, solo)
 }
 
