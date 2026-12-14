@@ -61,7 +61,8 @@ enum class DmMode(val nome: String) { IA("Mestre IA local"), GUIADO("Mestre guia
 enum class Phase { CENA, TESTE_PENDENTE, COMBATE, FIM }
 
 @Serializable
-enum class LogKind { NARRACAO, JOGADOR, ROLAGEM, SISTEMA, NPC, COMBATE, RECOMPENSA }
+/** VISAO: alucinação do roteiro que só um personagem abalado ou delirante percebe (aventura de terror). */
+enum class LogKind { NARRACAO, JOGADOR, ROLAGEM, SISTEMA, NPC, COMBATE, RECOMPENSA, VISAO }
 
 /** Quem produziu o texto — mostrado na interface para nunca confundir IA com roteiro. */
 @Serializable

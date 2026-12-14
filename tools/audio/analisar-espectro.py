@@ -344,7 +344,7 @@ def main():
     events = load_events(out / "F_PartidaComSomTest.eventos.log")
     results = []
     segs_all = []
-    titles = {"luz_de_brisaleira": "A Luz de Brisaleira", "coroa_de_brasa": "A Coroa de Brasa", "tela_inicial": "Tela inicial"}
+    titles = {"luz_de_brisaleira": "A Luz de Brisaleira", "coroa_de_brasa": "A Coroa de Brasa", "o_que_sonha": "O Que Sonha Sob o Sal", "tela_inicial": "Tela inicial"}
     for f in sorted((out / "som").glob("*.bin")):
         cap = load_capture(f)
         level = float(np.median(np.sqrt(np.mean(cap[3] ** 2, axis=1))))

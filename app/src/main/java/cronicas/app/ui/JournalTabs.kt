@@ -99,7 +99,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                 4 -> {
                     v.log.forEach { e ->
                         val prefix = when (e.source) { Source.IA -> "[IA] "; Source.ROTEIRO -> "[Roteiro] "; Source.MOTOR -> "[Regras] "; Source.JOGADOR -> "" }
-                        Text(prefix + (e.speaker?.let { "$it: " } ?: "") + e.text + if (e.manual) " [dado físico]" else "", fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp))
+                        Text(prefix + (if (e.kind == LogKind.VISAO) "(só ${e.speaker} percebe) " else e.speaker?.let { "$it: " } ?: "") + e.text + if (e.manual) " [dado físico]" else "", fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp))
                     }
                 }
             }

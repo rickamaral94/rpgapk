@@ -19,6 +19,8 @@
   - algumas portas só aparecem para quem delira;
   - em combate, quem chega a zero fica **Perdido**; fora dele, a mente remenda torta e fica uma **cicatriz** para sempre.
   - Descansar, rezar e cuidar uns dos outros devolvem um pouco.
+  - **Alucinações**: quem está abalado ou delirante às vezes percebe, ao entrar numa cena, algo que só ele vê
+    (uma noviça na porta, o próprio nome escrito no pó, um sino batendo no ritmo do coração). Vem com sussurro e vibração.
   - Quem joga sozinho rola dois dados nos testes de horror e fica com o melhor.
 - **Imersão**:
   - paleta escura, com bordas da tela que escurecem com a loucura do grupo, piscam vermelho a cada perda e ficam esverdeadas no delírio;

@@ -279,6 +279,14 @@ private fun LogItem(e: LogEntry, roll: CheckResult?) {
             Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
             Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
         }
+        // alucinação: só quem está abalado ou delirante percebe (texto do roteiro, nunca da IA)
+        LogKind.VISAO -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Kelp.copy(alpha = 0.16f)).padding(8.dp).testTag("visao")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Só ${e.speaker ?: "alguém"} percebe", fontWeight = FontWeight.Bold, color = Coral, fontSize = 13.sp)
+                Spacer(Modifier.width(6.dp)); SourceTag(e.source)
+            }
+            Text(e.text, fontStyle = FontStyle.Italic, lineHeight = 21.sp, color = Foam.copy(alpha = 0.85f))
+        }
         LogKind.JOGADOR -> Text("▶ ${e.text}", pad, color = Mist, fontWeight = FontWeight.SemiBold)
         LogKind.ROLAGEM -> if (roll != null) DiceCard(roll, pad) else Column(pad) {
             Row { Tag("Regras · dado", Lamp); if (e.manual) { Spacer(Modifier.width(4.dp)); Tag("dado físico", Coral) } }

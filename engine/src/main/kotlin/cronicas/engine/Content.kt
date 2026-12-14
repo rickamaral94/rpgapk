@@ -311,6 +311,8 @@ class CampaignContent(
     val defaultTrack: String = "vila",
     /** Efeito sonoro tocado ao entrar numa cena (sino, rangido, grito ao longe...). Nomes de assets/audio/sfx. */
     val sceneSfx: Map<String, String> = emptyMap(),
+    /** Alucinações (com {nome}) que quem está abalado ou delirante percebe ao entrar numa cena. */
+    val hallucinations: List<String> = emptyList(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {

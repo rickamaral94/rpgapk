@@ -196,7 +196,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 if (feedback && prev != null && prev.id == snap.id) runCatching { feedback(prev, snap, newLevels.isNotEmpty()) }
                 val newActive = snap.activeCharacter
                 if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
-                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC) }.map { it.text to (it.kind == LogKind.NPC) }
+                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { it.text to (it.kind != LogKind.NARRACAO) }
                 if (spoken.isNotEmpty()) narrator.speakParts(spoken)
             }
             streaming = ""
@@ -240,6 +240,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (leveled) { audio.sfxAt(t + 200, "nivel"); audio.vibrate(longArrayOf(0, 40, 60, 40, 60, 120)) }
         // ambiente da cena nova (sino, rangido, ondas...): só na entrada, nunca na volta a uma cena igual
         if (snap.sceneId != prev.sceneId && snap.combat == null) content.sceneSfx[snap.sceneId]?.let { audio.sfxAt(250, it, 0.8f) }
+        // alucinação: um sussurro ao lado, depois da narração da cena começar
+        if (newLog.any { it.kind == LogKind.VISAO }) { audio.sfxAt(t + 1600, "sussurro", 0.7f); audio.vibrate(longArrayOf(0, 25, 220, 25)) }
         lucidityFeedback(prev, snap, t)
     }
 

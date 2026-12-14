@@ -46,6 +46,7 @@ class GameSession(
                     engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO)
                 } else narrate(master.sceneNarration(engine, state, onPartial))
             }
+            is GameEvent.Vision -> engine.log(state, LogKind.VISAO, e.text, Source.ROTEIRO, e.characterName)
             is GameEvent.LevelUp -> pendingLevelUps += e.report
             else -> {}
         }

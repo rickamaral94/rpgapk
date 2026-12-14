@@ -108,6 +108,8 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
   - **Perdido** (zero, em combate): fora de ação até alguém trazer a pessoa de volta (Medicina, uma prece ou o fim do combate).
   - Zero fora de combate: a mente remenda torta. A Lucidez volta a 1, mas a máxima cai 1 para sempre (cicatriz).
   - Quem joga sozinho rola dois dados nos testes de horror e fica com o melhor.
+  - **Alucinações**: quem está abalado ou delirante às vezes percebe, ao entrar numa cena, algo que só ele vê ("Só Helena
+    percebe…"), com um sussurro e uma vibração curta. É texto do roteiro (24 frases), escolhido sem mexer no dado.
   - A tela escurece nas bordas conforme a pior Lucidez do grupo e pisca vermelho quando alguém perde.
   - No delírio, a tela ganha um tom esverdeado. Cada perda vem com sussurro, batimento e vibração.
 - **Fichas**, **Diário** (resumo, pistas, missões, personagens, histórico) e **Mapa** (só lugares descobertos).

@@ -76,7 +76,9 @@ class TerrorCampaignTest {
                 if (sc in setOf("c1_praia", "c2_sessao", "c3_porta") && sc !in marks)
                     marks[sc] = s.state.characters.map { "${it.lucidez}/${it.maxLucidez}" }
             }
-            println("Terror, dado 10, $n jogadores: $marks; final ${s.state.endingId}; cicatrizes ${s.state.characters.map { it.scars }}")
+            val vis = s.state.log.filter { it.kind == LogKind.VISAO }
+            println("Terror, dado 10, $n jogadores: $marks; final ${s.state.endingId}; cicatrizes ${s.state.characters.map { it.scars }}; ${vis.size} visões")
+            vis.take(3).forEach { println("   visão de ${it.speaker}: ${it.text}") }
             assertNotNull(s.state.endingId)
         }
     }
@@ -246,5 +248,77 @@ class TerrorCampaignTest {
         val back = store.load(a.state.id).characters.first()
         assertEquals(c.lucidez, back.lucidez); assertEquals(c.maxLucidez, back.maxLucidez); assertEquals(1, back.scars)
         assertEquals(TerrorCampaign.ID, store.load(a.state.id).contentId)
+    }
+
+    @Test fun quemDeliraVeOQueNaoEstaLa() {
+        val s = session(2, 3900)
+        val (a, b) = s.state.characters
+        assertTrue("Lucidez cheia não tem visão", s.state.log.none { it.kind == LogKind.VISAO })
+        a.lucidez = 2; Lucidity.sync(a)
+        s.choose("ir_pensao")
+        val log = s.state.log
+        val i = log.indexOfLast { it.kind == LogKind.VISAO }
+        assertTrue("a delirante vê algo ao entrar na pensão", i >= 0)
+        val v = log[i]
+        assertEquals(a.name, v.speaker); assertEquals(Source.ROTEIRO, v.source)
+        assertTrue(v.text, v.text.contains(a.name) && "{nome}" !in v.text)
+        assertTrue("a visão vem depois da narração da cena", log.subList(0, i).any { it.kind == LogKind.NARRACAO })
+        assertFalse(b.name in v.text)
+    }
+
+    /** Entra numa cena (nova ou repetida) como se fosse a narração do mestre, e devolve as visões. */
+    private fun novaCena(s: GameSession, primeira: Boolean = true): List<GameEvent.Vision> {
+        if (primeira) s.state.sceneVisits.clear()
+        val ev = mutableListOf<GameEvent>()
+        s.engine.enterScene(s.state, "c1_largo", ev)
+        val vis = ev.filterIsInstance<GameEvent.Vision>()
+        vis.forEach { s.engine.log(s.state, LogKind.VISAO, it.text, Source.ROTEIRO, it.characterName) }
+        repeat(2) { s.engine.log(s.state, LogKind.NARRACAO, "a cena segue", Source.ROTEIRO) }
+        return vis
+    }
+
+    @Test fun visoesNaoSeRepetemAteAcabar() {
+        val s = session(1, 4000)
+        val c = s.state.characters.first()
+        c.lucidez = 1; Lucidity.sync(c)
+        val n = content.hallucinations.size
+        assertTrue(n >= 20)
+        val seen = (1..n).map { novaCena(s).single().text }
+        assertEquals("todas as $n frases, sem repetir", n, seen.toSet().size)
+        assertEquals("depois de todas, recomeça", 1, novaCena(s).size)
+        // logo depois de uma visão (só a narração daquela cena no meio), a cena seguinte não tem outra
+        s.state.sceneVisits.clear()
+        val ev = mutableListOf<GameEvent>()
+        s.engine.enterScene(s.state, "c1_largo", ev)
+        val v = ev.filterIsInstance<GameEvent.Vision>().single()
+        s.engine.log(s.state, LogKind.NARRACAO, "a cena", Source.ROTEIRO)
+        s.engine.log(s.state, LogKind.VISAO, v.text, Source.ROTEIRO, v.characterName)
+        s.state.sceneVisits.clear()
+        val ev2 = mutableListOf<GameEvent>()
+        s.engine.enterScene(s.state, "c1_largo", ev2)
+        assertTrue(ev2.none { it is GameEvent.Vision })
+        s.engine.log(s.state, LogKind.NARRACAO, "a cena seguinte", Source.ROTEIRO)
+        // voltando a uma cena já vista, quem delira vê só às vezes
+        val back = (1..30).count { novaCena(s, primeira = false).isNotEmpty() }
+        assertTrue("cena repetida: $back de 30", back in 6..24)
+    }
+
+    @Test fun abaladoVeAsVezesEQuemEstaBemNunca() {
+        val s = session(1, 4100)
+        val c = s.state.characters.first()
+        fun visions(times: Int) = (1..times).count { novaCena(s).isNotEmpty() }
+        assertEquals(0, visions(30))
+        c.lucidez = c.maxLucidez / 2; Lucidity.sync(c)
+        assertTrue(c.has(Condition.ABALADO))
+        val k = visions(30)
+        assertTrue("abalado: $k de 30", k in 4..20)
+        // finais e combate não têm visão
+        c.lucidez = 1; Lucidity.sync(c)
+        val ev = mutableListOf<GameEvent>()
+        s.engine.enterScene(s.state, "fim_mare", ev)
+        assertTrue(ev.none { it is GameEvent.Vision })
+        // as outras aventuras não têm alucinações
+        assertTrue(cronicas.engine.campaign.FarolCampaign.content.hallucinations.isEmpty())
+        assertTrue(cronicas.engine.campaign.CoroaCampaign.content.hallucinations.isEmpty())
     }
 }

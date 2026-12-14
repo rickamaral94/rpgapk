@@ -104,7 +104,7 @@ class F_PartidaComSomTest {
         }
         rule.idle()
         // deixa o tema final tocar um pouco para a gravação
-        rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "final" }
+        rule.waitUntil(30_000) { rule.vm.audio.currentTrack == content.finalTrack }
         Thread.sleep(8_000)
         val end = rule.vm.view!!
         say("[$name] trilha ${rule.vm.audio.currentTrack}")
@@ -113,8 +113,8 @@ class F_PartidaComSomTest {
         say("[$name] vibrações pedidas: ${rule.vm.audio.vibrationRequests}")
         assertEquals(Phase.FIM, end.phase)
         assertTrue("narração toda do roteiro", end.log.none { it.source == Source.IA })
-        assertTrue("tocou música de combate", tracks.any { it == "combate" || it == "chefe" })
-        assertTrue("tocou o tema final", "final" in tracks || rule.vm.audio.currentTrack == "final")
+        assertTrue("tocou música de combate", tracks.any { it == content.combatTrack || it in content.encounterMusic.values })
+        assertTrue("tocou o tema final", content.finalTrack in tracks || rule.vm.audio.currentTrack == content.finalTrack)
         assertTrue("som do dado", "dado" in rule.vm.audio.played)
         return end
     }
@@ -146,6 +146,23 @@ class F_PartidaComSomTest {
             "c3_sope" to listOf("minas", "assalto", "ponte"),
             "c3_despertar" to listOf("palavra", "lutar_aliados", "lutar"),
         ))
+    }
+
+    @Test fun c_partidaTerror() {
+        val end = play("o_que_sonha", "Som Terror", 2, mapOf(
+            "c1_chegada" to listOf("carta", "ir_pensao"),
+            "c1_pensao" to listOf("jantar", "ir_largo", "dormir"),
+            "c1_largo" to listOf("ir_igreja", "ir_cemiterio", "ir_cais", "ir_pensao"),
+            "c1_pensao_noite" to listOf("cantar", "dormir"),
+            "c2_patio" to listOf("ir_hidro", "ir_ala_leste", "ir_capela", "sessao"),
+            "c3_igreja_afogada" to listOf("badalo", "rampa"),
+            "c3_porta" to listOf("sino", "lutar"),
+        ))
+        val sfx = rule.vm.audio.played.toSet()
+        // os sons das cenas de terror (ondas na chegada, sino na igreja, rangido na pensão...) e os da Lucidez
+        assertTrue("efeitos de cena do terror: $sfx", sfx.containsAll(listOf("ondas", "sino", "rangido")))
+        assertTrue("efeitos de Lucidez: $sfx", "sussurro" in sfx || "batimento" in sfx)
+        say("[Som Terror] Lucidez final ${end.characters.map { "${it.lucidez}/${it.maxLucidez}" }}")
     }
 
 }

@@ -18,6 +18,8 @@ sealed class GameEvent {
     data class Info(val text: String) : GameEvent()
     data class Ending(val endingId: String) : GameEvent()
     /** Terror: a Lucidez de alguém mudou (a interface toca sussurros, batimentos, vibra). */
+    /** Alucinação do roteiro para quem está abalado ou delirante; a sessão a registra depois da narração da cena. */
+    data class Vision(val characterName: String, val text: String) : GameEvent()
     data class LucidezChanged(val characterName: String, val delta: Int, val value: Int, val max: Int) : GameEvent()
 }
 
@@ -88,12 +90,36 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.phase = Phase.CENA
         applyEffects(s, sc.onEnter, "enter:$id", ev)
         ev += GameEvent.SceneEntered(id, first)
+        if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {
             s.endingId = id
             s.phase = Phase.FIM
             log(s, LogKind.SISTEMA, "Final alcançado: ${content.ending(id).title}.")
             ev += GameEvent.Ending(id)
         }
+    }
+
+    /**
+     * Alucinações (só na aventura de terror): ao entrar numa cena nova, quem está Delirante percebe algo que não está lá;
+     * quem está Abalado, uma vez em cada três. Voltando a uma cena já vista, só quem delira, e só metade das vezes.
+     * Entre duas visões passa pelo menos uma cena. Só a pior mente do grupo tem a visão, e as frases não se repetem até
+     * acabarem. A escolha não usa o dado da campanha (não muda nenhum resultado) e fica gravada no diário.
+     */
+    private fun vision(s: CampaignState, firstVisit: Boolean): GameEvent.Vision? {
+        val lines = content.hallucinations
+        if (!content.lucidez || lines.isEmpty() || s.combat != null) return null
+        val c = s.characters.filter { it.has(Condition.DELIRANTE) || it.has(Condition.ABALADO) }.minByOrNull { it.lucidez } ?: return null
+        val lastVision = s.log.indexOfLast { it.kind == LogKind.VISAO }
+        if (lastVision >= 0 && s.log.subList(lastVision, s.log.size).count { it.kind == LogKind.NARRACAO } < 2) return null
+        val h = (s.log.size * 7919 + s.sceneVisits.values.sum() * 104729 + c.id.hashCode()).let { if (it < 0) -it else it }
+        val delirante = c.has(Condition.DELIRANTE)
+        val chance = when { firstVisit && delirante -> 1; firstVisit -> 3; delirante -> 2; else -> 0 }
+        if (chance == 0 || (h / 7) % chance != 0) return null
+        var free = lines.indices.filter { "visao:$it" !in s.usedChoices }
+        if (free.isEmpty()) { s.usedChoices.removeAll { it.startsWith("visao:") }; free = lines.indices.toList() }
+        val i = free[h % free.size]
+        s.usedChoices += "visao:$i"
+        return GameEvent.Vision(c.name, lines[i].replace("{nome}", c.name))
     }
 
     /** Texto do roteiro para a cena (usado pelo mestre guiado e como base factual para a IA). */
