@@ -107,6 +107,8 @@ class A2_ReabrirEBackupTest {
         say("backup restaurado como \"${restored.name}\" com o mesmo progresso")
 
         // abrir a restaurada e jogar um passo para provar que funciona
+        // a lista já mostra a restaurada antes de o app terminar "Restaurando backup…"; com o app ocupado, abrir é ignorado
+        rule.waitUntil(120_000) { rule.vm.busy == null }
         rule.runOnUiThread { rule.vm.openCampaign(restored.id) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
         assertEquals(restored.id, rule.vm.view!!.id)
