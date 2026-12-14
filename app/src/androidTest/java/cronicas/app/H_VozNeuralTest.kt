@@ -61,18 +61,19 @@ class H_VozNeuralTest {
         onMain {
             n.recordTo = wav
             n.speakParts(listOf(
-                "A maré sobe devagar sobre as pedras do cais, e o farol pisca três vezes." to false,
-                "Quem vem lá? Mostrem as mãos!" to true,
+                "A maré sobe devagar sobre o cais." to false,
+                "Quem vem lá?" to true,
             ))
         }
-        rule.waitUntil(600_000) { n.speaking }
+        // no emulador sem aceleração a CPU é centenas de vezes mais lenta que num celular: prazos longos
+        rule.waitUntil(1_800_000) { n.speaking }
         say("primeiro som em ${System.currentTimeMillis() - t0} ms")
-        rule.waitUntil(900_000) { !n.speaking && n.neuralStats != null && wav.exists() }
+        rule.waitUntil(1_800_000) { !n.speaking && n.neuralStats != null && wav.exists() }
         val st = n.neuralStats!!
         say("fala neural: ${st.sentences} frases, ${"%.1f".format(st.audioSec)} s de áudio, síntese ${"%.1f".format(st.synthSec)} s " +
             "(fator ${"%.2f".format(st.realTimeFactor)}), primeiro som em ${st.firstAudioMs} ms")
-        assertEquals(4, st.sentences)
-        assertTrue(st.audioSec in 4f..20f)
+        assertEquals(2, st.sentences)
+        assertTrue(st.audioSec in 1.5f..10f)
 
         // o áudio gravado não é silêncio: pico e energia de fala
         val pcm = wav.readBytes().drop(44).chunked(2).map { (it[0].toInt() and 0xff or (it[1].toInt() shl 8)).toShort() / 32768f }
@@ -83,7 +84,7 @@ class H_VozNeuralTest {
 
         // 4) pular corta a fala na hora
         onMain { n.speakParts(listOf("Uma frase longa o bastante para ser interrompida no meio, enquanto a névoa cobre o porto inteiro." to false)) }
-        rule.waitUntil(600_000) { n.speaking }
+        rule.waitUntil(1_800_000) { n.speaking }
         onMain { n.skip() }
         rule.waitUntil(5_000) { !n.speaking }
 

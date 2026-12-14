@@ -113,7 +113,20 @@ e um filtro bloqueia segredos de pistas que o grupo ainda não achou.
   - A tela escurece nas bordas conforme a pior Lucidez do grupo e pisca vermelho quando alguém perde.
   - No delírio, a tela ganha um tom esverdeado. Cada perda vem com sussurro, batimento e vibração.
 - **Fichas**, **Diário** (resumo, pistas, missões, personagens, histórico) e **Mapa** (só lugares descobertos).
-- **Voz**: a narração é lida pelo TTS do Android (botões Repetir/Pular). Não precisa de microfone.
+- **Voz neural do narrador** (todas as aventuras, opcional, recomendada): vozes **Faber** (narrador) e **Cadu**
+  (personagens), modelos Piper/VITS em português do Brasil (vozes masculinas, dados de treino CC0) que **rodam no
+  próprio aparelho** com o ONNX Runtime. Em **Voz do narrador → Ajustar → Voz neural do app**, cada voz é baixada uma
+  vez (63 MB cada, do repositório `rhasspy/piper-voices` numa revisão fixa) e conferida por SHA-256; também dá para
+  importar o `.onnx` baixado no computador. Depois disso, fala **sem internet**.
+  - A pronúncia é feita por um **fonetizador próprio** do jogo (regras do português do Brasil + 566 exceções), porque o
+    eSpeak NG, que o Piper usa normalmente, é GPL. Medido contra o eSpeak: 98,3% das palavras idênticas no texto das
+    aventuras e das falas da IA, e a mesma inteligibilidade numa transcrição automática (ver `tools/voice/README.md`).
+  - A tela sempre diz **qual voz está falando** ("Voz neural do app: Faber" ou a voz do Android). Sem as vozes
+    baixadas, ou se a voz neural falhar no aparelho, a narração usa o TTS do Android e a tela diz isso.
+  - O app sintetiza uma frase enquanto a anterior toca. Velocidade e tom valem também para a voz neural; na aventura de
+    terror ela fica mais lenta e grave, como a do Android.
+- **Voz do Android** (reserva, ou escolha do jogador): a narração é lida pelo TTS do Android (botões Repetir/Pular).
+  Não precisa de microfone.
   - O app escolhe sozinho a melhor voz em português **instalada no aparelho** (pt-BR primeiro, maior qualidade, sem
     depender de internet), lê frase por frase com pausas e usa uma **segunda voz** (ou outro tom) para as falas de personagens.
   - Termos de regra viram fala natural: "2d6+3" é lido "dois dados de seis mais três", "PV" é "pontos de vida".
@@ -164,6 +177,8 @@ Certificado (o mesmo de todas as versões desde a 1.0.0; SHA-256):
 | Aventura de terror no Android (aviso de conteúdo, classes e retratos de 1926, barra de Lucidez, campanha completa) | `tools/emulator-tests.sh G` |
 | Dado animado (gira e para no valor do motor; dado físico não gira), trilha por cena, efeitos de combate, ajustes de som | `tools/emulator-tests.sh E` |
 | Uma partida de cada aventura com música e efeitos, gravando o espectro do som que sai do app | `tools/emulator-tests.sh F` e `tools/audio/analisar-espectro.py` |
+| Fonetizador da voz neural contra o eSpeak (só no computador) e inteligibilidade com Whisper | `tools/voice/README.md` |
+| Voz neural no Android, sem rede: importar e conferir as vozes, recusar arquivo errado, narração + personagem, áudio gravado, pular | `VOZES=<pasta dos .onnx> tools/emulator-tests.sh H` |
 | Mestre IA dentro do app, sem rede | `adb push qwen2.5-1.5b-instruct-q4_k_m.gguf /data/local/tmp/` e `tools/emulator-tests.sh C` |
 
 Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](docs/RELATORIO.md).
@@ -171,11 +186,12 @@ Resultados, limitações e o que ainda não foi testado: [`docs/RELATORIO.md`](d
 ## Estrutura
 
 ```
-engine/   Kotlin puro: regras (Rules, Characters, Combat), motor (Engine), mestres (Master), saves (Saves)
+engine/   Kotlin puro: regras (Rules, Characters, Combat), motor (Engine), mestres (Master), saves (Saves),
+          texto para a voz (voice/PtText), fonetizador pt-BR (voice/PtPhonemizer) e formato Piper (voice/PiperVoiceConfig)
 engine/src/main/kotlin/cronicas/engine/campaign/   as aventuras: "A Luz de Brisaleira" (World, Act1–3, Campaign)
                                                    "A Coroa de Brasa" (CoroaWorld, CoroaAct1–3, CoroaCampaign)
                                                    e "O Que Sonha Sob o Sal" (TerrorWorld, TerrorAct1–3, TerrorCampaign)
-app/      Android (Jetpack Compose): telas, download do modelo, TTS, música e efeitos (AudioDirector), dado animado, backup
+app/      Android (Jetpack Compose): telas, download do modelo, voz neural (NeuralVoice) e TTS, música e efeitos (AudioDirector), dado animado, backup
 native/   ponte JNI para o llama.cpp
 third_party/llama.cpp   código do llama.cpp (MIT), só o necessário para CPU
 tools/    arte procedural (tools/art), música e efeitos (tools/audio), testes da IA no computador
@@ -209,3 +225,7 @@ Um teste do motor falha se alguma trilha ou efeito citado pelas aventuras não e
 ## Licenças de terceiros
 - llama.cpp / ggml — MIT (`third_party/llama.cpp/LICENSE`).
 - Modelo Qwen2.5-1.5B-Instruct — Apache 2.0 (baixado pelo usuário; não faz parte do APK).
+- ONNX Runtime (`com.microsoft.onnxruntime:onnxruntime-android`) — MIT.
+- Vozes Piper pt-BR "faber" e "cadu" (`rhasspy/piper-voices`) — treinadas em dados CC0 (OHF-Voice/voice-datasets);
+  baixadas pelo usuário, não fazem parte do APK. A configuração de cada voz (`.onnx.json`) vai em `app/src/main/assets/vozes`.
+- O eSpeak NG e o `piper-tts` (GPL) são usados só no computador, como régua do fonetizador (`tools/voice`); não vão no app.

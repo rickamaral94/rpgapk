@@ -19,7 +19,7 @@ run() { # classe
   echo ">> $cls"
   adb logcat -c
   adb shell am instrument -w -e class "cronicas.app.$cls" "$RUNNER" | tee "$OUT/$cls.txt"
-  adb logcat -d -s CronicasTeste > "$OUT/$cls.log"
+  adb logcat -d -s CronicasTeste CronicasVoz > "$OUT/$cls.log"
   adb exec-out screencap -p > "$OUT/$cls.png" || true
   # capturas que o teste salvou (o adb pull pode não ter permissão nessa pasta; no emulador, o su resolve)
   local cap="/sdcard/Android/data/$PKG/files/capturas"
@@ -65,9 +65,14 @@ if [[ "$what" == E || "$what" == all ]]; then
 fi
 if [[ "$what" == H ]]; then
   # voz neural: copia os modelos (VOZES=pasta com pt_BR-faber-medium.onnx e pt_BR-cadu-medium.onnx), rede desligada
+  # o adb não escreve na pasta do app: passa por /data/local/tmp e copia como root, com o dono certo
   dst="/sdcard/Android/data/$PKG/files/teste-vozes"
-  adb shell mkdir -p "$dst"
-  for f in pt_BR-faber-medium.onnx pt_BR-cadu-medium.onnx; do adb push "${VOZES:?defina VOZES}/$f" "$dst/$f" >/dev/null; done
+  uid=$(adb shell su 0 stat -c %u "/data/data/$PKG" | tr -d '\r')
+  for f in pt_BR-faber-medium.onnx pt_BR-cadu-medium.onnx; do
+    adb push "${VOZES:?defina VOZES}/$f" /data/local/tmp/ >/dev/null
+    adb shell su 0 sh -c "'mkdir -p $dst && cp /data/local/tmp/$f $dst/ && rm /data/local/tmp/$f'"
+  done
+  adb shell su 0 chown -R "$uid:1078" "$dst"
   adb shell svc wifi disable; adb shell svc data disable
   run H_VozNeuralTest
   adb shell svc wifi enable; adb shell svc data enable

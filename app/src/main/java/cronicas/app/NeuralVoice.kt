@@ -188,7 +188,8 @@ class PiperSynth(file: File, val config: PiperVoiceConfig) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment()
     private val session: OrtSession = env.createSession(file.absolutePath, OrtSession.SessionOptions().apply {
         setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
-        setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        // otimização básica: carrega na metade do tempo da completa, com a mesma velocidade de síntese (medido no computador)
+        setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
     })
     private val needsSid = "sid" in session.inputNames
 

@@ -87,6 +87,7 @@ class Narrator(ctx: Context) {
     private val phonemizer by lazy { PtPhonemizer() }
     private val synths = mutableMapOf<String, PiperSynth>()
     private var player: PcmPlayer? = null
+    private val LOG = "CronicasVoz"
     private var neuralJob: Job? = null
     private var neuralGen = 0
 
@@ -105,8 +106,11 @@ class Narrator(ctx: Context) {
 
     /** Carrega (uma vez) o modelo da voz; roda na linha da voz neural. */
     private fun synthFor(v: NeuralVoiceSpec.Spec): PiperSynth = synths.getOrPut(v.id) {
+        val t = System.nanoTime()
         val cfg = PiperVoiceConfig.parse(app.assets.open(v.asset).bufferedReader().use { it.readText() })
-        PiperSynth(neuralFiles.file(v), cfg)
+        PiperSynth(neuralFiles.file(v), cfg).also {
+            android.util.Log.i(LOG, "voz ${v.name} carregada em ${(System.nanoTime() - t) / 1_000_000} ms")
+        }
     }
 
     private fun dialogueVoiceInstalled() = neuralFiles.states[NeuralVoiceSpec.CADU.id]?.installed == true
@@ -138,6 +142,8 @@ class Narrator(ctx: Context) {
                             val raw = synth.synth(synth.config.toIds(sent), (1f / rateNow) * p)
                             val audio = PiperSynth.repitch(PiperSynth.normalize(raw), p)
                             synthNs += System.nanoTime() - ts; audioSamples += audio.size; sentences++
+                            android.util.Log.i(LOG, "frase ${sentences}: ${sent.size} fonemas, síntese ${(System.nanoTime() - ts) / 1_000_000} ms, " +
+                                "áudio ${audio.size * 1000L / sr} ms (${synth.config.dataset})")
                             ch.send(audio)
                             ch.send(FloatArray(sr * 12 / 100))
                         }
@@ -178,6 +184,7 @@ class Narrator(ctx: Context) {
     }
 
     private fun neuralBroke(e: Throwable, parts: List<Pair<String, Boolean>>?) {
+        android.util.Log.e(LOG, "voz neural falhou", e)
         neuralFailed = (e.message ?: e.javaClass.simpleName).take(160)
         synths.values.forEach { runCatching { it.close() } }; synths.clear()
         statusText = describe()
