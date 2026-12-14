@@ -9,11 +9,12 @@ Entradas (o tools/emulator-tests.sh F junta tudo na pasta de saída):
 
 Para cada aventura:
   - Música: cada trecho entre duas trocas de trilha é cortado em janelas de 4 s. Em cada janela, o espectrograma
-    gravado é alinhado no tempo com o de TODAS as 10 trilhas originais (procurando o atraso que melhor encaixa) e
-    medido pela correlação do desenho no tempo: notas, ritmo e ataques, sem o espectro médio. O trecho passa se a
-    trilha pedida for a que mais se parece, e o atraso achado deve ficar parecido de uma janela para a outra
-    (sinal de que a trilha tocou corrida, sem pular nem travar).
-  - Efeitos: o "estouro" de cada efeito (descontado o fundo musical logo antes) é comparado com os 16 efeitos.
+    gravado é alinhado no tempo com o de cada trilha da aventura (as 10 de fantasia, ou as 10 de terror), procurando
+    em todo o loop o atraso que melhor encaixa, com a mesma busca para todas, e medido pela correlação do desenho no
+    tempo: notas, ritmo e ataques, sem o espectro médio. O trecho passa se a trilha pedida for a que mais se parece.
+    No emulador sem aceleração o áudio trava e atrasa de forma irregular (falta CPU para mixar em tempo real), por isso
+    o atraso muda de uma janela para outra e cada janela é alinhada sozinha.
+  - Efeitos: o "estouro" de cada efeito (descontado o fundo musical logo antes) é comparado com todos os efeitos.
   - Níveis: pico, RMS, clipping (amostra no limite) e buracos de silêncio com música ligada (por exemplo na volta do loop).
   - Figuras: espectrograma da partida inteira com as trilhas marcadas, nível ao longo do tempo,
     e espectro gravado x original de cada trilha.
@@ -41,6 +42,7 @@ _EDGES = np.unique(np.round(np.geomspace(3, 256, 26)).astype(int))
 BAND_IDX = [np.arange(a, b) for a, b in zip(_EDGES[:-1], _EDGES[1:])]
 BAND_LO = FREQS[_EDGES[:-1]]
 BAND_HI = FREQS[_EDGES[1:]]
+TERROR_TRACKS = {"nevoa", "caixa_musica", "orgao", "sussurros", "asilo", "pesadelo", "abismo", "terror_combate", "arauto", "fim_terror"}
 MUSIC_VOL = 0.45   # volume padrão da música no app
 FADE_S = 2.5       # ignora o começo de cada trilha (fade-in) e a troca
 
@@ -129,15 +131,16 @@ def pattern(M):
     return M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)
 
 
-def best_alignment(rec_db, rel_t, ref, lags):
-    """Maior correlação média entre o gravado e a trilha, procurando o atraso (lag) que alinha os dois."""
+LAG_STEP = 0.05
+
+
+def alignment_curve(rec_db, rel_t, ref):
+    """Correlação média entre o gravado e a trilha para cada atraso (lag) de 0 ao tamanho do loop, em passos de 50 ms."""
     R = pattern(rec_db)
-    best = (-1.0, 0.0)
-    for lag in lags:
-        c = float(np.mean(np.sum(R * pattern(ref.at(rel_t - lag)), axis=1)))
-        if c > best[0]:
-            best = (c, float(lag))
-    return best
+    lags = np.arange(0, ref.length, LAG_STEP)
+    return np.array([float(np.mean(np.sum(R * pattern(ref.at(rel_t - lag)), axis=1))) for lag in lags])
+
+
 
 
 WINDOW_S = 4.0     # janela de comparação
@@ -182,9 +185,10 @@ def analyse(name, cap, events, refs_music, refs_sfx, sfx_len):
         for w in wins:
             rel = t[w] - ts
             scores = {}
+            # mesma busca para todas as trilhas (inclusive a pedida): o atraso pode ser qualquer ponto do loop
             for cand, ref in refs_music.items():
-                lags = np.arange(-1.0, 4.0, 0.02) if cand == track else np.arange(0, ref.length, 0.05)
-                scores[cand] = best_alignment(db(power[w]), rel, ref, lags)
+                c = alignment_curve(db(power[w]), rel, ref)
+                scores[cand] = (float(c.max()), float(np.argmax(c) * LAG_STEP))
             rows.append(scores)
         mean = {n: float(np.mean([r[n][0] for r in rows])) for n in refs_music}
         ranked = sorted(mean, key=mean.get, reverse=True)
@@ -194,7 +198,7 @@ def analyse(name, cap, events, refs_music, refs_sfx, sfx_len):
                    rank=ranked.index(track) + 1, score=mean[track],
                    other_best=max(v for k, v in mean.items() if k != track),
                    other_name=max((k for k in mean if k != track), key=mean.get),
-                   lag_s=float(np.median(lags_right)), lag_spread_s=float(np.ptp(lags_right)),
+                   lag_s=float(np.median(lags_right)), lag_spread_s=float(np.ptp(lags_right)), lags=lags_right,
                    win_ok=sum(1 for r in rows if max(r, key=lambda n: r[n][0]) == track),
                    rec_db=db(power[sel].mean(axis=0)).tolist())
     # ---- efeitos
@@ -348,13 +352,15 @@ def main():
     for f in sorted((out / "som").glob("*.bin")):
         cap = load_capture(f)
         level = float(np.median(np.sqrt(np.mean(cap[3] ** 2, axis=1))))
-        refs_music = {k: TrackRef(v, level) for k, v in raw_music.items()}
+        # só as trilhas da própria aventura concorrem (as das outras nunca tocam nela)
+        family = TERROR_TRACKS if f.stem == "o_que_sonha" else set(raw_music) - TERROR_TRACKS
+        refs_music = {k: TrackRef(v, level) for k, v in raw_music.items() if k in family}
         summary, data = analyse(f.stem, cap, events, refs_music, refs_sfx, sfx_len)
         results.append(summary)
         segs_all += summary["music_segments"]
         if f.stem != "tela_inicial":
             plot_game(rep / f"espectrograma-{f.stem}.png", f"{titles.get(f.stem, f.stem)}: a partida inteira", data, summary)
-    plot_tracks(rep / "espectro-das-trilhas.png", segs_all, raw_music)
+    plot_tracks(rep / "espectro-das-trilhas.png", segs_all, {k: v for k, v in raw_music.items() if any(s["track"] == k for s in segs_all)})
     for r in results:
         for s in r["music_segments"]:
             s.pop("rec_db", None)
@@ -373,7 +379,7 @@ def main():
             flag = "ok " if s["rank"] == 1 else "!! "
             print(f"     {flag}{s['start'] / 60:5.1f} min  {s['track']:9s} {s['dur']:6.1f}s  nível {s['level_db']:6.1f} dB  "
                   f"correlação {s['score']:.3f} x {s['other_best']:.3f} ({s['other_name']})  janelas {s['win_ok']}/{s['windows']}  "
-                  f"atraso {s['lag_s']:.2f}s ±{s['lag_spread_s']:.2f}")
+                  + "atrasos " + " ".join(f"{x:.0f}" for x in s["lags"]) + " s")
         print(f"   efeitos: {fx_heard}/{len(fx)} subiram o nível; {fx_top3}/{len(fx)} com o efeito certo entre os 3 mais parecidos")
         by = {}
         for e in fx:
