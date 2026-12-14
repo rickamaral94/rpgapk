@@ -36,7 +36,10 @@ class Bot(
     private val random: kotlin.random.Random? = null,
     private val freeActions: Map<String, String> = emptyMap(),
     private val log: (String) -> Unit = {},
+    /** Conversas (npc, tópico) a ter uma vez ao entrar em cada cena. */
+    private val talks: Map<String, List<Pair<String, String>>> = emptyMap(),
 ) {
+    private val talked = mutableSetOf<String>()
     private val moveCount = mutableMapOf<String, Int>()
     private val freeDone = mutableSetOf<String>()
     var steps = 0
@@ -64,6 +67,9 @@ class Bot(
     private fun sceneStep() {
         val sc = s.sceneId
         if (scenesSeen.lastOrNull() != sc) { scenesSeen += sc; log("[cena] $sc") }
+        talks[sc]?.firstOrNull { (n, t) -> "$n/$t" !in talked }?.let { (n, t) ->
+            talked += "$n/$t"; log("[conversa] $n/$t"); session.talkTopic(n, t); return
+        }
         freeActions[sc]?.let { text ->
             if (sc !in freeDone) { freeDone += sc; log("[ação livre] $text"); session.freeAction(text)?.let { log("  -> $it") }; return }
         }

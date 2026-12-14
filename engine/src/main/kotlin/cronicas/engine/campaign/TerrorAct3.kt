@@ -137,7 +137,7 @@ object TerrorAct3 {
                     teste = teste(Skill.ATLETISMO, 13, vantagemSe = any(flag("lembraram"), flag("missa_rezada")), porque = "Vocês sabem exatamente o que estão fazendo"),
                     sucesso = out("""
                         Vocês encaixam o badalo com as mãos sangrando e puxam o sino juntos, todos, com o peso do corpo. O bronze bate. O som não é alto: é fundo. Atravessa a água, a pedra, o sono. Os internos param de cantar de uma vez. O Arauto grita com mil bocas e começa a se desmanchar. E o Dr. Ferraz se vira para vocês, branco, com o bisturi de prata na mão.
-                        """, marca("sino_tocado"), xp(50), combate = "e_ferraz"),
+                        """, marca("sino_tocado"), acalma("1d2"), xp(50), combate = "e_ferraz"),
                     falha = out("""
                         O badalo escorrega, bate torto, e o sino solta um som rachado, feio, que não acorda ninguém. O Arauto vira para vocês os seus mil rostos. O doutor sorri. "Quase", ele diz.
                         """, combate = "e_arauto"),
@@ -147,7 +147,7 @@ object TerrorAct3 {
                     teste = teste(Skill.ARCANISMO, 15, vantagemSe = any(classe("ocultista"), origem("bibliofilo"), origem("seminarista")), porque = "Você estudou como se diz o que não se diz"),
                     sucesso = out("""
                         "Nuuhn-lahT." A palavra sai da sua boca com gosto de sal e de sangue. Do outro lado da fresta, algo imenso suspira e vira de lado, como quem dorme e se ajeita. O Arauto perde metade da forma e desaba em água. O Dr. Ferraz grita "NÃO!", a primeira vez que alguém o ouve gritar, e avança sobre vocês com o bisturi de prata.
-                        """, marca("nome_dito"), abala("1d2", Alvo.ATIVO), xp(50), combate = "e_ferraz"),
+                        """, marca("nome_dito"), xp(50), combate = "e_ferraz"),
                     falha = out("""
                         O nome sai errado, ao contrário do contrário: um chamado. A Porta abre mais um palmo. Um som de ralo enche a caverna, e o Arauto, inteiro agora, se vira para vocês.
                         """, horror(14, "1d2", "1d6", "o nome dito errado"), combate = "e_arauto"),
@@ -156,7 +156,7 @@ object TerrorAct3 {
                     teste = teste(Skill.MEDICINA, 14, vantagemSe = flag("cantiga"), porque = "Vocês cantam a cantiga do Breu no ouvido de cada um"),
                     sucesso = out("""
                         Vocês correm pela água rasa, de interno em interno, sacudindo, chamando, cantando a cantiga do Breu de frente para trás. Um acorda. Dez. Trinta. O canto se desfaz, e o Arauto, sem as vozes que o seguram, encolhe e se desmancha pela metade. O doutor larga a regência e tira do colete o bisturi de prata.
-                        """, relacao("asilo", 2), salvaLucio, xp(40), combate = "e_ferraz"),
+                        """, relacao("asilo", 2), salvaLucio, acalma("1d2"), xp(40), combate = "e_ferraz"),
                     falha = out("Vocês sacodem, gritam, esbofeteiam. Os internos sorriem dormindo e cantam mais alto. O Arauto termina de se levantar, inteiro, e olha para vocês com todos os seus rostos.", combate = "e_arauto"),
                     palavras = listOf("acordar", "internos", "círculo", "pacientes", "despertar")),
                 opcao("lutar", "Atacar o Dr. Ferraz antes que ele termine", LUTAR, "O Arauto vai defender quem o chama.",

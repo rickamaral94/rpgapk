@@ -392,22 +392,24 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Rest -> {
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
-                if (e.long && once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {
-                    // o sono devolve só um pouco da mente; e quem estava Perdido acorda
-                    if (c.lucidez <= 0) c.lucidez = 0
-                    changeLucidez(s, c, Dice.roll(rng, "1d4").total, ev)
+                if (once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {
+                    // o sono (ou um minuto de silêncio) devolve só um pouco da mente; quem estava Perdido volta a si
+                    changeLucidez(s, c, if (e.long) Dice.roll(rng, "1d4").total + 1 else 1, ev)
                 }
                 s.characters.forEach { Lucidity.sync(it) }
             }
             is Effect.Horror -> if (once(s, "horror:$key")) {
                 for (c in targets(s, e.target)) {
                     if (c.maxLucidez <= 0 || c.isDown) continue
-                    val nat = rng.roll(20)
+                    // sozinho, sem ninguém para dividir o medo, a mente se agarra ao que sabe: vantagem no teste
+                    val solo = s.characters.size == 1
+                    val rolls = if (solo) listOf(rng.roll(20), rng.roll(20)) else listOf(rng.roll(20))
+                    val nat = rolls.max()
                     var bonus = Calc.mod(c, Attr.INU)
                     if (c.has(Condition.ABENCOADO)) bonus += rng.roll(4)
                     val ok = nat + bonus >= e.dc
-                    s.recordDice { DiceEvent(it, c.name, "Lucidez" + if (e.what.isNotBlank()) " — ${e.what}" else "", listOf(nat), nat, nat + bonus, e.dc, ok, DiceKind.RESISTENCIA) }
-                    log(s, LogKind.ROLAGEM, "${c.name} — teste de Lucidez${if (e.what.isNotBlank()) " (${e.what})" else ""}: d20 $nat ${Text.signed(bonus)} = ${nat + bonus} contra CD ${e.dc} → ${if (ok) "SUCESSO" else "FALHA"}", Source.MOTOR, c.playerName)
+                    s.recordDice { DiceEvent(it, c.name, "Lucidez" + if (e.what.isNotBlank()) " — ${e.what}" else "", rolls, nat, nat + bonus, e.dc, ok, DiceKind.RESISTENCIA) }
+                    log(s, LogKind.ROLAGEM, "${c.name} — teste de Lucidez${if (e.what.isNotBlank()) " (${e.what})" else ""}${if (solo) " com vantagem (sozinho)" else ""}: d20 ${if (solo) rolls.joinToString("/") + " → " else ""}$nat ${Text.signed(bonus)} = ${nat + bonus} contra CD ${e.dc} → ${if (ok) "SUCESSO" else "FALHA"}", Source.MOTOR, c.playerName)
                     val loss = Dice.roll(rng, if (ok) e.onSuccess else e.onFail).total
                     if (loss > 0) changeLucidez(s, c, -loss, ev)
                     else log(s, LogKind.SISTEMA, "${c.name} se mantém firme.")

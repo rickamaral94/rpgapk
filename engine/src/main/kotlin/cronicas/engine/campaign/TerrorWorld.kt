@@ -93,11 +93,11 @@ object TerrorWorld {
         EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "npc_damiao", morale = false,
             special = EnemySpecial("Camisa de força", 3, Condition.CONTIDO, 2, Attr.FOR, 13, description = "Ele prende seus braços com as fivelas de couro")),
         EnemyDef("ferraz_inimigo", "Dr. Otaviano Ferraz", "O doutor não luta com as mãos: fala. A voz macia entra pelos ouvidos e encontra as portas que ele mesmo abriu em vocês em 1919.", 32, 13, 5, "1d6+2", true, 2, 150, "npc_ferraz", morale = false,
-            special = EnemySpecial("Voz do Médico", 2, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "'Durmam', ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d3")),
-        EnemyDef("arauto", "O Rei Afogado, Arauto do Fundo", "Uma forma do tamanho de uma igreja, feita de todos os que entraram no mar: braços, rostos, cabelos, redes, tudo costurado pela água. Onde deveria haver uma cabeça, há uma porta aberta.", 70, 14, 7, "2d8+3", false, 0, 400, "inimigo_arauto", morale = false,
+            special = EnemySpecial("Voz do Médico", 3, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "'Durmam', ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d2")),
+        EnemyDef("arauto", "O Rei Afogado, Arauto do Fundo", "Uma forma do tamanho de uma igreja, feita de todos os que entraram no mar: braços, rostos, cabelos, redes, tudo costurado pela água. Onde deveria haver uma cabeça, há uma porta aberta.", 60, 14, 7, "2d8+3", false, 0, 400, "inimigo_arauto", morale = false,
             special = EnemySpecial("Canto do Fundo", 2, Condition.AMEDRONTADO, 1, Attr.INU, 14, "2d6", "Mil bocas afogadas cantam a cantiga do Breu de trás para frente", lucidezLoss = "1d4"),
             saves = mapOf(Attr.INU to 4, Attr.VIG to 5)),
-        EnemyDef("arauto_fraco", "O Rei Afogado (desfazendo-se)", "O sino rachou o sonho: o Arauto se desmancha em água e rostos, mas ainda luta para não acordar.", 40, 12, 6, "2d6+2", false, 0, 250, "inimigo_arauto", morale = false,
+        EnemyDef("arauto_fraco", "O Rei Afogado (desfazendo-se)", "O sino rachou o sonho: o Arauto se desmancha em água e rostos, mas ainda luta para não acordar.", 30, 12, 6, "2d6", false, 0, 250, "inimigo_arauto", morale = false,
             special = EnemySpecial("Canto Quebrado", 3, Condition.AMEDRONTADO, 1, Attr.INU, 12, "1d6", "O canto sai rachado, como um disco riscado", lucidezLoss = "1")),
     )
 
@@ -186,7 +186,7 @@ object TerrorWorld {
         Encounter("e_ferraz", "O doutor, sozinho", "cena_porta",
             "O canto se quebrou. O Rei Afogado se desmancha, gritando com mil bocas, e o Dr. Ferraz pega do chão o bisturi de prata do ritual. 'Vocês não sabem o que estão desfazendo. Eu vou ter que operar.'",
             "A caverna treme: pilares de sal dão cobertura; o doutor fica Perto do altar.",
-            spawns("ferraz_inimigo" to 1, "arauto_fraco" to 1, "enfermeiro" to 3), enemiesStartNear = false,
+            spawns("ferraz_inimigo" to 1, "arauto_fraco" to 2, "enfermeiro" to 3, "enfermeiro" to 4), enemiesStartNear = false,
             negotiation = Negotiation(listOf(Skill.PERSUASAO, Skill.MEDICINA), 15, "Mostrar ao doutor o diário dele e o que ele virou", requires = item("diario_ferraz")),
             fleeDc = 12, canSurrender = true,
             outcomes = mapOf(
