@@ -118,6 +118,7 @@ class TrackRef:
         starts = np.arange(0, len(s), REF_HOP)
         frames = np.lib.stride_tricks.sliding_window_view(ext, N)[starts]
         self.spec = db(np.concatenate([frame_power(frames[i:i + 2048]) for i in range(0, len(frames), 2048)]))
+        self.mean_db = db(np.mean(10 ** (self.spec / 10), axis=0))   # espectro médio (timbre), sem o tempo
 
     def at(self, seconds):
         """Quadros da trilha que terminam nos instantes dados (segundos desde o início do loop)."""
@@ -361,6 +362,21 @@ def main():
         family = TERROR_TRACKS if f.stem == "o_que_sonha" else set(raw_music) - TERROR_TRACKS
         refs_music = {k: TrackRef(v, level) for k, v in raw_music.items() if k in family}
         summary, data = analyse(f.stem, cap, events, refs_music, refs_sfx, sfx_len)
+        # segunda medida, para trilhas de textura (sem ritmo nem notas): o espectro médio do trecho, sem o tempo
+        # Os efeitos saem com atraso irregular no emulador: aqui fica de fora tudo a menos de 4 s de um efeito.
+        t_cap, wave_cap = cap[0], cap[3]
+        fx_t = np.array([ts for ts, tag, msg in events if tag == "CronicasAudio" and msg.startswith("efeito ")] or [-1e9])
+        for s in summary["music_segments"]:
+            if s.get("skipped"):
+                continue
+            a0 = t_cap[0] + s["start"] + FADE_S
+            sel = np.where((t_cap >= a0) & (t_cap < t_cap[0] + s["start"] + s["dur"] - 0.5))[0]
+            sel = sel[np.min(np.abs(fx_t[None, :] - t_cap[sel][:, None]), axis=1) > 4.0] if len(sel) else sel
+            s["timbre_frames"] = int(len(sel))
+            rec = db(frame_power(wave_cap[sel]).mean(axis=0)) if len(sel) >= 40 else np.array(s["rec_db"])
+            tim = {k: similarity(rec, r.mean_db) for k, r in refs_music.items()}
+            order = sorted(tim, key=tim.get, reverse=True)
+            s.update(timbre_rank=order.index(s["track"]) + 1, timbre_best=order[0])
         results.append(summary)
         segs_all += summary["music_segments"]
         if f.stem != "tela_inicial":
@@ -380,11 +396,16 @@ def main():
         print(f"== {r['adventure']}: {r['duration_min']:.1f} min, {r['captures']} capturas (1 a cada {r['capture_interval_ms']:.0f} ms)")
         print(f"   música: {good}/{len(segs)} trechos com a trilha certa em 1º lugar "
               f"({len(r['music_segments']) - len(segs)} trechos curtos demais para medir)")
+        longs = [s for s in segs if s["dur"] >= 30]
+        print(f"   trechos de 30 s ou mais: {sum(s['rank'] == 1 for s in longs)}/{len(longs)} no tempo; "
+              f"{sum(s['timbre_rank'] == 1 for s in longs)}/{len(longs)} pelo timbre (espectro médio); "
+              f"{sum(s['rank'] == 1 or s['timbre_rank'] == 1 for s in longs)}/{len(longs)} por um dos dois")
         for s in segs:
             flag = "ok " if s["rank"] == 1 else "!! "
             print(f"     {flag}{s['start'] / 60:5.1f} min  {s['track']:9s} {s['dur']:6.1f}s  nível {s['level_db']:6.1f} dB  "
                   f"correlação {s['score']:.3f} x {s['other_best']:.3f} ({s['other_name']})  janelas {s['win_ok']}/{s['windows']}  "
-                  + "atrasos " + " ".join(f"{x:.0f}" for x in s["lags"]) + " s")
+                  + "atrasos " + " ".join(f"{x:.0f}" for x in s["lags"]) + " s"
+                  + f"  timbre: {s['timbre_rank']}º" + ("" if s["timbre_rank"] == 1 else f" ({s['timbre_best']})"))
         print(f"   efeitos: {fx_heard}/{len(fx)} subiram o nível; {fx_top3}/{len(fx)} com o efeito certo entre os 3 mais parecidos")
         by = {}
         for e in fx:
