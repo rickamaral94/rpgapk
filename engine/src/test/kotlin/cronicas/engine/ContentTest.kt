@@ -79,6 +79,11 @@ class ContentTest {
             c.sceneMusic.forEach { (k, v) -> assertTrue("cena $k", c.hasScene(k)); assertTrue("$k -> $v", v in have) }
             c.encounterMusic.forEach { (k, v) -> c.encounter(k); assertTrue("$k -> $v", v in have) }
             for (l in c.locations) assertTrue("local ${l.id} sem trilha", l.id in c.locationMusic)
+            for (t in listOf(c.finalTrack, c.combatTrack, c.defaultTrack)) assertTrue("trilha da aventura $t", t in have)
+        }
+        val sfx = java.io.File(dir.parentFile, "sfx").list().orEmpty().map { it.substringBeforeLast('.') }.toSet()
+        forEachCampaign {
+            c.sceneSfx.forEach { (k, v) -> assertTrue("cena $k", c.hasScene(k)); assertTrue("efeito $k -> $v", v in sfx) }
         }
     }
 
