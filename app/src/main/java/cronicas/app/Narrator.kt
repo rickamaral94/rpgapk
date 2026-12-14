@@ -35,6 +35,10 @@ class Narrator(ctx: Context) {
     var enabled by mutableStateOf(prefs.getBoolean("ligada", true))
     var rate by mutableStateOf(prefs.getFloat("velocidade", 0.92f)); private set
     var pitch by mutableStateOf(prefs.getFloat("tom", 1.0f)); private set
+    /** Aventura de terror: a mesma voz, um pouco mais lenta e mais grave. O texto falado não muda. */
+    var horror = false
+    private fun effRate() = if (horror) (rate * 0.88f).coerceAtLeast(0.5f) else rate
+    private fun effPitch() = if (horror) (pitch * 0.9f).coerceAtLeast(0.5f) else pitch
     var characterVoices by mutableStateOf(prefs.getBoolean("vozes_personagens", true)); private set
     var voices by mutableStateOf(listOf<VoiceOption>()); private set
     var engines by mutableStateOf(listOf<TtsEngineOption>()); private set
@@ -131,14 +135,14 @@ class Narrator(ctx: Context) {
             val asChar = characterVoices && s.dialogue
             val voice = if (asChar && dialogueVoice != null) dialogueVoice else narratorVoice
             voice?.let { t.voice = it }
-            t.setSpeechRate(rate)
-            t.setPitch(if (asChar && dialogueVoice == null) (pitch * 0.86f).coerceAtLeast(0.5f) else pitch)
+            t.setSpeechRate(effRate())
+            t.setPitch(if (asChar && dialogueVoice == null) (effPitch() * 0.86f).coerceAtLeast(0.5f) else effPitch())
             val isLast = i == segs.lastIndex
             t.speak(s.text, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, (if (isLast) "fim" else "s") + (counter++))
             if (s.pauseAfterMs > 0) t.playSilentUtterance(s.pauseAfterMs.toLong(), TextToSpeech.QUEUE_ADD, "p" + (counter++))
         }
         narratorVoice?.let { t.voice = it }
-        t.setPitch(pitch)
+        t.setPitch(effPitch())
     }
 
     fun speak(text: String) = speakParts(listOf(text to false))

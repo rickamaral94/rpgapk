@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppRoot(vm: GameViewModel) {
     val snackbar = remember { SnackbarHostState() }
+    // a aventura de terror muda a paleta do app inteiro e o jeito do narrador falar
+    val horror = vm.content.mood == "terror"
+    SideEffect { Palette.terror = horror; vm.narrator.horror = horror }
     LaunchedEffect(vm.message) {
         vm.message?.let { snackbar.showSnackbar(it, withDismissAction = true, duration = SnackbarDuration.Long); vm.message = null }
     }

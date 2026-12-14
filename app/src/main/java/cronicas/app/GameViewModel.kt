@@ -238,6 +238,31 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (rewards.any { it.text.contains(" recebeu") }) { audio.sfxAt(t, "moeda"); t += 300 }
         if (rewards.any { it.text.startsWith("Nova pista") || it.text.startsWith("Mapa:") || it.text.startsWith("Nova missão") }) { audio.sfxAt(t, "pagina"); t += 300 }
         if (leveled) { audio.sfxAt(t + 200, "nivel"); audio.vibrate(longArrayOf(0, 40, 60, 40, 60, 120)) }
+        // ambiente da cena nova (sino, rangido, ondas...): só na entrada, nunca na volta a uma cena igual
+        if (snap.sceneId != prev.sceneId && snap.combat == null) content.sceneSfx[snap.sceneId]?.let { audio.sfxAt(250, it, 0.8f) }
+        lucidityFeedback(prev, snap, t)
+    }
+
+    /**
+     * Lucidez (aventura de terror): perder é um sussurro e o coração batendo na mão; enlouquecer de vez é um grito.
+     * Só lê o estado que o motor já decidiu.
+     */
+    private fun lucidityFeedback(prev: CampaignState, snap: CampaignState, at: Long) {
+        if (!content.lucidez) return
+        val before = prev.characters.associate { it.id to it }
+        var lost = false; var broke = false; var calmed = false
+        for (c in snap.characters) {
+            val b = before[c.id] ?: continue
+            if (c.lucidez < b.lucidez || c.scars > b.scars) lost = true
+            if (c.lucidez > b.lucidez && c.scars == b.scars) calmed = true
+            if ((c.has(Condition.PERDIDO) && !b.has(Condition.PERDIDO)) || c.scars > b.scars) broke = true
+        }
+        val t = at + 300
+        when {
+            broke -> { audio.sfxAt(t, "grito", 0.7f); audio.sfxAt(t + 900, "batimento"); audio.vibrate(longArrayOf(0, 70, 110, 50, 380, 70, 110, 50, 380, 70, 110, 50)) }
+            lost -> { audio.sfxAt(t, "sussurro", 0.9f); audio.sfxAt(t + 200, "batimento", 0.7f); audio.vibrate(longArrayOf(0, 60, 120, 40, 420, 60, 120, 40)) }
+            calmed -> audio.sfxAt(t, "pagina", 0.5f)
+        }
     }
 
     /** Som do resultado de uma rolagem já decidida. */

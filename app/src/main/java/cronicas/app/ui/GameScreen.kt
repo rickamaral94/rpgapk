@@ -1,5 +1,7 @@
 package cronicas.app.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -17,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
@@ -40,6 +44,7 @@ fun GameScreen(vm: GameViewModel) {
     var settings by remember { mutableStateOf(false) }
     var switchPlayer by remember { mutableStateOf(false) }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().testTag("tela_jogo")) {
         // Barra superior: campanha + mestre ativo (sempre visível, para nunca confundir IA com roteiro)
         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -59,6 +64,10 @@ fun GameScreen(vm: GameViewModel) {
             Column(Modifier.weight(1f)) {
                 Text("Vez de ${active.playerName}", fontWeight = FontWeight.Bold, color = Lamp)
                 Text("${active.name} · PV ${active.hp}/${active.maxHp} · Nível ${active.level}", fontSize = 12.sp)
+                if (active.maxLucidez > 0) {
+                    Text(lucidityLabel(active), fontSize = 11.sp, color = Mist)
+                    LucidityBar(active, Modifier.fillMaxWidth(0.6f))
+                }
             }
             if (v.characters.size > 1 && v.phase != Phase.COMBATE && v.phase != Phase.FIM)
                 TextButton(onClick = { switchPlayer = true }, Modifier.testTag("trocar_jogador")) { Text("Trocar") }
@@ -76,6 +85,8 @@ fun GameScreen(vm: GameViewModel) {
                 3 -> MapTab(vm, v)
             }
         }
+    }
+    if (vm.content.lucidez) MadnessOverlay(v)
     }
 
     if (switchPlayer) AlertDialog(onDismissRequest = { switchPlayer = false }, title = { Text("Quem age agora?") }, text = {
@@ -116,6 +127,35 @@ fun GameScreen(vm: GameViewModel) {
             }
         }
     }
+}
+
+/**
+ * O que a mente do grupo está passando, desenhado por cima da tela: a borda escurece conforme a Lucidez de quem
+ * está pior cai, ganha um verde de fundo do mar no delírio, e cada perda dá um clarão curto. Só imagem: não cobre
+ * os toques, não muda o texto e nunca é a única forma de saber o estado (a ficha e a barra dizem o número).
+ * Sem animação infinita: a tela fica parada quando nada acontece (e os testes de interface conseguem esperar).
+ */
+@Composable
+private fun MadnessOverlay(v: CampaignState) {
+    val worst = v.characters.filter { it.maxLucidez > 0 }.minByOrNull { it.lucidez.toFloat() / it.maxLucidez } ?: return
+    val f = (worst.lucidez.toFloat() / worst.maxLucidez).coerceIn(0f, 1f)
+    val delirium = worst.lucidez <= Lucidity.DELIRIUM_AT
+    val edge = ((1f - f) * 0.75f).coerceIn(0f, 0.75f)
+    val total = v.characters.sumOf { it.lucidez * 100 + it.scars * -1000 }
+    var lastTotal by remember { mutableIntStateOf(total) }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(total) {
+        if (total < lastTotal) { flash.snapTo(0.45f); flash.animateTo(0f, tween(1400)) }
+        lastTotal = total
+    }
+    val tint = if (delirium) Color(0xFF0B3A2A) else Color(0xFF000000)
+    Box(Modifier.fillMaxSize().drawBehind {
+        if (edge > 0.02f) drawRect(Brush.radialGradient(
+            0.55f to Color.Transparent, 1f to tint.copy(alpha = edge),
+            center = center, radius = size.maxDimension * 0.75f))
+        if (delirium) drawRect(Color(0xFF1A5A40).copy(alpha = 0.07f))
+        if (flash.value > 0.01f) drawRect(Color(0xFF3A0808).copy(alpha = flash.value))
+    })
 }
 
 @Composable
@@ -183,7 +223,7 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 AssetImage(img, Modifier.fillMaxSize(), description = sc.title)
                 Text(if (sc.ending) sc.title else "Ato ${sc.act} — ${vm.content.actTitles[sc.act] ?: ""}\n${sc.title}",
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0xAA0E1C29)).padding(8.dp), fontWeight = FontWeight.Bold)
+                    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(SeaDark.copy(alpha = 0.67f)).padding(8.dp), fontWeight = FontWeight.Bold)
             }
         }
         items(entries, key = { it.id }) { e -> LogItem(e, if (e.id == lastRollId) v.lastCheck else null) }
@@ -235,7 +275,7 @@ private fun LogItem(e: LogEntry, roll: CheckResult?) {
             Row { SourceTag(e.source) }
             Text(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
-        LogKind.NPC -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Color(0x221D3B53)).padding(8.dp)) {
+        LogKind.NPC -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Sea.copy(alpha = 0.14f)).padding(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
             Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
         }

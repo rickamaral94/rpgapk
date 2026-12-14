@@ -63,6 +63,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
                 Column(Modifier.weight(1f)) {
                     Text("${c.name} · ${(cs.zones[c.id] ?: Zone.LONGE).nome} · PV ${c.hp}/${c.maxHp} · Def ${Calc.defense(c)}", fontSize = 13.sp)
                     HpBar(c.hp, c.maxHp, Modifier.fillMaxWidth())
+                    if (c.maxLucidez > 0) { Text(lucidityLabel(c), fontSize = 11.sp, color = Mist); LucidityBar(c, Modifier.fillMaxWidth()) }
                     if (c.conditions.isNotEmpty()) Text(c.conditions.joinToString { it.condition.nome + if (it.rounds > 0) " (${it.rounds})" else "" }, fontSize = 11.sp, color = Mist)
                 }
             }

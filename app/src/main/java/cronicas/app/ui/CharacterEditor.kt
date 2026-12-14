@@ -215,7 +215,12 @@ private fun SkillSection(d: CharacterDraft, changed: () -> Unit) {
 private fun SpellSection(d: CharacterDraft, changed: () -> Unit) {
     val cd = Rules.clazz(d.clazz)
     SectionTitle("Magias")
-    Text("Escolha ${cd.magiasEscolhas}. Magias com custo gastam ${if (cd.atributoMagia == Attr.INT) "Pontos de Foco" else "Pontos de Graça"}, que voltam num descanso longo.", fontSize = 13.sp, color = Mist)
+    // o recurso vem das próprias magias da classe (Foco, Graça...), e algumas cobram também Lucidez
+    val spells = cd.magiasOpcoes.map { Rules.ability(it) }
+    val res = spells.mapNotNull { it.custo?.first }.distinct()
+    val resText = if (res.isEmpty()) "" else " Magias com custo gastam ${res.joinToString(" ou ") { it.nome }}, que voltam num descanso ${if (res.all { it.recarga == Rest.LONGO }) "longo" else "curto"}."
+    val lucText = if (spells.any { it.custoLucidez > 0 }) " Algumas também cobram Lucidez: o preço de ler o que não se deve." else ""
+    Text("Escolha ${cd.magiasEscolhas}.$resText$lucText", fontSize = 13.sp, color = Mist)
     cd.magiasOpcoes.map { Rules.ability(it) }.forEach { a ->
         val on = a.id in d.spells
         Row(Modifier.fillMaxWidth().clickable {
@@ -270,6 +275,11 @@ fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = nul
         LabeledRow("Nível", "${c.level}" + if (c.level < Rules.MAX_LEVEL) " (${c.xp}/${Rules.XP_FOR_LEVEL[c.level]} XP)" else " (máximo · ${c.xp} XP)")
         LabeledRow("Pontos de Vida", "${c.hp}/${c.maxHp}" + if (solo) " (bônus de aventura solo)" else "")
         HpBar(c.hp, c.maxHp, Modifier.fillMaxWidth())
+        if (c.maxLucidez > 0) {
+            LabeledRow("Lucidez", lucidityLabel(c).removePrefix("Lucidez "))
+            LucidityBar(c, Modifier.fillMaxWidth())
+            Text("Metade ou menos: Abalado (desvantagem em Destreza e Presença). 3 ou menos: Delirante (desvantagem em Percepção e Investigação, mas vê o que os outros não veem). 0: Perdido. Descansar, a fé e a medicina devolvem um pouco.", fontSize = 11.sp, color = Mist)
+        }
         LabeledRow("Defesa", "${Calc.defense(c)}")
         val w = Calc.weapon(c)
         LabeledRow("Arma", "${w.nome}: ${Text.signed(Calc.attackBonus(c))} para acertar, ${w.dano}${Text.signed(Calc.mod(c, Calc.weaponAttr(c)))} de dano")

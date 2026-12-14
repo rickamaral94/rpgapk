@@ -55,6 +55,10 @@ fun NewCampaignScreen(vm: GameViewModel) {
                         Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
                         Text(adv.tagline, fontSize = 12.sp, color = Mist)
                         if (sel) Text(adv.synopsis, fontSize = 13.sp)
+                        if (sel && adv.mood == "terror") Text(
+                            "Aviso: terror psicológico. Há internação psiquiátrica à força, afogamento, criança em perigo e perda de sanidade. " +
+                                "Os personagens têm Lucidez, além de PV. Melhor com fones e luz apagada, e com quem topou o tema.",
+                            fontSize = 12.sp, color = Coral, modifier = Modifier.padding(top = 4.dp).testTag("aviso_terror"))
                     }
                 }
             }
