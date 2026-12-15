@@ -59,6 +59,11 @@ sealed class Cond {
         override fun eval(s: CampaignState) = "$npcId/$topicId" in s.askedTopics
         override fun describe(c: CampaignContent) = "já ter conversado com ${c.npc(npcId).name} sobre isso"
     }
+    /** A campanha terminou num destes finais (para epílogos que só cabem em certos desfechos). */
+    data class Ending(val ids: List<String>) : Cond() {
+        override fun eval(s: CampaignState) = s.endingId in ids
+        override fun describe(c: CampaignContent) = "terminar em ${ids.joinToString(" ou ") { id -> c.endings.firstOrNull { it.id == id }?.title ?: id }}"
+    }
     data class Used(val sceneId: String, val choiceId: String) : Cond() {
         override fun eval(s: CampaignState) = "$sceneId/$choiceId" in s.usedChoices
         override fun describe(c: CampaignContent) = "ter feito outra ação antes"

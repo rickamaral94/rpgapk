@@ -91,6 +91,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
         val sc = content.scene(id)
         val first = (s.sceneVisits[id] ?: 0) == 0
+        s.reentry = !first && s.sceneId == id
         s.sceneId = id
         s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
         s.phase = Phase.CENA
@@ -135,6 +136,19 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             ?: if (returning) sc.revisit else sc.narration
         val extra = sc.variants.filter { it.first.eval(s) }.joinToString("\n\n") { it.second }
         return if (extra.isBlank()) base else base + "\n\n" + extra
+    }
+
+    /**
+     * Texto para narrar ao entrar na cena. Se o grupo não saiu dela (a cena reabre depois de uma luta ali mesmo),
+     * diz só o que mudou, em vez de apresentar o lugar de novo como se tivessem acabado de chegar.
+     */
+    fun entryText(s: CampaignState, sc: Scene = scene(s)): String {
+        if (!describeFull && s.reentry) {
+            val parts = listOfNotNull(sc.instead.firstOrNull { it.first.eval(s) }?.second) +
+                sc.variants.filter { it.first.eval(s) }.map { it.second }
+            if (parts.isNotEmpty()) return parts.joinToString("\n\n")
+        }
+        return sceneText(s, sc)
     }
 
     /** Ligado só enquanto o jogador pede para descrever a cena de novo: aí vale a descrição inteira. */

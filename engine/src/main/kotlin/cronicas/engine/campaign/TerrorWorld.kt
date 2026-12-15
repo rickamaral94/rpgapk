@@ -273,17 +273,19 @@ object TerrorWorld {
     )
 
     val epilogue = listOf(
-        EpilogueFragment(flag("lucio_salvo"), "Lúcio deixou a ilha pela mão de vocês. Hoje ele mora na pensão com Dona Iracema e desenha outras coisas: barcos, sol, um homem de cachimbo que diz ser o avô dele. Nunca mais uma porta."),
-        EpilogueFragment(all(noFlag("lucio_salvo"), flag("lucio_amigo")), "De Lúcio, ninguém soube mais. Na parede do quarto dele, no asilo, ficou o último desenho: vocês de mãos dadas, e a porta, desta vez, fechada."),
-        EpilogueFragment(flag("celeste_sepultada"), "O corpo de Irmã Celeste foi enterrado de verdade no cemitério da encosta, de frente para o mar, com Padre Elias rezando sóbrio pela primeira vez em anos. A cruz dela nunca mais amanhece molhada."),
-        EpilogueFragment(all(flag("celeste_encontrada"), noFlag("celeste_sepultada")), "A cisterna da hidroterapia foi esvaziada e lacrada. Às vezes, os novos enfermeiros juram ouvir uma freira cantarolando no fundo seco, contente, como quem enfim pode dormir."),
-        EpilogueFragment(flag("tiao_dorme"), "Tião dormiu três dias e três noites e acordou seco, magro, chorando, com fome. Disse uma única frase: 'Mãe, eu sonhei com o fundo.' Dona Iracema nunca mais cantou a cantiga do Breu."),
-        EpilogueFragment(flag("tiao_desfeito"), "Dona Iracema fechou a pensão. Dizem que ela passa as noites na praia, cantando para o mar, esperando que ele devolva o filho mais uma vez."),
-        EpilogueFragment(flag("ferraz_rendido"), "O Dr. Otaviano Ferraz foi internado no próprio asilo, a pedido dele mesmo. Passa os dias anotando sonhos que não tem mais."),
-        EpilogueFragment(all(flag("ferraz_derrotado"), noFlag("ferraz_rendido")), "Do Dr. Ferraz, sobrou um pincenê de ouro quebrado nos degraus da igreja afogada. O resto, o mar levou."),
-        EpilogueFragment(rel("vila", 2), "No Breu, o povo chama vocês de 'os que acordaram a vila'. Na festa de Sant'Ana, o sino toca ao meio-dia em honra de vocês, por alguém que segura a corda."),
-        EpilogueFragment(Cond.RelationBelow("vila", 0), "No Breu, ninguém fala o nome de vocês. Quando perguntam, os velhos dizem que vieram uns forasteiros na lua nova e bateram em gente dormindo, e cospem no chão."),
-        EpilogueFragment(flag("lembraram"), "E vocês lembram de 1919: das sessões, da água morna, da Porta, da promessa. Lembrar dói. Mas é de vocês."),
+        EpilogueFragment(all(flag("lucio_salvo"), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "Lúcio deixou a ilha pela mão de vocês. Hoje ele mora na pensão com Dona Iracema e desenha outras coisas: barcos, sol, um homem de cachimbo que diz ser o avô dele. Nunca mais uma porta."),
+        EpilogueFragment(all(flag("lucio_salvo"), final("fim_mare")), "Lúcio deixou a ilha com vocês no barco de Mestre Arrais. Hoje mora com vocês, longe do mar. Desenha barcos, sol, um homem de cachimbo. Nunca mais uma porta."),
+        EpilogueFragment(all(flag("lucio_amigo"), final("fim_sonho", "fim_internados")), "Na cama ao lado, um menino desenha sem parar: barcos, sol, um homem de cachimbo. Diz que se chama Lúcio e que conhece vocês de algum lugar."),
+        EpilogueFragment(all(noFlag("lucio_salvo"), flag("lucio_amigo"), nao(final("fim_sonho", "fim_internados"))), "De Lúcio, ninguém soube mais. Na parede do quarto dele, no asilo, ficou o último desenho: vocês de mãos dadas, e a porta, desta vez, fechada."),
+        EpilogueFragment(all(flag("celeste_sepultada"), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "O corpo de Irmã Celeste foi enterrado de verdade no cemitério da encosta, de frente para o mar, com Padre Elias rezando sóbrio pela primeira vez em anos. A cruz dela nunca mais amanhece molhada."),
+        EpilogueFragment(all(flag("celeste_encontrada"), noFlag("celeste_sepultada"), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "A cisterna da hidroterapia foi esvaziada e lacrada. Às vezes, os novos enfermeiros juram ouvir uma freira cantarolando no fundo seco, contente, como quem enfim pode dormir."),
+        EpilogueFragment(all(flag("tiao_dorme"), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "Tião dormiu três dias e três noites e acordou seco, magro, chorando, com fome. Disse uma única frase: 'Mãe, eu sonhei com o fundo.' Dona Iracema nunca mais cantou a cantiga do Breu."),
+        EpilogueFragment(all(flag("tiao_desfeito"), nao(final("fim_sonho", "fim_internados"))), "Dona Iracema fechou a pensão. Dizem que ela passa as noites na praia, cantando para o mar, esperando que ele devolva o filho mais uma vez."),
+        EpilogueFragment(all(flag("ferraz_rendido"), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "O Dr. Otaviano Ferraz foi internado no próprio asilo, a pedido dele mesmo. Passa os dias anotando sonhos que não tem mais."),
+        EpilogueFragment(all(flag("ferraz_derrotado"), noFlag("ferraz_rendido"), nao(final("fim_sonho", "fim_internados"))), "Do Dr. Ferraz, sobrou um pincenê de ouro quebrado nos degraus da igreja afogada. O resto, o mar levou."),
+        EpilogueFragment(all(rel("vila", 2), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "No Breu, o povo chama vocês de 'os que acordaram a vila'. Na festa de Sant'Ana, o sino toca ao meio-dia em honra de vocês, por alguém que segura a corda."),
+        EpilogueFragment(all(Cond.RelationBelow("vila", 0), nao(final("fim_mare", "fim_sonho", "fim_internados"))), "No Breu, ninguém fala o nome de vocês. Quando perguntam, os velhos dizem que vieram uns forasteiros na lua nova e bateram em gente dormindo, e cospem no chão."),
+        EpilogueFragment(all(flag("lembraram"), nao(final("fim_sonho", "fim_internados"))), "E vocês lembram de 1919: das sessões, da água morna, da Porta, da promessa. Lembrar dói. Mas é de vocês."),
         EpilogueFragment(Cond.LucidezAtMost(3), "Pelo menos um de vocês nunca mais voltou inteiro. Fala sozinho às vezes, olha muito para a água, e acorda todas as noites, sem falta, às 3h33."),
     )
 

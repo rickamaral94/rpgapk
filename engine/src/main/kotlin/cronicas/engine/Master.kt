@@ -42,7 +42,7 @@ class GuidedMaster : GameMaster {
     override val label = "Mestre guiado (roteiro pronto)"
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?) =
-        Narration(e.sceneText(s), Source.ROTEIRO)
+        Narration(e.entryText(s), Source.ROTEIRO)
 
     override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration {
         if (facts.freeAction) {
@@ -121,7 +121,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
     }
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration = safe("narração da cena", {
-        val facts = e.sceneText(s)
+        val facts = e.entryText(s)
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
             "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
             "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."

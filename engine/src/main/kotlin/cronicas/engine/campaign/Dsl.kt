@@ -44,6 +44,7 @@ fun ir(id: String, rotulo: String, destino: String, requer: Cond? = null, dica: 
 fun visited(id: String) = Cond.Visited(id)
 fun aqui(id: String) = Cond.Here(id)
 fun nao(c: Cond) = Cond.Not(c)
+fun final(vararg ids: String) = Cond.Ending(ids.toList())
 fun used(scene: String, choice: String) = Cond.Used(scene, choice)
 fun perguntou(npc: String, assunto: String) = Cond.Asked(npc, assunto)
 fun origem(id: String) = Cond.Origin(id)

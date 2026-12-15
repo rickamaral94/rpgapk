@@ -70,4 +70,24 @@ class StateTextTest {
         val t = g.engine.sceneText(s)
         assertTrue(t.contains("Ilda não perde tempo")); assertFalse(t.contains("Capitão Afogado"))
     }
+
+    @Test fun oEpilogoAcompanhaOFinalAlcancado() {
+        val g = TestKit.newSession(content = CoroaCampaign.content); val s = g.state
+        s.relations["castelo"] = 2; s.relations["vila"] = 1; s.flags["aldemar_aliado"] = 1
+        s.endingId = "fim_sono"
+        val feliz = g.engine.epilogue(s)
+        assertTrue(feliz.contains("aclamada baronesa")); assertTrue(feliz.contains("aprendizes do vale"))
+        s.endingId = "fim_sombrio"
+        val sombrio = g.engine.epilogue(s)
+        assertFalse(sombrio.contains("aclamada baronesa")); assertFalse(sombrio.contains("aprendizes do vale"))
+        assertFalse(sombrio.contains("quadro torto"))
+        assertTrue(sombrio.contains("trabalha em segredo contra Morvan"))
+
+        val t = TestKit.newSession(content = TerrorCampaign.content); val ts = t.state
+        ts.flags["lucio_salvo"] = 1; ts.flags["lucio_amigo"] = 1; ts.relations["vila"] = 2
+        ts.endingId = "fim_sonho"
+        val sonho = t.engine.epilogue(ts)
+        assertFalse(sonho.contains("mora na pensão")); assertFalse(sonho.contains("sino toca"))
+        assertTrue(sonho.contains("Na cama ao lado"))
+    }
 }

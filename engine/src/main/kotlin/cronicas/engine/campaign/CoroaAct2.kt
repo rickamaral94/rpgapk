@@ -161,20 +161,25 @@ object CoroaAct2 {
 
             Um corvo empoleirado acima da porta olha para vocês e fala. "Vieram vender alguma coisa? A gente não quer!"
             """.trimIndent(),
+            instead = listOf(visited("c2_torre_topo") to "Vocês voltam à Torre de Vidro-Negro. As armaduras se afastam da porta, rangendo, e Bico resmunga lá de cima: \"Vocês de novo.\""),
             aiBrief = "Base da torre do mago Aldemar, na colina oeste. Duas armaduras animadas guardam a porta e pedem senha. Bico, o corvo falante e grosseiro, vigia de cima.",
             onEnter = listOf(revela("torre")),
             choices = listOf(
+                ir("subir", "Subir ao laboratório de Aldemar", "c2_torre_topo", requer = visited("c2_torre_topo"), palavras = listOf("subir", "laboratório", "aldemar", "mago")),
                 opcao("runas", "Ler os símbolos nos capacetes e descobrir a senha", INVESTIGAR, "Teste de Arcanismo.",
+                    requer = not(visited("c2_torre_topo")),
                     teste = teste(Skill.ARCANISMO, 13, vantagemSe = any(classe("mago"), origem("aprendiz")), porque = "Você já viu guardiões assim nos livros"),
                     sucesso = out("Você decifra a charada escrita nas runas. 'Nasço do fogo, subo pelo ar e me desfaço ao vento. Quem sou?' Você responde 'fumaça'. As armaduras se curvam e abrem passagem.", xp(20), next = "c2_torre_topo"),
                     falha = out("Você diz uma palavra qualquer. As runas acendem em vermelho: 'ERRADO.'", combate = "e_armaduras"),
                     palavras = listOf("runas", "senha", "decifrar", "charada")),
                 opcao("bico", "Convencer o corvo a chamar o mago", CONVERSAR, "Teste de Persuasão. O corvo é muito, muito mal-educado.",
+                    requer = not(visited("c2_torre_topo")),
                     teste = teste(Skill.PERSUASAO, 13, vantagemSe = item("amuleto_osso"), porque = "Bico reconhece o amuleto e fica curioso"),
                     sucesso = out("'Hum. Gente educada. Que raro.' Bico voa para dentro por uma janela. Um minuto depois, as armaduras saem da frente, rangendo.", xp(15), next = "c2_torre_topo"),
                     falha = out("'Vão embora, cabeças de nabo!', grasna Bico, e as armaduras avançam.", combate = "e_armaduras"),
                     palavras = listOf("corvo", "bico", "chamar", "convencer", "mago")),
                 opcao("forcar", "Passar à força pelas armaduras", LUTAR, "Combate contra as armaduras animadas.",
+                    requer = not(visited("c2_torre_topo")),
                     combate = "e_armaduras", sucesso = out("Vocês sacam as armas. As runas dos elmos acendem em azul."),
                     palavras = listOf("forçar", "lutar", "armaduras", "atacar")),
                 ir("voltar", "Voltar à Cruz dos Três Caminhos", "c2_encruzilhada", palavras = listOf("voltar", "encruzilhada")),
@@ -188,24 +193,26 @@ object CoroaAct2 {
 
             "Bico, sirva o chá às visitas." O corvo ergue uma asa. "Ah, é. Eu mesmo sirvo."
             """.trimIndent(),
+            revisit = "Vocês sobem de novo ao laboratório. Aldemar levanta os olhos do livro, e Bico finge que não viu ninguém.",
             variants = listOf(flag("aldemar_aliado") to "Aldemar já está enfiando livros e frascos numa mochila velha, resmungando sobre a idade."),
             aiBrief = "Laboratório bagunçado do mago Aldemar, velho sábio, distraído e culpado (foi mestre do necromante Morvan). O corvo Bico completa as frases dele com grosserias. Aldemar sabe o segredo da Coroa de Brasa e a Palavra de Sono.",
             npcs = listOf("aldemar"),
             onEnter = listOf(conhece("aldemar"), revela("torre")),
             choices = listOf(
                 opcao("segredo", "Perguntar como a Coroa de Brasa funciona", CONVERSAR, "Aldemar adora explicar coisas.",
+                    requer = not(perguntou("aldemar", "coroa")),
                     sucesso = out("""
                         Aldemar tira os óculos. "Aquilo que parece uma pedra na coroa é uma brasa. Há trezentos anos, o Rei-Ferreiro tirou essa brasa do peito de Vharzul. Enquanto ela estiver na coroa, a Palavra de Sono mantém o dragão dormindo. Se devolverem a brasa, ele fica livre."
                         """, pista("verdade_coroa"), pista("tremores")),
                     palavras = listOf("coroa", "segredo", "brasa", "verdade", "dragão")),
                 opcao("amuleto", "Mostrar o amuleto de osso ao mago", CONVERSAR, "Aldemar pode reconhecer de onde ele vem.",
-                    requer = any(item("amuleto_osso"), clue("ossudos")), mostrarBloqueada = true,
+                    requer = all(any(item("amuleto_osso"), clue("ossudos")), not(perguntou("aldemar", "morvan"))), mostrarBloqueada = true,
                     sucesso = out("""
-                        Aldemar fica pálido ao ver o crânio de olhos verdes, ou ao ouvir falar do homem de manto preto. "Morvan", sussurra. "Meu antigo aprendiz. Brilhante e faminto. Eu o expulsei desta torre quando o peguei conversando com cadáveres no porão." Ele tira os óculos. "Isso é culpa minha."
+                        Aldemar empalidece. "Morvan", sussurra. "Meu antigo aprendiz. Brilhante e faminto. Eu o expulsei desta torre quando o peguei conversando com cadáveres no porão." Ele tira os óculos. "Isso é culpa minha."
                         """, pista("nome_morvan"), xp(15)),
                     palavras = listOf("amuleto", "osso", "mostrar", "manto", "necromante")),
                 opcao("plano", "Contar que a coroa sumiu", CONVERSAR, "O mago vai entender o que isso significa.",
-                    requer = all(clue("nome_morvan"), clue("coroa_sumiu")), mostrarBloqueada = true,
+                    requer = all(clue("nome_morvan"), clue("coroa_sumiu"), not(perguntou("aldemar", "plano"))), mostrarBloqueada = true,
                     sucesso = out("""
                         "Sumiu?" Aldemar senta pesadamente. "A coroa faz dormir, mas também prende. Se Morvan a pousar na cabeça do dragão no instante em que ele acordar, Vharzul será escravo dele. E há só uma noite em que isso é possível: a lua nova." Ele olha pela janela. "Que é amanhã."
                         """, pista("plano_morvan"), xp(20)),
