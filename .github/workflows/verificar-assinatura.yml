@@ -1,0 +1,13 @@
+name: Disponibilidade da assinatura
+on:
+  push:
+    branches: [teste/assinatura-oficial]
+permissions: {}
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir configuração de distribuição
+        env:
+          CONFIGURADA: ${{ (secrets.CRONICAS_KEYSTORE_BASE64 != '' || secrets.CRONICAS_KEYSTORE != '') && secrets.CRONICAS_KEYSTORE_PASSWORD != '' && secrets.CRONICAS_KEY_ALIAS != '' && secrets.CRONICAS_KEY_PASSWORD != '' }}
+        run: echo "Assinatura configurada = $CONFIGURADA"
