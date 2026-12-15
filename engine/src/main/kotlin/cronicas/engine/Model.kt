@@ -246,6 +246,8 @@ class CampaignState(
     var sceneVisits: MutableMap<String, Int> = mutableMapOf(),
     /** Ações livres já resolvidas — impede aplicar a mesma proposta duas vezes. */
     val resolvedActions: MutableList<String> = mutableListOf(),
+    /** Perguntas já feitas aos personagens ("npc/assunto"), para o texto não repetir o que já foi dito. */
+    val askedTopics: MutableList<String> = mutableListOf(),
     /** Últimas rolagens de d20 já decididas pelo motor, para a interface animar o dado e tocar sons. Só leitura para a tela. */
     val diceFeed: MutableList<DiceEvent> = mutableListOf(),
     var diceSeq: Long = 0,

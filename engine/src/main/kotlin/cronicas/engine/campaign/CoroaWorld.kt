@@ -27,8 +27,8 @@ object CoroaWorld {
             "Quer a aldeia segura e a estalagem cheia.", "npc_berta", "vila",
             "Calorosa, prática, fala alto e chama todo mundo de 'meu bem'. Fica séria quando falam de mortos.",
             listOf(
-                Topic("boatos", "Que histórias andam correndo pelo vale?", "Ah, meu bem, escolha: goblins roubando galinhas, lobos na estrada da floresta, fumaça no Monte Fendido... e o velho barão que morreu do nada, há um mês. Dizem que foi o coração. Eu digo que barão não morre de coração sem ajuda."),
-                Topic("monte", "O que é essa fumaça no Monte Fendido?", "A montanha começou a fumegar na lua passada. Os velhos dizem que lá embaixo dorme um dragão, a Fauce Rubra, e que a Coroa de Brasa dos barões é que mantém o bicho dormindo. Histórias de avó... espero.", clue = "tremores"),
+                Topic("boatos", "Que histórias andam correndo pelo vale?", "Ah, meu bem, escolha: goblins roubando galinhas, lobos na estrada da floresta, fumaça no Monte Fendido... e o velho barão que morreu do nada, há um mês. Dizem que foi o coração. Eu digo que barão não morre de coração sem ajuda.", requires = not(used("c1_javali", "berta"))),
+                Topic("monte", "O que é essa fumaça no Monte Fendido?", "A montanha começou a fumegar na lua passada. Os velhos dizem que lá embaixo dorme um dragão, a Fauce Rubra, e que a Coroa de Brasa dos barões é que mantém o bicho dormindo. Histórias de avó... espero.", clue = "tremores", requires = not(used("c1_javali", "berta"))),
                 Topic("orcs", "E os orcs de que todo mundo fala?", "Um bando acampou no Bosque Velho faz duas semanas. Ninguém viu orc nenhum atacar ninguém, mas o povo já culpa eles por tudo, até pelo leite azedo."),
                 Topic("isolda", "Quem governa o castelo agora?", "A Dona Isolda, filha do barão. Moça boa, mas tem dezenove anos e um castelo inteiro nas costas. Quem manda de verdade, dizem, é o mordomo, Dom Rodrigo."),
             )),
@@ -46,7 +46,7 @@ object CoroaWorld {
             "Quer a filha Elinor de volta, custe o que custar.", "npc_hugo", "vila",
             "Desesperado, impulsivo, bondoso. Fala aos soluços e oferece tudo o que tem.",
             listOf(
-                Topic("elinor", "Como levaram Elinor?", "Ontem à noite, uns vinte goblins invadiram o moinho. Ela correu para esconder os sacos de farinha e... eles a pegaram e fugiram para o lado da floresta. Ela tem doze anos!"),
+                Topic("elinor", "Como levaram Elinor?", "Ontem à noite, uns vinte goblins invadiram o moinho atrás da farinha. Elinor tentou segurar a porta do depósito, e eles a levaram junto, para o lado da floresta. Ela tem doze anos!"),
                 Topic("recompensa", "O que o senhor pode oferecer?", "Tenho quarenta coroas guardadas, a égua e farinha para um ano. É tudo de vocês. Só tragam a minha menina."),
             )),
         Npc("gorgolho", "Gorgolho", "Chefe dos goblins da Toca Funda",
@@ -55,7 +55,7 @@ object CoroaWorld {
             "Fanfarrão, medroso, ganancioso e esperto. Fala de si mesmo na terceira pessoa e exagera tudo.",
             listOf(
                 Topic("ossudos", "Por que vocês saíram das minas?", "Ossudos! Mortos andando, cheios de ossos, muitos, MUITOS! Vieram das profundezas com um homem de manto preto e olhos de vela. Gorgolho lutou com cem! Bom... com dois. Depois correu.", clue = "ossudos"),
-                Topic("elinor", "Por que levaram a menina?", "A menina é... é refém! Gorgolho quer que a gente grande da aldeia lute contra os ossudos. Ninguém escuta goblin, então Gorgolho pegou alguém que vocês escutam!"),
+                Topic("elinor", "Por que levaram a menina?", "A menina é... é refém! Gorgolho quer que a gente grande da aldeia lute contra os ossudos. Ninguém escuta goblin, então Gorgolho pegou alguém que vocês escutam!", requires = all(noFlag("elinor_resgatada"), not(used("c1_toca_salao", "ouvir"))), clue = "ossudos"),
                 Topic("tuneis", "Existem outros caminhos para dentro da montanha?", "Gorgolho conhece todos os túneis! Tem um que vai até o fundo, até o salão quente onde dorme o bicho grande. Gorgolho desenha, se vocês forem amigos.", requires = rel("goblins", 1), clue = "passagem_minas", effects = listOf(ganha("mapa_minas"))),
             )),
         Npc("isolda", "Dona Isolda de Corvalto", "Herdeira do Castelo de Corvalto",
@@ -64,7 +64,7 @@ object CoroaWorld {
             "Orgulhosa, inteligente, insegura. Fala com formalidade, mas se emociona ao falar do pai.",
             listOf(
                 Topic("pai", "Como morreu o Barão Aldric?", "Disseram que foi o coração. Ele caiu à mesa do jantar, depois de um cálice de vinho. Estava forte como um touro na véspera... Eu não acredito nessa história."),
-                Topic("coroa", "Onde está a Coroa de Brasa?", "Na cripta, sobre o túmulo do Rei-Ferreiro, como há trezentos anos. Só o barão e o mordomo têm as chaves.", effects = listOf(ganha("chave_cripta"))),
+                Topic("coroa", "Onde está a Coroa de Brasa?", "Na cripta, sobre o túmulo do Rei-Ferreiro, como há trezentos anos. Só o barão e o mordomo têm as chaves. (Ela tira uma chave de ferro do cinto.) Agora vocês também.", effects = listOf(se(not(item("chave_cripta")), ganha("chave_cripta")))),
                 Topic("rodrigo", "A senhora confia em Dom Rodrigo?", "Ele serviu meu pai por vinte anos. Cuida de tudo desde que meu pai morreu... às vezes cuida até demais.", requires = flag("desconfia_rodrigo")),
             )),
         Npc("rodrigo", "Dom Rodrigo", "Mordomo do Castelo de Corvalto",
@@ -97,15 +97,15 @@ object CoroaWorld {
             "Encontrar terra segura para o seu povo, que fugiu do norte por causa das cinzas da montanha.", "npc_ugra", "orcs",
             "Orgulhosa, honrada, desconfiada de humanos. Respeita coragem e palavra dada; despreza mentirosos.",
             listOf(
-                Topic("norte", "Por que vocês vieram para o sul?", "A montanha cospe cinza sobre os nossos pastos. Os mortos andam nas passagens do norte. Ugra trouxe as crianças e os velhos para cá. Ugra não veio guerrear.", clue = "orcs_inocentes"),
-                Topic("montanha", "Vocês conhecem o caminho do Monte Fendido?", "O Portão Velho dos anões fica na encosta leste. Ugra viu luzes verdes lá, à noite, e um homem de preto entrando com mortos atrás.", requires = rel("orcs", 1)),
+                Topic("norte", "Por que vocês vieram para o sul?", "A montanha cospe cinza sobre os nossos pastos. Os mortos andam nas passagens do norte. Ugra trouxe as crianças e os velhos para cá. Ugra não veio guerrear.", requires = not(used("c2_orcs", "ouvir")), clue = "orcs_inocentes"),
+                Topic("montanha", "Vocês conhecem o caminho do Monte Fendido?", "O Portão Velho dos anões fica na encosta leste. Ugra viu luzes verdes lá, à noite, e um homem de preto entrando com mortos atrás. Cuidado com o troll da ponte: ele cobra pedágio.", requires = all(rel("orcs", 1), not(used("c2_orcs", "caminho"))), effects = listOf(revela("ponte"), revela("monte"))),
             )),
         Npc("morvan", "Morvan, o Necromante", "Antigo aprendiz de Aldemar",
             "Homem pálido de quarenta anos, cabelos negros compridos, manto de penas de corvo e um cajado de osso com uma vela verde na ponta.",
             "Dominar o dragão com a Coroa de Brasa e governar Aldária pelo medo.", "npc_morvan", null,
             "Educado, teatral e cruel; despreza Aldemar e fala com os mortos como se fossem criados.",
             listOf(
-                Topic("porque", "Por que você está fazendo isso?", "Porque eu posso. Aldemar tinha medo do poder; eu não. Com o dragão, nenhum rei vai me expulsar de lugar nenhum de novo."),
+                Topic("porque", "Por que você está fazendo isso?", "Porque eu posso. Aldemar tinha medo do poder; eu não. Com o dragão, nenhum rei vai me expulsar de lugar nenhum de novo.", requires = noFlag("chegada_secreta")),
             )),
         Npc("vharzul", "Vharzul, a Fauce Rubra", "Dragão vermelho de Monte Fendido",
             "Um dragão do tamanho de uma igreja, de escamas cor de ferrugem e olhos de ouro derretido. Uma cicatriz escura marca seu peito, onde falta uma brasa.",
@@ -281,7 +281,7 @@ object CoroaWorld {
             negotiation = Negotiation(listOf(Skill.SOBREVIVENCIA, Skill.INTIMIDACAO), 14, "Afastar as aranhas com fogo e fumaça"),
             fleeDc = 12, canSurrender = false,
             outcomes = mapOf(
-                VITORIA to out("As aranhas se encolhem e morrem, ou fogem para o alto. Presa na teia, uma figura enorme e verde se debate: um batedor orc, quase sem fôlego.", marca("aranhas_vencidas"), next = "c2_bosque"),
+                VITORIA to out("As aranhas se encolhem e morrem, ou fogem para o alto das árvores. A trilha fica livre.", marca("aranhas_vencidas"), next = "c2_bosque"),
                 NEGOCIACAO to out("Com tochas e fumaça, vocês fazem as aranhas recuarem para o alto das árvores. Presa na teia, uma figura enorme e verde se debate: um batedor orc.", marca("aranhas_vencidas"), xp(25), next = "c2_bosque"),
                 FUGA to out("Vocês cortam os fios e correm para fora do bosque.", next = "c2_encruzilhada"),
                 DERROTA to out("Vocês acordam pendurados na teia como embrulhos... até que machados cortam os fios. Orcs! Eles levam vocês, meio tontos, para o acampamento.", marca("salvos_pelos_orcs"), next = "c2_orcs"),

@@ -45,6 +45,7 @@ fun visited(id: String) = Cond.Visited(id)
 fun aqui(id: String) = Cond.Here(id)
 fun nao(c: Cond) = Cond.Not(c)
 fun used(scene: String, choice: String) = Cond.Used(scene, choice)
+fun perguntou(npc: String, assunto: String) = Cond.Asked(npc, assunto)
 fun origem(id: String) = Cond.Origin(id)
 fun classe(id: String) = Cond.Clazz(id)
 

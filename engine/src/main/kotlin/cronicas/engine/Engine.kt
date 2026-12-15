@@ -328,6 +328,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val t = availableTopics(s, npc).firstOrNull { it.id == topicId } ?: throw RuleViolation("Assunto indisponível.")
         val ev = mutableListOf<GameEvent>()
         if (npcId !in s.metNpcs) s.metNpcs.add(npcId)
+        if ("$npcId/$topicId" !in s.askedTopics) s.askedTopics.add("$npcId/$topicId")
         if (!narratedByAi) {
             log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
             log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name)

@@ -54,6 +54,11 @@ sealed class Cond {
         override fun eval(s: CampaignState) = s.sceneId == sceneId
         override fun describe(c: CampaignContent) = "estar em ${c.scene(sceneId).title}"
     }
+    /** O grupo já fez esta pergunta a este personagem (para não repetir a mesma conversa numa escolha). */
+    data class Asked(val npcId: String, val topicId: String) : Cond() {
+        override fun eval(s: CampaignState) = "$npcId/$topicId" in s.askedTopics
+        override fun describe(c: CampaignContent) = "já ter conversado com ${c.npc(npcId).name} sobre isso"
+    }
     data class Used(val sceneId: String, val choiceId: String) : Cond() {
         override fun eval(s: CampaignState) = "$sceneId/$choiceId" in s.usedChoices
         override fun describe(c: CampaignContent) = "ter feito outra ação antes"
@@ -163,7 +168,7 @@ data class Outcome(
 ) {
     fun textFor(s: CampaignState): String {
         val extra = variants.filter { it.first.eval(s) }.map { it.second }
-        return (listOf(text) + extra).filter { it.isNotBlank() }.joinToString(" ")
+        return (listOf(text) + extra).filter { it.isNotBlank() }.joinToString("\n\n")
     }
 }
 

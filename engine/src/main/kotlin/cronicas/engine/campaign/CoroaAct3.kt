@@ -151,7 +151,7 @@ object CoroaAct3 {
                 all(flag("morvan_alerta"), noFlag("chegada_secreta")) to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
             ),
             aiBrief = "O covil do dragão: caverna imensa e quente, ouro derretido, Vharzul dormindo e se mexendo. Morvan, o necromante, no altar diante da cabeça do dragão, ergue a Coroa de Brasa e recita o ritual para dominá-lo. Esqueletos o protegem.",
-            npcs = listOf("morvan", "vharzul"),
+            npcs = listOf("morvan"),
             onEnter = listOf(revela("covil"), conhece("morvan"), pista("nome_morvan")),
             choices = lutarMorvan("lutar") + listOf(
                 opcao("roubar", "Pegar a coroa de surpresa antes que Morvan reaja", FURTIVO, "Teste de Acrobacia. Se falhar, a luta começa.",
@@ -209,7 +209,8 @@ object CoroaAct3 {
             variants = listOf(
                 aliados to "Atrás de vocês, seus aliados se espalham pelo salão, prontos para o que vier.",
                 clue("verdade_coroa") to "Vocês sabem o que a coroa é de verdade: uma brasa arrancada do peito desse dragão.",
-                sabePalavra to "As sílabas da Palavra de Sono estão na ponta da língua... ou no pergaminho.",
+                flag("palavra_sono") to "As sílabas da Palavra de Sono estão na ponta da língua.",
+                all(noFlag("palavra_sono"), item("pergaminho_sono")) to "O pergaminho com a Palavra de Sono está com vocês. Basta ler sem errar.",
             ),
             aiBrief = "O dragão Vharzul despertou, furioso, e exige a brasa da coroa de volta. O grupo tem a Coroa de Brasa e precisa decidir: dizer a Palavra de Sono (se a conhece), devolver a brasa em troca de paz (se sabe o segredo), lutar ou fugir.",
             npcs = listOf("vharzul"),

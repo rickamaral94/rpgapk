@@ -15,6 +15,7 @@ object CoroaAct2 {
 
             Ao norte, uma faixa de fumaça vermelha marca a direção do Monte Fendido.
             """.trimIndent(),
+            revisit = "Vocês voltam à Cruz dos Três Caminhos. Ao sul fica o castelo; a oeste, a torre do mago; a leste, o Bosque Velho. Ao norte, a fumaça do Monte Fendido continua subindo.",
             variants = listOf(
                 pronto to "Lá no alto, a fumaça da montanha está mais grossa a cada hora. A lua nova é amanhã à noite.",
                 flag("orcs_aliados") to "Um batedor orc acompanha vocês de longe, por ordem de Ugra.",
@@ -43,6 +44,7 @@ object CoroaAct2 {
 
             A capitã Brunilda está de pé junto a uma coluna, de olho em quem entra.
             """.trimIndent(),
+            revisit = "Vocês voltam ao salão do castelo. Isolda continua na cadeira do pai, e Brunilda acompanha cada passo de vocês da coluna.",
             variants = listOf(
                 rodrigoLivre to "Dom Rodrigo, o mordomo do castelo, está ao lado de Isolda. Ele gira um anel no dedo.",
                 flag("rodrigo_preso") to "A cadeira ao lado de Isolda está vazia. Dom Rodrigo está acorrentado na torre fria.",
@@ -54,12 +56,14 @@ object CoroaAct2 {
             choices = listOf(
                 opcao("isolda", "Ouvir Dona Isolda", CONVERSAR, "A herdeira explica por que chamou vocês.",
                     sucesso = out("""
-                        Isolda entrega a vocês uma chave de ferro. "Meu pai morreu logo depois de beber vinho. Disseram que foi o coração. Desde então, os mortos começaram a andar e a montanha voltou a soltar fumaça."
-
-                        "Meu pai dizia que a Coroa de Brasa protegia o vale. Desçam à cripta, onde enterramos os barões, e vejam se a coroa ainda está lá."
-
-                        Dom Rodrigo tenta protestar, mas Isolda ergue a mão e ele se cala.
-                        """, ganha("chave_cripta"), missao("q_coroa", 0), missao("q_traidor", 0)),
+                        Isolda se levanta para falar com vocês.
+                        """, se(not(item("chave_cripta")), ganha("chave_cripta")), missao("q_coroa", 0), missao("q_traidor", 0),
+                        conforme = listOf(
+                            not(perguntou("isolda", "pai")) to "\"Meu pai morreu logo depois de beber vinho. Disseram que foi o coração. Desde então, os mortos começaram a andar e a montanha voltou a soltar fumaça.\"",
+                            Cond.Always to "\"Ele dizia que a Coroa de Brasa protegia o vale. Desçam à cripta, onde enterramos os barões, e vejam se a coroa ainda está lá.\"",
+                            not(perguntou("isolda", "coroa")) to "Ela entrega a vocês uma chave de ferro.",
+                            all(noFlag("rodrigo_preso"), noFlag("rodrigo_fugiu")) to "Dom Rodrigo tenta protestar, mas Isolda ergue a mão e ele se cala.",
+                        )),
                     palavras = listOf("isolda", "ouvir", "herdeira", "conversar", "senhora")),
                 opcao("observar", "Observar Dom Rodrigo enquanto Isolda fala", INVESTIGAR, "Teste de Perspicácia.",
                     requer = rodrigoLivre,
@@ -232,6 +236,7 @@ object CoroaAct2 {
                 flag("aranhas_vencidas") to "As aranhas fugiram para o alto das árvores.",
                 flag("batedor_salvo") to "O batedor orc espera por vocês na beira da trilha, esfregando os pulsos.",
             ),
+            revisit = "Vocês voltam ao Bosque Velho. As teias balançam entre as árvores.",
             aiBrief = "Floresta antiga e escura, com teias enormes. Aranhas gigantes caçam nos galhos. Um batedor orc está preso numa teia no meio da trilha. Além do bosque fica o acampamento orc.",
             onEnter = listOf(revela("bosque")),
             choices = listOf(
@@ -266,6 +271,7 @@ object CoroaAct2 {
 
             Perto da fogueira, uma orc de tranças e uma presa quebrada observa a chegada de vocês. É Ugra Dente-Partido, a líder do grupo.
             """.trimIndent(),
+            revisit = "Vocês voltam ao acampamento da Horda. As crianças orcs correm para ver quem chegou, e Ugra levanta os olhos da fogueira.",
             variants = listOf(
                 flag("orcs_aliados") to "Os orcs saúdam vocês batendo nos escudos. Ugra ergue a caneca na sua direção.",
                 flag("salvos_pelos_orcs") to "Vocês ainda têm pedaços de teia grudados no cabelo. Os orcs acham isso muito engraçado.",
@@ -275,6 +281,7 @@ object CoroaAct2 {
             onEnter = listOf(revela("acampamento"), conhece("ugra")),
             choices = listOf(
                 opcao("ouvir", "Perguntar a Ugra por que a Horda veio ao vale", CONVERSAR, "Ela fala pouco, mas fala a verdade.",
+                    requer = not(perguntou("ugra", "norte")),
                     sucesso = out("""
                         "A montanha cospe cinza sobre os nossos pastos no norte. Mortos andam nas passagens. Ugra trouxe os velhos e as crianças para o sul." Ela cospe no fogo. "Os humanos da aldeia nos chamam de ladrões. Ugra nunca roubou uma galinha. Os goblins, sim. E os mortos que vêm da montanha."
                         """, pista("orcs_inocentes")),
@@ -292,7 +299,7 @@ object CoroaAct2 {
                     falha = out("'Humanos falam bonito', diz Ugra. 'Ugra quer ver aço, não palavras.'"),
                     palavras = listOf("aliança", "propor", "necromante", "juntos", "ajuda")),
                 opcao("caminho", "Perguntar sobre o caminho para o Monte Fendido", CONVERSAR, "Os orcs viram coisas na montanha.",
-                    requer = any(rel("orcs", 1), flag("orcs_aliados")),
+                    requer = all(any(rel("orcs", 1), flag("orcs_aliados")), not(perguntou("ugra", "montanha"))),
                     sucesso = out("Ugra aponta para o leste. \"Vi um homem de preto entrar pelo Portão Velho dos anões. Os mortos foram atrás dele. À noite, dá pra ver luzes verdes lá. Cuidado com o troll na ponte. Ele cobra pedágio.\"", revela("ponte"), revela("monte"), xp(10)),
                     palavras = listOf("caminho", "montanha", "portão", "monte")),
                 ir("voltar", "Voltar à Cruz dos Três Caminhos", "c2_encruzilhada", palavras = listOf("voltar", "encruzilhada")),

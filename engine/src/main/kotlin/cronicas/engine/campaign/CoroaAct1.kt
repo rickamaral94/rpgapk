@@ -14,18 +14,23 @@ object CoroaAct1 {
 
             Hugo trabalha no moinho da vila. Ele aponta para a floresta. "Os goblins levaram a menina pra lá." Dois lenhadores riem no fundo da sala. Hugo olha para a mesa de vocês e espera uma resposta.
             """.trimIndent(),
+            revisit = "Vocês voltam ao Javali Dourado. O bardo voltou a tocar, baixinho, e Berta enxuga canecas atrás do balcão.",
             aiBrief = "Início clássico na estalagem Javali Dourado, em noite de chuva. O moleiro Hugo entra desesperado: goblins levaram sua filha Elinor, de 12 anos. A estalajadeira Berta Cerveira está no balcão. Os heróis acabaram de se conhecer.",
             npcs = listOf("hugo", "berta"),
             onEnter = listOf(revela("pedravau"), conhece("hugo"), conhece("berta"), marco("chegada")),
             choices = listOf(
                 opcao("aceitar", "Ajudar Hugo a encontrar Elinor", CONVERSAR, "Hugo explica o que aconteceu e aceita qualquer ajuda.",
                     sucesso = out("""
-                        Hugo respira fundo. "Ontem à noite, os goblins atacaram meu moinho. Levaram Elinor pela estrada da floresta. Pago quarenta coroas se trouxerem minha filha de volta."
-
-                        Berta aponta pela janela. "Comecem pelo moinho. Procurem as pegadas na lama. Elas devem levar à Toca Funda, onde os goblins vivem."
-                        """, marca("aceitou"), missao("q_elinor", 0), missao("q_coroa", 0), revela("moinho"), revela("estrada"), relacao("vila", 1), next = "c1_praca"),
+                        Hugo aperta as mãos de vocês, ainda tremendo.
+                        """, marca("aceitou"), missao("q_elinor", 0), missao("q_coroa", 0), revela("moinho"), revela("estrada"), relacao("vila", 1), next = "c1_praca",
+                        conforme = listOf(
+                            not(perguntou("hugo", "elinor")) to "\"Ontem à noite, os goblins atacaram meu moinho e levaram Elinor pela estrada da floresta.\"",
+                            not(perguntou("hugo", "recompensa")) to "\"Pago quarenta coroas se trouxerem minha filha de volta.\"",
+                            Cond.Always to "Berta aponta pela janela. \"Comecem pelo moinho. Procurem as pegadas na lama. Elas devem levar à Toca Funda, onde os goblins vivem.\"",
+                        )),
                     palavras = listOf("ajudar", "aceitar", "levantar", "moleiro", "sim", "vamos")),
                 opcao("berta", "Perguntar a Berta o que está acontecendo no vale", CONVERSAR, "Teste de Persuasão para saber o que os moradores andam dizendo.",
+                    requer = not(any(perguntou("berta", "boatos"), perguntou("berta", "monte"))),
                     teste = teste(Skill.PERSUASAO, 10, vantagemSe = origem("estalajadeiro"), porque = "Você sabe falar a língua de quem vive atrás de um balcão"),
                     sucesso = out("""
                         Berta baixa a voz. "O barão morreu de repente, faz um mês. Depois disso, o Monte Fendido começou a soltar fumaça. Os goblins desceram das colinas e tem gente que viu mortos andando no cemitério."
@@ -55,6 +60,7 @@ object CoroaAct1 {
 
             Bento, o líder da vila, está junto ao poço. Ele observa uma coluna de fumaça vermelha que sobe do Monte Fendido, ao norte.
             """.trimIndent(),
+            revisit = "Vocês voltam à praça de Pedravau. Bento continua junto ao poço, de olho na fumaça do Monte Fendido.",
             variants = listOf(
                 flag("elinor_resgatada") to "Hugo não sai do lado da filha, que dorme no colo dele perto do poço.",
                 clue("rastros_goblin") to "Vocês já sabem: os rastros dos goblins levam às colinas da Toca Funda.",
@@ -69,11 +75,14 @@ object CoroaAct1 {
                 opcao("bento", "Conversar com o velho Bento", CONVERSAR, "O regedor serviu no castelo. Teste de Perspicácia para ganhar a confiança dele.",
                     teste = teste(Skill.PERSPICACIA, 11, vantagemSe = origem("escudeiro"), porque = "Você também serviu a um senhor"),
                     sucesso = out("""
-                        "Quando eu era guarda, via o barão levar a coroa até os túmulos sob o castelo. Todo inverno ele repetia as mesmas palavras. A montanha ficava quieta por mais um ano. Desta vez ele morreu antes de fazer o ritual."
-
-                        Bento aponta para a fumaça. "Os goblins moravam nas minas. Alguma coisa os expulsou de lá."
-                        """, pista("tremores"), relacao("vila", 1), xp(15)),
-                    falha = out("'Forasteiros', resmunga Bento. 'Tragam a menina de volta e aí a gente conversa.'"),
+                        Bento olha para vocês de cima a baixo e, pela primeira vez, sorri. "Vocês têm jeito de quem cumpre a palavra."
+                        """, pista("tremores"), relacao("vila", 1), xp(15),
+                        conforme = listOf(
+                            not(perguntou("bento", "coroa")) to "\"Quando eu era guarda, via o barão levar a coroa até os túmulos sob o castelo. Todo inverno ele repetia as mesmas palavras, e a montanha ficava quieta por mais um ano. Desta vez ele morreu antes de fazer o ritual.\"",
+                            not(perguntou("bento", "goblins")) to "Bento aponta para a fumaça. \"Os goblins moravam nas minas. Alguma coisa os expulsou de lá.\"",
+                            all(perguntou("bento", "coroa"), perguntou("bento", "goblins")) to "\"Se forem ao castelo, digam à capitã Brunilda que o velho Bento mandou. Ela vai ouvir vocês.\"",
+                        )),
+                    falha = out("Bento responde o básico e mais nada. 'Forasteiros. Tragam a menina de volta e aí a gente conversa de verdade.'"),
                     palavras = listOf("bento", "regedor", "velho", "conversar")),
                 opcao("descanso_curto", "Descansar uma hora perto da lareira do Javali", DESCANSAR, "Descanso curto: recupera PV e habilidades de descanso curto. Só uma vez.",
                     sucesso = out("Berta serve ensopado quente e não cobra nada. Lá fora, a chuva para de vez.", descanso(false))),
@@ -179,7 +188,7 @@ object CoroaAct1 {
             onEnter = listOf(conhece("gorgolho")),
             choices = listOf(
                 opcao("ouvir", "Perguntar por que Gorgolho levou Elinor", CONVERSAR, "Gorgolho adora falar de si mesmo.",
-                    requer = noFlag("elinor_resgatada"),
+                    requer = all(noFlag("elinor_resgatada"), not(perguntou("gorgolho", "elinor"))),
                     sucesso = out("""
                         O chefe aponta para a jaula. "Gorgolho trouxe a menina pra vocês ouvirem. Um homem de preto veio com um monte de esqueletos e expulsou a gente das minas. Se vocês enfrentarem os esqueletos, eu solto a menina."
                         """, pista("ossudos")),
