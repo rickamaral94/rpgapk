@@ -14,3 +14,7 @@ signing/
 # Modelos de IA são baixados pelo app, não versionados
 *.gguf
 __pycache__/
+*.p12
+*.pfx
+CRONICAS_SIGNING.txt
+CronicasDaMare-Assinatura-Privada.zip

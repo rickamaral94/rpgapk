@@ -42,8 +42,11 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 
-Atualizações: instale o APK novo por cima. Ele só é aceito se tiver **a mesma assinatura** do anterior
-(veja "Assinatura" abaixo). Os saves ficam no aparelho e não se perdem na atualização.
+**Migração para 1.7.3**
+Exporte as campanhas antes de remover o app antigo. A chave mudou. Se o Android indicar conflito,
+desinstale a versão anterior somente depois de guardar o backup. Instale a nova e importe as campanhas.
+A edição de teste usa outro identificador e pode coexistir durante a migração.
+A partir da 1.7.3, instale cada atualização oficial por cima da anterior.
 
 ## Os dois mestres
 
@@ -175,8 +178,13 @@ keyPassword=...
 
 ou defina `CRONICAS_KEYSTORE`, `CRONICAS_KEYSTORE_PASSWORD`, `CRONICAS_KEY_ALIAS`, `CRONICAS_KEY_PASSWORD`.
 Use **sempre a mesma chave**: sem ela, o Android não aceita a atualização por cima da versão instalada.
-Certificado (o mesmo de todas as versões desde a 1.0.0; SHA-256):
-`DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`
+Certificado de distribuição desde a 1.7.3 (SHA-256)
+`25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d`
+
+No GitHub Actions, use o segredo de repositório `CRONICAS_SIGNING` com o conteúdo integral
+do arquivo privado de mesmo nome com extensão .txt. Nunca envie o backup para o Git.
+O fluxo confere pacote, versão e certificado antes de publicar. Para uma nova versão,
+incremente versionCode e versionName no Gradle e use a branch publicacao/v<versionName>.
 
 ## Testes
 

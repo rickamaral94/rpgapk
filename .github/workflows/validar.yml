@@ -1,13 +1,13 @@
 name: Publicar Crônicas da Maré
 on:
   push:
-    branches: [publicacao/v1.7.3]
+    branches: ['publicacao/v*', '!publicacao/v1.7.3']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   compilar:
-    if: github.ref == 'refs/heads/publicacao/v1.7.3'
+    if: startsWith(github.ref, 'refs/heads/publicacao/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,10 +17,6 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-      - name: Verificar disponibilidade da chave
-        env:
-          OK: ${{ (secrets.CRONICAS_KEYSTORE_BASE64 != '' || secrets.CRONICAS_KEYSTORE != '') && secrets.CRONICAS_KEYSTORE_PASSWORD != '' && secrets.CRONICAS_KEY_ALIAS != '' && secrets.CRONICAS_KEY_PASSWORD != '' }}
-        run: echo "Assinatura configurada = $OK"
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
       - run: ./gradlew :engine:test :app:assembleRelease --max-workers=2
       - name: Validar compilação
@@ -28,30 +24,27 @@ jobs:
           cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
-          grep -F "package: name='io.github.rickamaral94.cronicasdamare' versionCode='18' versionName='1.7.3'" info
+          grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
+          version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
+          test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
-      - uses: actions/upload-artifact@v4
-        with:
-          name: compilacao-sem-assinatura
-          path: unsigned.apk
-          retention-days: 7
-      - name: Assinar exclusivamente com a chave oficial
+      - name: Assinar com a chave permanente
         env:
-          JKS: ${{ secrets.CRONICAS_KEYSTORE_BASE64 || secrets.CRONICAS_KEYSTORE }}
-          STORE_PASS: ${{ secrets.CRONICAS_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.CRONICAS_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.CRONICAS_KEY_PASSWORD }}
+          SIGNING: ${{ secrets.CRONICAS_SIGNING }}
         run: |
-          set -eu
-          test -n "$JKS" || { echo "::error::Falta a chave oficial de distribuição"; exit 1; }
+          set -euo pipefail
           umask 077
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
-          printf '%s' "$JKS" | base64 -d > "$key"
+          test -n "$SIGNING" || { echo "::error::Configure CRONICAS_SIGNING"; exit 1; }
+          jq -er .keystore <<< "$SIGNING" | base64 -d > "$key"
+          export STORE_PASS="$(jq -er .password <<< "$SIGNING")"
+          alias_name=$(jq -er .alias <<< "$SIGNING")
+          unset SIGNING
           bt="$ANDROID_HOME/build-tools/35.0.0"
-          "$bt/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out CronicasDaMare.apk unsigned.apk
+          "$bt/apksigner" sign --ks "$key" --ks-key-alias "$alias_name" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out CronicasDaMare.apk unsigned.apk
           "$bt/apksigner" verify --print-certs CronicasDaMare.apk > cert
-          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' cert)" = de28bba0863251612915daad5b4fef0ce404ab8925d28adda6caf865d4356288
+          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' cert)" = 25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d
       - uses: actions/upload-artifact@v4
         with:
           name: oficial
@@ -69,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'A ficha mantém a posição ao distribuir pontos. O instalador usa o pacote e a assinatura oficiais. Quem usa a edição de teste deve exportar as campanhas antes de migrar.' > notas
+          echo 'Atualização de Crônicas da Maré. Quem usa uma versão anterior à 1.7.3 deve exportar as campanhas antes de migrar para a nova assinatura.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
-          gh release create v1.7.3 CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest
+          gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest
