@@ -5,6 +5,39 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EditorialTest {
+    @Test fun retratosMantemOsIdsDasFichas() {
+        for ((campaign, prefix) in listOf(FarolCampaign.content to "retrato_0", TerrorCampaign.content to "retrato_t0")) {
+            assertEquals((1..8).map { prefix + it }, campaign.portraits.take(8).map { it.first })
+        }
+    }
+
+    @Test fun cadaClasseTemDoisRetratosExclusivos() {
+        val seen = mutableSetOf<String>()
+        for (c in Campaigns.all) {
+            val draft = CharacterDraft.blank(c)
+            assertEquals(c.classIds.toSet(), c.classPortraits.keys)
+            assertEquals(c.classPortraits.getValue(draft.clazz).female, draft.portrait)
+            for (id in c.classIds) {
+                val pair = c.classPortraits.getValue(id)
+                for (portrait in listOf(pair.female, pair.male)) {
+                    assertTrue(seen.add(portrait))
+                    assertEquals(1, c.portraits.count { it.first == portrait })
+                }
+                draft.selectClass(c, id)
+                assertEquals(pair.female, draft.portrait)
+            }
+            draft.portrait = c.classPortraits.getValue(draft.clazz).male
+            for (id in c.classIds) {
+                draft.selectClass(c, id)
+                assertEquals(c.classPortraits.getValue(id).male, draft.portrait)
+            }
+            val extra = c.portraits.first { it.first !in seen }.first
+            draft.portrait = extra
+            draft.selectClass(c, c.classIds.first())
+            assertEquals(extra, draft.portrait)
+        }
+    }
+
     @Test fun narradorRespeitaHorasTitulosEFalas() {
         val line = "Em Sant'Ana, o Dr. Ferraz diz às 3h33. 'Fechem a porta!'"
         val parts = SpeechScript.build(listOf(line to false))

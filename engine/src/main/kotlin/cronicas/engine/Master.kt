@@ -234,7 +234,7 @@ object SpoilerGuard {
 
 object Prompts {
     /** Tom da aventura de terror: medo pelo que não se vê, sem gore gratuito e sem mexer na Lucidez (só o motor mexe). */
-    private const val TERROR_TONE = """No terror, mostre o fato estranho em linguagem comum. Deixe a causa em aberto. Diferencie sonho, lembrança e presente. Não invente visões nem descreva violência explícita. Não fale de pontos de Lucidez.
+    private const val TERROR_TONE = """No terror, mostre o fato estranho em linguagem comum. Deixe a causa em aberto. Diga quem fez cada ação e onde ela ocorreu. Diferencie sonho, lembrança e presente. Ao falar de um sino, indique a igreja se a cena identificar qual é. Não invente visões nem descreva violência explícita. Não fale de pontos de Lucidez.
 """
     fun system(c: CampaignContent): String = """Você é o Mestre de Jogo de um RPG de mesa de ${if (c.mood == "terror") "terror psicológico" else "fantasia"}, narrando em português do Brasil para um grupo de jogadores.
 ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:

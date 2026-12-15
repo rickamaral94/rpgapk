@@ -94,6 +94,21 @@ data class CharacterDraft(
         spells = cd.magiasRecomendadas.toMutableList()
     }
 
+    fun selectClass(content: CampaignContent, next: String) {
+        if (next == clazz) return
+        val current = content.classPortraits[clazz]
+        val pair = content.classPortraits[next]
+        if (pair != null && current != null) {
+            portrait = when (portrait) {
+                current.female -> pair.female
+                current.male -> pair.male
+                else -> portrait // Escolha livre da galeria.
+            }
+        }
+        clazz = next
+        applyClassDefaults()
+    }
+
     fun finalAttrs(): Map<Attr, Int> {
         val bonus = Rules.origin(origin).bonusAtributos
         return Attr.entries.associateWith { (baseAttrs[it] ?: 8) + (bonus[it] ?: 0) }
@@ -157,7 +172,8 @@ data class CharacterDraft(
 
         /** Ficha em branco com a primeira classe/origem/retrato da aventura. */
         fun blank(content: CampaignContent, playerName: String = ""): CharacterDraft =
-            CharacterDraft(playerName = playerName, portrait = content.portraits.firstOrNull()?.first ?: Rules.portraits.first().first,
+            CharacterDraft(playerName = playerName, portrait = content.classPortraits[content.classIds.first()]?.female
+                ?: content.portraits.firstOrNull()?.first ?: Rules.portraits.first().first,
                 origin = content.originIds.first(), clazz = content.classIds.first()).also { it.applyClassDefaults() }
     }
 }

@@ -1,5 +1,6 @@
 package cronicas.engine.campaign
 
+import cronicas.engine.ClassPortraits
 import cronicas.engine.CampaignContent
 import cronicas.engine.Pregen
 
@@ -41,6 +42,20 @@ object CoroaCampaign {
                 "retrato_m03" to "Ladino de máscara", "retrato_m04" to "Mago de barba branca",
                 "retrato_m05" to "Feiticeira de olhos de brasa", "retrato_m06" to "Clérigo de manto dourado",
                 "retrato_m07" to "Anã de tranças ruivas", "retrato_m08" to "Bárbaro de cicatrizes",
+                "retrato_mclasse0" to "Cavaleiro de armadura",
+                "retrato_mclasse1" to "Arqueiro de capuz",
+                "retrato_mclasse2" to "Ladina de máscara",
+                "retrato_mclasse3" to "Maga de manto azul",
+                "retrato_mclasse4" to "Feiticeiro de olhos de brasa",
+                "retrato_mclasse5" to "Clériga de manto branco",
+            ),
+            classPortraits = mapOf(
+                "guerreiro" to ClassPortraits("retrato_m01", "retrato_mclasse0"),
+                "arqueiro" to ClassPortraits("retrato_m02", "retrato_mclasse1"),
+                "ladino" to ClassPortraits("retrato_mclasse2", "retrato_m03"),
+                "mago" to ClassPortraits("retrato_mclasse3", "retrato_m04"),
+                "feiticeiro" to ClassPortraits("retrato_m05", "retrato_mclasse4"),
+                "clerigo" to ClassPortraits("retrato_mclasse5", "retrato_m06"),
             ),
             pregens = listOf(
                 Pregen("Bruna Escudo-de-Ferro", "guerreiro", "escudeiro", "retrato_m01"),

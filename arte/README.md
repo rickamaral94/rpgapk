@@ -1,5 +1,21 @@
 # Direção de arte • Crônicas da Maré
 
+## Avatares jogáveis
+
+Os retratos abaixo usam os mesmos identificadores das fichas salvas. Os JPGs de 384 × 384 ficam em [assets/img](../app/src/main/assets/img).
+
+### A Luz de Brisaleira
+
+![retrato_01](../app/src/main/assets/img/retrato_01.jpg) ![retrato_02](../app/src/main/assets/img/retrato_02.jpg) ![retrato_03](../app/src/main/assets/img/retrato_03.jpg) ![retrato_04](../app/src/main/assets/img/retrato_04.jpg)
+
+![retrato_05](../app/src/main/assets/img/retrato_05.jpg) ![retrato_06](../app/src/main/assets/img/retrato_06.jpg) ![retrato_07](../app/src/main/assets/img/retrato_07.jpg) ![retrato_08](../app/src/main/assets/img/retrato_08.jpg)
+
+### O Que Sonha Sob o Sal
+
+![retrato_t01](../app/src/main/assets/img/retrato_t01.jpg) ![retrato_t02](../app/src/main/assets/img/retrato_t02.jpg) ![retrato_t03](../app/src/main/assets/img/retrato_t03.jpg) ![retrato_t04](../app/src/main/assets/img/retrato_t04.jpg)
+
+![retrato_t05](../app/src/main/assets/img/retrato_t05.jpg) ![retrato_t06](../app/src/main/assets/img/retrato_t06.jpg) ![retrato_t07](../app/src/main/assets/img/retrato_t07.jpg) ![retrato_t08](../app/src/main/assets/img/retrato_t08.jpg)
+
 [O Que Sonha Sob o Sal · Capa, três atos, cinco finais, retratos, inimigos e mapa regional](breu/README.md)
 
 [A Luz de Brisaleira · Capa, três atos, finais, NPCs, inimigos e mapa](brisaleira/README.md)

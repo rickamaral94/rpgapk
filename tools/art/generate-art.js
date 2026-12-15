@@ -203,6 +203,7 @@ function mapBase() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   async function render(name, svg, w, h, q = 82) {
+    if (/^retrato_t?0[1-8]$/.test(name) && fs.existsSync(path.join(OUT, name + ".jpg"))) return;
     if (fs.existsSync(path.join(__dirname, "../../arte/brisaleira", name + ".png"))) return;
     await page.setViewportSize({ width: w, height: h });
     await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
