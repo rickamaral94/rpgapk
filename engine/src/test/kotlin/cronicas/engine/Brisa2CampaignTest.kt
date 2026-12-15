@@ -42,7 +42,9 @@ class Brisa2CampaignTest {
         val two = continued(one)
         val s = two.state
         assertEquals(before.map { it.first }, s.characters.map { it.name })
-        assertEquals(before.map { it.second }, s.characters.map { it.xp })
+        // um ano depois: cada um mantém o XP, mas começa pelo menos no nível do capítulo
+        assertEquals(before.map { maxOf(it.second, content.startingXp) }, s.characters.map { it.xp })
+        assertTrue(s.characters.all { it.level >= Rules.levelForXp(content.startingXp) })
         assertEquals(before.map { it.third }, s.characters.map { it.gold })
         assertTrue(s.characters.all { it.hp == it.maxHp && it.conditions.isEmpty() })
         // Itens de missão do capítulo 1 viram marcas; não ficam na mochila.
@@ -71,7 +73,7 @@ class Brisa2CampaignTest {
 
     @Test fun recemChegadoEntraComAMediaDoGrupo() {
         val one = chapterOne(2, 34)
-        val avg = one.state.characters.sumOf { it.xp } / 2
+        val avg = one.state.characters.sumOf { maxOf(it.xp, content.startingXp) } / 2
         val novo = CharacterDraft.pregen(2, "Jogador 3", content).build(solo = false, id = "novo")
         val two = continued(one, listOf(novo))
         val c = two.state.characters.last()

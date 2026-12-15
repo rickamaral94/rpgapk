@@ -98,7 +98,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             for (st in c.inventory.filter { Rules.items[it.itemId]?.missao == true }) missionItems += st.itemId
             c.inventory.removeAll { Rules.items[it.itemId]?.missao == true || Rules.items[it.itemId] == null }
             c.conditions.clear()
-            Progression.longRest(c)
+            // um ano depois: quem vem do capítulo anterior começa pelo menos no nível deste capítulo
+            raiseToXp(s, c, content.startingXp)
             c.hp = c.maxHp
         }
         val avgXp = veterans.sumOf { it.xp } / veterans.size

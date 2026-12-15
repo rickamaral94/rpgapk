@@ -98,7 +98,9 @@ class J_ContinuacaoTest {
         assertEquals(ch1.id, ch2.prequelId)
         assertEquals(3, ch2.characters.size)
         val vetXp = ch2.characters.take(2).map { it.xp }
-        assertEquals("veteranos mantêm o XP", ch1.characters.map { it.xp }, vetXp)
+        val start = Brisa2Campaign.content.startingXp
+        assertEquals("veteranos mantêm o XP, no mínimo o do capítulo", ch1.characters.map { maxOf(it.xp, start) }, vetXp)
+        assertTrue("todos começam pelo menos no nível 5", ch2.characters.all { it.level >= 5 })
         assertTrue("recém-chegado no nível do grupo", ch2.characters[2].xp >= Brisa2Campaign.content.startingXp)
         assertTrue(ch2.flag("antes_${ch1.endingId}") > 0)
         val saved1 = rule.vm.store.load(ch1.id)

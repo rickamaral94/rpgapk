@@ -133,6 +133,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun openCampaignNow(id: String) {
         val st = store.load(id)
+        // trocar de aventura com a tela ainda mostrando a campanha anterior procuraria a cena antiga na aventura nova
+        if (view != null && view?.contentId != st.contentId) { session = null; view = null }
         content = Campaigns.byId(st.contentId) ?: adventures.first()
         val s = GameSession(engine, st, masterFor(st), ::persist)
         session = s
