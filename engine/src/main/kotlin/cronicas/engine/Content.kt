@@ -249,7 +249,11 @@ data class EnemyDef(
     val morale: Boolean = true,
     val special: EnemySpecial? = null,
     val saves: Map<Attr, Int> = emptyMap(),
-)
+    /** Retrato fora do combate (diário). Vazio: usa a imagem de combate. */
+    val portrait: String = "",
+) {
+    val journalImage: String get() = portrait.ifBlank { image }
+}
 
 data class Negotiation(val skills: List<Skill>, val dc: Int, val pitch: String, val requires: Cond? = null)
 

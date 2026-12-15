@@ -6,7 +6,7 @@
 #   D  (aventura medieval: feiticeira pela interface, magia em combate, ajustes de voz, dois finais)  ->
 #   G  (aventura de terror: aviso, classes de 1926, barra de Lucidez, campanha completa)  ->
 #   E  (dado animado com o valor do motor, música por cena, efeitos sonoros, ajustes de som)  ->  C (Mestre IA, só se o modelo foi copiado; rede desligada)
-# Uso: tools/emulator-tests.sh [A|A2|B|D|G|E|F|FT|H|C|all]   (H: voz neural, com VOZES=<pasta dos .onnx>)   (F: uma partida de cada aventura com som, FT só a de terror; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
+# Uso: tools/emulator-tests.sh [A|A2|I|B|D|G|E|F|FT|H|C|all]   (H: voz neural, com VOZES=<pasta dos .onnx>)   (F: uma partida de cada aventura com som, FT só a de terror; fora do "all")   (APKs já instalados: app-debug e app-debug-androidTest)
 set -uo pipefail
 PKG=io.github.rickamaral94.cronicasdamare
 RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
@@ -18,7 +18,13 @@ run() { # classe
   local cls="$1"
   echo ">> $cls"
   adb logcat -c
+  # memória do app durante o teste (PSS total e bitmaps/gráficos, em KB), a cada 20 s
+  ( while sleep 20; do
+      adb shell dumpsys meminfo "$PKG" 2>/dev/null | tr -d '\r' | awk -v t="$(date +%s)" '/^ *TOTAL PSS:|^ *TOTAL:/{tot=$3} /^ *Graphics:/{g=$2} /^ *Native Heap:/{n=$3} END{if (tot) print t, "total", tot, "nativo", n, "graficos", g}'
+    done ) > "$OUT/$cls.mem" 2>/dev/null &
+  local mempid=$!
   adb shell am instrument -w -e class "cronicas.app.$cls" "$RUNNER" | tee "$OUT/$cls.txt"
+  kill $mempid 2>/dev/null || true
   adb logcat -d -s CronicasTeste CronicasVoz > "$OUT/$cls.log"
   adb exec-out screencap -p > "$OUT/$cls.png" || true
   # capturas que o teste salvou (o adb pull pode não ter permissão nessa pasta; no emulador, o su resolve)
@@ -36,6 +42,9 @@ fi
 if [[ "$what" == A2 ]]; then   # só reabrir/backup (exige um A1 já rodado neste aparelho)
   adb shell am force-stop "$PKG"
   run A2_ReabrirEBackupTest
+fi
+if [[ "$what" == I || "$what" == all ]]; then   # avatares por classe e gênero; as 199 pinturas no aparelho
+  run I_AvataresEArteTest
 fi
 if [[ "$what" == B || "$what" == all ]]; then
   run B_CampanhaGuiadaTest

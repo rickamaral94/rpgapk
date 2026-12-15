@@ -22,6 +22,7 @@ de mão em mão, e terminam uma campanha completa sem internet.
 - Dado animado, música ambiente que muda com o lugar e efeitos sonoros (novos na 1.2.0), todos originais.
 - Textos revisados (1.5.x): cada lugar, fala e epílogo acompanha o que já aconteceu na partida.
 - Prefácio (1.6.0): antes da primeira cena, cada aventura situa o grupo (mundo, situação, quem são, onde estão) e só começa quando vocês tocam em "Começar a jornada".
+- Pinturas (1.6.3): 199 imagens pintadas, entre cenários, finais, personagens, adversários, mapas e capas. Cada uma das 16 classes tem um avatar feminino e um masculino. O diário mostra os adversários enfrentados, e as falas mostram o retrato de quem fala. Relação completa: [`docs/artes-1.6.3.md`](docs/artes-1.6.3.md).
 
 Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão o Android trata como outro app).
 
@@ -30,7 +31,7 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 ## Instalar
 
 1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório (ou use o arquivo recebido)
-   (SHA-256 do APK na nota de cada versão: [`docs/release-1.6.0.md`](docs/release-1.6.0.md)).
+   (SHA-256 do APK na nota de cada versão: [`docs/release-1.6.3.md`](docs/release-1.6.3.md)).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 

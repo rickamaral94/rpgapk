@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,7 +38,7 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignC
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onCancel) { Text("‹ Cancelar") }
+            TextButton(onClick = onCancel, Modifier.testTag("cancelar_ficha")) { Text("‹ Cancelar") }
             Text(if (guided) "Criação guiada · ${st + 1}/${steps.size}: ${steps[st]}" else "Edição livre", style = MaterialTheme.typography.titleMedium)
         }
         key(rev) {
@@ -236,11 +238,12 @@ private fun SpellSection(d: CharacterDraft, changed: () -> Unit) {
 private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed: () -> Unit) {
     val pair = content.classPortraits[d.clazz]
     val gallery = content.portraits.ifEmpty { Rules.portraits }
+    // "selected" entra como parâmetro: o rascunho não é estado do Compose, e sem isso a opção
+    // poderia pular a recomposição e manter o destaque antigo.
     @Composable
-    fun Option(id: String, label: String, featured: Boolean) {
-        val selected = d.portrait == id
+    fun Option(id: String, label: String, featured: Boolean, selected: Boolean) {
         Column(
-            Modifier.padding(4.dp).clickable { d.portrait = id; changed() }.testTag("retrato_$id"),
+            Modifier.padding(4.dp).clickable { d.portrait = id; changed() }.semantics { this.selected = selected }.testTag("retrato_$id"),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Portrait(id, if (featured) 96.dp else 72.dp, highlight = selected)
@@ -255,15 +258,15 @@ private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed
     if (pair != null) {
         SectionTitle("Retratos de ${Rules.clazz(d.clazz).nome}")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Option(pair.female, "Feminino", true)
-            Option(pair.male, "Masculino", true)
+            key(pair.female) { Option(pair.female, "Feminino", true, d.portrait == pair.female) }
+            key(pair.male) { Option(pair.male, "Masculino", true, d.portrait == pair.male) }
         }
     }
     SectionTitle("Outros retratos da campanha")
     Row(Modifier.horizontalScroll(rememberScrollState())) {
         gallery.filter { it.first != pair?.female && it.first != pair?.male }
             .sortedByDescending { it.first == d.portrait }
-            .forEach { (id, desc) -> Option(id, desc, false) }
+            .forEach { (id, desc) -> key(id) { Option(id, desc, false, d.portrait == id) } }
     }
 }
 

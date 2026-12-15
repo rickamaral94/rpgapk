@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = process.argv[2] || 'app/src/main/assets/img';
+const { protegida } = require('./protegidas');
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- utilitários ----------
@@ -203,8 +204,8 @@ function mapBase() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   async function render(name, svg, w, h, q = 82) {
-    if (/^retrato_t?0[1-8]$/.test(name) && fs.existsSync(path.join(OUT, name + ".jpg"))) return;
-    if (fs.existsSync(path.join(__dirname, "../../arte/brisaleira", name + ".png"))) return;
+    // Preserva as pinturas originais e os retratos jogáveis, inclusive em exportações para outra pasta.
+    if (protegida(name)) return;
     await page.setViewportSize({ width: w, height: h });
     await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
     await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: q, clip: { x: 0, y: 0, width: w, height: h } });

@@ -97,6 +97,18 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                             Text(n.description, fontSize = 13.sp)
                         }
                     }
+                    val foes = vm.engine.facedEnemies(v)
+                    if (foes.isNotEmpty()) {
+                        SectionTitle("Adversários enfrentados")
+                        foes.forEach { d ->
+                            InfoCard(Modifier.padding(vertical = 4.dp).testTag("adversario_${d.id}")) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Portrait(d.journalImage, 52.dp); Spacer(Modifier.width(8.dp))
+                                    Column { Text(d.name, fontWeight = FontWeight.Bold); Text(d.description, fontSize = 13.sp) }
+                                }
+                            }
+                        }
+                    }
                 }
                 4 -> {
                     v.log.forEach { e ->

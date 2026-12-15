@@ -35,6 +35,7 @@ class CombatEngine(private val g: GameEngine) {
             cs.enemies += EnemyState("${d.id}#$n", d.id, name, d.hp, d.hp, zone)
         }
         for (c in s.characters) cs.zones[c.id] = if (enc.enemiesStartNear) Zone.PERTO else Zone.LONGE
+        for (e in cs.enemies) if (e.defId !in s.facedEnemies) s.facedEnemies += e.defId
         // Iniciativa
         val init = mutableListOf<Combatant>()
         val lines = mutableListOf<String>()

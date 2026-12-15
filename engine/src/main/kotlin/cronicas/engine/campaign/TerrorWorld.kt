@@ -90,7 +90,7 @@ object TerrorWorld {
             special = EnemySpecial("Puxar para a água", 2, Condition.CONTIDO, 1, Attr.FOR, 13, "1d6", "Os braços compridos arrastam você para dentro da banheira", lucidezLoss = "1d2")),
         EnemyDef("enfermeiro", "Enfermeiro da Irmandade", "Enfermeiro de avental branco e olhos vermelhos de quem não dorme, com uma seringa numa mão e um cassetete na outra.", 13, 12, 4, "1d6+1", false, 1, 25, "inimigo_enfermeiro",
             special = EnemySpecial("Seringa de barbitúrico", 3, Condition.ADORMECIDO, 1, Attr.VIG, 12, description = "A agulha entra no seu pescoço e o mundo fica macio")),
-        EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "inimigo_damiao", morale = false,
+        EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "inimigo_damiao", morale = false, portrait = "npc_damiao",
             special = EnemySpecial("Camisa de força", 3, Condition.CONTIDO, 2, Attr.FOR, 13, description = "Ele prende seus braços com as fivelas de couro")),
         EnemyDef("ferraz_inimigo", "Dr. Otaviano Ferraz", "O doutor não luta com as mãos: fala. A voz macia entra pelos ouvidos e encontra as portas que ele mesmo abriu em vocês em 1919.", 32, 13, 5, "1d6+2", true, 2, 150, "inimigo_ferraz", morale = false,
             special = EnemySpecial("Voz do Médico", 3, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "'Durmam', ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d2")),

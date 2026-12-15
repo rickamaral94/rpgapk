@@ -49,7 +49,8 @@ fun NewCampaignScreen(vm: GameViewModel) {
                 if (!sel) { vm.selectAdventure(adv.id); drafts.clear() }
             }.testTag("aventura_${adv.id}"), colors = CardDefaults.cardColors(containerColor = if (sel) Sea else MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AssetImage(adv.coverImage, Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)))
+                    // Capa inteira em 16:9: o recorte quadrado cortava o farol, o castelo e o asilo.
+                    AssetImage(adv.coverImage, Modifier.width(112.dp).height(63.dp).clip(RoundedCornerShape(8.dp)), description = adv.title)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }

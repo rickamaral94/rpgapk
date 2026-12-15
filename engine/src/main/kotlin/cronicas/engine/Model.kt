@@ -248,6 +248,8 @@ class CampaignState(
     val resolvedActions: MutableList<String> = mutableListOf(),
     /** Perguntas já feitas aos personagens ("npc/assunto"), para o texto não repetir o que já foi dito. */
     val askedTopics: MutableList<String> = mutableListOf(),
+    /** Tipos de adversário já enfrentados (ids de EnemyDef), em ordem, para o diário. */
+    val facedEnemies: MutableList<String> = mutableListOf(),
     /** A cena foi reaberta sem o grupo sair dela (por exemplo, depois de uma luta ali mesmo). */
     var reentry: Boolean = false,
     /** O prefácio foi lido e a primeira cena ainda não começou (o grupo precisa tocar em "Começar a jornada"). */

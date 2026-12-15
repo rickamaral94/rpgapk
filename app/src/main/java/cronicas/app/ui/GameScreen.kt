@@ -233,7 +233,7 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().background(SeaDark.copy(alpha = 0.67f)).padding(8.dp), fontWeight = FontWeight.Bold)
             }
         }
-        items(entries, key = { it.id }) { e -> LogItem(e, if (e.id == lastRollId) v.lastCheck else null) }
+        items(entries, key = { it.id }) { e -> LogItem(e, if (e.id == lastRollId) v.lastCheck else null, vm.engine.speakerPortrait(e)) }
         item {
             val b = vm.busy
             if (!b.isNullOrEmpty()) {
@@ -300,16 +300,19 @@ private fun VoiceControls(vm: GameViewModel) {
 }
 
 @Composable
-private fun LogItem(e: LogEntry, roll: CheckResult?) {
+private fun LogItem(e: LogEntry, roll: CheckResult?, portrait: String? = null) {
     val pad = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
     when (e.kind) {
         LogKind.NARRACAO -> if (e.speaker == PROLOGUE_SPEAKER) PrologueCard(e, pad) else Column(pad) {
             Row { SourceTag(e.source) }
             Text(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
-        LogKind.NPC -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Sea.copy(alpha = 0.14f)).padding(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
-            Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
+        LogKind.NPC -> Row(pad.clip(RoundedCornerShape(8.dp)).background(Sea.copy(alpha = 0.14f)).padding(8.dp)) {
+            if (portrait != null) { Portrait(portrait, 44.dp, Modifier.testTag("fala_retrato")); Spacer(Modifier.width(8.dp)) }
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
+                Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
+            }
         }
         // alucinação: só quem está abalado ou delirante percebe (texto do roteiro, nunca da IA)
         LogKind.VISAO -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Kelp.copy(alpha = 0.16f)).padding(8.dp).testTag("visao")) {

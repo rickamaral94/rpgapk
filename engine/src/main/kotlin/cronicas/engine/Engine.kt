@@ -361,6 +361,23 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     // ------------------------------------------------------------------ conversa com NPCs
+    /** Retrato de quem fala numa entrada do diário (falas de personagens), ou null. */
+    fun speakerPortrait(e: LogEntry): String? =
+        if (e.kind == LogKind.NPC) content.npcs.firstOrNull { it.name == e.speaker }?.portrait else null
+
+    /**
+     * Adversários já enfrentados, para o diário. Saves anteriores à 1.6.3 não guardavam a lista.
+     * Nesse caso ela é reconstruída a partir das entradas "Combate: <título>" do registro.
+     */
+    fun facedEnemies(s: CampaignState): List<EnemyDef> {
+        val ids = LinkedHashSet(s.facedEnemies)
+        for (e in s.log) if (e.kind == LogKind.COMBATE && e.text.startsWith("Combate: ")) {
+            val enc = content.encounters.firstOrNull { e.text.startsWith("Combate: ${it.title}.") } ?: continue
+            enc.spawns.filter { it.minParty <= s.characters.size }.forEach { ids += it.enemyId }
+        }
+        return ids.mapNotNull { id -> content.enemies.firstOrNull { it.id == id } }
+    }
+
     fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
         if (n.presentIf != null) return@filter n.presentIf.eval(s)
         // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada

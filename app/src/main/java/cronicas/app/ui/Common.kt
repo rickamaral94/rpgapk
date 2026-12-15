@@ -1,5 +1,6 @@
 package cronicas.app.ui
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,6 +33,8 @@ import androidx.compose.ui.platform.testTag
 import cronicas.engine.Character
 import cronicas.engine.Condition
 import cronicas.engine.Lucidity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Paleta do app. A aventura de terror troca o mar azul por musgo, osso e sangue seco: [Palette.terror] é lido
@@ -59,30 +64,52 @@ private fun scheme() = darkColorScheme(
 @Composable
 fun CronicasTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme(), content = content)
 
-private val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+/**
+ * Pinturas já decodificadas, até 32 MB no total. As menos usadas saem primeiro, então o jogo nunca
+ * guarda as 199 imagens de uma vez. Cada imagem é decodificada fora da thread da interface.
+ * Retratos pequenos são decodificados já reduzidos.
+ */
+private val cache = object : LruCache<String, ImageBitmap>(32 * 1024 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
 }
 
+private fun decode(ctx: Context, name: String, sample: Int): ImageBitmap? = runCatching {
+    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+    ctx.assets.open("img/$name.jpg").use { BitmapFactory.decodeStream(it, null, opts) }?.asImageBitmap()
+}.getOrNull()
+
+/** Maior redução (potência de 2) que ainda deixa o retrato de [sourcePx] com pelo menos [targetPx] de lado. */
+internal fun sampleFor(targetPx: Float, sourcePx: Int = PORTRAIT_PX): Int {
+    var s = 1
+    while (sourcePx / (s * 2) >= targetPx) s *= 2
+    return s
+}
+
+/** Lado dos retratos distribuídos no APK (JPG 384 × 384). */
+const val PORTRAIT_PX = 384
+
 @Composable
-fun assetBitmap(name: String): ImageBitmap? {
-    val ctx = LocalContext.current
-    return remember(name) {
-        cache.get(name) ?: runCatching {
-            ctx.assets.open("img/$name.jpg").use { BitmapFactory.decodeStream(it) }.asImageBitmap()
-        }.getOrNull()?.also { cache.put(name, it) }
+fun assetBitmap(name: String, sample: Int = 1): ImageBitmap? {
+    val ctx = LocalContext.current.applicationContext
+    val key = "$name@$sample"
+    // Enquanto a imagem nova carrega, a anterior continua na tela (sem piscar entre cenas).
+    val state = produceState(cache.get(key), key) {
+        value = cache.get(key) ?: withContext(Dispatchers.IO) { decode(ctx, name, sample) }?.also { cache.put(key, it) }
     }
+    return state.value
 }
 
 @Composable
-fun AssetImage(name: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop, description: String? = null) {
-    val bmp = assetBitmap(name)
+fun AssetImage(name: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop, description: String? = null, sample: Int = 1) {
+    val bmp = assetBitmap(name, sample)
     if (bmp != null) Image(bmp, description, modifier, contentScale = contentScale)
     else Box(modifier.background(Sea))
 }
 
 @Composable
 fun Portrait(name: String, size: Dp, modifier: Modifier = Modifier, highlight: Boolean = false) {
-    AssetImage(name, modifier.size(size).clip(CircleShape).border(if (highlight) 3.dp else 1.dp, if (highlight) Lamp else Mist, CircleShape))
+    val sample = sampleFor(with(LocalDensity.current) { size.toPx() })
+    AssetImage(name, modifier.size(size).clip(CircleShape).border(if (highlight) 3.dp else 1.dp, if (highlight) Lamp else Mist, CircleShape), sample = sample)
 }
 
 @Composable

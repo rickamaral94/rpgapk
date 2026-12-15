@@ -42,7 +42,7 @@ fun HomeScreen(vm: GameViewModel) {
     LazyColumn(Modifier.fillMaxSize().testTag("home"), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Box(Modifier.fillMaxWidth().height(220.dp)) {
-                AssetImage("capa_inicio", Modifier.fillMaxSize(), description = "Um farol e um castelo sob o céu do entardecer")
+                AssetImage("capa_inicio", Modifier.fillMaxSize(), description = "O farol de Brisaleira, o castelo de Corvalto e o asilo da Ilha da Vigília")
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
                 Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                     Text("Crônicas da Maré", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Lamp)

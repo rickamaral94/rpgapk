@@ -58,12 +58,13 @@ class ContentTest {
         forEachCampaign {
             need(c.id, c.coverImage); need(c.id, c.mapImage)
             c.scenes.forEach { need(it.id, it.image) }
-            c.enemies.forEach { need(it.id, it.image) }
+            c.enemies.forEach { need(it.id, it.image); need(it.id, it.journalImage) }
             c.encounters.forEach { need(it.id, it.image) }
             c.npcs.forEach { need(it.id, it.portrait) }
             c.endings.forEach { need(it.id, it.image) }
             c.portraits.forEach { need(c.id, it.first) }
             c.pregens.forEach { need(it.name, it.portrait) }
+            c.classPortraits.forEach { (cl, p) -> need(cl, p.female); need(cl, p.male) }
         }
         assertTrue("Imagens ausentes: $missing", missing.isEmpty())
     }
