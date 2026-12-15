@@ -58,10 +58,10 @@ object Calc {
         return maxOf(1, hp)
     }
 
-    fun sneakDice(c: Character) = if (c.level >= 3) "3d6" else "2d6"
+    fun sneakDice(c: Character) = when { c.level >= 7 -> "4d6"; c.level >= 3 -> "3d6"; else -> "2d6" }
 
     /** Mecânicas especiais ligadas a habilidades (não a nomes de classe), para valerem em qualquer aventura. */
-    val EXTRA_ATTACK = setOf("furia_ondas", "ataque_extra", "disparo_duplo")
+    val EXTRA_ATTACK = setOf("furia_ondas", "ataque_extra", "disparo_duplo", "laminas_gemeas")
     val HIDE = setOf("passo_sombrio", "camuflagem")
     fun hasSneakAttack(c: Character) = abilities(c).any { it.id == "ataque_furtivo" }
     fun hasExtraAttack(c: Character) = abilities(c).any { it.id in EXTRA_ATTACK }
@@ -182,11 +182,15 @@ data class CharacterDraft(
 data class LevelUpReport(val characterName: String, val newLevel: Int, val hpGain: Int, val benefits: List<String>)
 
 object Progression {
-    /** Aplica XP (já validado pelo livro-razão) e sobe de nível quantas vezes for preciso. */
-    fun gainXp(c: Character, amount: Int, solo: Boolean): List<LevelUpReport> {
+    /**
+     * Aplica XP (já validado pelo livro-razão) e sobe de nível quantas vezes for preciso, até o nível máximo da
+     * aventura ([maxLevel]: 5 nas aventuras comuns, 7 no capítulo 2 da Luz de Brisaleira).
+     */
+    fun gainXp(c: Character, amount: Int, solo: Boolean, maxLevel: Int = Rules.MAX_LEVEL): List<LevelUpReport> {
         c.xp += amount
         val reports = mutableListOf<LevelUpReport>()
-        while (c.level < Rules.MAX_LEVEL && c.xp >= Rules.XP_FOR_LEVEL[c.level]) {
+        val cap = maxLevel.coerceIn(1, Rules.LEVEL_CAP)
+        while (c.level < cap && c.xp >= Rules.XP_FOR_LEVEL[c.level]) {
             reports += levelUp(c, solo)
         }
         return reports
@@ -212,8 +216,9 @@ object Progression {
             benefits += "Nova habilidade — ${a.nome}: ${a.oQueFaz} (${a.uso.nome}; ${a.custoTexto()})"
         }
         if (Calc.hasSneakAttack(c) && c.level == 3) benefits += "Ataque Furtivo agora causa 3d6."
+        if (Calc.hasSneakAttack(c) && c.level == 7) benefits += "Ataque Furtivo agora causa 4d6."
         if (Calc.prof(c) > oldProf) benefits += "Bônus de proficiência sobe para ${Text.signed(Calc.prof(c))}."
-        if (c.level == 4) { c.pendingAttrPoints += 2; benefits += "Você ganha 2 pontos para distribuir nos atributos (máximo 18)." }
+        if (c.level == 4 || c.level == 6) { c.pendingAttrPoints += 2; benefits += "Você ganha 2 pontos para distribuir nos atributos (máximo 18)." }
         return LevelUpReport(c.name, c.level, gain, benefits)
     }
 

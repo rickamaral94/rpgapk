@@ -306,9 +306,22 @@ data class MilestoneDef(val id: String, val resumo: String)
  * Uma parte do prefácio, lido antes da primeira cena para situar o grupo: o mundo, o que aconteceu, quem são,
  * onde estão. Com [party], o motor acrescenta os nomes de quem está na mesa.
  */
-data class PrologueSection(val heading: String, val text: String, val party: Boolean = false)
+data class PrologueSection(val heading: String, val text: String, val party: Boolean = false, val cond: Cond? = null)
 
 data class EndingDef(val id: String, val title: String, val image: String, val text: String)
+
+/**
+ * Um final do capítulo anterior, do ponto de vista do capítulo de continuação. Serve para começar o capítulo
+ * sem um save do anterior: o grupo escolhe "como terminou a história" e o motor grava as marcas [flags]
+ * (com o prefixo "antes_") e as relações [relations] que esse final costuma deixar.
+ */
+data class PriorEnding(
+    val id: String,
+    val title: String,
+    val summary: String,
+    val flags: List<String> = emptyList(),
+    val relations: Map<String, Int> = emptyMap(),
+)
 data class EpilogueFragment(val cond: Cond, val text: String)
 /** Personagem pronto para quem quer começar rápido. */
 data class ClassPortraits(val female: String, val male: String)
@@ -377,6 +390,19 @@ class CampaignContent(
     val ambientSfx: List<String> = emptyList(),
     /** Alucinações (com {nome}) que quem está abalado ou delirante percebe ao entrar numa cena. */
     val hallucinations: List<String> = emptyList(),
+    /**
+     * Capítulo de continuação: id da aventura que este capítulo continua (null = aventura independente).
+     * Os heróis de uma campanha terminada daquela aventura podem seguir para esta, com nível, itens e relações.
+     */
+    val continues: String? = null,
+    /** Número do capítulo, para os cartões ("Capítulo 2"). */
+    val chapter: Int = 1,
+    /** Nível máximo nesta aventura. */
+    val maxLevel: Int = Rules.MAX_LEVEL,
+    /** XP de quem começa este capítulo sem vir do anterior (ficha nova ou recém-chegado à mesa). */
+    val startingXp: Int = 0,
+    /** Finais possíveis do capítulo anterior, para quem começa sem o save dele. O primeiro é o padrão. */
+    val priorEndings: List<PriorEnding> = emptyList(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {
@@ -388,6 +414,8 @@ class CampaignContent(
     init {
         require(classIds.all { it in Rules.classes }) { "Classe inexistente em $id" }
         require(originIds.all { it in Rules.origins }) { "Origem inexistente em $id" }
+        require(maxLevel in 1..Rules.LEVEL_CAP) { "Nível máximo inválido em $id" }
+        require(continues == null || priorEndings.isNotEmpty()) { "Capítulo de continuação sem finais anteriores em $id" }
     }
     val classes: List<ClassDef> get() = classIds.map { Rules.clazz(it) }
     val origins: List<OriginDef> get() = originIds.map { Rules.origin(it) }

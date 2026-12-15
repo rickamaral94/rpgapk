@@ -257,6 +257,12 @@ class CampaignState(
     /** Últimas rolagens de d20 já decididas pelo motor, para a interface animar o dado e tocar sons. Só leitura para a tela. */
     val diceFeed: MutableList<DiceEvent> = mutableListOf(),
     var diceSeq: Long = 0,
+    /** Capítulo anterior: id da campanha de onde estes heróis vieram (null = começou neste capítulo). */
+    var prequelId: String? = null,
+    /** Capítulo seguinte: id da campanha que continuou esta história. Uma campanha só continua uma vez. */
+    var sequelId: String? = null,
+    /** Como terminou o capítulo anterior (id do final), venha ele de um save ou da escolha do grupo. */
+    var priorEndingId: String? = null,
 ) {
     /** Registra uma rolagem JÁ resolvida (o valor nunca vem da interface). Guarda só as últimas. */
     fun recordDice(e: (Long) -> DiceEvent) {

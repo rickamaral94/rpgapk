@@ -180,8 +180,11 @@ data class OriginDef(
 )
 
 object Rules {
+    /** Nível máximo de uma aventura comum. Capítulos de continuação podem ir além (CampaignContent.maxLevel). */
     const val MAX_LEVEL = 5
-    val XP_FOR_LEVEL = listOf(0, 100, 300, 600, 1000) // XP total para atingir nível 1..5
+    /** Maior nível que existe nas regras (capítulo 2 da Luz de Brisaleira). */
+    const val LEVEL_CAP = 7
+    val XP_FOR_LEVEL = listOf(0, 100, 300, 600, 1000, 1500, 2200) // XP total para atingir nível 1..7
     const val POINT_BUY_TOTAL = 27
     val STANDARD_ARRAY = listOf(15, 14, 13, 12, 10, 8)
     val POINT_COST = mapOf(8 to 0, 9 to 1, 10 to 2, 11 to 3, 12 to 4, 13 to 5, 14 to 7, 15 to 9)
@@ -300,13 +303,18 @@ object Rules {
             listOf(AbilityEffect.GiveCondition(Condition.PROTEGIDO, 1)), nivelMinimo = 2),
         Ability("furia_ondas", "Fúria das Ondas", "Ao usar a ação Atacar, você ataca duas vezes.",
             "Sempre que atacar com arma.", AbilityUse.PASSIVA, nivelMinimo = 3),
+        Ability("quebra_mar", "Quebra-Mar", "Ataque corpo a corpo com a arma que causa +2d8 de dano se acertar.",
+            "Em combate, no seu turno, estando Perto do alvo.", AbilityUse.ACAO, Resource.FOLEGO to 2, TargetType.ENEMY,
+            listOf(AbilityEffect.WeaponAttack(extraDice = "2d8")), nivelMinimo = 6),
         // Batedor
-        Ability("ataque_furtivo", "Ataque Furtivo", "Uma vez por turno, +2d6 de dano se você tiver vantagem, estiver Escondido, ou se um aliado estiver Perto do alvo. Sobe para 3d6 no nível 3.",
+        Ability("ataque_furtivo", "Ataque Furtivo", "Uma vez por turno, +2d6 de dano se você tiver vantagem, estiver Escondido, ou se um aliado estiver Perto do alvo. Sobe para 3d6 no nível 3 e para 4d6 no nível 7 (só no capítulo 2).",
             "Automático ao acertar um ataque que cumpra a condição.", AbilityUse.PASSIVA),
         Ability("passo_sombrio", "Passo Sombrio", "Tenta se esconder (Furtividade contra CD 12). Precisa estar Longe ou atrás de cobertura.",
             "Em combate, no seu turno, junto com outra ação.", AbilityUse.ACAO_BONUS, null, TargetType.SELF),
         Ability("esquiva_instintiva", "Esquiva Instintiva", "Quando um ataque te acerta, o dano cai pela metade (automático).",
             "Reação automática, uma vez por descanso curto.", AbilityUse.PASSIVA, Resource.ESQUIVA to 1, nivelMinimo = 2),
+        Ability("laminas_gemeas", "Lâminas Gêmeas", "Ao usar a ação Atacar, você ataca duas vezes (o Ataque Furtivo continua valendo uma vez por turno).",
+            "Sempre que atacar com arma.", AbilityUse.PASSIVA, nivelMinimo = 6),
         // Arcanista
         Ability("dardo_arcano", "Dardo Arcano", "Ataque mágico à distância: 1d10 de dano arcano (Intelecto).",
             "Em combate, como ação. Funciona de Longe.", AbilityUse.ACAO, null, TargetType.ENEMY,
@@ -325,6 +333,9 @@ object Rules {
         Ability("rajada_mare", "Rajada de Maré", "Todos os inimigos Perto fazem teste de Vigor: 3d8 de dano e são empurrados para Longe (metade e sem empurrão se passarem).",
             "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 2, TargetType.ALL_ENEMIES_NEAR,
             listOf(AbilityEffect.SaveDamage("3d8", Attr.VIG, Attr.INT, halfOnSave = true, pushAway = true)), isSpell = true, nivelMinimo = 3),
+        Ability("mare_estelar", "Maré Estelar", "Até 3 inimigos, Perto ou Longe, fazem teste de Destreza: 4d6 de dano (metade se passarem).",
+            "Em combate, como ação.", AbilityUse.ACAO, Resource.FOCO to 2, TargetType.ENEMY_GROUP,
+            listOf(AbilityEffect.SaveDamage("4d6", Attr.DES, Attr.INT, halfOnSave = true, maxTargets = 3)), isSpell = true, nivelMinimo = 6),
         // Vigia da Maré
         Ability("lume_cortante", "Lume Cortante", "Um raio de luz: o inimigo faz teste de Destreza ou sofre 1d8 de dano radiante (Intuição).",
             "Em combate, como ação. Funciona de Longe.", AbilityUse.ACAO, null, TargetType.ENEMY,
@@ -341,6 +352,9 @@ object Rules {
         Ability("onda_revigorante", "Onda Revigorante", "Todos os aliados recuperam 1d8 + Intuição PV.",
             "Em combate, como ação.", AbilityUse.ACAO, Resource.GRACA to 2, TargetType.ALL_ALLIES,
             listOf(AbilityEffect.Heal("1d8", Attr.INU)), isSpell = true, nivelMinimo = 3),
+        Ability("manto_farol", "Manto do Farol", "Todos os aliados ficam Protegidos (+2 de Defesa) por 2 rodadas.",
+            "Em combate, junto com outra ação.", AbilityUse.ACAO_BONUS, Resource.GRACA to 1, TargetType.ALL_ALLIES,
+            listOf(AbilityEffect.GiveCondition(Condition.PROTEGIDO, 2, maxTargets = 4)), isSpell = true, nivelMinimo = 6),
         // ---- Aventura medieval: Guerreiro
         Ability("golpe_poderoso", "Golpe Poderoso", "Ataque com a arma que causa +1d8 de dano se acertar.",
             "Em combate, no seu turno, com o alvo ao alcance da arma.", AbilityUse.ACAO, Resource.FOLEGO to 1, TargetType.ENEMY,
@@ -472,8 +486,8 @@ object Rules {
             listOf(Skill.ATLETISMO, Skill.INTIMIDACAO, Skill.PERCEPCAO, Skill.SOBREVIVENCIA, Skill.ACROBACIA, Skill.PERSUASAO), 2,
             listOf(Skill.ATLETISMO, Skill.PERCEPCAO),
             listOf("machadinha", "corda", "racao", "pocao_cura"), "espada_longa", "cota_malha", true,
-            mapOf(1 to listOf("golpe_vigoroso", "segundo_folego"), 2 to listOf("postura_muralha"), 3 to listOf("furia_ondas")),
-            mapOf(Resource.FOLEGO to listOf(2, 2, 3, 3, 4), Resource.SEGUNDO_FOLEGO to listOf(1, 1, 1, 2, 2)),
+            mapOf(1 to listOf("golpe_vigoroso", "segundo_folego"), 2 to listOf("postura_muralha"), 3 to listOf("furia_ondas"), 6 to listOf("quebra_mar")),
+            mapOf(Resource.FOLEGO to listOf(2, 2, 3, 3, 4, 4, 5), Resource.SEGUNDO_FOLEGO to listOf(1, 1, 1, 2, 2, 2, 3)),
         ),
         ClassDef(
             "batedor", "Batedor", "Especialista ágil em furtividade, armadilhas e golpes precisos.",
@@ -482,8 +496,8 @@ object Rules {
             listOf(Skill.ACROBACIA, Skill.FURTIVIDADE, Skill.LADINAGEM, Skill.PERCEPCAO, Skill.INVESTIGACAO, Skill.ENGANACAO, Skill.SOBREVIVENCIA, Skill.PERSPICACIA), 3,
             listOf(Skill.FURTIVIDADE, Skill.PERCEPCAO, Skill.LADINAGEM),
             listOf("adaga", "arco_curto", "corda", "racao", "pocao_cura"), "rapieira", "gibao", false,
-            mapOf(1 to listOf("ataque_furtivo", "passo_sombrio"), 2 to listOf("esquiva_instintiva")),
-            mapOf(Resource.ESQUIVA to listOf(0, 1, 1, 1, 2)),
+            mapOf(1 to listOf("ataque_furtivo", "passo_sombrio"), 2 to listOf("esquiva_instintiva"), 6 to listOf("laminas_gemeas")),
+            mapOf(Resource.ESQUIVA to listOf(0, 1, 1, 1, 2, 2, 3)),
         ),
         ClassDef(
             "arcanista", "Arcanista", "Estudioso da magia das marés e das estrelas.",
@@ -492,8 +506,8 @@ object Rules {
             listOf(Skill.ARCANISMO, Skill.HISTORIA, Skill.INVESTIGACAO, Skill.PERSPICACIA, Skill.MEDICINA, Skill.PERSUASAO), 2,
             listOf(Skill.ARCANISMO, Skill.INVESTIGACAO),
             listOf("adaga", "diario_tinta", "lanterna", "racao", "pocao_cura"), "cajado", null, false,
-            mapOf(1 to listOf("dardo_arcano", "luz_fria"), 3 to listOf("rajada_mare")),
-            mapOf(Resource.FOCO to listOf(3, 4, 6, 7, 8)),
+            mapOf(1 to listOf("dardo_arcano", "luz_fria"), 3 to listOf("rajada_mare"), 6 to listOf("mare_estelar")),
+            mapOf(Resource.FOCO to listOf(3, 4, 6, 7, 8, 9, 10)),
             magiasEscolhas = 2, magiasOpcoes = listOf("escudo_cintilante", "nevoa_sono", "chama_salina"),
             magiasRecomendadas = listOf("nevoa_sono", "chama_salina"), atributoMagia = Attr.INT,
         ),
@@ -504,8 +518,8 @@ object Rules {
             listOf(Skill.MEDICINA, Skill.PERSPICACIA, Skill.HISTORIA, Skill.PERSUASAO, Skill.PERCEPCAO, Skill.ARCANISMO), 2,
             listOf(Skill.MEDICINA, Skill.PERSPICACIA),
             listOf("simbolo_mare", "kit_curandeiro", "racao", "pocao_cura"), "maca", "escamas", true,
-            mapOf(1 to listOf("lume_cortante", "toque_restaurador"), 3 to listOf("onda_revigorante")),
-            mapOf(Resource.GRACA to listOf(3, 4, 6, 7, 8)),
+            mapOf(1 to listOf("lume_cortante", "toque_restaurador"), 3 to listOf("onda_revigorante"), 6 to listOf("manto_farol")),
+            mapOf(Resource.GRACA to listOf(3, 4, 6, 7, 8, 9, 10)),
             magiasEscolhas = 1, magiasOpcoes = listOf("bencao_mare", "palavra_comando"),
             magiasRecomendadas = listOf("bencao_mare"), atributoMagia = Attr.INU,
         ),

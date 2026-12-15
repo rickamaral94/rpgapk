@@ -47,14 +47,93 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val combat = CombatEngine(this)
 
     // ------------------------------------------------------------------ criação
-    fun newCampaign(name: String, characters: List<Character>, dm: DmMode, now: Long = System.currentTimeMillis(), id: String = UUID.randomUUID().toString()): Pair<CampaignState, List<GameEvent>> {
+    /**
+     * Nova campanha. Num capítulo de continuação começado sem o save do anterior, [priorEnding] diz como terminou
+     * o capítulo anterior (um dos [CampaignContent.priorEndings]; o primeiro, se vier nulo) e as fichas novas
+     * recebem [CampaignContent.startingXp].
+     */
+    fun newCampaign(
+        name: String, characters: List<Character>, dm: DmMode, now: Long = System.currentTimeMillis(),
+        id: String = UUID.randomUUID().toString(), priorEnding: String? = null,
+    ): Pair<CampaignState, List<GameEvent>> {
         require(characters.size in 1..4) { "A mesa comporta de 1 a 4 personagens." }
         val s = CampaignState(id = id, name = name, createdAt = now, updatedAt = now, contentId = content.id, contentVersion = content.version, dmPreference = dm)
         s.characters.addAll(characters)
         if (content.lucidez) characters.forEach { Lucidity.init(it) }
+        if (content.continues != null) {
+            val prior = priorEnding?.let { pid -> content.priorEndings.firstOrNull { it.id == pid } ?: throw RuleViolation("Final anterior desconhecido: $pid") }
+                ?: content.priorEndings.first()
+            applyPriorEnding(s, prior.id, prior.flags.associateWith { 1 }, prior.relations)
+            characters.forEach { raiseToXp(s, it, content.startingXp) }
+        }
         s.passDeviceScreen = characters.map { it.playerName.trim().lowercase() }.distinct().size > 1
         val ev = mutableListOf<GameEvent>()
         log(s, LogKind.SISTEMA, "Campanha \"${name}\" iniciada com ${characters.joinToString { "${it.name} (${it.playerName})" }}.")
+        return start(s, ev)
+    }
+
+    /**
+     * Continua a história de uma campanha terminada da aventura anterior: os mesmos heróis (nível, XP, itens,
+     * moedas, atributos), as relações e as marcas do capítulo anterior (com o prefixo "antes_"). Itens de missão
+     * do capítulo anterior ficam guardados como marcas ("antes_item_<id>"), não na mochila. [newcomers] são
+     * fichas novas que entram na mesa agora; chegam com a média de XP do grupo. A campanha anterior não muda,
+     * a não ser pelo vínculo [CampaignState.sequelId], que impede continuar a mesma história duas vezes.
+     */
+    fun continueFrom(
+        prev: CampaignState, name: String, newcomers: List<Character> = emptyList(), dm: DmMode = prev.dmPreference,
+        now: Long = System.currentTimeMillis(), id: String = UUID.randomUUID().toString(), drop: Set<String> = emptySet(),
+    ): Pair<CampaignState, List<GameEvent>> {
+        if (content.continues == null || prev.contentId != content.continues) throw RuleViolation("Esta aventura não continua aquela história.")
+        val ending = prev.endingId ?: throw RuleViolation("A história anterior ainda não terminou.")
+        if (prev.sequelId != null) throw RuleViolation("Esta história já foi continuada.")
+        val veterans = prev.characters.filter { it.id !in drop }.map { copyOf(it) }
+        if (veterans.isEmpty()) throw RuleViolation("Escolha pelo menos um herói do capítulo anterior.")
+        val all = veterans + newcomers
+        require(all.size in 1..4) { "A mesa comporta de 1 a 4 personagens." }
+        val s = CampaignState(id = id, name = name, createdAt = now, updatedAt = now, contentId = content.id, contentVersion = content.version, dmPreference = dm)
+        s.prequelId = prev.id
+        s.characters.addAll(all)
+        val missionItems = mutableSetOf<String>()
+        for (c in veterans) {
+            for (st in c.inventory.filter { Rules.items[it.itemId]?.missao == true }) missionItems += st.itemId
+            c.inventory.removeAll { Rules.items[it.itemId]?.missao == true || Rules.items[it.itemId] == null }
+            c.conditions.clear()
+            Progression.longRest(c)
+            c.hp = c.maxHp
+        }
+        val avgXp = veterans.sumOf { it.xp } / veterans.size
+        newcomers.forEach { raiseToXp(s, it, maxOf(avgXp, content.startingXp)) }
+        val carried = prev.flags.filterValues { it > 0 }.toMutableMap()
+        prev.clues.forEach { carried["pista_$it"] = 1 }
+        missionItems.forEach { carried["item_$it"] = 1 }
+        applyPriorEnding(s, ending, carried, prev.relations)
+        s.metNpcs.addAll(prev.metNpcs.filter { n -> content.npcs.any { it.id == n } })
+        s.passDeviceScreen = all.map { it.playerName.trim().lowercase() }.distinct().size > 1
+        prev.sequelId = s.id
+        val ev = mutableListOf<GameEvent>()
+        val from = content.priorEndings.firstOrNull { it.id == ending }?.title ?: ending
+        log(s, LogKind.SISTEMA, "Capítulo ${content.chapter} de \"${prev.name}\" (final anterior: $from), com ${all.joinToString { "${it.name} (${it.playerName})" }}.")
+        return start(s, ev)
+    }
+
+    private fun copyOf(c: Character): Character = GameJson.decodeFromString(Character.serializer(), GameJson.encodeToString(Character.serializer(), c))
+
+    /** Marcas do capítulo anterior: "antes_<final>", "antes_<marca>", relações, e o marco "antes_<final>" se existir. */
+    private fun applyPriorEnding(s: CampaignState, endingId: String, flags: Map<String, Int>, relations: Map<String, Int>) {
+        s.priorEndingId = endingId
+        s.flags["antes_$endingId"] = 1
+        for ((k, v) in flags) s.flags["antes_$k"] = v
+        for ((k, v) in relations) s.relations[k] = v.coerceIn(-3, 3)
+        if (content.milestones.any { it.id == "antes_$endingId" }) s.milestones += "antes_$endingId"
+    }
+
+    /** Leva uma ficha até [xp] de uma vez, sem anunciar cada nível (a ficha é nova nesta mesa). Começa descansada. */
+    private fun raiseToXp(s: CampaignState, c: Character, xp: Int) {
+        if (c.xp < xp) Progression.gainXp(c, xp - c.xp, isSolo(s), content.maxLevel)
+        Progression.longRest(c)
+    }
+
+    private fun start(s: CampaignState, ev: MutableList<GameEvent>): Pair<CampaignState, List<GameEvent>> {
         if (content.prologue.isNotEmpty()) {
             // Primeiro o prefácio; a primeira cena só começa quando o grupo pedir (beginJourney).
             s.sceneId = content.startScene
@@ -65,7 +144,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     /** Texto do prefácio. Títulos começam com "## " (a voz descarta o símbolo e faz uma pausa). */
-    fun prologueText(s: CampaignState): String = content.prologue.joinToString("\n\n") { sec ->
+    fun prologueText(s: CampaignState): String = content.prologue.filter { it.cond?.eval(s) ?: true }.joinToString("\n\n") { sec ->
         val party = if (!sec.party) "" else "\n\n" + partyLine(s)
         "## ${sec.heading}\n\n${sec.text.trimIndent().trim()}$party"
     }
@@ -556,7 +635,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         log(s, LogKind.RECOMPENSA, txt)
         ev += GameEvent.Reward(txt)
         for (c in s.characters) {
-            for (r in Progression.gainXp(c, amount, isSolo(s))) {
+            for (r in Progression.gainXp(c, amount, isSolo(s), content.maxLevel)) {
                 log(s, LogKind.RECOMPENSA, "${r.characterName} subiu para o nível ${r.newLevel}! " + r.benefits.joinToString(" "))
                 ev += GameEvent.LevelUp(r)
             }
