@@ -82,7 +82,8 @@ class J_ContinuacaoTest {
         if (!rule.vm.unlocked(Brisa2Campaign.content)) {
             say("Conferindo bloqueio inicial de Brisaleira II")
             rule.runOnUiThread { rule.vm.startNewCampaign() }
-            rule.waitTag("bloqueado_${Brisa2Campaign.ID}")
+            rule.waitTag("aventura_${Brisa2Campaign.ID}")
+            assertTrue(rule.hasText("Bloqueado · Conclua"))
             rule.onNodeWithTag("aventura_${Brisa2Campaign.ID}").assertIsNotEnabled()
             rule.runOnUiThread { rule.vm.selectAdventure(Brisa2Campaign.ID) }
             assertEquals(FarolCampaign.ID, rule.vm.content.id)
