@@ -13,12 +13,12 @@ object TerrorAct2 {
         Scene(
             "c2_travessia", 2, "A travessia", "travessia", "cena_travessia",
             """
-            No meio do canal, o motor falha. O barco para no escuro.
+            Mestre Arrais conduz o barco em direção à ilha do asilo. No meio do canal, o motor falha.
 
-            Algo grande passa por baixo do casco. O barco sobe e desce devagar. Mestre Arrais segura a borda com as duas mãos. "Não olhem pra baixo."
+            Algo passa por baixo do casco e levanta o barco por alguns segundos. Arrais aperta a borda com as duas mãos. "Não olhem pra baixo."
             """.trimIndent(),
             variants = listOf(
-                delirio(4) to "Debaixo do barco, a coisa que passa tem janelas. Janelas acesas, de igreja.",
+                delirio(4) to "Por um instante, você vê janelas acesas na sombra que passa sob o barco. Parecem as janelas de uma igreja.",
             ),
             aiBrief = "A travessia de barco pelo canal escuro até a ilha, sem lua. No meio do caminho o motor engasga e algo imenso passa por baixo do casco. Mestre Arrais pede que ninguém olhe para baixo e pode contar o que lembra de 1919.",
             npcs = listOf("arrais"),
@@ -37,13 +37,13 @@ object TerrorAct2 {
                         A lanterna ilumina o alto de uma torre de igreja a uns vinte metros de profundidade. Uma luz verde brilha onde deveria estar o sino. Quando uma criatura enorme se afasta da torre, a luz vai com ela.
                         """, pista("igreja_afundada"), horror(12, "0", "1d3", "a coisa embaixo do barco"), xp(20)),
                     falha = out("""
-                        Na água, logo abaixo da superfície, vocês veem rostos. Os seus rostos. De olhos fechados, de camisola de hospital, flutuando de pé, como quem dorme. Um deles abre os olhos.
+                        Logo abaixo da superfície, vocês veem pessoas de olhos fechados, usando roupas de hospital. Cada uma tem o rosto de alguém do grupo. Uma delas abre os olhos.
                         """, horror(13, "1", "1d4", "os próprios rostos na água")),
                     palavras = listOf("olhar", "baixo", "água", "agua", "borda")),
-                opcao("pular", "Pular na água para encontrar quem está chamando você", ARRISCAR, "Só quem delira ouve o chamado. Custa Lucidez.",
+                opcao("pular", "Mergulhar para descobrir de onde vem a voz", ARRISCAR, "Só quem delira ouve o chamado. Custa Lucidez.",
                     requer = delirio(4),
                     sucesso = out("""
-                        Ao cair na água morna, você vê uma escada de pedra. Ela começa sob a capela da ilha e desce até o fundo do mar. Arrais puxa você de volta para o barco.
+                        Você mergulha e vê uma escada de pedra que desce da capela até o fundo do mar. Antes que consiga ver onde termina, Arrais puxa você para o barco.
                         """, pista("escada_capela"), abala("1d2"), dano("1d4"), xp(20)),
                     palavras = listOf("pular", "água", "agua", "chamado", "mergulhar")),
                 ir("chegar", "Esperar o motor pegar e seguir até a ilha", "c2_portao", palavras = listOf("seguir", "chegar", "ilha", "asilo", "motor")),
@@ -53,11 +53,11 @@ object TerrorAct2 {
         Scene(
             "c2_portao", 2, "Santa Clara do Mar", "asilo", "cena_asilo",
             """
-            O portão do Asilo Santa Clara do Mar se abre antes que vocês toquem nele. O diretor do asilo, Dr. Otaviano Ferraz, espera no alto da escada.
+            Ao desembarcar na ilha, vocês sobem até o portão do Asilo Santa Clara do Mar. O diretor, Dr. Otaviano Ferraz, está esperando.
 
-            "Bem-vindos de volta. A turma de 1919 sempre volta."
+            "Bem-vindos de volta. Vocês foram meus pacientes em 1919. Eu sabia que um dia voltariam."
 
-            Atrás do médico, uma jovem freira olha para vocês e balança a cabeça em sinal de aviso. Ferraz não percebe.
+            Atrás dele, uma freira faz sinal para vocês tomarem cuidado. Ferraz não percebe.
             """.trimIndent(),
             aiBrief = "Chegada ao Asilo Santa Clara do Mar, casarão gradeado na ilha. O Dr. Otaviano Ferraz recebe o grupo como 'a Turma de 1919', gentil e seguro. Irmã Celeste, a freira das cartas, está atrás dele balançando a cabeça; o doutor nunca olha para ela (ela está morta e só os investigadores a veem).",
             npcs = listOf("ferraz", "celeste"),
@@ -66,53 +66,53 @@ object TerrorAct2 {
                 opcao("ler_ferraz", "Estudar o rosto do doutor enquanto ele fala", INVESTIGAR, "Teste de Perspicácia.",
                     teste = teste(Skill.PERSPICACIA, 13, vantagemSe = origem("policial"), porque = "Você já interrogou muita gente que sorri demais"),
                     sucesso = out("""
-                        O doutor quase não pisca. Sempre que menciona a Irmã Celeste, olha para o chão, como se tentasse ouvir algo sob o asilo. Ele disse a verdade sobre vocês, mas mentiu sobre ela.
+                        Quando vocês perguntam por Celeste, Ferraz olha para o chão, como se ouvisse alguém no andar de baixo. Você fica com a impressão de que ele sabe onde ela está.
                         """, xp(15)),
-                    falha = out("O doutor é exatamente o que parece: um médico paciente e educado. É isso que dá medo."),
+                    falha = out("Ferraz responde com calma. Você não consegue saber se ele está escondendo algo."),
                     palavras = listOf("rosto", "estudar", "doutor", "mentira", "perspicácia")),
-                opcao("entrar", "Aceitar os quartos que o doutor oferece", MOVER, "Descanso curto. Os quartos são os mesmos de 1919.",
+                opcao("entrar", "Aceitar a hospedagem e entrar no asilo", MOVER, "Descanso curto. Os quartos são os mesmos de 1919.",
                     sucesso = out("""
-                        Nos quartos do térreo, cada cama tem uma placa com o nome de alguém do grupo. As placas são iguais às das chaves da pensão.
+                        Ferraz leva vocês a um quarto com camas de ferro. Cada cama tem uma placa com um dos nomes do grupo, igual às chaves da pensão.
 
-                        "Descansem." O doutor sai e fecha a porta. Vocês testam a maçaneta. A porta está destrancada.
+                        "Descansem. Hoje à noite vamos nos reunir na capela." Ele sai sem trancar a porta. Vocês esperam os passos dele sumirem e saem para o pátio.
                         """, descanso(false), next = "c2_patio")),
             ),
         ),
         Scene(
             "c2_patio", 2, "O pátio interno", "asilo", "cena_patio",
             """
-            Do pátio do asilo, vocês ouvem a mesma música que os moradores cantavam a caminho do mar.
+            No pátio do asilo, vocês ouvem os pacientes cantando a mesma música que os moradores cantavam a caminho do mar.
 
-            À esquerda fica a enfermaria. A escada à direita leva ao arquivo e à sala do diretor. Ao fundo, sai vapor da sala de banhos, onde fazem a hidroterapia. Depois da capela fica a entrada da Ala Leste.
+            À esquerda fica a enfermaria. A escada à direita leva ao arquivo de pacientes e à sala do diretor. No fundo do pátio ficam a sala de banhos e a capela. A passagem para a Ala Leste fica depois da capela.
             """.trimIndent(),
             revisit = "Vocês voltam ao pátio. Os internos continuam cantarolando. Daqui se vai à enfermaria, à hidroterapia e à capela; a escada sobe para o arquivo e para o gabinete do diretor; a porta de ferro da Ala Leste fica depois da capela.",
             variants = listOf(
-                all(flag("celeste_encontrada"), noFlag("celeste_sepultada")) to "Agora vocês sabem. Toda vez que passam pela porta da hidroterapia, ouvem, lá dentro, uma freira cantarolando a cantiga do Breu.",
+                all(flag("celeste_encontrada"), noFlag("celeste_sepultada")) to "Ao passar pela sala de banhos, vocês ouvem a voz de Celeste cantando. Vocês já encontraram o corpo dela. Quem poderia estar cantando lá dentro?",
                 flag("celeste_sepultada") to "Desde que vocês rezaram por Irmã Celeste, a porta da hidroterapia fica em silêncio.",
-                all(noFlag("celeste_encontrada"), visited("c2_enfermaria")) to "Irmã Celeste está sempre um corredor à frente de vocês. Os enfermeiros passam por ela sem desviar. Ninguém pede licença.",
-                delirio(4) to "A fonte seca do pátio está cheia de água agora. Na superfície, refletido, o pátio está de cabeça para baixo, e há gente andando nele.",
+                all(noFlag("celeste_encontrada"), visited("c2_enfermaria")) to "Celeste aparece no fim do corredor. Dois enfermeiros passam ao lado dela sem dar sinal de que a viram.",
+                delirio(4) to "Você vê a fonte do pátio cheia de água. No reflexo, pessoas caminham de cabeça para baixo. Você olha de novo. A fonte está seca.",
             ),
             aiBrief = "Pátio central do asilo, com galerias de arcos, lâmpadas fracas e o cantarolar dos internos. Daqui se vai à enfermaria, ao arquivo, ao gabinete do diretor, à hidroterapia, à capela e à Ala Leste (trancada desde 1919).",
             npcs = listOf("celeste", "ferraz"),
             onEnter = listOf(missao("q_carta", 1)),
             choices = listOf(
                 ir("ir_enfermaria", "Entrar na enfermaria geral", "c2_enfermaria", palavras = listOf("enfermaria", "internos", "pacientes", "lúcio", "lucio")),
-                ir("ir_arquivo", "Subir para o arquivo", "c2_arquivo", palavras = listOf("arquivo", "fichas", "documentos")),
-                ir("ir_diretor", "Ir ao gabinete do diretor", "c2_diretor", palavras = listOf("gabinete", "diretor", "doutor", "escritório")),
-                ir("ir_hidro", "Abrir a porta de vidro fosco da hidroterapia", "c2_hidroterapia", palavras = listOf("hidroterapia", "banheiras", "vapor", "água")),
+                ir("ir_arquivo", "Procurar os registros dos pacientes no arquivo", "c2_arquivo", palavras = listOf("arquivo", "fichas", "documentos")),
+                ir("ir_diretor", "Investigar a sala do Dr. Ferraz", "c2_diretor", palavras = listOf("gabinete", "diretor", "doutor", "escritório")),
+                ir("ir_hidro", "Entrar na sala de banhos do asilo", "c2_hidroterapia", palavras = listOf("hidroterapia", "banheiras", "vapor", "água")),
                 ir("ir_capela", "Ir até a capela", "c2_capela", palavras = listOf("capela", "altar", "rezar")),
                 ir("ir_ala_leste", "Abrir a porta de ferro da Ala Leste", "c2_ala_leste", requer = item("chave_ala_leste"),
-                    dica = "Precisa da chave.", palavras = listOf("ala leste", "leste", "porta de ferro", "corrente")),
-                opcao("noite", "Ficar no pátio e observar a rotina da noite", INVESTIGAR, "Teste de Percepção.",
+                    dica = "A porta está trancada. Procurem a chave da Ala Leste.", palavras = listOf("ala leste", "leste", "porta de ferro", "corrente")),
+                opcao("noite", "Observar o que os enfermeiros fazem antes da reunião", INVESTIGAR, "Teste de Percepção.",
                     teste = teste(Skill.PERCEPCAO, 12),
                     sucesso = out("""
-                        À meia-noite, os enfermeiros distribuem o remédio em copinhos. Os que nunca dormem têm olhos vermelhos e usam um terço de contas pretas no pulso. Ao passar pela capela, eles se ajoelham e põem a palma da mão no chão. É assim que rezam.
+                        Antes da meia-noite, os enfermeiros distribuem remédios aos pacientes. Alguns usam um terço de contas pretas no pulso. Na entrada da capela, eles param, se ajoelham e rezam com a mão no chão.
                         """, xp(15)),
-                    falha = out("Enfermeiros passam com bandejas. Internos cantarolam. A noite se arrasta como um corpo molhado."),
+                    falha = out("Vocês veem os enfermeiros levarem bandejas para os quartos. Daqui não dá para ver o que há nelas."),
                     palavras = listOf("observar", "rotina", "pátio", "patio", "noite", "vigiar")),
-                opcao("sessao", "Esperar a meia-noite da lua nova", DECIDIR, "Quando vocês tiverem visto o bastante, a Grande Sessão começa.",
+                opcao("sessao", "Encerrar a investigação e esperar a reunião da meia-noite", DECIDIR, "Visitem pelo menos três áreas do asilo antes de prosseguir. Depois da reunião, não será possível voltar ao pátio.",
                     requer = investigouOAsilo, mostrarBloqueada = true,
-                    sucesso = out("As luzes do asilo piscam e se apagam todas ao mesmo tempo. O cantarolar dos internos para. No silêncio, vocês ouvem passos descalços, muitos, indo na direção da capela.", next = "c2_sessao"),
+                    sucesso = out("Vocês esperam no pátio. Pouco antes da meia-noite, um enfermeiro abre as portas da capela.", next = "c2_sessao"),
                     palavras = listOf("esperar", "meia-noite", "sessão", "sessao")),
             ),
             improv = Improv(successEffects = listOf(xp(5)), note = "O asilo de noite: enfermeiros da Irmandade vigiam; internos cantarolam dormindo."),
@@ -120,16 +120,16 @@ object TerrorAct2 {
         Scene(
             "c2_enfermaria", 2, "A enfermaria geral", "asilo", "cena_enfermaria",
             """
-            A enfermaria tem duas fileiras de trinta camas. Os pacientes estão dormindo, mas todos cantarolam a mesma música. Até as pausas para respirar acontecem ao mesmo tempo.
+            Há sessenta camas na enfermaria. De olhos fechados, os pacientes cantam a mesma melodia. Todos param para respirar no mesmo instante.
 
             Na última cama, um menino de cabelo raspado desenha com carvão num caderno. Sem levantar os olhos, ele diz: "Vocês demoraram." O nome dele, escrito na cabeceira, é Lúcio.
             """.trimIndent(),
-            revisit = "Vocês voltam à enfermaria. Os sessenta internos continuam cantarolando dormindo, todos ao mesmo tempo. Na última cama, Lúcio continua desenhando e levanta os olhos quando vocês entram.",
+            revisit = "Vocês voltam à enfermaria. Os pacientes continuam cantando durante o sono. Na última cama, Lúcio continua desenhando e levanta os olhos quando vocês entram.",
             instead = listOf(
                 flag("lucio_salvo") to "Vocês voltam à enfermaria. Os internos continuam cantarolando dormindo. A última cama está vazia: Lúcio está a salvo. Só o caderno de desenhos ficou, aberto numa folha em branco.",
             ),
             variants = listOf(
-                delirio(4) to "Os internos não estão cantarolando. Você percebe agora: estão dizendo o seu nome, devagar, sílaba por sílaba, cada um uma sílaba.",
+                delirio(4) to "Por alguns segundos, você ouve seu nome no meio do canto. Cada paciente pronuncia uma sílaba.",
             ),
             aiBrief = "A enfermaria geral: sessenta internos sedados que cantarolam dormindo, todos ao mesmo tempo, respirando juntos. Consulte a descrição da última cama antes de mencionar Lúcio.",
             npcs = listOf("lucio"),
@@ -141,10 +141,10 @@ object TerrorAct2 {
                         O pulso lento e as pupilas pequenas indicam que os pacientes receberam doses fortes de calmante. Mesmo dormindo, todos movem os olhos juntos, de um lado para o outro.
 
                         Você levanta a pálpebra de uma paciente. Ela olha direto para você.
-                        """, horror(12, "0", "1d3", "o olho que olha do fundo do sono"), xp(20)),
-                    falha = out("Os internos estão sedados, muito sedados. Você não sabe com o quê. Você não sabe como alguém consegue cantar dormindo assim."),
+                        """, horror(12, "0", "1d3", "a paciente que olha para você enquanto dorme"), xp(20)),
+                    falha = out("Os pacientes receberam um calmante. Você não consegue identificar o remédio nem explicar por que continuam cantando durante o sono."),
                     palavras = listOf("examinar", "interno", "paciente", "medicina", "dormindo")),
-                opcao("esconder_lucio", "Esconder Lúcio e levá-lo até o barco de Arrais", FURTIVO, "Teste de Furtividade. O menino confia em vocês?",
+                opcao("esconder_lucio", "Esconder Lúcio e levá-lo até o barco de Arrais", FURTIVO, "Conversem com Lúcio sobre o desenho antes de tentar tirá-lo daqui.",
                     requer = all(flag("lucio_amigo"), noFlag("lucio_salvo")), mostrarBloqueada = true,
                     teste = teste(Skill.FURTIVIDADE, 13),
                     sucesso = out("""
@@ -153,7 +153,7 @@ object TerrorAct2 {
                         Já no barco, Lúcio acena e grita. "Lembrem do sino!"
                         """, marca("lucio_salvo"), missao("q_lucio", 0, QuestStatus.CONCLUIDA), relacao("vila", 1), acalma("1d2"), xp(40)),
                     falha = out("""
-                        No meio da escada de serviço, um enfermeiro de olhos vermelhos aparece no patamar. Ele olha para o menino, olha para vocês, e sorri. "Ele tem sessão hoje", diz, e leva Lúcio de volta para a cama pela mão. O menino não chora. Só olha para vocês.
+                        Um enfermeiro bloqueia a escada. "Hoje o menino participa da sessão." Ele pega Lúcio pela mão e o leva de volta à enfermaria. Vocês ainda podem tentar ajudá-lo mais tarde.
                         """, abala("1")),
                     palavras = listOf("esconder", "levar", "lúcio", "lucio", "salvar", "barco")),
                 ir("voltar", "Voltar ao pátio", "c2_patio", palavras = listOf("voltar", "pátio", "patio", "sair")),
@@ -163,27 +163,29 @@ object TerrorAct2 {
         Scene(
             "c2_arquivo", 2, "O arquivo", "asilo", "cena_arquivo_asilo",
             """
-            No sótão, a chuva bate no telhado. Vocês passam pelas estantes cheias de pastas até encontrar uma gaveta com uma etiqueta escrita à mão.
+            No arquivo, pastas com os nomes dos pacientes ocupam as estantes até o teto. Uma etiqueta na gaveta do fundo chama a atenção de vocês.
 
-            "Sono Profundo. Turma de 1919. Não descartar."
+            "Tratamento Sono Profundo. Pacientes de 1919. Não descartar."
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "Nas fotos das pastas abertas, os rostos se viram devagar para acompanhar você pela sala.",
             ),
             aiBrief = "O arquivo no sótão do asilo, cheio de pastas úmidas. Uma gaveta guarda as fichas da 'Turma de 1919', com fotos dos investigadores mais jovens, registros do Sono Profundo e a nota de que a morte deles foi registrada 'para fins administrativos'.",
             choices = listOf(
-                opcao("fichas", "Abrir a gaveta da Turma de 1919", INVESTIGAR, "Teste de Investigação. Rápido, antes que alguém suba.",
+                opcao("fichas", "Examinar as fichas dos pacientes de 1919", INVESTIGAR, "Teste de Investigação. Rápido, antes que alguém suba.",
                     teste = teste(Skill.INVESTIGACAO, 12),
                     sucesso = out("""
-                        Nas fichas do asilo aparecem fotos de vocês sete anos mais jovens, com a cabeça raspada. Todos participaram de 47 sessões do tratamento chamado Sono Profundo.
+                        As fichas trazem fotos de vocês sete anos mais jovens. Todos participaram de 47 sessões de um tratamento chamado Sono Profundo.
 
-                        Na última sessão, Ferraz registrou que vocês atravessaram a Porta e voltaram. Depois ordenou que apagassem as memórias de vocês e registrassem mortes falsas. Em agosto, cada um saiu do asilo com uma nova identidade.
+                        Na última ficha, Ferraz escreveu que vocês atravessaram uma porta durante o tratamento e voltaram. Depois, mandou apagar as lembranças do grupo e registrar a morte de todos.
+
+                        Vocês saíram vivos do asilo em agosto de 1919. Cada um recebeu outra identidade.
                         """, ganha("ficha_paciente"), pista("fichas"), missao("q_1919", 0),
                         horror(13, "1", "1d6", "as próprias fotos de 1919"), xp(30)),
                     falha = out("""
-                        Vocês encontram suas fotos nas fichas do asilo. O carimbo confirma que todos passaram por 47 sessões de Sono Profundo.
+                        Vocês reconhecem suas fotos nas fichas. Todos participaram de 47 sessões do Sono Profundo em 1919.
 
-                        "Achei vocês." Damião, o enfermeiro-chefe, está na porta com outros enfermeiros.
+                        Antes que consigam ler o restante, alguém abre a porta. "Achei vocês." É Damião, o enfermeiro-chefe. Há outros enfermeiros atrás dele.
                         """, ganha("ficha_paciente"), pista("fichas"), missao("q_1919", 0), horror(13, "1", "1d6", "as próprias fotos de 1919"),
                         combate = "e_enfermeiros"),
                     palavras = listOf("gaveta", "fichas", "1919", "turma", "abrir", "pastas")),
@@ -191,38 +193,38 @@ object TerrorAct2 {
                     requer = clue("fichas"),
                     teste = testeAtributo(Attr.INU, 12),
                     sucesso = out("""
-                        As anotações mostram que os pacientes começaram a ter o mesmo sonho. Depois, todos desenharam a mesma porta e passaram a falar uma língua desconhecida durante o sono.
+                        Segundo os registros, vocês começaram a ter o mesmo sonho e a desenhar a mesma porta. Mais tarde, passaram a falar durante o sono numa língua que Ferraz não conhecia.
 
                         Na sessão 40, um paciente tentou ficar do outro lado. Os demais o puxaram de volta. Na sessão 46, Celeste se recusou a continuar e foi afastada das sessões.
                         """, acalma("1"), xp(20)),
-                    falha = out("A letra do doutor vai encolhendo. Nas últimas páginas, ele só desenhou ondas. Em alguns pontos, passou a caneta tantas vezes que rasgou o papel.", abala("1d3")),
+                    falha = out("A letra de Ferraz fica cada vez menor. No fim do caderno, só há desenhos de ondas. Você não consegue descobrir o que aconteceu nas últimas sessões.", abala("1d3")),
                     palavras = listOf("ler", "anotações", "sessões")),
                 ir("voltar", "Descer de volta ao pátio", "c2_patio", palavras = listOf("voltar", "descer", "pátio", "patio")),
             ),
             improv = Improv(successEffects = listOf(xp(5)), note = "Os papéis do arquivo contam a história do Sono Profundo, se lidos com calma."),
         ),
         Scene(
-            "c2_diretor", 2, "O gabinete do diretor", "asilo", "cena_diretor",
+            "c2_diretor", 2, "A sala do Dr. Ferraz", "asilo", "cena_diretor",
             """
-            Na sala do Dr. Ferraz, vocês encontram uma gaveta trancada na mesa e uma estante de livros sem título logo atrás.
+            Na sala de Ferraz, um metrônomo marca o ritmo com batidas lentas e regulares. É o mesmo ritmo da música que vem da enfermaria.
 
-            Sobre a mesa, um pequeno aparelho marca o ritmo com batidas lentas. É um metrônomo. O aquário ao lado só tem areia e conchas.
+            A mesa tem uma gaveta trancada. Atrás dela há uma estante de livros sem título e um aquário cheio de areia.
             """.trimIndent(),
             revisit = "Vocês voltam ao gabinete do Dr. Ferraz. O metrônomo continua batendo devagar sobre a mesa.",
             variants = listOf(
-                flag("ferraz_desconfia") to "Na cadeira do diretor, um bilhete com a letra fina dele: 'Por favor, não mexam nas minhas coisas. Com carinho, O. F.'",
-                delirio(4) to "O aquário vazio não está vazio. Há algo se mexendo na areia, devagar, do tamanho de uma mão.",
+                flag("ferraz_desconfia") to "Há um bilhete de Ferraz na cadeira. \"Por favor, deixem minhas coisas onde estão.\"",
+                delirio(4) to "Você vê algo do tamanho de uma mão se mover sob a areia do aquário.",
             ),
             aiBrief = "Gabinete elegante do Dr. Ferraz: diplomas, divã, um aquário seco, um metrônomo que marca sozinho. Na gaveta trancada, o diário clínico de sete anos, com o plano da Grande Sessão e o nome verdadeiro da entidade. Na estante, livros proibidos.",
             choices = listOf(
                 opcao("gaveta", "Abrir a gaveta trancada da mesa", FURTIVO, "Teste de Ladinagem.",
                     teste = teste(Skill.LADINAGEM, 13, vantagemSe = item("ferramentas_ladrao"), porque = "Você tem gazuas"),
                     sucesso = out("""
-                        O diário de Ferraz cobre sete anos, de 1919 a 1926. Na última página, ele descreve o plano para a noite de lua nova.
+                        Vocês encontram o diário de Ferraz. Na anotação mais recente, ele explica o que pretende fazer à meia-noite. É o plano da Grande Sessão.
 
                         "Vou sedar os sessenta pacientes diante da Porta. Todos terão o mesmo sonho. A turma de 1919 vai voltar. Eles sempre voltam, e conhecem o caminho. Desta vez, vou abrir a Porta por completo."
 
-                        Na página seguinte, há um único nome escrito em letras grandes. THAL-NHUUN.
+                        Na página seguinte, Ferraz escreveu o nome do ser que dorme atrás da Porta. Thal-Nhuun.
                         """, ganha("diario_ferraz"), pista("diario_ferraz"), pista("plano_ferraz"), pista("nome_verdadeiro"),
                         horror(12, "1", "1d4", "o diário do doutor"), xp(35)),
                     falha = out("""
@@ -235,21 +237,21 @@ object TerrorAct2 {
                     requer = all(Cond.Used("c2_diretor", "gaveta"), not(clue("diario_ferraz"))),
                     teste = teste(Skill.ATLETISMO, 12),
                     sucesso = out("""
-                        A gaveta se abre com um estalo. Vocês pegam o diário de Ferraz. Na lua nova, ele pretende sedar sessenta pacientes para que sonhem juntos e abram a Porta. Há um nome escrito numa página inteira. THAL-NHUUN.
+                        A gaveta se abre com um estalo. No diário, Ferraz explica o plano da Grande Sessão. À meia-noite, vai sedar sessenta pacientes e fazer todos sonharem juntos para abrir a Porta. Ele chama o ser que dorme atrás dela de Thal-Nhuun.
 
-                        Passos pesados sobem a escada.
+                        Vocês ouvem passos pesados subindo a escada.
                         """, ganha("diario_ferraz"), pista("diario_ferraz"), pista("plano_ferraz"), pista("nome_verdadeiro"),
                         horror(12, "1", "1d4", "o diário do doutor"), combate = "e_enfermeiros"),
-                    falha = out("A gaveta não cede, mas a mesa inteira tomba, e o barulho atravessa o asilo. Passos pesados sobem a escada correndo.", combate = "e_enfermeiros"),
+                    falha = out("A gaveta continua fechada. A mesa tomba e o barulho atrai os enfermeiros. Vocês ouvem passos na escada.", combate = "e_enfermeiros"),
                     palavras = listOf("arrombar", "forçar", "quebrar")),
                 opcao("estante", "Examinar os livros sem título da estante", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 12, vantagemSe = any(origem("bibliofilo"), classe("ocultista")), porque = "Você já viu livros como esses"),
                     sucesso = out("""
-                        Um diário de 1749 descreve algo puxando uma igreja para o fundo do mar. Num texto sobre pessoas que sonham sob a água, vocês encontram uma frase sublinhada por Ferraz.
+                        Um diário de 1749 descreve o dia em que a igreja da ilha afundou. Em outro livro, Ferraz sublinhou uma instrução. Para que a criatura continue dormindo, é preciso dizer o nome dela de trás para a frente.
 
-                        "Diga o nome ao contrário e o sonhador voltará a dormir."
+                        O livro não traz o nome da criatura.
                         """, pista("igreja_afundada"), xp(20)),
-                    falha = out("As letras dos livros não ficam paradas. Você fecha o primeiro antes de entender por quê.", abala("1")),
+                    falha = out("As letras parecem se mover na página. Você não consegue ler o texto.", abala("1")),
                     palavras = listOf("estante", "livros", "ler", "arcanismo")),
                 ir("voltar", "Voltar ao pátio", "c2_patio", palavras = listOf("voltar", "sair", "pátio", "patio")),
             ),
@@ -258,9 +260,9 @@ object TerrorAct2 {
         Scene(
             "c2_hidroterapia", 2, "A hidroterapia", "asilo", "cena_hidroterapia",
             """
-            Na sala de banhos, doze pacientes dormem em banheiras. Lonas presas com fivelas cobrem os corpos até o pescoço. Aqui ninguém canta.
+            Aqui os pacientes recebem um tratamento com banhos de água morna. Doze deles dormem em banheiras, presos por tiras de couro. Só a cabeça de cada um fica de fora.
 
-            No fundo da sala, um alçapão aberto dá acesso a um reservatório de água. É a cisterna. Vocês ouvem a água subir e descer.
+            No fundo da sala, um alçapão aberto dá acesso à cisterna, o reservatório de água dos banhos. A água sobe e desce com a maré.
             """.trimIndent(),
             revisit = "Vocês voltam à sala de banhos. O vapor continua, e os doze internos dormem nas banheiras, presos pelas lonas.",
             variants = listOf(
@@ -270,10 +272,10 @@ object TerrorAct2 {
             ),
             aiBrief = "Sala de hidroterapia: banheiras de louça com internos presos sob lonas, vapor, azulejos brancos. No fundo, a cisterna de água morna que sobe e desce com a maré. Lá estão uma coisa que já foi um interno e o corpo de Irmã Celeste, morta há três semanas.",
             choices = listOf(
-                opcao("cisterna", "Iluminar a cisterna no fundo da sala", INVESTIGAR, "Algo se mexe lá embaixo.",
-                    combate = "e_banheira", sucesso = out("A luz da lanterna desce pela água morna e encontra o fundo. E o fundo se mexe."),
+                opcao("cisterna", "Examinar a água da cisterna com a lanterna", INVESTIGAR, "Algo se mexe lá embaixo.",
+                    combate = "e_banheira", sucesso = out("O facho da lanterna revela uma figura humana no fundo da cisterna. De repente, ela se mexe."),
                     palavras = listOf("cisterna", "iluminar", "fundo", "alçapão", "água")),
-                opcao("corpo", "Puxar o que flutua no fundo da cisterna", INVESTIGAR, "O que quer que seja, vai custar caro.",
+                opcao("corpo", "Trazer à superfície o que vocês viram na cisterna", INVESTIGAR, "A descoberta pode causar perda de Lucidez.",
                     requer = all(Cond.Used("c2_hidroterapia", "cisterna"), celesteViva),
                     sucesso = out("""
                         Vocês retiram da cisterna o corpo da Irmã Celeste. Pelo estado da pele, ela está na água há semanas.
@@ -288,11 +290,11 @@ object TerrorAct2 {
                     sucesso = out("""
                         Vocês fecham os olhos de Celeste, rezam e envolvem o corpo num lençol para levá-lo à vila. Por um instante, o vapor forma a imagem de uma jovem de véu. Ela inclina a cabeça e desaparece.
                         """, marca("celeste_sepultada"), missao("q_celeste", 1, QuestStatus.CONCLUIDA), acalma("1d4"), xp(30)),
-                    falha = out("As palavras não vêm. Vocês cobrem o rosto dela com um lençol e ficam em silêncio. Já é alguma coisa.", marca("celeste_sepultada"), missao("q_celeste", 1, QuestStatus.CONCLUIDA), acalma("1")),
+                    falha = out("Vocês tentam rezar, mas ninguém consegue falar. Cobrem o rosto de Celeste com um lençol e ficam em silêncio.", marca("celeste_sepultada"), missao("q_celeste", 1, QuestStatus.CONCLUIDA), acalma("1")),
                     palavras = listOf("rezar", "olhos", "celeste", "encomendar", "lençol")),
                 opcao("soltar", "Soltar as fivelas de um interno e tirá-lo da banheira", CONVERSAR, "Teste de Medicina.",
                     teste = teste(Skill.MEDICINA, 12),
-                    sucesso = out("O homem acorda tossindo e se agarra em vocês como um náufrago. 'Ele está acordando', ele repete, 'ele está virando de lado', até desmaiar de novo, mas de um sono normal, de gente.", relacao("asilo", 1), xp(15)),
+                    sucesso = out("Assim que vocês soltam as fivelas, o paciente se agarra ao braço de um de vocês. \"A coisa que dorme debaixo da ilha está acordando.\" Ele repete o aviso até adormecer de novo.", relacao("asilo", 1), xp(15)),
                     falha = out("Vocês soltam as fivelas e o interno não acorda. Ele afunda na banheira, de olhos fechados, sorrindo, e vocês precisam segurar a cabeça dele fora d'água até prender as fivelas de novo.", abala("1")),
                     palavras = listOf("soltar", "fivelas", "interno", "banheira", "tirar")),
                 ir("voltar", "Voltar ao pátio", "c2_patio", palavras = listOf("voltar", "sair", "pátio", "patio")),
@@ -302,15 +304,13 @@ object TerrorAct2 {
         Scene(
             "c2_ala_leste", 2, "A Ala Leste", "ala_leste", "cena_ala_leste",
             """
-            A porta da Ala Leste se abre. A lanterna ilumina camas sem colchão e paredes cobertas de recados. Alguém escreveu "Não esqueça" centenas de vezes.
+            Vocês abrem a Ala Leste. Os quartos estão vazios, mas as paredes estão cobertas de recados. Cada um de vocês reconhece a própria letra em pelo menos um deles.
 
-            Duas frases estão sublinhadas. "A porta é o sino." "Alguém tem que ficar."
-
-            Ao olhar de perto, cada um de vocês reconhece a própria letra na parede.
+            "Não esqueçam. O sino da igreja que afundou pode nos acordar. Em 1919, quase tivemos de deixar alguém do outro lado da Porta para mantê-la fechada."
             """.trimIndent(),
             revisit = "Vocês voltam à Ala Leste. As frases continuam nas paredes, na letra de vocês.",
             variants = listOf(
-                delirio(4) to "Numa das camas sem colchão, alguém está deitado de costas para você, de camisola, com a cabeça raspada. Você conhece essa nuca. É a sua.",
+                delirio(4) to "Você vê uma pessoa de cabeça raspada deitada na sua antiga cama, de costas para você.",
             ),
             aiBrief = "A Ala Leste, fechada desde 1919: quartos onde a Turma de 1919 dormiu durante o Sono Profundo. As paredes estão cobertas de frases na letra dos próprios investigadores: 'NÃO ESQUEÇA', 'A PORTA É O SINO', 'ALGUÉM TEM QUE FICAR'.",
             onEnter = listOf(revela("ala_leste"), pista("paredes"), horror(14, "1", "1d6", "a própria letra nas paredes")),
@@ -318,27 +318,27 @@ object TerrorAct2 {
                 opcao("cama", "Deitar na cama do seu antigo quarto e fechar os olhos", ARRISCAR, "Teste de Intuição. Talvez uma lembrança volte.",
                     teste = testeAtributo(Attr.INU, 13),
                     sucesso = out("""
-                        Ao deitar na cama, você se lembra do cheiro de éter. Celeste segurava sua mão e cantava a cantiga do Breu. Você pediu a ela uma promessa. "Quando a Porta abrir de novo, chama a gente pelo nome." Celeste prometeu.
+                        Ao se deitar, você se lembra de uma noite em 1919. Celeste segurava sua mão. Você pediu a ela que chamasse o grupo de volta se a Porta se abrisse novamente. Celeste prometeu que chamaria cada um pelo nome.
                         """, pista("promessa"), acalma("1d2"), xp(30)),
-                    falha = out("Você fecha os olhos e cai. Cai por muito tempo, dentro de água morna, até bater em alguma coisa de bronze. Você acorda no chão do quarto, com a boca cheia de gosto de sal.", abala("1d3")),
+                    falha = out("Assim que você fecha os olhos, sente que está afundando em água morna. Sua mão esbarra em algo de metal. Você abre os olhos e percebe que está segurando a grade da cama.", abala("1d3")),
                     palavras = listOf("deitar", "cama", "quarto", "lembrar", "fechar os olhos")),
                 opcao("paredes", "Ler tudo o que está escrito nas paredes", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
                     sucesso = out("""
-                        Entre os recados na parede, vocês encontram um aviso. "O badalo caiu no chão da igreja velha. Quando o sino tocar, todos vão acordar. Não deixem que seja a criança."
+                        Um aviso na parede explica como acordar os pacientes. "O badalo caiu no chão da igreja que afundou. Encaixem a peça no sino e façam o sino tocar."
 
-                        Alguém assinou com a letra C um recado mais recente. "Eu vou chamar vocês."
+                        Mais abaixo, vocês leem outro recado. "Se alguém tiver de ficar atrás da Porta, não escolham a criança."
                         """, pista("sino_acorda"), xp(25)),
-                    falha = out("As frases se repetem até perder o sentido. NÃO ESQUEÇA NÃO ESQUEÇA NÃO ESQUEÇA. Você esquece o que estava procurando.", abala("1")),
+                    falha = out("As palavras na parede parecem todas iguais. Você só consegue ler o aviso que se repete em cada quarto. \"Não esqueça.\"", abala("1")),
                     palavras = listOf("ler", "paredes", "escrito", "frases")),
                 opcao("conversar_eu", "Sentar ao lado de quem está deitado na sua antiga cama", CONVERSAR, "Só quem delira vê alguém ali. Custa Lucidez.",
                     requer = delirio(4),
                     sucesso = out("""
-                        Na cama, você encontra uma versão de si de sete anos atrás. A voz é rouca.
+                        Quando a pessoa na cama se vira, você reconhece seu próprio rosto de sete anos atrás.
 
-                        "Um de nós quis ficar do outro lado para segurar a Porta. A gente puxou de volta e ficou uma fresta aberta. Desta vez alguém vai ter que ficar. Só não deixa ser a criança."
+                        "Em 1919, um de nós tentou segurar a Porta pelo outro lado. Nós puxamos essa pessoa de volta. A Porta ficou entreaberta. Se alguém precisar ficar desta vez, poupe o menino."
 
-                        Ao estender a mão, você toca apenas um lençol molhado.
+                        Você tenta tocar a figura. Só encontra um lençol molhado.
                         """, pista("promessa"), pista("sino_acorda"), abala("1d2"), xp(25)),
                     palavras = listOf("sentar", "conversar", "deitado", "eu mesmo")),
                 ir("voltar", "Voltar ao pátio", "c2_patio", palavras = listOf("voltar", "sair", "pátio", "patio")),
@@ -348,24 +348,24 @@ object TerrorAct2 {
         Scene(
             "c2_capela", 2, "A capela do asilo", "asilo", "cena_capela",
             """
-            A água do mar entra pela porta da capela e cobre os tornozelos de vocês. As velas do altar estão acesas, apesar de a capela estar abandonada há anos.
+            A água do mar entra por baixo da porta da capela e cobre os tornozelos de vocês. Ninguém está rezando, mas as velas do altar estão acesas.
 
-            Debaixo do altar, a água gira e escoa por uma abertura no chão.
+            Na base do altar, a água gira antes de desaparecer por uma fresta. Parece haver espaço debaixo da pedra.
             """.trimIndent(),
             revisit = "Vocês voltam à capela alagada. As velas continuam acesas, e a água continua girando debaixo do altar.",
             variants = listOf(
                 clue("escada_capela") to "Vocês sabem o que tem embaixo do altar: uma escada de pedra que desce até a igreja afundada.",
-                delirio(4) to "O Cristo de madeira abriu os olhos. Os olhos dele são de vidro verde, como os de um peixe.",
+                delirio(4) to "Por um instante, você vê a estátua de Cristo abrir os olhos. Eles são verdes, da cor da luz que apareceu no sonho.",
             ),
             aiBrief = "Capela do asilo, alagada até o tornozelo na maré cheia, com um Cristo de madeira e velas acesas sozinhas. Debaixo do altar, um redemoinho: ali começa a escada de pedra que desce até a igreja afundada de 1749.",
             choices = listOf(
                 opcao("altar", "Procurar a passagem debaixo do altar", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = clue("escada_capela"), porque = "Vocês já sabem que ela existe"),
                     sucesso = out("Vocês empurram a pedra do altar. Ela gira e revela uma escada que desce pela rocha. Um vento morno sobe pelos degraus molhados. Lá embaixo, vocês ouvem água correndo.", pista("escada_capela"), xp(20)),
-                    falha = out("A pedra do altar não se move. Mas o redemoinho debaixo dela fica mais forte por um instante, como se alguém lá embaixo tivesse respirado fundo.", pista("escada_capela")),
+                    falha = out("A pedra está presa. Vocês não conseguem movê-la, mas veem a água escoar por baixo do altar. Há uma abertura ali.", pista("escada_capela")),
                     palavras = listOf("altar", "passagem", "procurar", "escada", "redemoinho")),
                 opcao("rezar", "Rezar de joelhos na água fria", DESCANSAR, "Descanso curto e um pouco de paz, uma vez.",
-                    sucesso = out("A água fria nos joelhos ajuda a ficar acordado. As velas tremem e não apagam. Por alguns minutos, o asilo fica em silêncio, e é um silêncio bom.", descanso(false), acalma("1d2"))),
+                    sucesso = out("Vocês se ajoelham na água fria e rezam. Por alguns minutos, conseguem se concentrar sem ouvir o canto dos pacientes.", descanso(false), acalma("1d2"))),
                 ir("voltar", "Voltar ao pátio", "c2_patio", palavras = listOf("voltar", "sair", "pátio", "patio")),
             ),
             improv = Improv(successEffects = listOf(xp(5)), note = "A capela alagada esconde a passagem para o fundo."),
@@ -373,9 +373,11 @@ object TerrorAct2 {
         Scene(
             "c2_contencao", 2, "Contenção", "asilo", "cena_contencao",
             """
-            Vocês acordam presos a cadeiras de ferro, com os braços imobilizados por camisas de força. Um enfermeiro lê uma revista junto à porta.
+            Vocês recobram a consciência numa sala do asilo. Estão presos a cadeiras de ferro, com os braços imobilizados. Um enfermeiro vigia a porta.
 
-            O Dr. Ferraz se senta diante de vocês. "Em 1919, só vocês atravessaram a Porta e conseguiram voltar. Hoje à noite, na Grande Sessão, vocês vão mostrar o caminho aos outros. Desta vez, a Porta vai ficar aberta."
+            Ferraz entra. "Em 1919, vocês atravessaram a Porta e conseguiram voltar. À meia-noite, na Grande Sessão, quero que mostrem o caminho aos outros pacientes. Desta vez, deixem a Porta aberta."
+
+            Ferraz sai. O enfermeiro abre uma revista.
             """.trimIndent(),
             variants = listOf(
                 celesteViva to "No canto da sala, sem que o enfermeiro veja, Irmã Celeste leva o dedo aos lábios.",
@@ -383,19 +385,19 @@ object TerrorAct2 {
             aiBrief = "Capturados pela Irmandade do Sono: os investigadores estão em camisas de força numa sala de azulejos. O Dr. Ferraz explica, gentil, que precisa deles vivos para a Grande Sessão. Há como escapar, ou esperar.",
             onEnter = listOf(marca("capturados"), marca("ferraz_desconfia")),
             choices = listOf(
-                opcao("soltar", "Se contorcer até soltar a camisa de força", ARRISCAR, "Teste de Acrobacia.",
+                opcao("soltar", "Tentar soltar as fivelas da camisa de força", ARRISCAR, "Teste de Acrobacia.",
                     teste = teste(Skill.ACROBACIA, 13),
-                    sucesso = out("Você desloca o ombro com um estalo surdo, morde o grito e solta a primeira fivela. Depois as dos outros. Quando o enfermeiro levanta os olhos da revista, a sala está vazia e a janela aberta.", dano("1d4"), xp(25), next = "c2_patio"),
-                    falha = out("As fivelas não cedem. O couro aperta mais a cada movimento. O enfermeiro ri sem tirar os olhos da revista.", abala("1")),
+                    sucesso = out("Você machuca o ombro ao soltar a primeira fivela. Mesmo com dor, consegue libertar o grupo. Vocês escapam pela janela e voltam ao pátio.", dano("1d4"), xp(25), next = "c2_patio"),
+                    falha = out("As tiras apertam cada vez mais. Vocês continuam presos e o enfermeiro segue lendo a revista.", abala("1")),
                     palavras = listOf("soltar", "camisa", "fivelas", "contorcer", "escapar")),
                 opcao("enganar", "Fingir uma convulsão para o enfermeiro se aproximar", ARRISCAR, "Teste de Enganação.",
                     teste = teste(Skill.ENGANACAO, 12),
-                    sucesso = out("O enfermeiro se aproxima, assustado, e afrouxa as fivelas para você não se machucar. É tudo o que vocês precisam. Um minuto depois, ele está amarrado na sua cadeira, e vocês, no corredor.", xp(25), next = "c2_patio"),
+                    sucesso = out("O enfermeiro solta as fivelas para evitar que você se machuque. Você se livra das tiras e solta os outros. O grupo prende o enfermeiro à cadeira e foge para o pátio.", xp(25), next = "c2_patio"),
                     falha = out("'Boa tentativa', diz o enfermeiro, e aperta as fivelas mais um furo.", abala("1")),
                     palavras = listOf("fingir", "convulsão", "enganar", "enfermeiro")),
                 opcao("celeste", "Olhar para Irmã Celeste e esperar", CONVERSAR, "Ela ainda pode ajudar.",
                     requer = celesteViva,
-                    sucesso = out("Irmã Celeste se ajoelha atrás das cadeiras. Os dedos dela são gelados e molhados, e as fivelas se abrem uma a uma, sem som. Quando vocês se viram para agradecer, só há uma poça de água no chão de azulejo.", next = "c2_patio"),
+                    sucesso = out("Celeste se ajoelha atrás das cadeiras e solta cada fivela. O enfermeiro não reage. Vocês saem pela janela e voltam ao pátio.", next = "c2_patio"),
                     palavras = listOf("celeste", "irmã", "esperar", "freira")),
                 opcao("esperar", "Esperar a Grande Sessão", DECIDIR, "Eles vão levar vocês até a Porta de qualquer jeito.",
                     sucesso = out("Vocês esperam. À meia-noite, as luzes se apagam. Mãos firmes desamarram as cadeiras e conduzem vocês, ainda de camisa de força, na direção da capela.", marca("levados_sessao"), next = "c2_sessao"),
@@ -405,9 +407,11 @@ object TerrorAct2 {
         Scene(
             "c2_sessao", 2, "A Grande Sessão", "asilo", "cena_sessao",
             """
-            À meia-noite, as luzes do asilo se apagam. Os pacientes caminham de olhos fechados até a capela. Cada um leva uma vela acesa. Os enfermeiros da Irmandade seguem ao lado deles.
+            É meia-noite de lua nova. Começa a Grande Sessão, a reunião que Ferraz preparou para os pacientes do asilo.
 
-            Alguém moveu a pedra do altar e deixou uma escada à vista. Os pacientes descem em fila. O Dr. Ferraz vai por último.
+            Os pacientes caminham de olhos fechados até a capela, cada um com uma vela acesa. Os enfermeiros acompanham a fila. A pedra do altar foi movida e agora dá para ver uma escada.
+
+            Os pacientes descem os degraus. Ferraz vai atrás deles.
             """.trimIndent(),
             variants = listOf(
                 noFlag("lucio_salvo") to "No meio da fila, Lúcio segura uma vela com as duas mãos.",
@@ -420,10 +424,10 @@ object TerrorAct2 {
                 opcao("lucio", "Puxar Lúcio para fora da fila sem ninguém ver", FURTIVO, "Teste de Furtividade.",
                     requer = all(noFlag("lucio_salvo"), flag("lucio_amigo"), noFlag("levados_sessao")), mostrarBloqueada = true,
                     teste = teste(Skill.FURTIVIDADE, 13),
-                    sucesso = out("Vocês puxam Lúcio para trás de uma coluna e apagam a vela dele com os dedos. Ele acorda de repente, assustado, e reconhece vocês. 'O sino', ele sussurra. 'Não esqueçam do sino.' Vocês o escondem num confessionário, enrolado no casaco de alguém.", marca("lucio_salvo"), missao("q_lucio", 0, QuestStatus.CONCLUIDA), acalma("1d2"), xp(40)),
-                    falha = out("Um enfermeiro segura o braço de vocês com força de ferro e balança a cabeça, devagar. Lúcio continua descendo, vela na mão, de olhos fechados.", abala("1")),
+                    sucesso = out("Vocês escondem Lúcio atrás de uma coluna e apagam a vela dele. O menino acorda. \"Lembrem de tocar o sino da igreja que afundou.\" Vocês o deixam escondido no confessionário, fora da fila.", marca("lucio_salvo"), missao("q_lucio", 0, QuestStatus.CONCLUIDA), acalma("1d2"), xp(40)),
+                    falha = out("Um enfermeiro segura seu braço antes que você alcance Lúcio. O menino continua na fila.", abala("1")),
                     palavras = listOf("lúcio", "lucio", "puxar", "fila", "salvar", "menino")),
-                opcao("descer", "Descer atrás da procissão", MOVER, "A escada de pedra leva para baixo da ilha.",
+                opcao("descer", "Seguir os pacientes pela escada sob o altar", MOVER, "A escada de pedra leva para baixo da ilha.",
                     sucesso = out("Vocês descem atrás das velas. A cada volta da escada, a água fica mais alta, mais morna, e o cantarolar dos internos fica mais grave, até parecer vir das paredes.", next = "c3_descida"),
                     umaVez = false, palavras = listOf("descer", "seguir", "escada", "procissão")),
             ),

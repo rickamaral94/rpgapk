@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.rickamaral94.cronicasdamare"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.6.0"
+        versionCode = 12
+        versionName = "1.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
@@ -52,7 +52,7 @@ android {
     buildTypes {
         debug {
             if (providers.gradleProperty("testeIsolado").orNull == "true") {
-                applicationIdSuffix = ".teste151"
+                applicationIdSuffix = ".teste161"
                 versionNameSuffix = "-teste"
             }
         }
