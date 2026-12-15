@@ -1,7 +1,69 @@
-# Relatório das versões 1.6.0, 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.6.3, 1.6.0, 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.6.3
+
+**Por que esta versão existe.** Dois pedidos do dono do projeto:
+- integrar ao APK todas as pinturas da coleção feitas para a 1.6.2 (commit `deb9635`, 199 imagens), sem perder nada do que já existia;
+- fazer uma segunda revisão editorial das três aventuras. Os jogadores vivem em 2026, então toda palavra datada da época da aventura precisa ser explicada durante o jogo.
+
+## O que mudou
+- **Pinturas:** veja [release-1.6.3.md](release-1.6.3.md) e a relação completa em [artes-1.6.3.md](artes-1.6.3.md).
+  - As 199 imagens estão no APK, todas usadas pelo jogo. Damião, cuja pintura estava sem uso, agora aparece no diário.
+  - A capa inicial junta as três capas pintadas.
+  - Há 40 avatares: um par por classe nas 16 classes, mais 8 de escolha livre.
+  - As falas mostram o retrato de quem fala, e o diário mostra os adversários enfrentados.
+- **Desempenho das imagens:**
+  - a decodificação roda em threads de fundo, já no tamanho de exibição;
+  - o cache tem limite de 32 MB;
+  - a tela só é atualizada pela thread principal.
+- **Proteção:** os geradores procedurais antigos não escrevem por cima de nenhuma pintura (`tools/art/protegidas.js`).
+- **Glossário:** veja [REVISAO-EDITORIAL.md](REVISAO-EDITORIAL.md).
+  - `GlossaryTerm`, `Glossary.find` e `Glossary.seen` ficam no motor; os termos de cada aventura, em `Glossarios.kt`.
+  - No app, `GlossText` sublinha os termos, e um toque abre `GlossaryDialog`.
+  - O diário ganhou a aba "Glossário".
+- **Mestre com IA:** o prompt diz que os jogadores vivem em 2026 e manda explicar na mesma frase qualquer palavra de época usada. O modelo continua o mesmo.
+- **Texto:**
+  - explicações dentro da frase (asilo, Arrais, mil-réis, beata, coreto, regedor, estalagem, alcaide, Consórcio, pincenê);
+  - 178 falas passaram de aspas simples para aspas duplas;
+  - palavras ambíguas foram trocadas;
+  - a idade de serviço da faroleira ficou coerente.
+
+## Testado na 1.6.3
+- **Motor:** 130 testes, 0 falhas. 8 foram pulados porque precisam do modelo de IA, da voz ou de variável de ambiente.
+  - `ArtTest`:
+    - as 199 imagens são referenciadas e usadas;
+    - os formatos estão certos;
+    - há 40 avatares;
+    - o gênero do avatar acompanha a troca de classe;
+    - as falas trazem o retrato;
+    - os adversários enfrentados sobrevivem ao save e são refeitos nos saves antigos.
+  - `GlossaryTest`: 5 testes.
+  - As transcrições completas das três aventuras foram lidas de novo.
+- **APK:** `tools/art/check-apk.py` conferiu as 199 imagens do APK de release, byte a byte, contra o repositório.
+- **Emulador** (API 30, x86_64, sem aceleração; tela de 1080 × 1920):
+  - `I_AvataresEArteTest` passou (2 testes, 586 s):
+    - feminino e masculino nas 16 classes das três aventuras (32 conferências);
+    - escolha livre preservada ao trocar de classe;
+    - 199 pinturas abrindo no aparelho com o tamanho certo.
+    - As duas primeiras rodadas falharam por causa do próprio teste, não do jogo. O teste rolava só a faixa horizontal da galeria e tocava num retrato abaixo da borda da tela. Corrigido.
+  - `G_AventuraTerrorTest`:
+    - a campanha completa passou com dois jogadores, até o final `fim_despertar` (119 passos) e o epílogo na tela;
+    - o teste de aviso, classes de 1926 e Lucidez passou com o glossário (319 s): tocou em "lampião", a explicação abriu, e a aba Glossário mostrou "asilo".
+    - Antes da correção, esse teste falhou uma vez com "Animators may only be run on Looper threads". O ambiente de teste do Compose rodou um quadro na thread de E/S quando uma imagem terminou de carregar durante o toque. A decodificação passou a devolver o resultado pela thread principal.
+  - `B_CampanhaGuiadaTest` passou (3 campanhas de Brisaleira até `fim_luz`, `fim_vendida` e `fim_bruma`, 1527 s).
+  - `D_AventuraMedievalTest` passou (3 testes, finais `fim_sono` e `fim_sombrio`, 1212 s).
+  - B e D rodaram com o APK de antes do glossário. As mudanças de texto depois disso estão cobertas pelos testes do motor, que jogam as três aventuras inteiras.
+  - @A1A2@
+- **Memória** (PSS total do app, uma amostra a cada 20 s durante os testes): no máximo 153 MB, com até 56 MB de heap nativo, onde ficam os bitmaps. O cache de imagens fica dentro do limite de 32 MB, mesmo nas partidas completas.
+- **Tamanho do APK:** 66,1 MB. A 1.6.0 tinha 64,1 MB e a 1.4.1, com a arte procedural, 36,2 MB. Os PNGs originais (402 MB) ficam só no repositório.
+- **APK de distribuição:** versão 14 / 1.6.3, `io.github.rickamaral94.cronicasdamare`, assinado com o certificado de sempre (`DE:28:BB:A0…35:62:88`) e conferido com `apksigner`.
+- **Pendências:**
+  - os 40 avatares chegaram só em JPG; os PNGs originais deles não estão no repositório;
+  - o Mestre IA com o modelo real não foi rodado nesta versão. A nova regra de 2026 está no prompt e coberta por teste, mas o comportamento do modelo com ela não foi medido;
+  - as partidas com som (F) e a voz neural (H) não rodaram de novo. Nada de áudio mudou.
 
 # Versão 1.6.0
 

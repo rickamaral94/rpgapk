@@ -72,5 +72,5 @@ Os jogadores vivem em 2026, e as aventuras se passam em 1926 ou num mundo mediev
 - **Versão:** 1.6.3 (14). Instale por cima de qualquer versão anterior: os saves e as vozes baixadas continuam.
 - **Identificador:** `io.github.rickamaral94.cronicasdamare`, o de sempre.
 - **Assinatura:** a mesma de todas as versões, certificado SHA-256 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`.
-- **SHA-256 do APK:** `28dfe704ee7ecc2c71cca77e44f2354b3abcb915456af637fc820466cbadaaf3`
-- **Tamanho:** 66,1 MB (66.129.482 bytes). A 1.6.0 tinha 64,1 MB: as pinturas novas somam 2 MB.
+- **SHA-256 do APK:** `c7928b3911cef29b73b314f4a4d49ed3e3ff2949f7fb3f664491269b607c4497`
+- **Tamanho:** 66,1 MB (66.129.730 bytes). A 1.6.0 tinha 64,1 MB: as pinturas novas somam 2 MB.
