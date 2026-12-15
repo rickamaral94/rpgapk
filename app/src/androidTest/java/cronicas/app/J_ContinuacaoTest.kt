@@ -1,5 +1,7 @@
 package cronicas.app
 
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cronicas.engine.*
@@ -73,6 +75,18 @@ class J_ContinuacaoTest {
     @Test fun capitulo1ContinuaNoCapitulo2() = rule.withoutDiceAnimation {
         rule.idle()
         assertFalse("estes testes rodam SEM o modelo", rule.vm.models.installed)
+        val catalog = rule.vm.adventures
+        assertEquals(FarolCampaign.ID, catalog.first().id)
+        assertEquals(Brisa2Campaign.ID, catalog[1].id)
+        assertTrue(catalog.filter { it.continues == null }.all { rule.vm.unlocked(it) })
+        if (!rule.vm.unlocked(Brisa2Campaign.content)) {
+            say("Conferindo bloqueio inicial de Brisaleira II")
+            rule.runOnUiThread { rule.vm.startNewCampaign() }
+            rule.waitTag("bloqueado_${Brisa2Campaign.ID}")
+            rule.onNodeWithTag("aventura_${Brisa2Campaign.ID}").assertIsNotEnabled()
+            rule.runOnUiThread { rule.vm.selectAdventure(Brisa2Campaign.ID) }
+            assertEquals(FarolCampaign.ID, rule.vm.content.id)
+        }
         // capítulo 1 até o fim, com dois heróis
         val drafts = (0 until 2).map { CharacterDraft.pregen(it, "Jogador ${it + 1}") }
         rule.runOnUiThread { rule.vm.selectAdventure(FarolCampaign.ID); rule.vm.createCampaign("Brisaleira cap 1", drafts, DmMode.GUIADO) }
@@ -80,6 +94,7 @@ class J_ContinuacaoTest {
         val ch1 = playToEnd(mapOf("a3_decisao" to listOf("reacender"), "a3_confronto" to listOf("lutar_quina", "escapar")), dice = 18)
         say("[cap1] final ${ch1.endingId}; níveis ${ch1.characters.map { it.level }}")
 
+        assertTrue(rule.vm.unlocked(Brisa2Campaign.content))
         // epílogo: botão de continuar
         rule.waitInScene("continuar_historia")
         assertTrue(rule.hasText("Continuar a história: capítulo 2"))
@@ -129,12 +144,13 @@ class J_ContinuacaoTest {
         assertEquals(end.endingId, rule.vm.store.load(end.id).endingId)
         rule.waitInScene("epilogo")
         assertFalse("o capítulo 2 é o último por enquanto", rule.has("continuar_historia"))
-    }
 
-    @Test fun capitulo2DoZeroComFinalEscolhido() = rule.withoutDiceAnimation {
+        rule.runOnUiThread { rule.vm.closeCampaign() }
+        rule.waitTag("home")
         rule.idle()
         rule.runOnUiThread { rule.vm.startNewCampaign() }
         rule.click("aventura_${Brisa2Campaign.ID}")
+        rule.waitTag("continuar_save_${ch1.id}")
         rule.click("final_anterior_fim_bruma")
         rule.type("jogador_pronto", "Rui")
         rule.click("usar_pronto")

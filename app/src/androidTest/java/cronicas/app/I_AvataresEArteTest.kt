@@ -29,7 +29,7 @@ class I_AvataresEArteTest {
 
     @Test fun avataresPorClasseEGenero() = rule.withoutMusic {
         var checked = 0
-        for (c in Campaigns.all) {
+        for (c in Campaigns.all.filter { it.continues == null }) {
             rule.waitTag("home")
             rule.click("nova_campanha")
             rule.click("aventura_${c.id}")
@@ -65,7 +65,7 @@ class I_AvataresEArteTest {
             rule.waitTag("home")
         }
         assertEquals(32, checked)
-        assertEquals(40, Campaigns.all.sumOf { it.portraits.size })
+        assertEquals(40, Campaigns.all.filter { it.continues == null }.sumOf { it.portraits.size })
     }
 
     @Test fun pinturasAbremNoAparelho() {

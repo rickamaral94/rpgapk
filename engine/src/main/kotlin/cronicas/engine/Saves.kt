@@ -7,6 +7,9 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
 
+fun CampaignState.hasValidEnding(): Boolean = phase == Phase.FIM && endingId != null &&
+    cronicas.engine.campaign.Campaigns.byId(contentId)?.endings?.any { it.id == endingId } == true
+
 val GameJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; allowStructuredMapKeys = true }
 
 @Serializable
@@ -77,7 +80,7 @@ class SaveStore(private val dir: File, private val contents: List<CampaignConten
                 val s = GameJson.decodeFromString<CampaignState>(f.readText())
                 val c = contentOf(s)
                 val sc = c.scene(s.sceneId)
-                CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.phase == Phase.FIM, s.dmPreference, c.id, c.title)
+                CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.hasValidEnding(), s.dmPreference, c.id, c.title)
             }.getOrNull()
         }.sortedByDescending { it.updatedAt }
 

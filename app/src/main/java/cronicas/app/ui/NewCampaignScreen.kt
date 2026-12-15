@@ -53,8 +53,10 @@ fun NewCampaignScreen(vm: GameViewModel) {
         if (prev != null) ContinuationHeader(vm, prev, dropped)
         else SectionTitle("Aventura")
         if (prev == null) vm.adventures.forEach { adv ->
-            val sel = adv.id == vm.content.id
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
+            val available = vm.unlocked(adv)
+            val parent = adv.continues?.let { Campaigns.byId(it) }
+            val sel = available && adv.id == vm.content.id
+            Card(Modifier.fillMaxWidth().padding(start = if (parent == null) 0.dp else 16.dp, top = 4.dp, bottom = 4.dp).clickable(enabled = available) {
                 if (!sel) { vm.selectAdventure(adv.id); drafts.clear() }
             }.testTag("aventura_${adv.id}"), colors = CardDefaults.cardColors(containerColor = if (sel) Sea else MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -62,9 +64,15 @@ fun NewCampaignScreen(vm: GameViewModel) {
                     AssetImage(adv.coverImage, Modifier.width(112.dp).height(63.dp).clip(RoundedCornerShape(8.dp)), description = adv.title)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
-                        Text(adv.tagline, fontSize = 12.sp, color = Mist)
-                        if (adv.continues != null) Text("Capítulo ${adv.chapter} · continua ${vm.adventures.firstOrNull { it.id == adv.continues }?.title ?: ""}", fontSize = 12.sp, color = Lamp)
+                        Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null, enabled = available); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
+                        if (!available) {
+                            Text("Bloqueado · Conclua ${parent?.title} para liberar este capítulo.",
+                                fontSize = 13.sp, color = Lamp, modifier = Modifier.testTag("bloqueado_${adv.id}"))
+                        } else {
+                            if (parent == null && vm.sequelOf(adv.id) != null)
+                                Text("Capítulo 1", fontSize = 12.sp, color = Lamp)
+                            Text(adv.tagline, fontSize = 12.sp, color = Mist)
+                        }
                         if (sel) Text(adv.synopsis, fontSize = 13.sp)
                         if (sel && adv.mood == "terror") Text(
                             "Aviso: terror psicológico. Há internação psiquiátrica à força, afogamento, criança em perigo e perda de sanidade. " +
@@ -130,7 +138,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
         if (prev != null) Button(onClick = { vm.continueCampaign(name, drafts.toList(), dm, dropped.toSet()) }, enabled = veterans > 0 && party in 1..4 && vm.busy == null,
             modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp).testTag("comecar")) {
             Text("Começar o capítulo ${vm.content.chapter}")
-        } else Button(onClick = { vm.createCampaign(name, drafts.toList(), dm, priorEnding) }, enabled = drafts.isNotEmpty() && vm.busy == null,
+        } else Button(onClick = { vm.createCampaign(name, drafts.toList(), dm, priorEnding) }, enabled = vm.unlocked(vm.content) && drafts.isNotEmpty() && vm.busy == null,
             modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp).testTag("comecar")) {
             Text("Começar a aventura")
         }
@@ -173,9 +181,19 @@ private fun ContinuationHeader(vm: GameViewModel, prev: CampaignState, dropped: 
 @Composable
 private fun PriorEndingPicker(vm: GameViewModel, selected: String?, onSelect: (String) -> Unit) {
     val adv = vm.content
-    SectionTitle("Como terminou o capítulo ${adv.chapter - 1}?")
-    Text("Se vocês jogaram o capítulo anterior neste aparelho, abram aquele save e toquem em \"Continuar a história\" no fim, para levar os mesmos heróis. " +
-        "Para começar daqui, escolham o final. Os personagens novos começam no nível ${Rules.levelForXp(adv.startingXp)}.", fontSize = 12.sp, color = Mist)
+    val saves = vm.campaigns.filter { it.contentId == adv.continues && it.ended }
+    if (saves.isNotEmpty()) {
+        SectionTitle("Continuar com seus heróis")
+        saves.forEach { save ->
+            OutlinedButton(onClick = { vm.continueStory(save.id) }, enabled = vm.busy == null,
+                modifier = Modifier.fillMaxWidth().testTag("continuar_save_${save.id}")) {
+                Text("Continuar · ${save.name} (${save.characters.joinToString()})")
+            }
+        }
+    }
+    SectionTitle("Começar com outro grupo")
+    Text("Escolha o final que vai servir de ponto de partida. Os novos personagens começam no nível ${Rules.levelForXp(adv.startingXp)}.",
+        fontSize = 12.sp, color = Mist)
     adv.priorEndings.forEach { p ->
         val sel = p.id == selected
         Row(Modifier.fillMaxWidth().clickable { onSelect(p.id) }.padding(vertical = 2.dp).testTag("final_anterior_${p.id}"), verticalAlignment = Alignment.Top) {

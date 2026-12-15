@@ -45,7 +45,15 @@ sealed interface AiStatus {
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Aventuras disponíveis no app. */
-    val adventures: List<CampaignContent> = Campaigns.all
+    val adventures: List<CampaignContent> = buildList {
+        val byParent = Campaigns.all.groupBy { it.continues }
+        fun appendStory(adv: CampaignContent) {
+            add(adv)
+            byParent[adv.id].orEmpty().sortedBy { it.chapter }.forEach { appendStory(it) }
+        }
+        byParent[null].orEmpty().forEach { appendStory(it) }
+        check(size == Campaigns.all.size) { "Há capítulos sem uma aventura inicial." }
+    }
     /** Aventura escolhida na tela de nova campanha ou a da campanha aberta. */
     var content by mutableStateOf(adventures.first()); private set
     val store = SaveStore(File(app.filesDir, "campanhas"), adventures)
@@ -58,7 +66,29 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val engines = mutableMapOf<String, GameEngine>()
     val engine: GameEngine get() = synchronized(engines) { engines.getOrPut(content.id) { GameEngine(content) } }
 
-    fun selectAdventure(id: String) { Campaigns.byId(id)?.let { content = it }; continuing = null }
+    private val progress = app.getSharedPreferences("capitulos", android.content.Context.MODE_PRIVATE)
+    private var completed by mutableStateOf(progress.getStringSet("concluidos", null).orEmpty().toSet())
+
+    // Executado na fila do motor, inclusive ao recuperar campanhas de versões anteriores.
+    private fun rememberEndings(ids: Collection<String>) {
+        val updated = completed + ids
+        if (updated == completed) return
+        progress.edit().putStringSet("concluidos", updated).apply()
+        completed = updated
+    }
+
+    private fun listAndUnlock(): List<CampaignSummary> = store.list().also { saves ->
+        rememberEndings(saves.filter { it.ended }.map { it.contentId })
+    }
+
+    fun unlocked(adv: CampaignContent): Boolean = adv.continues?.let { it in completed } ?: true
+
+    fun selectAdventure(id: String) {
+        val adv = Campaigns.byId(id) ?: return
+        if (!unlocked(adv)) return
+        content = adv
+        continuing = null
+    }
 
     /** História terminada que a tela de nova campanha vai continuar (capítulo seguinte), ou null. */
     var continuing by mutableStateOf<CampaignState?>(null); private set
@@ -126,7 +156,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ campanhas
     fun refreshCampaigns() {
-        viewModelScope.launch { campaigns = withContext(worker) { store.list() } }
+        viewModelScope.launch { campaigns = withContext(worker) { listAndUnlock() } }
     }
 
     fun openCampaign(id: String) = launchWork("Abrindo campanha…") { openCampaignNow(id) }
@@ -144,6 +174,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun createCampaign(name: String, drafts: List<CharacterDraft>, dm: DmMode, priorEnding: String? = null) = launchWork("Preparando a aventura…") {
+        if (!unlocked(content)) throw RuleViolation("Termine o capítulo anterior para começar esta aventura.")
         val solo = drafts.size == 1
         val chars = drafts.map { it.build(solo) }
         val (st, events) = engine.newCampaign(name.ifBlank { content.title }, chars, dm, priorEnding = priorEnding)
@@ -161,7 +192,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun continueStory(prevId: String) = launchWork("Abrindo o próximo capítulo…") {
         val prev = store.load(prevId)
         val sequel = sequelOf(prev.contentId) ?: throw RuleViolation("Esta história não tem continuação nesta versão do app.")
-        if (prev.endingId == null) throw RuleViolation("A história ainda não terminou.")
+        requireFinished(prev)
         val next = prev.sequelId
         if (next != null && store.exists(next)) { openCampaignNow(next); return@launchWork }
         if (next != null) { prev.sequelId = null; store.save(prev) } // o save do capítulo seguinte foi apagado: pode começar de novo
@@ -175,6 +206,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Começa o capítulo seguinte com os heróis da história anterior (menos os deixados para trás) e os recém-chegados. */
     fun continueCampaign(name: String, newcomers: List<CharacterDraft>, dm: DmMode, drop: Set<String>) = launchWork("Preparando o novo capítulo…") {
         val prev = store.load(continuing?.id ?: throw RuleViolation("Nenhuma história para continuar."))
+        requireFinished(prev)
         val total = prev.characters.count { it.id !in drop } + newcomers.size
         val chars = newcomers.map { it.build(total == 1) }
         val (st, events) = engine.continueFrom(prev, name.ifBlank { content.title }, chars, dm, drop = drop)
@@ -190,7 +222,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         s.start(events)
     }
 
-    fun deleteCampaign(id: String) = launchWork("Excluindo…") { store.delete(id); campaigns = store.list() }
+    fun deleteCampaign(id: String) = launchWork("Excluindo…") { store.delete(id); campaigns = listAndUnlock() }
 
     fun closeCampaign() {
         narrator.skip(); diceQueue.clear()
@@ -199,7 +231,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         refreshCampaigns()
     }
 
-    private fun persist(s: CampaignState) = store.save(s)
+    private fun requireFinished(prev: CampaignState) {
+        if (!prev.hasValidEnding()) throw RuleViolation("A história ainda não terminou.")
+        rememberEndings(listOf(prev.contentId))
+    }
+
+    private fun persist(s: CampaignState) {
+        store.save(s)
+        if (s.hasValidEnding()) rememberEndings(listOf(s.contentId))
+    }
 
     private fun attach(s: GameSession) {
         s.onPartial = { txt -> streaming = txt }
@@ -423,7 +463,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val cr = getApplication<Application>().contentResolver
         val text = cr.openInputStream(uri)?.use { String(it.readBytes()) } ?: throw BackupException("Não foi possível ler o arquivo.")
         val st = store.importBackup(text)
-        campaigns = store.list()
+        campaigns = listAndUnlock()
         message = "Campanha restaurada: \"${st.name}\"."
     }
 
