@@ -23,6 +23,7 @@ de mão em mão, e terminam uma campanha completa sem internet.
 - Textos revisados (1.5.x): cada lugar, fala e epílogo acompanha o que já aconteceu na partida.
 - Prefácio (1.6.0): antes da primeira cena, cada aventura situa o grupo (mundo, situação, quem são, onde estão) e só começa quando vocês tocam em "Começar a jornada".
 - Pinturas (1.6.3): 199 imagens pintadas, entre cenários, finais, personagens, adversários, mapas e capas. Cada uma das 16 classes tem um avatar feminino e um masculino. O diário mostra os adversários enfrentados, e as falas mostram o retrato de quem fala. Relação completa: [`docs/artes-1.6.3.md`](docs/artes-1.6.3.md).
+- Palavras de época explicadas (1.6.3): as palavras antigas das aventuras (asilo, mil-réis, regedor, tabardo, alcaide…) ficam sublinhadas no texto; um toque mostra o significado, e a aba Glossário do diário reúne as que já apareceram. Detalhes em [`docs/REVISAO-EDITORIAL.md`](docs/REVISAO-EDITORIAL.md).
 
 Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão o Android trata como outro app).
 

@@ -51,3 +51,37 @@ RPG_TRANSCRIPT=<pasta> ./gradlew :engine:test --tests 'cronicas.engine.Transcrip
 - os epílogos por final;
 - a cena depois de uma luta;
 - o acordo com o barqueiro.
+
+# Revisão editorial 1.6.3: palavras de época
+
+O pedido: os jogadores vivem em 2026, e toda palavra datada da época da aventura precisa ser explicada durante o jogo.
+
+## Como foi feita
+- Transcrições completas das três campanhas (`TranscriptDump`, semente 23) lidas do início ao fim, de novo, depois da 1.6.0.
+- Lista das palavras raras de cada campanha, comparada com uma lista de frequência do português do Brasil, para achar o que um leitor de hoje talvez não conheça.
+- Cada palavra encontrada teve um de três destinos:
+  - **explicada na própria frase**, quando é central para entender a cena (asilo, Arrais, mil-réis, beata, coreto, Largo da Matriz, regedor, estalagem, alcaide, Consórcio, pincenê);
+  - **trocada por uma palavra de hoje**, quando a antiga só atrapalhava (ressaca, render, facho, rege, trinta lanças, lista negra, se perfilam);
+  - **mantida e posta no glossário**, quando dá o clima da época e se entende pelo contexto.
+
+## Glossário
+- `Glossarios.kt` guarda os termos de cada aventura: Brisaleira 32, Coroa 33, Breu 35.
+- No jogo, a palavra fica sublinhada. O toque abre o significado. A aba **Glossário** do diário reúne as que já apareceram.
+- O mestre com IA recebe a regra de explicar na mesma frase qualquer palavra de época que usar.
+- Ao escrever texto novo com palavra assim, inclua-a no glossário. O `GlossaryTest` confere que cada termo listado aparece de fato no texto.
+
+## Outros ajustes
+- Falas entre aspas simples passaram para aspas duplas (178 trechos). Aspas simples ficam só para citação dentro de fala.
+- A faroleira canta para a pedra há quarenta anos, no prefácio e nas falas. Antes, o prefácio dizia cinquenta.
+- O prefácio de Brisaleira ganhou uma frase mais direta sobre o farol.
+- Irmã Celeste "dorme nesta sala, perto da cisterna", em vez de "'fica' aqui".
+
+## Testes
+`GlossaryTest` confere:
+- que todo termo aparece no texto da campanha;
+- que as listas não têm repetição nem explicação longa demais;
+- que a busca respeita o começo e o fim das palavras ("asilo" sim, "asilado" não);
+- que o prefácio do terror explica "asilo";
+- que a regra de 2026 está no prompt do mestre.
+
+No emulador, o teste do terror toca numa palavra sublinhada, confere a explicação e abre a aba Glossário.

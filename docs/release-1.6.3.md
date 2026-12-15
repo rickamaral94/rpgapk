@@ -7,6 +7,8 @@ Esta versão junta, numa só:
 - a revisão editorial da 1.5.2;
 - a voz neural, o dado animado, a trilha, a IA local, os saves e os backups.
 
+E traz uma segunda revisão editorial das três aventuras, com as palavras de época explicadas durante o jogo (veja abaixo).
+
 A integração foi um merge comum, sem reset e sem force push. Depois do merge, o código ficou igual ao do commit de referência. As únicas diferenças eram as notas da 1.6.0.
 
 ### Imagens
@@ -46,10 +48,29 @@ Os geradores procedurais antigos (`tools/art/generate-art*.js`) consultam [prote
 
 Hoje isso cobre as 199 imagens do APK.
 
+### Palavras de época explicadas no jogo
+Os jogadores vivem em 2026, e as aventuras se passam em 1926 ou num mundo medieval. Toda palavra de época agora é explicada durante o jogo.
+- **No texto:** a palavra fica sublinhada na narração, nas falas e no diário. Um toque abre o significado, e o botão "Entendi" fecha.
+- **Diário, aba Glossário:** reúne as palavras que já apareceram na partida, com o significado de cada uma.
+- **Glossário de cada aventura:**
+  - Brisaleira: 32 termos, como faroleira, passadiço, casaca, alcaide e maré grande.
+  - Coroa de Brasa: 33 termos, como regedor, tabardo, balista, sinete e erva-moura.
+  - O Que Sonha Sob o Sal: 35 termos, como asilo, mil-réis, pincenê, lampião e coreto.
+- **Explicação dentro da própria frase:** quando a palavra é central para entender a cena, o texto já a explica. Exemplos:
+  - "asilo", que em 1926 era o nome dos hospitais psiquiátricos;
+  - "Arrais", quem comanda um barco;
+  - "mil-réis, o dinheiro da época";
+  - beata, coreto, Largo da Matriz, regedor, estalagem e o Consórcio do Sal Branco ("não tem relação com o consórcio de carros").
+- **Mestre com IA:** recebe a regra de que os jogadores vivem em 2026. Deve preferir palavras de hoje e explicar na mesma frase qualquer palavra de época que usar. O modelo continua o mesmo.
+- **Revisão do texto:**
+  - as falas entre aspas simples passaram para aspas duplas, como no resto do jogo (178 trechos);
+  - palavras ambíguas ou raras foram trocadas: "ressaca" (ondas fortes), "render" (dominar), "facho" (luz), "rege" (conduz), "trinta lanças" (trinta soldados) e "lista negra" (lista de proibidos);
+  - a idade de serviço da faroleira ficou coerente: quarenta anos no prefácio e nas falas.
+
 ### Arquivo
 - **APK:** `CronicasDaMare-1.6.3.apk`. Android 8.0 ou superior.
 - **Versão:** 1.6.3 (14). Instale por cima de qualquer versão anterior: os saves e as vozes baixadas continuam.
 - **Identificador:** `io.github.rickamaral94.cronicasdamare`, o de sempre.
 - **Assinatura:** a mesma de todas as versões, certificado SHA-256 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`.
-- **SHA-256 do APK:** `@SHA@`
-- **Tamanho:** @TAM@
+- **SHA-256 do APK:** `28dfe704ee7ecc2c71cca77e44f2354b3abcb915456af637fc820466cbadaaf3`
+- **Tamanho:** 66,1 MB (66.129.482 bytes). A 1.6.0 tinha 64,1 MB: as pinturas novas somam 2 MB.
