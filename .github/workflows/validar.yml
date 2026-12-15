@@ -1,7 +1,7 @@
 name: Verificar campanhas e APK
 on:
   push:
-    branches: [revisao/capitulos-171]
+    branches: [revisao/rolagem-172]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
       - name: Conferir pacote e registrar resultados
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
-          test "$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")" = "io.github.rickamaral94.cronicasdamare.teste171"
+          test "$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")" = "io.github.rickamaral94.cronicasdamare.teste172"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           sha256sum "$apk"
           unzip -p "$apk" res/drawable-nodpi-v4/dado_coroado.webp > /tmp/dado.webp || unzip -p "$apk" "res/*/dado_coroado.webp" > /tmp/dado.webp
@@ -34,7 +34,7 @@ jobs:
           for key in ['tests', 'skipped', 'failures', 'errors']:
               print(key, sum(int(node.get(key, 0)) for node in results))
           PYTEST
-          mv "$apk" app/build/outputs/apk/debug/CronicasDaMare-1.7.1-teste.apk
+          mv "$apk" app/build/outputs/apk/debug/CronicasDaMare-1.7.2-teste.apk
       - uses: actions/upload-artifact@v4
         with:
           name: cronicas-teste

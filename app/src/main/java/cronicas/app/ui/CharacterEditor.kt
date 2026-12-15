@@ -17,16 +17,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cronicas.engine.*
 
+private fun CharacterDraft.editableCopy() = copy(
+    baseAttrs = baseAttrs.toMutableMap(),
+    skills = skills.toMutableList(),
+    spells = spells.toMutableList()
+)
+
 /**
  * Criação de personagem. Modo guiado: um passo por vez, com recomendações já aplicadas.
  * Modo livre: tudo numa página só. Em ambos, cada escolha mostra o efeito em linguagem simples.
  */
 @Composable
 fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignContent, solo: Boolean, onDone: (CharacterDraft) -> Unit, onCancel: () -> Unit) {
-    // Cópia de trabalho; "rev" força recomposição porque o rascunho é mutável.
-    val d = remember { initial.copy(baseAttrs = initial.baseAttrs.toMutableMap(), skills = initial.skills.toMutableList(), spells = initial.spells.toMutableList()) }
-    var rev by remember { mutableIntStateOf(0) }
-    fun changed() { rev++ }
+    // Uma nova referência atualiza as seções sem desmontar os campos e as áreas roláveis.
+    var draft by remember { mutableStateOf(initial.editableCopy(), referentialEqualityPolicy()) }
+    val d = draft
+    fun changed() { draft = d.editableCopy() }
     val cd = Rules.clazz(d.clazz)
     val steps = buildList {
         add("Quem joga"); add("Classe"); add("Origem"); add("Atributos"); add("Perícias")
@@ -41,8 +47,8 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignC
             TextButton(onClick = onCancel, Modifier.testTag("cancelar_ficha")) { Text("‹ Cancelar") }
             Text(if (guided) "Criação guiada · ${st + 1}/${steps.size}: ${steps[st]}" else "Edição livre", style = MaterialTheme.typography.titleMedium)
         }
-        key(rev) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        key(st) {
+            Column(Modifier.weight(1f).testTag("rolagem_ficha").verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (!guided || steps[st] == "Quem joga") NamesSection(d, ::changed)
                 if (!guided || steps[st] == "Classe") ClassSection(d, guided, content, ::changed)
                 if (!guided || steps[st] == "Origem") OriginSection(d, guided, content, ::changed)
@@ -54,7 +60,7 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignC
                 Spacer(Modifier.height(16.dp))
             }
         }
-        val errors = remember(rev) { d.validate() }
+        val errors = d.validate()
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (guided && st > 0) OutlinedButton(onClick = { step = st - 1 }, Modifier.weight(1f)) { Text("Voltar") }
             if (guided && st < steps.lastIndex) Button(onClick = { step = st + 1 }, Modifier.weight(1f).testTag("proximo")) { Text("Próximo") }
@@ -66,10 +72,8 @@ fun CharacterEditor(initial: CharacterDraft, guided: Boolean, content: CampaignC
 @Composable
 private fun NamesSection(d: CharacterDraft, changed: () -> Unit) {
     SectionTitle("Quem joga e o nome do personagem")
-    var player by remember { mutableStateOf(d.playerName) }
-    var name by remember { mutableStateOf(d.name) }
-    OutlinedTextField(player, { player = it; d.playerName = it }, Modifier.fillMaxWidth().testTag("campo_jogador"), label = { Text("Nome de quem vai jogar") }, singleLine = true)
-    OutlinedTextField(name, { name = it; d.name = it }, Modifier.fillMaxWidth().testTag("campo_personagem"), label = { Text("Nome do personagem") }, singleLine = true)
+    OutlinedTextField(d.playerName, { d.playerName = it; changed() }, Modifier.fillMaxWidth().testTag("campo_jogador"), label = { Text("Nome de quem vai jogar") }, singleLine = true)
+    OutlinedTextField(d.name, { d.name = it; changed() }, Modifier.fillMaxWidth().testTag("campo_personagem"), label = { Text("Nome do personagem") }, singleLine = true)
     Text("O nome do jogador aparece quando for a vez dele de decidir (modo passar o aparelho).", fontSize = 12.sp, color = Mist)
 }
 
@@ -139,9 +143,10 @@ private fun OriginSection(d: CharacterDraft, guided: Boolean, content: CampaignC
 private fun AttrSection(d: CharacterDraft, changed: () -> Unit) {
     SectionTitle("Atributos")
     Text("Cada atributo dá um modificador (10–11 = +0, 12–13 = +1, 14–15 = +2, 16–17 = +3). O modificador soma nos testes e ataques ligados a ele.", fontSize = 13.sp, color = Mist)
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).testTag("metodos_atributos")) {
         CharacterDraft.AttrMethod.entries.forEach { m ->
             FilterChip(d.attrMethod == m, onClick = {
+                if (d.attrMethod == m) return@FilterChip
                 d.attrMethod = m
                 when (m) {
                     CharacterDraft.AttrMethod.RECOMENDADO -> d.baseAttrs = Rules.clazz(d.clazz).arranjoRecomendado.toMutableMap()
@@ -149,7 +154,7 @@ private fun AttrSection(d: CharacterDraft, changed: () -> Unit) {
                     CharacterDraft.AttrMethod.PONTOS -> d.baseAttrs = Attr.entries.associateWith { 8 }.toMutableMap()
                 }
                 changed()
-            }, label = { Text(m.nome, fontSize = 12.sp) }, modifier = Modifier.padding(end = 6.dp))
+            }, label = { Text(m.nome, fontSize = 12.sp) }, modifier = Modifier.padding(end = 6.dp).testTag("metodo_${m.name}"))
         }
     }
     val bonus = Rules.origin(d.origin).bonusAtributos
@@ -165,8 +170,8 @@ private fun AttrSection(d: CharacterDraft, changed: () -> Unit) {
                 Text("${a.nome} (${a.sigla})", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 when (d.attrMethod) {
                     CharacterDraft.AttrMethod.PONTOS -> {
-                        TextButton(onClick = { if (base > 8) { d.baseAttrs[a] = base - 1; changed() } }) { Text("−") }
-                        Text("$base", Modifier.width(28.dp))
+                        TextButton(onClick = { if (base > 8) { d.baseAttrs[a] = base - 1; changed() } }, modifier = Modifier.testTag("menos_${a.sigla}")) { Text("−") }
+                        Text("$base", Modifier.width(28.dp).testTag("valor_${a.sigla}"))
                         TextButton(onClick = { if (base < 15) { d.baseAttrs[a] = base + 1; changed() } }, modifier = Modifier.testTag("mais_${a.sigla}")) { Text("+") }
                     }
                     CharacterDraft.AttrMethod.ARRANJO -> {
@@ -265,7 +270,6 @@ private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed
     SectionTitle("Outros retratos da campanha")
     Row(Modifier.horizontalScroll(rememberScrollState()).testTag("galeria_retratos")) {
         gallery.filter { it.first != pair?.female && it.first != pair?.male }
-            .sortedByDescending { it.first == d.portrait }
             .forEach { (id, desc) -> key(id) { Option(id, desc, false, d.portrait == id) } }
     }
 }
