@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.sp
 import cronicas.app.AiStatus
 import cronicas.app.GameViewModel
 import cronicas.app.Screen
+import cronicas.engine.CampaignState
 import cronicas.engine.CharacterDraft
+import cronicas.engine.campaign.Campaigns
 import cronicas.engine.DmMode
 import cronicas.engine.Rules
 
@@ -28,10 +30,16 @@ fun NewCampaignScreen(vm: GameViewModel) {
     val aiOk = vm.ai is AiStatus.Ready || vm.ai == AiStatus.Installed
     var dm by remember { mutableStateOf(if (aiOk) DmMode.IA else DmMode.GUIADO) }
     var editing by remember { mutableStateOf<Pair<Int, Boolean>?>(null) } // índice (-1 = novo), guiado?
+    // continuação: heróis da história anterior que ficam para trás, e o final escolhido num começo do zero
+    val prev = vm.continuing
+    val dropped = remember(prev?.id) { mutableStateListOf<String>() }
+    var priorEnding by remember(vm.content.id) { mutableStateOf(vm.content.priorEndings.firstOrNull()?.id) }
+    val veterans = prev?.characters?.count { it.id !in dropped } ?: 0
+    val party = veterans + drafts.size
 
     editing?.let { (idx, guided) ->
         val base = if (idx >= 0) drafts[idx] else CharacterDraft.blank(vm.content)
-        CharacterEditor(base, guided, vm.content, solo = drafts.size + (if (idx < 0) 1 else 0) == 1,
+        CharacterEditor(base, guided, vm.content, solo = party + (if (idx < 0) 1 else 0) == 1,
             onDone = { d -> if (idx >= 0) drafts[idx] = d else drafts.add(d); editing = null },
             onCancel = { editing = null })
         return
@@ -40,10 +48,11 @@ fun NewCampaignScreen(vm: GameViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("nova_campanha_tela")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.screen = Screen.Home }) { Text("‹ Voltar") }
-            Text("Nova campanha", style = MaterialTheme.typography.headlineSmall)
+            Text(if (prev != null) "Continuar a história" else "Nova campanha", style = MaterialTheme.typography.headlineSmall)
         }
-        SectionTitle("Aventura")
-        vm.adventures.forEach { adv ->
+        if (prev != null) ContinuationHeader(vm, prev, dropped)
+        else SectionTitle("Aventura")
+        if (prev == null) vm.adventures.forEach { adv ->
             val sel = adv.id == vm.content.id
             Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
                 if (!sel) { vm.selectAdventure(adv.id); drafts.clear() }
@@ -55,6 +64,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
                         Text(adv.tagline, fontSize = 12.sp, color = Mist)
+                        if (adv.continues != null) Text("Capítulo ${adv.chapter} · continua ${vm.adventures.firstOrNull { it.id == adv.continues }?.title ?: ""}", fontSize = 12.sp, color = Lamp)
                         if (sel) Text(adv.synopsis, fontSize = 13.sp)
                         if (sel && adv.mood == "terror") Text(
                             "Aviso: terror psicológico. Há internação psiquiátrica à força, afogamento, criança em perigo e perda de sanidade. " +
@@ -64,7 +74,8 @@ fun NewCampaignScreen(vm: GameViewModel) {
                 }
             }
         }
-        Text("Aventura em 3 atos · 1 a 4 jogadores no mesmo aparelho. Cada aventura tem suas próprias classes e origens; trocar de aventura limpa os personagens criados.", fontSize = 12.sp, color = Mist)
+        if (prev == null) Text("Aventura em 3 atos · 1 a 4 jogadores no mesmo aparelho. Cada aventura tem suas próprias classes e origens; trocar de aventura limpa os personagens criados.", fontSize = 12.sp, color = Mist)
+        if (prev == null && vm.content.continues != null) PriorEndingPicker(vm, priorEnding) { priorEnding = it }
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("nome_campanha"), label = { Text("Nome do save") }, singleLine = true)
 
         SectionTitle("Mestre de jogo")
@@ -83,7 +94,10 @@ fun NewCampaignScreen(vm: GameViewModel) {
             }
         }
 
-        SectionTitle("Personagens (${drafts.size}/4)")
+        if (prev != null) {
+            SectionTitle("Novos personagens (${drafts.size}) · grupo ${party}/4")
+            Text("Quem entra agora começa no nível do grupo, com o mesmo XP médio dos veteranos.", fontSize = 12.sp, color = Mist)
+        } else SectionTitle("Personagens (${drafts.size}/4)")
         drafts.forEachIndexed { i, d ->
             InfoCard(Modifier.padding(vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -99,7 +113,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
                 }
             }
         }
-        if (drafts.size < 4) {
+        if (party < 4) {
             Button(onClick = { editing = -1 to true }, Modifier.fillMaxWidth().testTag("criar_guiado")) { Text("Criar personagem (guiado, passo a passo)") }
             OutlinedButton(onClick = { editing = -1 to false }, Modifier.fillMaxWidth().testTag("criar_livre")) { Text("Criar personagem (edição livre)") }
             var player by remember { mutableStateOf("") }
@@ -111,12 +125,65 @@ fun NewCampaignScreen(vm: GameViewModel) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        Text(if (drafts.size == 1) "Jogo solo: o personagem recebe mais Pontos de Vida para equilibrar." else
+        Text(if (party == 1) "Jogo solo: o personagem recebe mais Pontos de Vida para equilibrar." else
             "Com mais de um jogador, o app pede para passar o aparelho quando a vez mudar.", fontSize = 12.sp, color = Mist)
-        Button(onClick = { vm.createCampaign(name, drafts.toList(), dm) }, enabled = drafts.isNotEmpty() && vm.busy == null,
+        if (prev != null) Button(onClick = { vm.continueCampaign(name, drafts.toList(), dm, dropped.toSet()) }, enabled = veterans > 0 && party in 1..4 && vm.busy == null,
+            modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp).testTag("comecar")) {
+            Text("Começar o capítulo ${vm.content.chapter}")
+        } else Button(onClick = { vm.createCampaign(name, drafts.toList(), dm, priorEnding) }, enabled = drafts.isNotEmpty() && vm.busy == null,
             modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp).testTag("comecar")) {
             Text("Começar a aventura")
         }
     }
     BusyOverlay(vm)
+}
+
+/** Capítulo seguinte: capa, como terminou a história anterior e quem segue viagem. */
+@Composable
+private fun ContinuationHeader(vm: GameViewModel, prev: CampaignState, dropped: MutableList<String>) {
+    val adv = vm.content
+    val before = Campaigns.byId(prev.contentId)
+    val endTitle = prev.endingId?.let { e -> runCatching { before?.ending(e)?.title }.getOrNull() }
+    InfoCard(Modifier.padding(vertical = 4.dp).testTag("continuacao")) {
+        AssetImage(adv.coverImage, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)), description = adv.title)
+        Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Lamp, modifier = Modifier.padding(top = 6.dp))
+        Text("Capítulo ${adv.chapter} · ${adv.tagline}", fontSize = 12.sp, color = Mist)
+        Text(adv.synopsis, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        if (endTitle != null) Text("O capítulo anterior terminou em \"$endTitle\". O que vocês fizeram lá muda o começo deste.", fontSize = 13.sp, color = Foam, modifier = Modifier.padding(top = 6.dp))
+    }
+    SectionTitle("Quem segue viagem")
+    Text("Os heróis levam nível, XP, equipamento e as amizades e inimizades que fizeram. Itens de missão ficam no capítulo anterior.", fontSize = 12.sp, color = Mist)
+    prev.characters.forEach { c ->
+        val goes = c.id !in dropped
+        Row(Modifier.fillMaxWidth().clickable { if (goes) dropped.add(c.id) else dropped.remove(c.id) }.testTag("veterano_${c.id}"), verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(goes, { if (it) dropped.remove(c.id) else dropped.add(c.id) })
+            Portrait(c.portrait, 44.dp)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.name, fontWeight = FontWeight.Bold)
+                Text("${Rules.clazz(c.clazz).nome} · nível ${c.level} · ${c.xp} XP", fontSize = 12.sp)
+                Text("Jogador(a): ${c.playerName}" + if (!goes) " · fica para trás" else "", fontSize = 12.sp, color = if (goes) Mist else Coral)
+            }
+        }
+    }
+    if (prev.characters.all { it.id in dropped }) Text("Pelo menos um herói precisa seguir viagem.", fontSize = 12.sp, color = Coral)
+}
+
+/** Começar o capítulo 2 sem o save do capítulo 1: o grupo escolhe como a história terminou. */
+@Composable
+private fun PriorEndingPicker(vm: GameViewModel, selected: String?, onSelect: (String) -> Unit) {
+    val adv = vm.content
+    SectionTitle("Como terminou o capítulo ${adv.chapter - 1}?")
+    Text("Se vocês jogaram o capítulo anterior neste aparelho, abram aquele save e toquem em \"Continuar a história\" no fim, para levar os mesmos heróis. " +
+        "Para começar daqui, escolham o final. Os personagens novos começam no nível ${Rules.levelForXp(adv.startingXp)}.", fontSize = 12.sp, color = Mist)
+    adv.priorEndings.forEach { p ->
+        val sel = p.id == selected
+        Row(Modifier.fillMaxWidth().clickable { onSelect(p.id) }.padding(vertical = 2.dp).testTag("final_anterior_${p.id}"), verticalAlignment = Alignment.Top) {
+            RadioButton(sel, { onSelect(p.id) })
+            Column(Modifier.padding(top = 10.dp)) {
+                Text(p.title, fontWeight = FontWeight.SemiBold, color = if (sel) Lamp else Foam)
+                if (sel) Text(p.summary, fontSize = 12.sp)
+            }
+        }
+    }
 }

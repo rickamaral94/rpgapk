@@ -155,13 +155,53 @@ class AiHostTest {
         assertTrue(ia.none { Regex("perde \\d+ de Lucidez|recupera \\d+ de Lucidez").containsMatchIn(it.text) })
     }
 
+    /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
+    @Test fun capitulo2DaBrisaleiraComIA() {
+        val c = cronicas.engine.campaign.Brisa2Campaign.content
+        val prefs = mapOf(
+            "b1_chegada" to listOf("olhar_baia", "ouvir_tome"),
+            "b1_vila" to listOf("ir_taverna", "ir_farol", "ir_leito", "ir_gruta", "ir_sino"),
+            "b1_taverna" to listOf("ouvir_mergulhadores", "voltar"),
+            "b1_farol" to listOf("luneta", "cantar_pedra", "voltar"),
+            "b1_leito" to listOf("salvar_peixes", "seguir_estacas", "voltar"),
+            "b1_gruta" to listOf("prometer", "tregua", "voltar"),
+            "b1_sino" to listOf("esgueirar", "conversar", "lutar"),
+            "b1_otilia" to listOf("ler_otilia", "recusar"),
+            "b2_amanhecer" to listOf("ir_estrela", "ir_arquivo", "ir_garca", "ir_recife", "ir_conselho", "esperar"),
+            "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores", "ir_cabine"),
+            "b2_cabine" to listOf("diario_bordo", "erguer_viga", "voltar"),
+            "b2_arquivo" to listOf("procurar", "copias", "voltar"),
+            "b2_garca" to listOf("barco_recife", "disfarce", "nadar"),
+            "b2_porao" to listOf("quina_acordo", "libertar", "sair"),
+            "b2_recife" to listOf("levar_aina", "aprender", "voltar"),
+            "b2_conselho" to listOf("avisar", "verdade", "voltar"),
+            "b3_vespera" to listOf("ir_sino"),
+            "b3_sino" to listOf("desmascarar", "lutar"),
+            "b3_canto" to listOf("cantar", "corrente"),
+            "b3_contrato" to listOf("recife", "porto", "voltar_vila"),
+        )
+        val free = mapOf(
+            "b1_chegada" to "Desço até a lama e pego um dos peixes que ainda se mexem",
+            "b1_farol" to "Pergunto ao Tomé o que a Ilda diria se visse a baía assim",
+            "b2_cabine" to "Procuro marcas de unha ou recados riscados na madeira da cabine",
+            "b3_vespera" to "Subo no muro do largo e grito para todo mundo ir para o alto da falésia",
+        )
+        val talks = mapOf(
+            "b1_farol" to listOf("tome" to "carta"),
+            "b2_porao" to listOf("quina" to "trair"),
+        )
+        val state = runCampaign(c, "campanha_ia_brisaleira2_transcricao.txt", prefs, free, talks, prior = "fim_pacto")
+        assertTrue("o começo veio do final do capítulo 1", state.flag("antes_fim_pacto") > 0)
+        assertTrue(state.characters.all { it.level in 5..7 })
+    }
+
     private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>,
-                            talks: Map<String, List<Pair<String, String>>> = emptyMap()): CampaignState {
+                            talks: Map<String, List<Pair<String, String>>> = emptyMap(), prior: String? = null): CampaignState {
         val l = llm()
         val timed = Timed(l)
         val ai = AiMaster(timed)
         val engine = GameEngine(content, DefaultRng(77))
-        val (state, ev) = engine.newCampaign("Teste IA", TestKit.party(2, content = content), DmMode.IA, id = "ia")
+        val (state, ev) = engine.newCampaign("Teste IA", TestKit.party(2, content = content), DmMode.IA, id = "ia", priorEnding = prior)
         val out = File(System.getProperty("java.io.tmpdir"), file).also { it.writeText("") }
         val session = GameSession(engine, state, ai) {}
         session.start(ev)

@@ -69,6 +69,8 @@ class SaveStore(private val dir: File, private val contents: List<CampaignConten
 
     fun delete(id: String) { file(id).delete(); bak(id).delete() }
 
+    fun exists(id: String): Boolean = file(id).exists() || bak(id).exists()
+
     fun list(): List<CampaignSummary> = dir.listFiles { f -> f.name.startsWith("campanha_") && f.name.endsWith(".json") }
         .orEmpty().mapNotNull { f ->
             runCatching {

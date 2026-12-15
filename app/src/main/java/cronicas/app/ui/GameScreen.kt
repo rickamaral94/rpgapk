@@ -516,6 +516,14 @@ private fun EpilogueActions(vm: GameViewModel, v: CampaignState) {
         Text("Fim: ${end?.title ?: ""}", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Lamp)
         Text("A campanha terminou. O epílogo acima reflete suas alianças, pistas e escolhas.", fontSize = 13.sp)
         Text("Decisões tomadas: ${v.decisions} · Pistas: ${v.clues.size}/${vm.content.clues.size}", fontSize = 12.sp, color = Mist)
-        Button(onClick = { vm.closeCampaign() }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Voltar ao menu") }
+        val sequel = vm.sequelOf(v.contentId)
+        if (sequel != null && v.endingId != null) {
+            Text("A história continua em \"${sequel.title}\". Os mesmos heróis seguem, com nível, equipamento e alianças, e o final de vocês muda o começo.",
+                fontSize = 13.sp, color = Foam, modifier = Modifier.padding(top = 8.dp))
+            Button(onClick = { vm.continueStory(v.id) }, Modifier.fillMaxWidth().padding(top = 6.dp).testTag("continuar_historia")) {
+                Text(if (v.sequelId != null) "Abrir o capítulo ${sequel.chapter}" else "Continuar a história: capítulo ${sequel.chapter}")
+            }
+            OutlinedButton(onClick = { vm.closeCampaign() }, Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("Voltar ao menu") }
+        } else Button(onClick = { vm.closeCampaign() }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Voltar ao menu") }
     }
 }

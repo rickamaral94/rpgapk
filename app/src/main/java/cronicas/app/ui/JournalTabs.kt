@@ -33,7 +33,7 @@ fun SheetsTab(vm: GameViewModel, v: CampaignState) {
             }
         }
         val c = v.characters[idx]
-        CharacterSheet(c, v.characters.size == 1, onSpend = { a -> vm.spendPoint(c.id, a) })
+        CharacterSheet(c, v.characters.size == 1, onSpend = { a -> vm.spendPoint(c.id, a) }, maxLevel = vm.content.maxLevel)
     }
 }
 

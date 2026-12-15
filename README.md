@@ -4,8 +4,14 @@ RPG de mesa para Android (fantasia e terror), com regras d20 próprias ("Maré d
 e um **mestre de jogo que roda no próprio aparelho**. De 1 a 4 pessoas jogam no mesmo aparelho, passando-o
 de mão em mão, e terminam uma campanha completa sem internet.
 
-- Três aventuras completas, cada uma em 3 atos, com 5 finais e um epílogo que muda conforme alianças, pistas e escolhas:
+- Três aventuras completas, e o capítulo 2 da primeira, cada uma em 3 atos, com 5 finais e um epílogo que muda conforme alianças, pistas e escolhas:
   - **A Luz de Brisaleira**: vila de pescadores, farol apagado, contrabandistas e um povo do mar.
+  - **A Luz de Brisaleira II: O Mar que Recua** (nova na 1.7.0): o capítulo 2, um ano depois, também em 3 atos e com 5 finais.
+    - O mar recuou de uma vez e deixou à vista o casco de um navio antigo. Se ninguém desfizer o canto que o afastou, ele volta numa onda só.
+    - Os mesmos heróis continuam, com nível, XP, equipamento e as amizades e inimizades do capítulo 1. O final do capítulo 1 muda o começo: quem está vivo, quem ajuda, o que a vila lembra.
+    - No epílogo do capítulo 1, o botão "Continuar a história" leva o grupo. Personagens novos podem entrar no nível do grupo.
+    - Também dá para começar direto no capítulo 2, escolhendo como o capítulo 1 terminou.
+    - Os heróis sobem até o nível 7 neste capítulo, com uma habilidade nova por classe no nível 6.
   - **A Coroa de Brasa** (nova na 1.1.0): fantasia medieval clássica, com taverna, castelo, cripta, torre de mago,
     toca de goblins, acampamento orc, minas e o covil de um dragão vermelho. Classes próprias: guerreiro, arqueiro,
     ladino, mago, feiticeiro e clérigo. Os monstros são os do folclore europeu (goblins, orcs, esqueletos, carniçais,
@@ -32,7 +38,7 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 ## Instalar
 
 1. Baixe o `CronicasDaMare-<versão>.apk` da página de *Releases* do repositório (ou use o arquivo recebido)
-   (SHA-256 do APK na nota de cada versão: [`docs/release-1.6.3.md`](docs/release-1.6.3.md)).
+   (SHA-256 do APK na nota de cada versão: [`docs/release-1.7.0.md`](docs/release-1.7.0.md)).
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 

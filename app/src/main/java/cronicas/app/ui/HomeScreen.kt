@@ -59,7 +59,7 @@ fun HomeScreen(vm: GameViewModel) {
                     }
                     Spacer(Modifier.height(8.dp))
                 }
-                OutlinedButton(onClick = { vm.screen = Screen.NewCampaign }, Modifier.fillMaxWidth().height(52.dp).testTag("nova_campanha")) { Text("Nova campanha") }
+                OutlinedButton(onClick = { vm.startNewCampaign() }, Modifier.fillMaxWidth().height(52.dp).testTag("nova_campanha")) { Text("Nova campanha") }
                 Spacer(Modifier.height(12.dp))
                 InfoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {

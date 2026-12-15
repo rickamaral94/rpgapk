@@ -280,12 +280,14 @@ private fun SummarySection(d: CharacterDraft, solo: Boolean, content: CampaignCo
     }
     // a Lucidez é calculada pelo motor ao começar a campanha; aqui só a prévia, com a mesma regra
     val c = d.build(solo, id = "previa").also { if (content.lucidez) Lucidity.init(it) }
-    CharacterSheet(c, solo)
+    CharacterSheet(c, solo, maxLevel = content.maxLevel)
+    if (content.startingXp > 0) Text("Esta história começa no nível ${Rules.levelForXp(content.startingXp)}: a ficha sobe de nível ao começar, e os pontos de atributo extras aparecem para distribuir na aba Fichas.",
+        fontSize = 12.sp, color = Mist)
 }
 
 /** Ficha completa em linguagem clara (usada na criação e durante o jogo). */
 @Composable
-fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = null) {
+fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = null, maxLevel: Int = Rules.MAX_LEVEL) {
     val cd = Rules.clazz(c.clazz)
     InfoCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,7 +300,7 @@ fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = nul
             }
         }
         Spacer(Modifier.height(6.dp))
-        LabeledRow("Nível", "${c.level}" + if (c.level < Rules.MAX_LEVEL) " (${c.xp}/${Rules.XP_FOR_LEVEL[c.level]} XP)" else " (máximo · ${c.xp} XP)")
+        LabeledRow("Nível", "${c.level}" + if (c.level < maxLevel) " (${c.xp}/${Rules.XP_FOR_LEVEL[c.level]} XP)" else " (máximo · ${c.xp} XP)")
         LabeledRow("Pontos de Vida", "${c.hp}/${c.maxHp}" + if (solo) " (bônus de aventura solo)" else "")
         HpBar(c.hp, c.maxHp, Modifier.fillMaxWidth())
         if (c.maxLucidez > 0) {

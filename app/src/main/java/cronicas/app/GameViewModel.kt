@@ -58,7 +58,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val engines = mutableMapOf<String, GameEngine>()
     val engine: GameEngine get() = synchronized(engines) { engines.getOrPut(content.id) { GameEngine(content) } }
 
-    fun selectAdventure(id: String) { Campaigns.byId(id)?.let { content = it } }
+    fun selectAdventure(id: String) { Campaigns.byId(id)?.let { content = it }; continuing = null }
+
+    /** História terminada que a tela de nova campanha vai continuar (capítulo seguinte), ou null. */
+    var continuing by mutableStateOf<CampaignState?>(null); private set
+
+    /** Tela de nova campanha a partir do menu (sem história para continuar). */
+    fun startNewCampaign() {
+        continuing = null
+        if (content.continues != null) content = adventures.first { it.continues == null }
+        screen = Screen.NewCampaign
+    }
+
+    /** A aventura que continua a história desta, se existir (ex.: o capítulo 2). */
+    fun sequelOf(contentId: String): CampaignContent? = adventures.firstOrNull { it.continues == contentId }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
     var campaigns by mutableStateOf(listOf<CampaignSummary>()); private set
@@ -116,7 +129,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { campaigns = withContext(worker) { store.list() } }
     }
 
-    fun openCampaign(id: String) = launchWork("Abrindo campanha…") {
+    fun openCampaign(id: String) = launchWork("Abrindo campanha…") { openCampaignNow(id) }
+
+    private fun openCampaignNow(id: String) {
         val st = store.load(id)
         content = Campaigns.byId(st.contentId) ?: adventures.first()
         val s = GameSession(engine, st, masterFor(st), ::persist)
@@ -126,10 +141,46 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Game
     }
 
-    fun createCampaign(name: String, drafts: List<CharacterDraft>, dm: DmMode) = launchWork("Preparando a aventura…") {
+    fun createCampaign(name: String, drafts: List<CharacterDraft>, dm: DmMode, priorEnding: String? = null) = launchWork("Preparando a aventura…") {
         val solo = drafts.size == 1
         val chars = drafts.map { it.build(solo) }
-        val (st, events) = engine.newCampaign(name.ifBlank { content.title }, chars, dm)
+        val (st, events) = engine.newCampaign(name.ifBlank { content.title }, chars, dm, priorEnding = priorEnding)
+        val s = GameSession(engine, st, masterFor(st), ::persist)
+        session = s
+        attach(s)
+        screen = Screen.Game
+        s.start(events)
+    }
+
+    /**
+     * Botão do epílogo: abre o capítulo seguinte se ele já foi começado; senão, prepara a tela
+     * de continuação com os heróis desta história.
+     */
+    fun continueStory(prevId: String) = launchWork("Abrindo o próximo capítulo…") {
+        val prev = store.load(prevId)
+        val sequel = sequelOf(prev.contentId) ?: throw RuleViolation("Esta história não tem continuação nesta versão do app.")
+        if (prev.endingId == null) throw RuleViolation("A história ainda não terminou.")
+        val next = prev.sequelId
+        if (next != null && store.exists(next)) { openCampaignNow(next); return@launchWork }
+        if (next != null) { prev.sequelId = null; store.save(prev) } // o save do capítulo seguinte foi apagado: pode começar de novo
+        narrator.skip(); diceQueue.clear()
+        session = null; view = null
+        content = sequel
+        continuing = prev
+        screen = Screen.NewCampaign
+    }
+
+    /** Começa o capítulo seguinte com os heróis da história anterior (menos os deixados para trás) e os recém-chegados. */
+    fun continueCampaign(name: String, newcomers: List<CharacterDraft>, dm: DmMode, drop: Set<String>) = launchWork("Preparando o novo capítulo…") {
+        val prev = store.load(continuing?.id ?: throw RuleViolation("Nenhuma história para continuar."))
+        val total = prev.characters.count { it.id !in drop } + newcomers.size
+        val chars = newcomers.map { it.build(total == 1) }
+        val (st, events) = engine.continueFrom(prev, name.ifBlank { content.title }, chars, dm, drop = drop)
+        // o capítulo novo é gravado antes do vínculo na história anterior: se o app cair no meio,
+        // o botão do epílogo vê que o save não existe e deixa começar de novo
+        store.save(st)
+        store.save(prev)
+        continuing = null
         val s = GameSession(engine, st, masterFor(st), ::persist)
         session = s
         attach(s)
