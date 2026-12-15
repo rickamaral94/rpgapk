@@ -48,6 +48,11 @@ Tarefas:
         assertTrue(t, t.contains("Os barcos flutuam"))
     }
 
+    @Test fun tiraPedacosDoPedido() {
+        val t = Prompts.polish("Este resultado é definitivo. Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação. Ato II: O Casco da Estrela - Resolução. Saluá abraça Ainá sem dizer nada.", emptyList())
+        assertEquals("Saluá abraça Ainá sem dizer nada.", t)
+    }
+
     @Test fun narracaoQueCitaAAcaoEAcrescentaFica() {
         val acao = listOf("Ajudar os moradores a levar os peixes para as poças fundas")
         val t = Prompts.polish("Ilan Corvo ajuda os moradores a levar os peixes para as poças fundas, e um velho pescador aperta a mão dele com força.", emptyList(), echoes = acao)

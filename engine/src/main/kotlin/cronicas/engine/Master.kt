@@ -335,11 +335,13 @@ ${c.worldBrief.substringBefore(" Tom:")}
         val stop = Regex("(?im)^\\s*(tarefas?\\s*:|op[cç][oõ]es\\s*:|aqui est[aã]o|o grupo (pode|deve) (escolher|optar|decidir)|\\d+[.)]\\s|[-•]\\s)")
         stop.find(t)?.let { m -> if (m.range.first > 60) t = t.substring(0, m.range.first) }
         val rules = Regex("SUCESSO|FALHA|(?i:\\bd20\\b|\\bCD\\s*\\d|\\bXP\\b|→|dado físico)")
+        // pedaços do próprio pedido que o modelo pequeno às vezes devolve como se fossem narração
+        val leak = Regex("(?i)resultado é definitivo|na primeira frase|em seguida, explique|consequência concreta|fatos (da cena|do resultado)|\\btarefa\\s*:|^\\s*ato [IVX]+\\b")
         val boundary = Regex("""(?<!\bDr\.)(?<!\bDra\.)(?<!\bSr\.)(?<!\bSra\.)(?:(?<=[.!?…])|(?<=[.!?…]["”»]))\s+""")
         val seen = recent.flatMap { it.split(boundary) }.toMutableList()
         val paragraphs = t.split(Regex("\\n\\s*\\n")).mapNotNull { p ->
             val kept = p.trim().split(boundary).filter { sent ->
-                val ok = sent.isNotBlank() && !sent.trimEnd().endsWith(":") && !rules.containsMatchIn(sent) && seen.none { similar(it, sent) } && echoes.none { echo(it, sent) }
+                val ok = sent.isNotBlank() && !sent.trimEnd().endsWith(":") && !rules.containsMatchIn(sent) && !leak.containsMatchIn(sent) && seen.none { similar(it, sent) } && echoes.none { echo(it, sent) }
                 if (ok) seen += sent
                 ok
             }
