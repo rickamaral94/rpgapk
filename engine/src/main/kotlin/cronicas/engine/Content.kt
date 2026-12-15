@@ -403,6 +403,10 @@ class CampaignContent(
     val startingXp: Int = 0,
     /** Finais possíveis do capítulo anterior, para quem começa sem o save dele. O primeiro é o padrão. */
     val priorEndings: List<PriorEnding> = emptyList(),
+    val sceneAmbience: Map<String, List<String>> = emptyMap(),
+    val roundImages: Map<String, String> = emptyMap(),
+    val clueImages: Map<String, String> = emptyMap(),
+    val sceneVariants: List<SceneArt> = emptyList(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {

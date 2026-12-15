@@ -77,7 +77,7 @@ fun CronicasTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme =
 
 /**
  * Pinturas já decodificadas, até 32 MB no total. As menos usadas saem primeiro, então o jogo nunca
- * guarda as 199 imagens de uma vez. Cada imagem é decodificada fora da thread da interface.
+ * guarda as 259 imagens de uma vez. Cada imagem é decodificada fora da thread da interface.
  * Retratos pequenos são decodificados já reduzidos.
  */
 private val cache = object : LruCache<String, ImageBitmap>(32 * 1024 * 1024) {

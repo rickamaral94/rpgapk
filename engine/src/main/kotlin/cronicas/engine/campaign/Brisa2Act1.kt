@@ -10,7 +10,7 @@ import cronicas.engine.campaign.Brisa2World.recifeAmigo
 object Brisa2Act1 {
     val scenes = listOf(
         Scene(
-            "b1_chegada", 1, "A baía vazia", "vila", "cena_brisaleira_chegada",
+            "b1_chegada", 1, "A baía vazia", "vila", "cena_b1_chegada",
             """
             Vocês chegam pela estrada das falésias ao amanhecer. Lá de cima, a baía de Brisaleira parece uma ferida aberta. Onde antes havia mar, agora há lama cinzenta, pedras cobertas de algas e barcos deitados de lado.
 
@@ -46,7 +46,7 @@ object Brisa2Act1 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b1_vila", 1, "A praça sem festa", "vila", "cena_vila",
+            "b1_vila", 1, "A praça sem festa", "vila", "cena_b1_vila",
             """
             A praça de Brisaleira está cheia de redes que ninguém usa. As bandeirolas da Festa das Redes, a festa de outono dos pescadores, continuam penduradas, desbotando ao sol. Sem mar, ninguém tem o que festejar.
 
@@ -70,7 +70,7 @@ object Brisa2Act1 {
             ),
         ),
         Scene(
-            "b1_taverna", 1, "A Âncora Torta", "vila", "cena_taverna",
+            "b1_taverna", 1, "A Âncora Torta", "vila", "cena_b1_taverna",
             """
             A taverna Âncora Torta está mais cheia do que a praça. Sem mar, os pescadores não têm o que fazer além de beber e reclamar.
 
@@ -104,7 +104,7 @@ object Brisa2Act1 {
             improv = Improv(successEffects = listOf(xp(5)), note = "Ações criativas podem render informações sobre os mergulhadores e o navio."),
         ),
         Scene(
-            "b1_farol", 1, "O farol cercado de lama", "farol", "cena_farol_topo",
+            "b1_farol", 1, "O farol cercado de lama", "farol", "cena_b1_farol",
             """
             Pela primeira vez em cento e vinte anos, dá para chegar ao farol a pé sem esperar a maré baixa. O passadiço e tudo em volta dele virou lama seca.
 
@@ -147,7 +147,7 @@ object Brisa2Act1 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b1_leito", 1, "O fundo da baía", "leito", "cena_docas",
+            "b1_leito", 1, "O fundo da baía", "leito", "cena_b1_leito",
             """
             Vocês descem pela escada das docas e pisam onde antes era mar. A lama afunda até o tornozelo. Peixes morrem em poças rasas, e caranguejos fogem de lado entre os barcos tombados.
 
@@ -179,7 +179,7 @@ object Brisa2Act1 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b1_gruta", 1, "A Gruta das Conchas", "gruta_conchas", "cena_gruta_conchas",
+            "b1_gruta", 1, "A Gruta das Conchas", "gruta_conchas", "cena_b1_gruta",
             """
             A Gruta das Conchas está em silêncio. Sem o barulho das ondas, a gruta parece maior e mais vazia. Algumas famílias do Recife remendam redes sem vontade.
 
@@ -217,7 +217,7 @@ object Brisa2Act1 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b1_sino", 1, "O sino da meia-noite", "sino", "cena_passadico",
+            "b1_sino", 1, "O sino da meia-noite", "sino", "cena_b1_sino",
             """
             À meia-noite, vocês atravessam a lama até o rochedo do Sino Afogado. A lua cheia ilumina a baía vazia.
 
@@ -250,7 +250,7 @@ object Brisa2Act1 {
             ),
         ),
         Scene(
-            "b1_otilia", 1, "A Superintendente", "sino", "cena_passadico",
+            "b1_otilia", 1, "A Superintendente", "sino", "cena_b1_otilia",
             """
             Um bote desliza pela lama sobre trilhos de madeira, puxado por quatro homens. Na proa vem uma mulher de casaca azul-escura com um livro de contas debaixo do braço. Atrás dela, segurando uma lanterna, vem um homem esguio de luvas brancas remendadas.
 

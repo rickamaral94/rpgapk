@@ -15,7 +15,7 @@ object Brisa2Act2 {
 
     val scenes = listOf(
         Scene(
-            "b2_amanhecer", 2, "Duas noites", "vila", "cena_depois_bruma",
+            "b2_amanhecer", 2, "Duas noites", "vila", "cena_b2_amanhecer",
             """
             Amanhece sobre a baía seca. Faltam duas noites para a maré grande.
 
@@ -43,7 +43,7 @@ object Brisa2Act2 {
             ),
         ),
         Scene(
-            "b2_estrela", 2, "O casco da Estrela", "estrela", "cena_docas",
+            "b2_estrela", 2, "O casco da Estrela", "estrela", "cena_b2_estrela",
             """
             O casco da Estrela de Ondral é maior do que parecia de longe. Está deitado de lado na lama, coberto de cracas e algas secas, com o mastro principal partido ao meio. Cento e vinte anos debaixo d'água transformaram a madeira em algo parecido com pedra.
 
@@ -84,7 +84,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_cabine", 2, "A cabine do capitão", "estrela", "cena_gruta_eco",
+            "b2_cabine", 2, "A cabine do capitão", "estrela", "cena_b2_cabine",
             """
             A cabine do capitão está inclinada e escura. A luz entra por um rombo no teto. Há uma mesa presa ao chão, um armário de mapas apodrecido e, embaixo de uma viga caída, um cofre pequeno de chumbo, do tamanho de um pão.
 
@@ -118,7 +118,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_garca", 2, "Além do recife", "garca", "cena_barco_bruma",
+            "b2_garca", 2, "Além do recife", "garca", "cena_b2_garca",
             """
             A Garça Branca está ancorada onde a lama termina e a água funda começa, depois do recife. É um navio de três mastros, pintado de branco, com o símbolo do Consórcio na proa: uma balança sobre ondas.
 
@@ -147,7 +147,7 @@ object Brisa2Act2 {
             ),
         ),
         Scene(
-            "b2_porao", 2, "O porão da Garça", "garca", "cena_armazem",
+            "b2_porao", 2, "O porão da Garça", "garca", "cena_b2_porao",
             """
             O porão cheira a sal, piche e vela queimada. Entre caixotes e barris, uma moça de tranças está sentada no chão, com os pulsos presos em grilhões, que são argolas de ferro ligadas a uma corrente. Ela canta baixinho dentro de um tubo de latão que sobe pelo casco.
 
@@ -196,7 +196,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_arquivo", 2, "O Arquivo de Sal", "templo", "cena_arquivo",
+            "b2_arquivo", 2, "O Arquivo de Sal", "templo", "cena_b2_arquivo",
             """
             O Arquivo de Sal fica no porão do Templo das Marés: prateleiras de pedra cheias de crônicas, mapas de correntes e livros de nascimento. O ar é seco e cheira a papel velho.
             """.trimIndent(),
@@ -228,7 +228,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_conselho", 2, "O conselho da vila", "vila", "cena_conselho",
+            "b2_conselho", 2, "O conselho da vila", "vila", "cena_b2_conselho",
             """
             O conselho de Brisaleira se reúne no largo do templo: pescadores, salgadeiras, o padeiro e meia dúzia de velhos que se lembram de tudo. Ninguém sabe o que fazer sem o mar.
             """.trimIndent(),
@@ -256,7 +256,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_recife", 2, "O canto que chama o mar", "gruta_conchas", "cena_gruta_eco",
+            "b2_recife", 2, "O canto que chama o mar", "gruta_conchas", "cena_b2_recife",
             """
             Na Gruta das Conchas, os Filhos do Recife acenderam tochas em volta de uma poça funda, a última água do mar que sobrou na gruta. Saluá está ajoelhada na beira da poça.
             """.trimIndent(),

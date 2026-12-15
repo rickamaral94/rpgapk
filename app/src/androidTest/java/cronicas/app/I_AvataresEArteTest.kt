@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
  * - feminino e masculino em cada uma das 16 classes;
  * - a troca de classe mantém o gênero escolhido;
  * - a escolha livre da galeria não muda com a classe;
- * - as 199 pinturas abrem no aparelho com o tamanho certo.
+ * - as 259 pinturas abrem no aparelho com o tamanho certo.
  */
 @RunWith(AndroidJUnit4::class)
 class I_AvataresEArteTest {
@@ -72,7 +72,7 @@ class I_AvataresEArteTest {
     @Test fun pinturasAbremNoAparelho() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val names = assets.list("img").orEmpty().sorted()
-        assertEquals(199, names.size)
+        assertEquals(259, names.size)
         val bad = mutableListOf<String>()
         var bytes = 0L
         for (n in names) {
@@ -86,7 +86,7 @@ class I_AvataresEArteTest {
             if (opts.outWidth != want.first || opts.outHeight != want.second || opts.outMimeType != "image/jpeg") bad += "$n ${opts.outWidth}×${opts.outHeight} ${opts.outMimeType}"
         }
         assertEquals(emptyList<String>(), bad)
-        say("199 pinturas abrem no aparelho (${bytes / 1024} KB em JPG)")
+        say("259 pinturas abrem no aparelho (${bytes / 1024} KB em JPG)")
     }
 
     /**

@@ -69,7 +69,14 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                 }
                 1 -> {
                     if (v.clues.isEmpty()) Text("Nenhuma pista ainda. Investigue, converse e observe.", color = Mist)
-                    v.clues.map { content.clue(it) }.forEach { InfoCard(Modifier.padding(vertical = 4.dp)) { Text(it.nome, fontWeight = FontWeight.Bold, color = Lamp); Text(it.texto, fontSize = 14.sp) } }
+                    v.clues.forEach { id ->
+                        val clue = content.clue(id)
+                        InfoCard(Modifier.padding(vertical = 4.dp)) {
+                            content.clueImages[id]?.let { Illustration(it, clue.nome) }
+                            Text(clue.nome, fontWeight = FontWeight.Bold, color = Lamp)
+                            Text(clue.texto, fontSize = 14.sp)
+                        }
+                    }
                 }
                 2 -> {
                     if (v.quests.isEmpty()) Text("Nenhuma missão ainda.", color = Mist)

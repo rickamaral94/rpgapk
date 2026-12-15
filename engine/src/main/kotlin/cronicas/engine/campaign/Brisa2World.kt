@@ -146,7 +146,7 @@ object Brisa2World {
     private fun spawns(vararg s: Pair<String, Int>) = s.map { Spawn(it.first, it.second) }
 
     val encounters = listOf(
-        Encounter("e2_patrulha", "Patrulha no Leito", "cena_salinas",
+        Encounter("e2_patrulha", "Patrulha no Leito", "cena_e2_patrulha",
             "Dois homens de escafandro e um guarda do Consórcio largam as estacas e avançam pela lama.",
             "A lama funda atrasa quem corre; barcos tombados servem de cobertura.",
             spawns("mergulhador" to 1, "guarda2" to 2, "mergulhador" to 3, "atirador" to 4),
@@ -160,7 +160,7 @@ object Brisa2World {
                 DERROTA to out("Vocês acordam nas docas, cobertos de lama até os cabelos. Alguém da vila arrastou vocês até ali.", ouro(-10), next = "b1_vila"),
             ),
             aiBrief = "Patrulha do Consórcio no fundo exposto da baía, marcando com estacas o caminho até o casco da Estrela."),
-        Encounter("e2_sino", "Guardas do Sino", "cena_passadico",
+        Encounter("e2_sino", "Guardas do Sino", "cena_e2_sino",
             "Os guardas do rochedo erguem as lanternas. \"Ninguém chega perto do sino. Ordens da Superintendente.\"",
             "O rochedo é estreito e escorregadio; a corrente de bronze atravessa o caminho.",
             spawns("guarda2" to 1, "atirador" to 2, "mergulhador" to 3, "guarda2" to 4), enemiesStartNear = true,
@@ -173,7 +173,7 @@ object Brisa2World {
                 DERROTA to out("Quando vocês abrem os olhos, estão deitados no rochedo, ao lado do sino. Alguém os observa de cima, com um livro de contas debaixo do braço.", next = "b1_otilia"),
             ),
             aiBrief = "Guardas do Consórcio protegem o rochedo do Sino Afogado à meia-noite."),
-        Encounter("e2_estrela", "Os Guardiões da Estrela", "cena_bruma",
+        Encounter("e2_estrela", "Os Guardiões da Estrela", "cena_e2_estrela",
             "A lama ferve em volta do casco. Os tripulantes afogados da Estrela se levantam, cobertos de cracas, e erguem espadas roídas pelo sal.",
             "O casco inclinado dá cobertura; o convés podre pode ceder.",
             spawns("capitao_estrela" to 1, "tripulante" to 2, "tripulante" to 3, "tripulante" to 4),
@@ -186,7 +186,7 @@ object Brisa2World {
                 DERROTA to out("Vocês acordam na lama, longe do casco, sem saber quem os arrastou até ali.", next = "b2_amanhecer"),
             ),
             aiBrief = "Os afogados da tripulação da Estrela de Ondral defendem o navio onde morreram. Não são maus: guardam o que é deles."),
-        Encounter("e2_casco", "Mergulhadores no Casco", "cena_docas",
+        Encounter("e2_casco", "Mergulhadores no Casco", "cena_e2_casco",
             "Os mergulhadores largam as pás e pegam os arpões. O guarda que os vigia saca a espada.",
             "O casco inclinado dá cobertura; a lama em volta prende os pés.",
             spawns("mergulhador" to 1, "mergulhador" to 2, "guarda2" to 3, "atirador" to 4),
@@ -199,7 +199,7 @@ object Brisa2World {
                 DERROTA to out("Vocês acordam na lama, longe do casco. As pás continuam cavando.", next = "b2_amanhecer"),
             ),
             aiBrief = "Mergulhadores do Consórcio e um guarda defendem o casco da Estrela, onde cavam atrás do cofre de chumbo."),
-        Encounter("e2_garca", "Alarme na Garça Branca", "cena_armazem",
+        Encounter("e2_garca", "Alarme na Garça Branca", "cena_e2_garca",
             "Um apito corta o porão. Guardas e mergulhadores descem a escada com lanternas e lâminas.",
             "Pilhas de caixotes e barris dão cobertura; o porão é baixo e escuro.",
             spawns("guarda2" to 1, "mergulhador" to 2, "atirador" to 3, "guarda2" to 4), enemiesStartNear = true,
@@ -212,7 +212,7 @@ object Brisa2World {
                 DERROTA to out("Vocês acordam num bote encalhado na lama da baía. O navio parece mais longe do que antes.", next = "b2_amanhecer"),
             ),
             aiBrief = "Combate no porão da Garça Branca contra guardas e mergulhadores do Consórcio."),
-        Encounter("e2_final_otilia", "A Superintendente no Sino", "cena_confronto",
+        Encounter("e2_final_otilia", "A Superintendente no Sino", "cena_e2_final_otilia",
             "Otília Brandão fecha o livro de contas, entrega-o a um guarda e desembainha um florete fino. \"Eu ofereci números. Vocês preferiram heroísmo.\"",
             "O rochedo é estreito; a corrente de bronze atravessa o caminho; ao longe, a parede escura do mar se aproxima.",
             spawns("otilia_inimiga" to 1, "guarda2" to 2, "atirador" to 2, "mergulhador" to 3, "guarda2" to 4, "atirador" to 4),
@@ -324,15 +324,15 @@ object Brisa2World {
     )
 
     val endings = listOf(
-        EndingDef("fim2_carta", "A Carta do Sal", "fim_pacto",
+        EndingDef("fim2_carta", "A Carta do Sal", "cena_fim2_carta",
             "O mar volta devagar, como quem volta para casa. Um mês depois, a Carta do Sal é lida em voz alta diante dos magistrados de Porto Aurífero. O rei não assina a carta régia. As salinas da Costa de Ondral voltam ao povo do Recife, e Brisaleira paga em público uma dívida de cento e vinte anos."),
-        EndingDef("fim2_mare_mansa", "A Maré Mansa", "cena_depois_bruma",
+        EndingDef("fim2_mare_mansa", "A Maré Mansa", "cena_fim2_mare_mansa",
             "O mar volta devagar e, ao amanhecer, os barcos de Brisaleira flutuam de novo. A Estrela de Ondral afunda outra vez na lama, agora em paz, com o seu segredo. O Consórcio recolhe os mergulhadores e vai embora da costa, sem pressa e sem castigo."),
-        EndingDef("fim2_silencio", "O Preço do Silêncio", "fim_vendida",
+        EndingDef("fim2_silencio", "O Preço do Silêncio", "cena_fim2_silencio",
             "O mar volta devagar. A Carta do Sal desaparece num cofre do Consórcio, e um baú de moedas chega a Brisaleira: dívidas quitadas, telhados novos, sal barato por dez anos. O rei assina a carta régia. Na Gruta das Conchas, ninguém canta mais para os forasteiros."),
-        EndingDef("fim2_onda", "A Grande Onda", "fim_bruma",
+        EndingDef("fim2_onda", "A Grande Onda", "cena_fim2_onda",
             "O mar volta de uma vez. A onda passa por cima do recife, engole as docas e sobe as ruas de Brisaleira até o largo do templo. Quando a água baixa, a vila está ferida, mas não morta. Os pescadores começam a juntar as tábuas no dia seguinte."),
-        EndingDef("fim2_queimada", "A Carta Queimada", "cena_barco_bruma",
+        EndingDef("fim2_queimada", "A Carta Queimada", "cena_fim2_queimada",
             "A Carta do Sal arde numa lanterna de vidro, e as cinzas caem no mar. Os engenheiros do Consórcio soltam a corrente do sino aos poucos, e o mar volta inchado e furioso, mas não de uma vez. O rei assina a carta régia. Na primavera, o Consórcio compra as docas destruídas por um punhado de moedas."),
     )
 

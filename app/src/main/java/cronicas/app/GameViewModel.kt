@@ -148,7 +148,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         while (isActive) {
             delay(rnd.nextLong(35_000, 95_000))
             val v = view ?: continue
-            val pool = content.ambientSfx.filter { it != last }
+            if (v.prologuePending || !audio.effectsOn || narrator.speaking) continue
+            val pool = content.sceneAmbience[v.sceneId].orEmpty().ifEmpty { content.ambientSfx }.filter { it != last }
             if (pool.isEmpty() || v.phase != Phase.CENA || busy != null || !audio.isForeground) continue
             val name = pool[rnd.nextInt(pool.size)]
             last = name

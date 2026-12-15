@@ -135,6 +135,9 @@ class J_ContinuacaoTest {
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000); rule.idle()
 
+        rule.clickInScene("arte_capa_mar_recua")
+        rule.waitTag("fechar_arte")
+        rule.click("fechar_arte")
         val ch2 = rule.vm.view!!
         assertEquals(Brisa2Campaign.ID, ch2.contentId)
         assertEquals(ch1.id, ch2.prequelId)

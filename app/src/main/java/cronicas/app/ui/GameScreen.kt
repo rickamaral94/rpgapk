@@ -206,11 +206,46 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
     if (sound) SoundSettingsDialog(vm.audio) { sound = false }
 }
 
+@Composable
+internal fun Illustration(image: String, description: String, caption: String? = null) {
+    var enlarged by remember(image) { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("arte_$image")
+        .clickable(onClickLabel = "Ampliar ilustração") { enlarged = true }) {
+        AssetImage(image, Modifier.fillMaxSize(), description = description)
+        if (caption != null) Text(caption, Modifier.align(Alignment.BottomStart).fillMaxWidth()
+            .background(SeaDark.copy(alpha = 0.72f)).padding(8.dp), fontWeight = FontWeight.Bold)
+    }
+    if (enlarged) androidx.compose.ui.window.Dialog(
+        onDismissRequest = { enlarged = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = "Fechar imagem") { enlarged = false }) {
+            AssetImage(image, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit, description = description)
+            TextButton(onClick = { enlarged = false }, modifier = Modifier.align(Alignment.TopEnd)
+                .padding(12.dp).background(Color.Black.copy(alpha = .78f)).testTag("fechar_arte")) { Text("Fechar") }
+        }
+    }
+}
+
+@Composable
+private fun StoryPanel(vm: GameViewModel, v: CampaignState, sc: Scene, image: String) {
+    val title = when {
+        v.prologuePending -> "${vm.content.title}\nPrefácio"
+        sc.ending -> sc.title
+        else -> "${vm.content.actTitles[sc.act] ?: "Ato ${sc.act}"}\n${sc.title}"
+    }
+    Illustration(image, sc.title, title)
+}
+
 // ======================================================================================= Cena
 @Composable
 private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     val sc = vm.content.scene(v.sceneId)
-    val entries = remember(v.logSeq) { v.log.takeLast(60) }
+    val entries = remember(v.id, v.logSeq) { v.log.takeLast(60) }
+    val image = vm.content.storyImage(v)
+    val combatArt = v.combat?.let { it.encounterId in vm.content.roundImages } == true && v.phase == Phase.COMBATE
+    val artAt = if (!combatArt && vm.content.sceneVariants.isNotEmpty())
+        entries.lastOrNull { it.sceneId == sc.id && it.kind == LogKind.NARRACAO }?.id else null
     val listState = rememberLazyListState()
     val lastRollId = remember(v.logSeq) { v.log.lastOrNull { it.kind == LogKind.ROLAGEM }?.id }
     // Rola até o primeiro texto novo (para ler a narração desde o começo); ao abrir, até a última narração.
@@ -224,22 +259,15 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
         if (vm.streaming.isNotBlank()) listState.animateScrollToItem(1 + entries.size)
     }
     LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
+        // Preserva o índice do histórico. A arte do capítulo acompanha a narração visível.
         item {
-            val img = when {
-                v.prologuePending && vm.content.coverImage.isNotBlank() -> vm.content.coverImage
-                else -> v.combat?.let { vm.content.encounter(it.encounterId).image } ?: v.endingId?.let { vm.content.ending(it).image } ?: sc.image
-            }
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-                AssetImage(img, Modifier.fillMaxSize(), description = sc.title)
-                Text(when {
-                    v.prologuePending -> "${vm.content.title}\nPrefácio"
-                    sc.ending -> sc.title
-                    else -> "Ato ${sc.act} — ${vm.content.actTitles[sc.act] ?: ""}\n${sc.title}"
-                },
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(SeaDark.copy(alpha = 0.67f)).padding(8.dp), fontWeight = FontWeight.Bold)
-            }
+            if (artAt == null && !combatArt) StoryPanel(vm, v, sc, image)
         }
-        items(entries, key = { it.id }) { e -> LogItem(e, if (e.id == lastRollId) v.lastCheck else null, vm.engine.speakerPortrait(e)) }
+        items(entries, key = { it.id }) { e ->
+            if (e.id == artAt) StoryPanel(vm, v, sc, image)
+            vm.content.discoveryImage(v, e)?.let { Illustration(it, e.text) }
+            LogItem(e, if (e.id == lastRollId) v.lastCheck else null, vm.engine.speakerPortrait(e))
+        }
         item {
             val b = vm.busy
             if (!b.isNullOrEmpty()) {
@@ -260,7 +288,10 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
                 if (vm.busy.isNullOrEmpty()) when {
                     v.phase == Phase.FIM || v.endingId != null -> EpilogueActions(vm, v)
                     v.phase == Phase.TESTE_PENDENTE -> RollPanel(vm, v)
-                    v.phase == Phase.COMBATE -> CombatPanel(vm, v)
+                    v.phase == Phase.COMBATE -> {
+                        if (combatArt) Illustration(image, vm.content.encounter(v.combat!!.encounterId).title)
+                        CombatPanel(vm, v)
+                    }
                     v.prologuePending -> ProloguePanel(vm)
                     else -> ScenePanel(vm, v)
                 }

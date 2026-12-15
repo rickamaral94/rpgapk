@@ -17,6 +17,9 @@ class ArtTest {
         fun add(img: String, where: String) { if (img.isNotBlank()) out.getOrPut(img) { mutableListOf() }.let { if (where !in it) it += where } }
         add("capa_inicio", "tela inicial")
         for (c in Campaigns.all) {
+            c.roundImages.forEach { (id, img) -> add(img, "combate: $id") }
+            c.clueImages.forEach { (id, img) -> add(img, "pista: $id") }
+            c.sceneVariants.forEach { add(it.image, "variação: ${it.flag}") }
             add(c.coverImage, "capa (escolha da aventura e prefácio)"); add(c.mapImage, "mapa")
             c.scenes.forEach { add(it.image, if (it.ending) "final: ${it.title}" else "cena ${it.act}: ${it.title}") }
             c.encounters.forEach { add(it.image, "combate: ${it.title}") }
@@ -34,7 +37,8 @@ class ArtTest {
     private fun campaignOf(img: String): String = when {
         img == "capa_inicio" -> "Tela inicial"
         else -> Campaigns.all.firstOrNull { c ->
-            img in listOf(c.coverImage, c.mapImage) || c.scenes.any { it.image == img } || c.encounters.any { it.image == img } ||
+            img in c.roundImages.values || img in c.clueImages.values || c.sceneVariants.any { it.image == img } ||
+                img in listOf(c.coverImage, c.mapImage) || c.scenes.any { it.image == img } || c.encounters.any { it.image == img } ||
                 c.enemies.any { it.image == img || it.portrait == img } || c.npcs.any { it.portrait == img } || c.endings.any { it.image == img } ||
                 c.portraits.any { it.first == img }
         }?.title ?: "?"
@@ -55,14 +59,14 @@ class ArtTest {
         File(target).writeText(sb.toString())
     }
 
-    @Test fun todaImagemDistribuidaEUsadaEToda199Existem() {
+    @Test fun todaImagemDistribuidaEUsadaEToda259Existem() {
         val d = dir ?: return
         val have = d.list().orEmpty().filter { it.endsWith(".jpg") }.map { it.removeSuffix(".jpg") }.toSet()
         val refs = referenced()
         assertEquals("só JPG em assets/img", have.size, d.list().orEmpty().size)
         assertEquals("imagens citadas sem arquivo", emptySet<String>(), refs.keys - have)
         assertEquals("imagens no APK que o jogo nunca mostra", emptySet<String>(), have - refs.keys)
-        assertEquals(199, have.size)
+        assertEquals(259, have.size)
     }
 
     @Test fun formatosDasPinturas() {

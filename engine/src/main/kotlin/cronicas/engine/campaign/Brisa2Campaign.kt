@@ -1,6 +1,7 @@
 package cronicas.engine.campaign
 
 import cronicas.engine.CampaignContent
+import cronicas.engine.SceneArt
 
 /** "A Luz de Brisaleira II: O Mar que Recua" — continua a história de "A Luz de Brisaleira", um ano depois. */
 object Brisa2Campaign {
@@ -34,7 +35,54 @@ object Brisa2Campaign {
             actTitles = Brisa2World.actTitles,
             heroesLabel = "Heróis de Brisaleira",
             tagline = "Capítulo 2 · o mar que recua, um navio afundado e a Grande Onda",
-            coverImage = "capa_brisaleira",
+            coverImage = "capa_mar_recua",
+            sceneAmbience = mapOf(
+                "b1_taverna" to listOf("rangido", "moeda"),
+                "b1_gruta" to listOf("gotejar", "rangido"),
+                "b1_sino" to listOf("sino", "rangido"),
+                "b2_cabine" to listOf("rangido", "gotejar"),
+                "b2_garca" to listOf("ondas", "rangido"),
+                "b2_porao" to listOf("rangido", "ondas"),
+                "b2_recife" to listOf("gotejar", "sino"),
+                "b3_vespera" to listOf("sino", "trovao"),
+                "b3_sino" to listOf("sino", "trovao"),
+                "b3_canto" to listOf("trovao", "ondas"),
+                "b3_onda" to listOf("ondas", "trovao"),
+                "b3_contrato" to listOf("ondas", "rangido"),
+            ),
+            roundImages = mapOf(
+                "e2_patrulha" to "cena_acao_e2_patrulha",
+                "e2_sino" to "cena_acao_e2_sino",
+                "e2_estrela" to "cena_acao_e2_estrela",
+                "e2_casco" to "cena_acao_e2_casco",
+                "e2_garca" to "cena_acao_e2_garca",
+                "e2_final_otilia" to "cena_acao_e2_final_otilia",
+            ),
+            clueImages = mapOf(
+                "garca_branca" to "cena_pista_garca_branca",
+                "mergulhadores" to "cena_pista_mergulhadores",
+                "canto_vazante" to "cena_pista_canto_vazante",
+                "sino_canto" to "cena_pista_sino_canto",
+                "aina_sumida" to "cena_pista_aina_sumida",
+                "estrela_exposta" to "cena_pista_estrela_exposta",
+                "carta_sal" to "cena_pista_carta_sal",
+                "livro_fundadores" to "cena_pista_livro_fundadores",
+                "pagamento" to "cena_pista_pagamento",
+                "plano_otilia" to "cena_pista_plano_otilia",
+            ),
+            sceneVariants = listOf(
+                SceneArt("b1_chegada", "antes_fim_luz", "cena_evento_antes_fim_luz"),
+                SceneArt("b1_chegada", "antes_fim_passagem", "cena_evento_antes_fim_passagem"),
+                SceneArt("b1_chegada", "antes_fim_pacto", "cena_evento_antes_fim_pacto"),
+                SceneArt("b1_chegada", "antes_fim_vendida", "cena_evento_antes_fim_vendida"),
+                SceneArt("b1_chegada", "antes_fim_bruma", "cena_evento_antes_fim_bruma"),
+                SceneArt("b2_porao", "aina_livre", "cena_evento_aina_livre"),
+                SceneArt("b2_estrela", "estrela_em_paz", "cena_evento_estrela_em_paz"),
+                SceneArt("b3_vespera", "evacuacao", "cena_evento_evacuacao"),
+                SceneArt("b2_arquivo", "copias_enviadas", "cena_evento_copias_enviadas"),
+                SceneArt("b1_farol", "luz_na_baia", "cena_evento_luz_na_baia"),
+                SceneArt("b2_recife", "canto_retorno", "cena_evento_canto_retorno"),
+            ),
             mapImage = "mapa_base",
             // Os mesmos heróis do capítulo 1: mesmas classes, origens, retratos e personagens prontos.
             classIds = c1.classIds,
