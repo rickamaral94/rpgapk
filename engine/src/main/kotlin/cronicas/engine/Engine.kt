@@ -70,10 +70,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         "## ${sec.heading}\n\n${sec.text.trimIndent().trim()}$party"
     }
 
+    /** Só os nomes: as classes têm forma dupla ("Guerreiro(a)"), que ficaria estranha lida em voz alta. */
     private fun partyLine(s: CampaignState): String {
-        val names = s.characters.map { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}" }
-        val list = if (names.size == 1) names[0] else names.dropLast(1).joinToString("; ") + "; e " + names.last()
-        return "Nesta história: $list."
+        val names = s.characters.map { it.name }
+        val list = if (names.size == 1) names[0] else names.dropLast(1).joinToString(", ") + " e " + names.last()
+        return if (names.size == 1) "Nesta história, você é $list." else "Nesta história, vocês são $list."
     }
 
     /** Fim do prefácio: o grupo entra na primeira cena. */

@@ -8,7 +8,7 @@ object Act1 {
         Scene(
             "a1_chegada", 1, "Chegada a Brisaleira", "vila", "cena_brisaleira_chegada",
             """
-            Quando vocês chegam a Brisaleira, já está escurecendo. Do outro lado da baía, o farol continua apagado.
+            A praça está quase vazia. As lamparinas já estão acesas nas janelas, e no porto nenhum barco se prepara para sair.
 
             Uma mulher de xale verde atravessa a praça ao encontro de vocês. É Benedita, a líder da vila. "Vocês vieram pelo nosso pedido? Graças às marés. Ilda sumiu, e cada noite sem farol é um barco a menos. Vocês podem procurar por ela?"
             """.trimIndent(),
