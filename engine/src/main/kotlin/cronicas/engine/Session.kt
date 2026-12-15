@@ -52,6 +52,8 @@ class GameSession(
                 val sc = engine.content.scene(e.sceneId)
                 if (sc.ending) {
                     engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO)
+                } else if (state.reentry && engine.entryText(state).isBlank()) {
+                    // Voltou ao mesmo lugar depois de uma luta ali e nada mudou: não reapresenta a cena.
                 } else { ready(); narrate(master.sceneNarration(engine, state, onPartial)) }
             }
             is GameEvent.Vision -> engine.log(state, LogKind.VISAO, e.text, Source.ROTEIRO, e.characterName)

@@ -134,19 +134,21 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val returning = !full && sc.revisit.isNotBlank() && (s.sceneVisits[sc.id] ?: 0) > 1
         val base = sc.instead.firstOrNull { it.first.eval(s) }?.second
             ?: if (returning) sc.revisit else sc.narration
-        val extra = sc.variants.filter { it.first.eval(s) }.joinToString("\n\n") { it.second }
+        // Na volta a um lugar já descrito, a imagem fixa do delírio não se repete: as visões cuidam disso.
+        val extra = sc.variants.filter { it.first.eval(s) && !(returning && it.first is Cond.LucidezAtMost) }.joinToString("\n\n") { it.second }
         return if (extra.isBlank()) base else base + "\n\n" + extra
     }
 
     /**
      * Texto para narrar ao entrar na cena. Se o grupo não saiu dela (a cena reabre depois de uma luta ali mesmo),
-     * diz só o que mudou, em vez de apresentar o lugar de novo como se tivessem acabado de chegar.
+     * diz só o que mudou, em vez de apresentar o lugar de novo como se tivessem acabado de chegar. Se nada mudou,
+     * devolve texto vazio: o resultado da luta já contou o que aconteceu.
      */
     fun entryText(s: CampaignState, sc: Scene = scene(s)): String {
         if (!describeFull && s.reentry) {
             val parts = listOfNotNull(sc.instead.firstOrNull { it.first.eval(s) }?.second) +
                 sc.variants.filter { it.first.eval(s) }.map { it.second }
-            if (parts.isNotEmpty()) return parts.joinToString("\n\n")
+            return parts.joinToString("\n\n")
         }
         return sceneText(s, sc)
     }

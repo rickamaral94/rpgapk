@@ -47,6 +47,8 @@ object Lucidity {
         if (c.maxLucidez <= 0 || delta == 0) return ""
         val before = c.lucidez
         c.lucidez = (c.lucidez + delta).coerceIn(0, c.maxLucidez)
+        // Quem já está com a mente inteira não "recupera 0": não há nada a dizer.
+        if (delta > 0 && c.lucidez == before) return ""
         val parts = mutableListOf<String>()
         parts += if (delta < 0) "${c.name} perde ${before - c.lucidez} de Lucidez (${c.lucidez}/${c.maxLucidez})."
             else "${c.name} recupera ${c.lucidez - before} de Lucidez (${c.lucidez}/${c.maxLucidez})."

@@ -24,7 +24,7 @@ object TerrorAct3 {
             A água sobe dos tornozelos até os joelhos. No último degrau, vocês veem os bancos de uma igreja. Ali a água já chega à cintura.
             """.trimIndent(),
             variants = listOf(
-                flag("capturados") to "Alguém tirou as camisas de força de vocês na escada, com pressa. As mãos tinham cheiro de éter.",
+                flag("levados_sessao") to "Alguém tirou as camisas de força de vocês na escada, com pressa. As mãos tinham cheiro de éter.",
                 delirio(4) to "As marcas de mãos nas paredes se mexem quando a lanterna passa, como mãos de verdade se abrindo e fechando.",
             ),
             aiBrief = "A escada em espiral sob o altar da capela desce para dentro da rocha. A água sobe a cada volta, as paredes estão marcadas de mãos, e lá embaixo a escada se abre na igreja colonial afundada, alagada até a cintura, onde os afogados esperam nos bancos.",
@@ -122,7 +122,7 @@ object TerrorAct3 {
 
             O Dr. Ferraz rege o canto dos pacientes. Uma onda se ergue diante dele. Rostos, braços e redes de pesca se juntam na água até formar uma criatura. É o Arauto.
 
-            Pela fresta da Porta, vocês ouvem alguém repetir um nome. Daqui ainda dá para alcançar o sino da igreja.
+            Pela fresta da Porta, vocês ouvem alguém repetir um nome. Logo acima, na beira do buraco, está o sino caído da igreja velha: pela rampa, dá para alcançá-lo.
             """.trimIndent(),
             variants = listOf(
                 flag("lucio_salvo") to "Lúcio não está no círculo. Ele está seguro, longe daqui. Isso dá coragem.",

@@ -90,4 +90,25 @@ class StateTextTest {
         assertFalse(sonho.contains("mora na pensão")); assertFalse(sonho.contains("sino toca"))
         assertTrue(sonho.contains("Na cama ao lado"))
     }
+
+    @Test fun depoisDeUmaLutaNoMesmoLugarACenaNaoEReapresentada() {
+        val g = TestKit.newSession(content = TerrorCampaign.content); val s = g.state
+        s.sceneId = "c2_hidroterapia"; s.sceneVisits["c2_hidroterapia"] = 2; s.reentry = true
+        assertEquals("", g.engine.entryText(s))
+        s.usedChoices.add("c2_hidroterapia/cisterna")
+        assertTrue(g.engine.entryText(s).contains("pano cinza"))
+        s.reentry = false
+        assertTrue(g.engine.entryText(s).startsWith("Vocês voltam à sala de banhos"))
+    }
+
+    @Test fun perguntarAoBarqueiroNaoFechaOAcordo() {
+        val g = TestKit.newSession(content = TerrorCampaign.content); val s = g.state
+        s.sceneId = "c1_cais"
+        val arrais = g.engine.npcsHere(s).first { it.id == "arrais" }
+        assertTrue(g.engine.availableTopics(s, arrais).first { it.id == "travessia" }.effects.isEmpty())
+        fun disponivel(id: String) = g.engine.choiceViews(s).any { it.choice.id == id && it.available }
+        assertTrue(disponivel("convencer"))
+        s.flags["arrais_pago"] = 1; s.flags["arrais_aceita"] = 1
+        assertFalse(disponivel("convencer")); assertFalse(disponivel("pagar"))
+    }
 }

@@ -85,8 +85,10 @@ object TerrorAct2 {
 
             À esquerda fica a enfermaria. A escada à direita leva ao arquivo e à sala do diretor. Ao fundo, sai vapor da sala de banhos, onde fazem a hidroterapia. Depois da capela fica a entrada da Ala Leste.
             """.trimIndent(),
+            revisit = "Vocês voltam ao pátio. Os internos continuam cantarolando. Daqui se vai à enfermaria, à hidroterapia e à capela; a escada sobe para o arquivo e para o gabinete do diretor; a porta de ferro da Ala Leste fica depois da capela.",
             variants = listOf(
-                flag("celeste_encontrada") to "Agora vocês sabem. Toda vez que passam pela porta da hidroterapia, ouvem, lá dentro, uma freira cantarolando a cantiga do Breu.",
+                all(flag("celeste_encontrada"), noFlag("celeste_sepultada")) to "Agora vocês sabem. Toda vez que passam pela porta da hidroterapia, ouvem, lá dentro, uma freira cantarolando a cantiga do Breu.",
+                flag("celeste_sepultada") to "Desde que vocês rezaram por Irmã Celeste, a porta da hidroterapia fica em silêncio.",
                 all(noFlag("celeste_encontrada"), visited("c2_enfermaria")) to "Irmã Celeste está sempre um corredor à frente de vocês. Os enfermeiros passam por ela sem desviar. Ninguém pede licença.",
                 delirio(4) to "A fonte seca do pátio está cheia de água agora. Na superfície, refletido, o pátio está de cabeça para baixo, e há gente andando nele.",
             ),
@@ -119,10 +121,14 @@ object TerrorAct2 {
             "c2_enfermaria", 2, "A enfermaria geral", "asilo", "cena_enfermaria",
             """
             A enfermaria tem duas fileiras de trinta camas. Os pacientes estão dormindo, mas todos cantarolam a mesma música. Até as pausas para respirar acontecem ao mesmo tempo.
+
+            Na última cama, um menino de cabelo raspado desenha com carvão num caderno. Sem levantar os olhos, ele diz: "Vocês demoraram." O nome dele, escrito na cabeceira, é Lúcio.
             """.trimIndent(),
+            revisit = "Vocês voltam à enfermaria. Os sessenta internos continuam cantarolando dormindo, todos ao mesmo tempo. Na última cama, Lúcio continua desenhando e levanta os olhos quando vocês entram.",
+            instead = listOf(
+                flag("lucio_salvo") to "Vocês voltam à enfermaria. Os internos continuam cantarolando dormindo. A última cama está vazia: Lúcio está a salvo. Só o caderno de desenhos ficou, aberto numa folha em branco.",
+            ),
             variants = listOf(
-                noFlag("lucio_salvo") to "Na última cama, um menino de cabelo raspado desenha com carvão num caderno. Sem levantar os olhos, Lúcio diz: \"Vocês demoraram.\"",
-                flag("lucio_salvo") to "A última cama está vazia. Só o caderno de desenhos ficou, aberto numa folha em branco.",
                 delirio(4) to "Os internos não estão cantarolando. Você percebe agora: estão dizendo o seu nome, devagar, sílaba por sílaba, cada um uma sílaba.",
             ),
             aiBrief = "A enfermaria geral: sessenta internos sedados que cantarolam dormindo, todos ao mesmo tempo, respirando juntos. Consulte a descrição da última cama antes de mencionar Lúcio.",
@@ -187,7 +193,7 @@ object TerrorAct2 {
                     sucesso = out("""
                         As anotações mostram que os pacientes começaram a ter o mesmo sonho. Depois, todos desenharam a mesma porta e passaram a falar uma língua desconhecida durante o sono.
 
-                        Na sessão 40, um paciente tentou ficar do outro lado. Os demais o puxaram de volta. Na sessão 46, Celeste se recusou a continuar e foi transferida.
+                        Na sessão 40, um paciente tentou ficar do outro lado. Os demais o puxaram de volta. Na sessão 46, Celeste se recusou a continuar e foi afastada das sessões.
                         """, acalma("1"), xp(20)),
                     falha = out("A letra do doutor vai encolhendo. Nas últimas páginas, ele só desenhou ondas. Em alguns pontos, passou a caneta tantas vezes que rasgou o papel.", abala("1d3")),
                     palavras = listOf("ler", "anotações", "sessões")),
@@ -202,6 +208,7 @@ object TerrorAct2 {
 
             Sobre a mesa, um pequeno aparelho marca o ritmo com batidas lentas. É um metrônomo. O aquário ao lado só tem areia e conchas.
             """.trimIndent(),
+            revisit = "Vocês voltam ao gabinete do Dr. Ferraz. O metrônomo continua batendo devagar sobre a mesa.",
             variants = listOf(
                 flag("ferraz_desconfia") to "Na cadeira do diretor, um bilhete com a letra fina dele: 'Por favor, não mexam nas minhas coisas. Com carinho, O. F.'",
                 delirio(4) to "O aquário vazio não está vazio. Há algo se mexendo na areia, devagar, do tamanho de uma mão.",
@@ -213,7 +220,7 @@ object TerrorAct2 {
                     sucesso = out("""
                         O diário de Ferraz cobre sete anos, de 1919 a 1926. Na última página, ele descreve o plano para a noite de lua nova.
 
-                        "Vou sedar os sessenta pacientes diante da Porta. Todos terão o mesmo sonho. Celeste garantiu que a turma de 1919 vai voltar. Eles conhecem o caminho. Desta vez, vou abrir a Porta por completo."
+                        "Vou sedar os sessenta pacientes diante da Porta. Todos terão o mesmo sonho. A turma de 1919 vai voltar. Eles sempre voltam, e conhecem o caminho. Desta vez, vou abrir a Porta por completo."
 
                         Na página seguinte, há um único nome escrito em letras grandes. THAL-NHUUN.
                         """, ganha("diario_ferraz"), pista("diario_ferraz"), pista("plano_ferraz"), pista("nome_verdadeiro"),
@@ -255,9 +262,11 @@ object TerrorAct2 {
 
             No fundo da sala, um alçapão aberto dá acesso a um reservatório de água. É a cisterna. Vocês ouvem a água subir e descer.
             """.trimIndent(),
+            revisit = "Vocês voltam à sala de banhos. O vapor continua, e os doze internos dormem nas banheiras, presos pelas lonas.",
             variants = listOf(
                 flag("celeste_encontrada") to "A cisterna está quieta agora. Na beira, alguém deixou um terço de contas pretas.",
-                all(celesteViva, clue("celeste_hidro")) to "Irmã Celeste disse que 'fica' aqui. Mas ela não está em lugar nenhum da sala.",
+                all(celesteViva, clue("celeste_hidro"), nao(used("c2_hidroterapia", "cisterna"))) to "Irmã Celeste disse que 'fica' aqui. Mas ela não está em lugar nenhum da sala.",
+                all(celesteViva, used("c2_hidroterapia", "cisterna")) to "No fundo da cisterna, o pano cinza continua boiando, atrás da última banheira.",
             ),
             aiBrief = "Sala de hidroterapia: banheiras de louça com internos presos sob lonas, vapor, azulejos brancos. No fundo, a cisterna de água morna que sobe e desce com a maré. Lá estão uma coisa que já foi um interno e o corpo de Irmã Celeste, morta há três semanas.",
             choices = listOf(
@@ -299,6 +308,7 @@ object TerrorAct2 {
 
             Ao olhar de perto, cada um de vocês reconhece a própria letra na parede.
             """.trimIndent(),
+            revisit = "Vocês voltam à Ala Leste. As frases continuam nas paredes, na letra de vocês.",
             variants = listOf(
                 delirio(4) to "Numa das camas sem colchão, alguém está deitado de costas para você, de camisola, com a cabeça raspada. Você conhece essa nuca. É a sua.",
             ),
@@ -342,6 +352,7 @@ object TerrorAct2 {
 
             Debaixo do altar, a água gira e escoa por uma abertura no chão.
             """.trimIndent(),
+            revisit = "Vocês voltam à capela alagada. As velas continuam acesas, e a água continua girando debaixo do altar.",
             variants = listOf(
                 clue("escada_capela") to "Vocês sabem o que tem embaixo do altar: uma escada de pedra que desce até a igreja afundada.",
                 delirio(4) to "O Cristo de madeira abriu os olhos. Os olhos dele são de vidro verde, como os de um peixe.",
@@ -387,7 +398,7 @@ object TerrorAct2 {
                     sucesso = out("Irmã Celeste se ajoelha atrás das cadeiras. Os dedos dela são gelados e molhados, e as fivelas se abrem uma a uma, sem som. Quando vocês se viram para agradecer, só há uma poça de água no chão de azulejo.", next = "c2_patio"),
                     palavras = listOf("celeste", "irmã", "esperar", "freira")),
                 opcao("esperar", "Esperar a Grande Sessão", DECIDIR, "Eles vão levar vocês até a Porta de qualquer jeito.",
-                    sucesso = out("Vocês esperam. À meia-noite, as luzes se apagam. Mãos firmes desamarram as cadeiras e conduzem vocês, ainda de camisa de força, na direção da capela.", next = "c2_sessao"),
+                    sucesso = out("Vocês esperam. À meia-noite, as luzes se apagam. Mãos firmes desamarram as cadeiras e conduzem vocês, ainda de camisa de força, na direção da capela.", marca("levados_sessao"), next = "c2_sessao"),
                     palavras = listOf("esperar", "sessão", "sessao", "aguardar")),
             ),
         ),
@@ -401,12 +412,13 @@ object TerrorAct2 {
             variants = listOf(
                 noFlag("lucio_salvo") to "No meio da fila, Lúcio segura uma vela com as duas mãos.",
                 flag("lucio_salvo") to "Vocês procuram Lúcio na fila. O menino está a salvo, longe da procissão.",
+                flag("levados_sessao") to "Vocês vão no fim da fila, ainda de camisa de força. Um enfermeiro segura cada um pelo ombro.",
             ),
             aiBrief = "A Grande Sessão começa: à meia-noite os internos, sonâmbulos e com velas, descem em procissão pela escada sob o altar da capela, guiados pelos enfermeiros da Irmandade e pelo Dr. Ferraz. A descrição da cena indica se Lúcio está na fila. Fim do Ato II.",
             onEnter = listOf(marco("ato2"), revela("fundo"), missao("q_carta", 2), pista("escada_capela")),
             choices = listOf(
                 opcao("lucio", "Puxar Lúcio para fora da fila sem ninguém ver", FURTIVO, "Teste de Furtividade.",
-                    requer = all(noFlag("lucio_salvo"), flag("lucio_amigo")), mostrarBloqueada = true,
+                    requer = all(noFlag("lucio_salvo"), flag("lucio_amigo"), noFlag("levados_sessao")), mostrarBloqueada = true,
                     teste = teste(Skill.FURTIVIDADE, 13),
                     sucesso = out("Vocês puxam Lúcio para trás de uma coluna e apagam a vela dele com os dedos. Ele acorda de repente, assustado, e reconhece vocês. 'O sino', ele sussurra. 'Não esqueçam do sino.' Vocês o escondem num confessionário, enrolado no casaco de alguém.", marca("lucio_salvo"), missao("q_lucio", 0, QuestStatus.CONCLUIDA), acalma("1d2"), xp(40)),
                     falha = out("Um enfermeiro segura o braço de vocês com força de ferro e balança a cabeça, devagar. Lúcio continua descendo, vela na mão, de olhos fechados.", abala("1")),

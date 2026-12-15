@@ -45,7 +45,7 @@ object TerrorWorld {
             "Pagar uma dívida antiga: ele levou para a ilha gente que nunca trouxe de volta.", "npc_arrais", "vila",
             "Lacônico, supersticioso, fala por provérbios do mar. Não olha a água de frente.",
             listOf(
-                Topic("travessia", "O senhor nos leva até a ilha?", "Levo. Só de noite e na maré cheia, quando dá pra passar pelas pedras. Cobro a volta adiantada. Quem paga a volta, volta.", effects = listOf(marca("arrais_aceita"))),
+                Topic("travessia", "O senhor nos leva até a ilha?", "Levo. Só de noite e na maré cheia, quando dá pra passar pelas pedras. Cobro a volta adiantada. Quem paga a volta, volta."),
                 Topic("reconhece", "O senhor nos conhece de algum lugar?", "Conheço. Em 1919 levei todos vocês pra ilha. Uma noviça de branco foi junto. Nunca trouxe nenhum de vocês de volta. Agora me digam uma coisa. Como é que vocês estão aqui?", clue = "arrais_1919"),
                 Topic("mar", "O que tem na água, mestre?", "Debaixo da água fica a igreja velha. Debaixo da igreja tem uma porta de bronze. Meu avô dizia que quem bate nela deste lado acorda o que dorme do outro. Eu prefiro deixar quieto.", clue = "igreja_afundada"),
             )),
@@ -150,7 +150,7 @@ object TerrorWorld {
             negotiation = Negotiation(listOf(Skill.ENGANACAO, Skill.INTIMIDACAO), 14, "Convencer os enfermeiros de que o doutor mandou chamar vocês"),
             fleeDc = 12,
             outcomes = mapOf(
-                VITORIA to out("Damião cai sobre o carrinho de remédios, e os frascos se espalham pelo chão. No bolso do avental dele, entre terços e seringas, há uma chave molhada, igual à da Irmã Celeste: a da Ala Leste.", ganha("chave_ala_leste"), marca("damiao_vencido"), relacao("asilo", -1), next = "c2_patio"),
+                VITORIA to out("Damião cai sobre o carrinho de remédios, e os frascos se espalham pelo chão. No bolso do avental dele, entre terços e seringas, há uma chave de ferro molhada, com uma etiqueta: 'Ala Leste'.", ganha("chave_ala_leste"), marca("damiao_vencido"), relacao("asilo", -1), next = "c2_patio"),
                 NEGOCIACAO to out("Os enfermeiros se entreolham. Damião cospe no chão. 'Se o doutor mandou, o doutor que explique.' Eles deixam vocês passar, mas um deles segue vocês com os olhos até a porta.", xp(30), next = "c2_patio"),
                 FUGA to out("Vocês viram o carrinho de remédios no corredor e correm escada abaixo, com o barulho de vidro quebrado atrás.", next = "c2_patio"),
                 RENDICAO to out("Vocês erguem as mãos. Damião sorri. A agulha entra, e o teto fica muito longe.", next = "c2_contencao"),
@@ -190,9 +190,9 @@ object TerrorWorld {
             negotiation = Negotiation(listOf(Skill.PERSUASAO, Skill.MEDICINA), 15, "Mostrar ao doutor o diário dele e o que ele virou", requires = item("diario_ferraz")),
             fleeDc = 12, canSurrender = true,
             outcomes = mapOf(
-                VITORIA to out("O Dr. Ferraz cai sentado no altar, olhando as próprias mãos molhadas como se fossem de outra pessoa. 'Eu só queria ver o fundo', ele diz. O que resta do Arauto escorre de volta pela fresta, e a Porta range, pesada, até quase fechar.", marca("ferraz_derrotado"), marca("arauto_vencido"), next = "fim_despertar"),
+                VITORIA to out("O Dr. Ferraz cai sentado no altar, olhando as próprias mãos molhadas como se fossem de outra pessoa. 'Eu só queria ver o fundo', ele diz. O que resta do Arauto escorre de volta pela fresta, e a Porta range, pesada, até se fechar.", marca("ferraz_derrotado"), marca("arauto_vencido"), next = "fim_despertar"),
                 NEGOCIACAO to out("Vocês leem em voz alta as anotações dele de 1919. O doutor escuta a própria voz de sete anos atrás e começa a tremer. 'Eu prometi curar vocês', ele sussurra. Ele larga o bisturi e senta no chão, como um interno.", marca("ferraz_rendido"), marca("arauto_vencido"), xp(100), next = "fim_despertar"),
-                FUGA to out("Vocês deixam o doutor com o seu sonho e sobem a escada correndo. Atrás, o sino para de vibrar.", next = "fim_mare"),
+                FUGA to out("Vocês deixam o doutor com o seu sonho e sobem a escada correndo. Atrás de vocês, ele volta a contar.", next = "fim_mare"),
                 RENDICAO to out("Vocês param. O doutor guarda o bisturi no bolso do colete e estende a mão, gentil. 'Vamos voltar para a cama.'", next = "fim_internados"),
                 DERROTA to out("O bisturi de prata brilha, e o doutor diz, muito calmo: 'Só uma picadinha.'", next = "fim_internados"),
             ),
@@ -261,7 +261,7 @@ object TerrorWorld {
 
     val endings = listOf(
         EndingDef("fim_despertar", "O Sino que Acorda", "fim_despertar",
-            "A Porta se fecha e o som de um sino atravessa a rocha. Às 3h33, o sino de Sant'Ana responde. Os moradores do Breu acordam em suas camas. Muitos choram sem saber por quê. Vocês ajudam os internos a subir a escada. Lá fora, o dia amanhece. Agora vocês se lembram de tudo."),
+            "A Porta se fecha com um estrondo de bronze que atravessa a rocha. Lá em cima, às 3h33, o sino de Sant'Ana toca pela última vez, e desta vez acorda a vila. Os moradores do Breu abrem os olhos em suas camas. Muitos choram sem saber por quê. Vocês ajudam os internos a subir a escada. Lá fora, o dia amanhece. Agora vocês se lembram de tudo."),
         EndingDef("fim_vigilia", "A Vigília", "fim_vigilia",
             "Uma pessoa do grupo fica do outro lado da Porta para mantê-la fechada. Os demais conduzem os internos até a superfície. No Breu, ninguém mais entra no mar enquanto dorme. Mas, toda noite, às 3h33, os moradores sonham com um rosto conhecido no fundo da água. A voz diz baixinho. 'Está tudo bem. Ainda estou segurando.'"),
         EndingDef("fim_mare", "Maré Alta", "fim_mare",
@@ -294,7 +294,7 @@ object TerrorWorld {
         "arrais_aceita" to "o barqueiro aceita levar vocês", "arrais_pago" to "a volta paga ao barqueiro", "puxados_mar" to "puxados para o mar",
         "obitos_vistos" to "ter visto os próprios nomes nos óbitos", "ferraz_desconfia" to "o doutor desconfia", "celeste_encontrada" to "o corpo de Celeste encontrado",
         "celeste_sepultada" to "Celeste sepultada", "lucio_amigo" to "Lúcio confia em vocês", "lucio_salvo" to "Lúcio salvo",
-        "damiao_vencido" to "Damião derrotado", "capturados" to "capturados pela Irmandade", "lembraram" to "lembrar de 1919",
+        "damiao_vencido" to "Damião derrotado", "capturados" to "capturados pela Irmandade", "levados_sessao" to "levados à Grande Sessão de camisa de força", "lembraram" to "lembrar de 1919",
         "missa_rezada" to "missa rezada pelos afogados", "sino_tocado" to "sino afogado tocado", "arauto_vencido" to "Arauto vencido",
         "ferraz_derrotado" to "Ferraz derrotado", "ferraz_rendido" to "Ferraz rendido", "ferraz_revelado" to "Ferraz mostrou quem é",
         "badalo_preso" to "badalo preso no sino afogado", "nome_dito" to "nome dito ao contrário",

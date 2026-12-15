@@ -35,7 +35,7 @@ object TerrorAct1 {
                     sucesso = out("""
                         O motorista segura o volante. "Na lua nova, quem dorme aqui acaba andando até o mar sem acordar."
 
-                        Pelo retrovisor, ele olha para vocês. "Espera aí. Eu já trouxe vocês aqui antes, não foi?" O motorista arranca sem esperar resposta.
+                        Ele olha para vocês pela janela, com mais atenção. "Espera aí. Eu já trouxe vocês aqui antes, não foi?" E arranca sem esperar resposta.
                         """, xp(10)),
                     falha = out("'Boa noite', diz o motorista, e arranca com a porta ainda aberta."),
                     palavras = listOf("motorista", "pressa", "perguntar", "jardineira", "ônibus")),
@@ -59,6 +59,7 @@ object TerrorAct1 {
 
             Vocês ainda nem se apresentaram. Mesmo assim, cada chave no balcão já tem o nome de um de vocês.
             """.trimIndent(),
+            revisit = "Vocês voltam à Pensão Iracema. O relógio atrás do balcão continua parado às 3h33, e as chaves com os nomes de vocês esperam no gancho.",
             variants = listOf(
                 visited("c1_igreja") to "Dona Iracema não canta mais quando vocês passam. Ela segura o terço com força e reza baixo.",
                 delirio(4) to "Por um instante, o rosto de Dona Iracema escorre, como tinta numa parede molhada. Você pisca. Ela está sorrindo. Ela sempre esteve sorrindo.",
@@ -96,6 +97,7 @@ object TerrorAct1 {
 
             Ao norte ficam a igreja e o cemitério. A rua ao sul desce até o cais.
             """.trimIndent(),
+            revisit = "Vocês voltam ao Largo da Matriz. A beata continua rezando nos degraus, e as portas de giz continuam no coreto. A igreja e o cemitério ficam ao norte; a rua ao sul desce até o cais; a pensão fica logo atrás.",
             variants = listOf(
                 flag("obitos_vistos") to "As pessoas nas janelas se afastam quando vocês passam. Alguém fecha uma veneziana com força.",
                 delirio(4) to "Uma das portas de giz, a maior, está entreaberta. Você não sabe como um desenho pode estar entreaberto. Mas está.",
@@ -133,6 +135,7 @@ object TerrorAct1 {
 
             Há uma poça de água salgada junto à pia onde o padre faz os batismos. Pela porta aberta da sacristia, vocês veem os livros que registram os batismos, casamentos e mortes da vila.
             """.trimIndent(),
+            revisit = "Vocês voltam à igreja. Padre Elias continua no primeiro banco, com a garrafa aos pés, e a poça de água salgada não secou.",
             variants = listOf(
                 flag("obitos_vistos") to "O padre evita olhar para vocês. Na estante da sacristia falta um livro.",
                 delirio(4) to "Debaixo dos panos roxos, os santos viraram a cabeça. Todos estão olhando para a porta. Para o mar.",
@@ -185,6 +188,7 @@ object TerrorAct1 {
 
             A terra afundou sobre os túmulos. Perto do portão, há flores murchas ao redor de uma cruz nova.
             """.trimIndent(),
+            revisit = "Vocês sobem de novo ao cemitério. As trinta e uma cruzes continuam viradas para o mar, e as flores murchas continuam junto à cruz nova.",
             variants = listOf(
                 delirio(4) to "Você ouve, muito baixinho, alguém cantando a cantiga do Breu debaixo da terra. A voz vem de uma das trinta e uma covas.",
             ),
@@ -193,9 +197,9 @@ object TerrorAct1 {
             choices = listOf(
                 opcao("cruz", "Ler a cruz nova perto do portão", INVESTIGAR, "Sem teste.",
                     sucesso = out("""
-                        A cruz traz o nome de Irmã Celeste e a data da morte, três semanas atrás. A cova está vazia.
+                        A cruz traz o nome de Irmã Celeste e a data da morte: três semanas atrás. Preso na cruz, um bilhete do coveiro diz: "Enterro sem corpo. O mar não devolveu."
 
-                        Vocês conferem os carimbos das cartas. Todas foram enviadas no dia em que Celeste morreu.
+                        Vocês olham o carimbo da carta. Ela foi postada no mesmo dia. Celeste escreveu para vocês no dia em que morreu.
                         """, pista("tumulo_celeste"), missao("q_celeste", 0), horror(12, "0", "1d3", "a data no túmulo"), xp(15)),
                     palavras = listOf("cruz", "nova", "celeste", "túmulo", "ler")),
                 opcao("covas", "Examinar as covas afundadas de 1919", INVESTIGAR, "Teste de Investigação.",
@@ -224,6 +228,7 @@ object TerrorAct1 {
 
             Do outro lado do canal, vocês avistam a ilha do asilo.
             """.trimIndent(),
+            revisit = "Vocês voltam ao cais. Mestre Arrais continua no barco branco, com o cachimbo virado para baixo.",
             variants = listOf(
                 flag("arrais_aceita") to "Mestre Arrais já preparou o barco. 'Hoje de madrugada, na maré cheia', ele lembra.",
                 delirio(4) to "Debaixo do trapiche, entre os pilares, há rostos na água. Muitos. Eles não respiram, porque não precisam.",
@@ -232,12 +237,12 @@ object TerrorAct1 {
             npcs = listOf("arrais"),
             onEnter = listOf(revela("cais"), conhece("arrais")),
             choices = listOf(
-                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis.",
+                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis.", requer = noFlag("arrais_pago"),
                     sucesso = out("""
                         Arrais conta as notas com cuidado, uma por uma, e guarda no bolso da camisa, junto do peito. "Quem paga a volta, volta", ele diz. "Em 1919 ninguém pagou."
                         """, ouro(-10), marca("arrais_pago"), marca("arrais_aceita"), relacao("vila", 1)),
                     palavras = listOf("pagar", "volta", "dinheiro", "viagem")),
-                opcao("convencer", "Convencer Arrais a levar vocês sem cobrar", CONVERSAR, "Teste de Persuasão.",
+                opcao("convencer", "Convencer Arrais a levar vocês sem cobrar", CONVERSAR, "Teste de Persuasão.", requer = noFlag("arrais_aceita"),
                     teste = teste(Skill.PERSUASAO, 13, vantagemSe = any(origem("marinheiro"), origem("breu")), porque = "Gente do mar entende gente do mar"),
                     sucesso = out("O velho cospe na água. 'Eu devo isso a vocês. Hoje de madrugada, na maré cheia. Mas a volta... a volta eu não garanto.'", marca("arrais_aceita"), xp(10)),
                     falha = out("'Sem pagar a volta, ninguém atravessa no meu barco', diz Arrais, e vira o rosto para o mar."),
@@ -273,7 +278,7 @@ object TerrorAct1 {
                     combate = "e_tiao", sucesso = out("Você puxa a tranca de ferro. A porta se abre sozinha, para dentro, e a água escorre pelo assoalho até os seus pés."),
                     palavras = listOf("porta", "fundos", "tião", "tiao", "destrancar", "abrir")),
                 opcao("cantar", "Pedir a Dona Iracema que cante na porta dos fundos", CONVERSAR, "Precisa conhecer a cantiga do Breu. Acalma o grupo.",
-                    requer = flag("cantiga"), mostrarBloqueada = true,
+                    requer = all(flag("cantiga"), noFlag("tiao_dorme"), noFlag("tiao_desfeito")), mostrarBloqueada = true,
                     sucesso = out("""
                         Dona Iracema se senta junto à porta dos fundos e canta a cantiga do Breu. O barulho de unhas arranhando a porta para. Vocês cantam com ela e, aos poucos, o medo passa.
                         """, acalma("1d3"), relacao("vila", 1)),
@@ -326,7 +331,7 @@ object TerrorAct1 {
             """
             Às 3h33, o sino da igreja toca. Da janela da pensão, vocês veem os moradores saírem descalços, de olhos abertos. Todos cantarolam a mesma música.
 
-            Dona Iracema e a mulher que rezava na igreja estão na fila. Ao chegar à praia, os primeiros entram no mar sem parar de andar.
+            Dona Iracema e a beata que rezava nos degraus da igreja estão na fila. Ao chegar à praia, os primeiros entram no mar sem parar de andar.
             """.trimIndent(),
             aiBrief = "Às 3h33 o sino toca sozinho e a vila inteira sai de casa dormindo, de olhos abertos, cantarolando, e desce em procissão para o mar. Dona Iracema está entre eles.",
             onEnter = listOf(revela("praia")),
@@ -339,11 +344,11 @@ object TerrorAct1 {
                     sucesso = out("""
                         Vocês seguem os moradores à distância. Na praia, eles entram na água até a cintura. Uma freira de véu cinza passa entre eles. Cada pessoa que ela toca acorda e volta à areia. Quando vocês se aproximam, a freira desaparece.
                         """, xp(25), next = "c1_praia"),
-                    falha = out("Um galho estala sob o seu pé. Trinta cabeças se viram ao mesmo tempo, com os mesmos olhos abertos e vazios, e começam a andar na direção de vocês.", combate = "e_sonambulos"),
+                    falha = out("Você chuta uma lata no escuro da rua. Trinta cabeças se viram ao mesmo tempo, com os mesmos olhos abertos e vazios, e começam a andar na direção de vocês.", combate = "e_sonambulos"),
                     palavras = listOf("seguir", "esconder", "escondidos", "procissão")),
                 opcao("janela", "Ficar na janela, olhando", DECIDIR, "Ver tudo tem um preço.",
                     sucesso = out("""
-                        Da janela, vocês veem a água chegar ao queixo dos moradores. Uma das pessoas mais baixas afunda e não volta à superfície. Vocês correm para a praia.
+                        Da janela, vocês veem a água chegar ao queixo dos moradores. Uma criança afunda e não volta à superfície. Vocês correm para a praia.
                         """, horror(13, "1", "1d4", "a vila entrando no mar"), next = "c1_praia"),
                     palavras = listOf("janela", "olhar", "ficar", "assistir")),
             ),
@@ -372,9 +377,11 @@ object TerrorAct1 {
                     falha = out("Vocês puxam, gritam, sacodem. As pessoas não acordam; só andam de novo para dentro do mar assim que vocês soltam. Arrais apita, desesperado.", abala("1", Alvo.ATIVO)),
                     palavras = listOf("acordar", "água", "agua", "gente", "pessoas", "salvar")),
                 opcao("embarcar", "Correr para o barco de Mestre Arrais", MOVER, "A travessia para a ilha.",
-                    sucesso = out("""
-                        Vocês pulam no barco, encharcados. Arrais acelera sem esperar ninguém sentar. "Vocês pagaram a volta?", ele pergunta, sem olhar. "Não importa. Eu vim buscar vocês. Eu devia isso."
-                        """, se(noFlag("arrais_aceita"), marca("arrais_aceita")), next = "c2_travessia"),
+                    sucesso = out("Vocês pulam no barco, encharcados. Arrais acelera sem esperar ninguém sentar.", se(noFlag("arrais_aceita"), marca("arrais_aceita")), next = "c2_travessia",
+                        conforme = listOf(
+                            flag("arrais_pago") to "Ele bate no bolso da camisa, onde guardou o dinheiro. \"A volta está paga. Desta vez eu trago vocês de volta.\"",
+                            noFlag("arrais_pago") to "\"Vocês não pagaram a volta\", ele diz, sem olhar. \"Não importa. Eu vim buscar vocês. Eu devia isso.\"",
+                        )),
                     umaVez = false, palavras = listOf("barco", "embarcar", "arrais", "ilha", "atravessar", "travessia")),
             ),
             improv = Improv(successEffects = listOf(xp(5)), note = "Na praia, salvar quem está na água ou correr para o barco."),
