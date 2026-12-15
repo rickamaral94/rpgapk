@@ -56,7 +56,8 @@ descrito nas seções anteriores.
   - `B_CampanhaGuiadaTest` passou (3 campanhas de Brisaleira até `fim_luz`, `fim_vendida` e `fim_bruma`, 1527 s).
   - `D_AventuraMedievalTest` passou (3 testes, finais `fim_sono` e `fim_sombrio`, 1212 s).
   - B e D rodaram com o APK de antes do glossário. As mudanças de texto depois disso estão cobertas pelos testes do motor, que jogam as três aventuras inteiras.
-  - @A1A2@
+  - `A1_CriacaoEJogoTest` passou (643 s): duas fichas pela tela, prefácio, troca de jogador, dados, combate e nível. Uma rodada anterior, com o mesmo APK, começou a campanha com um personagem só e não se repetiu. A mensagem de erro agora diz quem estava na mesa.
+  - `A2_ReabrirEBackupTest`, rodado logo depois do A1, passou (294 s): reabriu sem perdas, exportou o backup pelo seletor de arquivos e o restaurou com o mesmo progresso. Numa rodada anterior, o A2 falhou porque rodou depois de B, D e I: o botão "Continuar" abre a campanha mais recente, e ela não era a do A1. Ele precisa vir logo depois do A1, como `tools/emulator-tests.sh A` já faz.
 - **Memória** (PSS total do app, uma amostra a cada 20 s durante os testes): no máximo 153 MB, com até 56 MB de heap nativo, onde ficam os bitmaps. O cache de imagens fica dentro do limite de 32 MB, mesmo nas partidas completas.
 - **Tamanho do APK:** 66,1 MB. A 1.6.0 tinha 64,1 MB e a 1.4.1, com a arte procedural, 36,2 MB. Os PNGs originais (402 MB) ficam só no repositório.
 - **APK de distribuição:** versão 14 / 1.6.3, `io.github.rickamaral94.cronicasdamare`, assinado com o certificado de sempre (`DE:28:BB:A0…35:62:88`) e conferido com `apksigner`.
