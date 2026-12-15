@@ -1,0 +1,18 @@
+name: Conferir base
+on:
+  push:
+    branches: [teste/base-172]
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: |
+            .github
+          persist-credentials: false
+      - run: git rev-parse HEAD~1^{tree}
