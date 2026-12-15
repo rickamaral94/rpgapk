@@ -153,7 +153,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun checkLabel(s: CampaignState, c: Check): String {
         val what = c.skill?.nome ?: "teste de ${c.attr.nome}"
         val dc = if (c.hidden) "CD oculta" else "CD ${c.dc} (${Rules.Dificuldade.forDc(c.dc).nome})"
-        val adv = if (c.advantageIf?.eval(s) == true) " · vantagem: ${c.advantageWhy}" else ""
+        val adv = if (c.advantageIf?.eval(s) == true) " · vantagem: ${c.whyFor(s)}" else ""
         return "$what · $dc$adv"
     }
 
@@ -216,7 +216,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val dis = mutableListOf<String>()
         if (pc.origin == CheckOrigin.OPCAO && pc.choiceId != null) {
             val ch = content.scene(pc.sceneId).choices.first { it.id == pc.choiceId }
-            if (ch.check?.advantageIf?.eval(s) == true) adv += ch.check.advantageWhy.ifBlank { "circunstância favorável" }
+            if (ch.check?.advantageIf?.eval(s) == true) adv += ch.check.whyFor(s).ifBlank { "circunstância favorável" }
         }
         if (pc.skill != null) {
             val helper = s.characters.firstOrNull { it.id != c.id && !it.isDown && pc.skill in it.skills }

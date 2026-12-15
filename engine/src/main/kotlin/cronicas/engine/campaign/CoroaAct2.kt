@@ -317,7 +317,7 @@ object CoroaAct2 {
             npcs = listOf("isolda", "brunilda"),
             choices = listOf(
                 opcao("planejar", "Estudar o mapa e planejar a subida", INVESTIGAR, "Teste de História: os túneis anões são antigos e confusos.",
-                    teste = teste(Skill.HISTORIA, 13, vantagemSe = any(item("mapa_minas"), flag("aldemar_aliado")), porque = "Vocês têm o mapa dos túneis / a memória de Aldemar"),
+                    teste = teste(Skill.HISTORIA, 13, vantagemSe = any(item("mapa_minas"), flag("aldemar_aliado")), porque = "Vocês têm o mapa dos túneis / Aldemar se lembra do caminho"),
                     sucesso = out("Vocês traçam o caminho: a ponte do troll, o Portão Velho dos anões, o ossário dos mineiros mortos e, lá no fundo, o salão onde o dragão dorme. Cada um sabe o seu lugar.", marca("plano_bom"), xp(20)),
                     falha = out("O mapa é velho, as estradas mudaram, e ninguém concorda com nada. Vão ter que improvisar."),
                     palavras = listOf("planejar", "mapa", "estudar", "plano")),

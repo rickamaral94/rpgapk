@@ -14,6 +14,7 @@ object Act2 {
 
             A trilha a oeste desce para a Gruta das Conchas, onde vivem os Filhos do Recife. A estrada de volta à vila leva ao templo. Lá, o Arquivo de Sal guarda os registros antigos de Brisaleira.
             """.trimIndent(),
+            revisit = "Vocês voltam à encruzilhada das falésias. Ao sul ficam as salinas; a oeste, a trilha da Gruta das Conchas; atrás, a estrada da vila e do templo.",
             variants = listOf(
                 flag("ilda_resgatada") to "Ilda caminha com vocês, apoiada num cajado, resmungando do frio.",
                 visitasSuficientes to "O vento muda. Os pescadores dizem que a bruma desta noite será a pior em cem anos.",
@@ -28,9 +29,9 @@ object Act2 {
                 ir("ir_benedita", "Confrontar Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), Cond.NotVisited("a2_benedita")), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
                 opcao("descanso_curto", "Fazer um descanso curto à beira da estrada", DESCANSAR, "Recupera PV e habilidades de descanso curto. Só uma vez neste ato.",
                     sucesso = out("Vocês comem pão de algas e cochilam ao abrigo de uma rocha.", descanso(false))),
-                opcao("preparar", "Voltar à vila e se preparar para a maré grande", DECIDIR, "Leva à Noite da Bruma. Exige ter investigado pelo menos dois caminhos.",
+                opcao("preparar", "Voltar à vila antes do anoitecer", DECIDIR, "Leva à Noite da Bruma. Exige ter investigado pelo menos dois caminhos.",
                     requer = visitasSuficientes, mostrarBloqueada = true,
-                    sucesso = out("Vocês voltam a Brisaleira ao entardecer. Os sinos do templo começam a tocar: a bruma está subindo.", next = "a2_noite_bruma"),
+                    sucesso = out("Vocês voltam a Brisaleira ao entardecer. Mal chegam à praça, os sinos do templo começam a tocar: a névoa está subindo do mar, uma noite antes da maré grande.", next = "a2_noite_bruma"),
                     palavras = listOf("preparar", "vila", "maré", "noite")),
             ),
         ),
@@ -38,12 +39,17 @@ object Act2 {
             "a2_salinas", 2, "As salinas do Consórcio", "salinas", "cena_salinas",
             """
             Vocês chegam às salinas do Consórcio. Atrás das pilhas de sal há um armazém de madeira com uma corrente na porta.
+
+            Guardas circulam entre as barracas. Sob um toldo, um homem de casaca cinza e luvas brancas toma chá. É o inspetor Lázaro Quina. Ao ver vocês, ele sorri. "Os famosos investigadores. Por favor, sentem-se."
             """.trimIndent(),
+            revisit = "Vocês voltam às salinas. Quina continua sob o toldo, com outra xícara de chá. \"De volta tão cedo? Sentem-se.\"",
+            instead = listOf(
+                flag("quina_fugiu") to "O acampamento do Consórcio ficou em ruínas depois da luta. Há barracas reviradas, sal pisoteado e guardas feridos encostados nas pilhas. O toldo está vazio: Quina fugiu numa carroça rumo às falésias.",
+            ),
             variants = listOf(
-                noFlag("quina_fugiu") to "Guardas circulam entre as barracas. O inspetor Quina toma chá sob um toldo. Ao ver vocês, ele sorri. \"Os famosos investigadores. Por favor, sentem-se.\"",
-                all(flag("quina_alerta"), noFlag("quina_fugiu")) to "Os guardas estão de mãos nas armas: Quina foi avisado sobre vocês.",
-                flag("rosa_aliada") to "Rosa Vidal pisca para vocês de longe, encostada numa barraca.",
-                flag("quina_fugiu") to "O toldo está vazio: Quina fugiu. Só restam guardas feridos e barracas reviradas.",
+                all(flag("quina_alerta"), noFlag("quina_fugiu")) to "Os guardas estão com a mão nas armas: Quina foi avisado sobre vocês.",
+                all(flag("ilda_resgatada"), noFlag("quina_fugiu")) to "Quina não comenta a fuga de Ilda, mas agora há o dobro de guardas em volta do toldo.",
+                all(flag("rosa_aliada"), noFlag("quina_fugiu")) to "Rosa Vidal pisca para vocês de longe, encostada numa barraca.",
             ),
             aiBrief = "Acampamento do Consórcio nas salinas: tanques, montes de sal, guardas de uniforme branco, um armazém acorrentado. Só inclua os personagens presentes na descrição atual.",
             npcs = listOf("quina", "rosa"),
@@ -53,26 +59,35 @@ object Act2 {
                     requer = noFlag("quina_fugiu"),
                     sucesso = out("""
                         Quina mostra um contrato. "Benedita vendeu o farol ao Consórcio para pagar as dívidas da vila. A pedra também é nossa. Vamos usá-la em Porto Aurífero."
-
-                        "Ilda escondeu a pedra. Tragam a pedra para mim e eu solto Ilda ainda hoje. Pago duzentas moedas de sal."
-                        """, pista("benedita_acordo"), pista("plano_quina"), pista("nome_quina"), pista("paradeiro_ilda"), missao("q_faccoes", 0)),
+                        """, se(noFlag("ilda_resgatada"), pista("paradeiro_ilda")), pista("benedita_acordo"), pista("plano_quina"), pista("nome_quina"), missao("q_faccoes", 0),
+                        conforme = listOf(
+                            noFlag("ilda_resgatada") to "\"Ilda escondeu a pedra e não quer dizer onde. Por isso está aqui, no nosso armazém. Tragam a pedra para mim e eu solto Ilda ainda hoje. E pago cem moedas de sal a vocês.\"",
+                            flag("ilda_resgatada") to "\"Ilda, que vocês tiraram do meu armazém, escondeu a pedra. Tragam a pedra para mim e eu esqueço o incidente. E pago cem moedas de sal a vocês.\"",
+                        )),
                     palavras = listOf("ouvir", "proposta", "sentar", "chá", "conversar")),
-                opcao("aceitar_acordo", "Aceitar o acordo do Consórcio", DECIDIR, "Aliança com o Consórcio: dinheiro e apoio, mas o Recife verá vocês como inimigos.",
+                opcao("aceitar_acordo", "Aceitar o acordo do Consórcio", DECIDIR, "Aliança com o Consórcio: dinheiro e apoio, mas o Recife vai desconfiar de vocês.",
                     requer = all(used("a2_salinas", "ouvir_quina"), noFlag("quina_fugiu")),
                     sucesso = out("""
-                        Quina sorri e estende a mão enluvada. "Excelente. Metade agora, metade na entrega." Ele assina uma ordem de soltura para Ilda... datada para depois da maré grande.
-                        """, marca("acordo_consorcio"), relacao("consorcio", 2), relacao("recife", -1), ouro(50), marco("aliado_consorcio"), missao("q_faccoes", 1)),
+                        Quina sorri e estende a mão enluvada. "Excelente. Metade agora, metade quando a pedra estiver no meu cofre." Ele empurra cinquenta moedas pela mesa.
+                        """, marca("acordo_consorcio"), relacao("consorcio", 2), relacao("recife", -1), ouro(50), marco("aliado_consorcio"), missao("q_faccoes", 1),
+                        conforme = listOf(noFlag("ilda_resgatada") to "Depois assina uma ordem de soltura para Ilda, com data para depois da maré grande.")),
                     palavras = listOf("aceitar", "acordo", "trabalhar", "consórcio")),
                 opcao("convencer_rosa", "Chamar Rosa Vidal para uma conversa particular", CONVERSAR, "Teste de Persuasão. Ela pode mudar de lado.",
                     requer = all(any(rel("rosa", 1), clue("insignia_rosa")), noFlag("rosa_aliada")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = rel("rosa", 1), porque = "Rosa já simpatiza com vocês"),
                     sucesso = out("""
-                        Rosa chama vocês para trás de uma pilha de sal. "Ilda está no armazém. Tem poucos guardas lá. Quina quer obrigar Ilda a cantar para tirar a pedra do esconderijo. Podem contar comigo e com os Lanternas Pardas."
-                        """, marca("rosa_aliada"), relacao("rosa", 2), pista("paradeiro_ilda"), pista("plano_quina"), xp(30)),
+                        Rosa chama vocês para trás de uma pilha de sal.
+                        """, marca("rosa_aliada"), relacao("rosa", 2), se(noFlag("ilda_resgatada"), pista("paradeiro_ilda")), pista("plano_quina"), xp(30),
+                        conforme = listOf(
+                            noFlag("ilda_resgatada") to "\"Ilda está no armazém. Tem poucos guardas lá. Quina quer obrigar Ilda a cantar para tirar a pedra do esconderijo. Podem contar comigo e com os Lanternas Pardas.\"",
+                            flag("ilda_resgatada") to "\"Vocês tiraram Ilda do armazém, e eu fingi que não vi. Quina ainda quer a pedra e vai atrás dela na maré grande. Podem contar comigo e com os Lanternas Pardas.\"",
+                        )),
                     falha = out("Rosa balança a cabeça. 'Contrato é contrato.' E, pelo olhar que ela troca com Quina, ele agora sabe que vocês tentaram.", relacao("rosa", -1), marca("quina_alerta")),
                     palavras = listOf("rosa", "conversa", "convencer", "mercenária")),
+                ir("ir_armazem", "Entrar no armazém", "a2_armazem", requer = all(flag("quina_fugiu"), noFlag("ilda_resgatada")),
+                    dica = "Sem Quina, ninguém guarda o portão.", palavras = listOf("armazém", "entrar", "ilda")),
                 opcao("infiltrar", "Chegar ao armazém sem que os guardas vejam", FURTIVO, "Teste de Furtividade. Falhar chama os guardas.",
-                    requer = noFlag("ilda_resgatada"),
+                    requer = all(noFlag("ilda_resgatada"), noFlag("quina_fugiu")),
                     teste = teste(Skill.FURTIVIDADE, 14, vantagemSe = any(origem("contrabandista"), flag("rosa_aliada")), porque = "Você conhece rotas escondidas / Rosa distrai os guardas"),
                     sucesso = out("Agachados entre os montes de sal, vocês contornam as barracas até a porta dos fundos do armazém.", marca("infiltrado"), xp(15), next = "a2_armazem"),
                     falha = out("Um guarda escorrega no sal e grita ao ver vocês: 'Intrusos!'", combate = "e_salinas_guardas"),
@@ -89,16 +104,26 @@ object Act2 {
             "a2_armazem", 2, "O armazém de sal", "salinas", "cena_armazem",
             """
             Dentro do armazém, sacos de sal empilhados até o teto formam um corredor. No fim dele há uma porta reforçada com um cadeado novo.
+
+            Dois guardas jogam dados perto da porta. Estão de costas para vocês.
             """.trimIndent(),
-            variants = listOf(
-                noFlag("ilda_resgatada") to "Dois guardas jogam dados perto da porta. Estão de costas para vocês.",
-                flag("ilda_resgatada") to "Ilda já está livre. Não há mais ninguém no depósito.",
+            revisit = "Vocês voltam ao armazém. Os dois guardas estão de pé diante da porta reforçada, agora atentos e de armas na mão.",
+            instead = listOf(
+                flag("ilda_resgatada") to "O armazém está quieto. A porta do depósito ficou aberta, a cadeira onde Ilda esteve presa está caída e as cordas cortadas continuam no chão. Não há mais nada para vocês aqui.",
+                flag("quina_fugiu") to "Lá fora, o acampamento ainda fumega depois da luta. Aqui dentro, entre os sacos de sal, dois guardas assustados se plantam diante de uma porta com cadeado novo. As armas tremem nas mãos deles. Atrás da porta, alguém bate o pé no chão: é Ilda.",
             ),
             aiBrief = "Interior do armazém de sal. Uma porta reforçada com cadeado ao fundo (Ilda está presa lá). Carcereiros jogando dados.",
             onEnter = listOf(missao("q_ilda", 1)),
             choices = listOf(
+                opcao("render_assustados", "Mandar os guardas largarem as armas", CONVERSAR, "Teste de Intimidação. Sem Quina, eles não têm por que lutar.",
+                    requer = all(flag("quina_fugiu"), noFlag("ilda_resgatada")),
+                    teste = teste(Skill.INTIMIDACAO, 10),
+                    sucesso = out("As armas caem no chão. Um dos guardas joga a chave do cadeado para vocês, e os dois fogem pela porta dos fundos. Lá dentro, amarrada a uma cadeira, Ilda Maresia ergue o queixo: 'Demoraram.'",
+                        marca("ilda_resgatada"), conhece("ilda"), missao("q_ilda", 2, QuestStatus.CONCLUIDA), pista("local_pedra"), pista("rachadura"), marco("ilda_livre"), xp(40), next = "a2_ilda"),
+                    falha = out("O mais nervoso dos dois grita e ataca. O outro vai atrás.", combate = "e_armazem"),
+                    palavras = listOf("largar", "armas", "intimidar", "render", "ameaçar")),
                 opcao("arrombar", "Abrir o cadeado em silêncio", FURTIVO, "Teste de Ladinagem.",
-                    requer = noFlag("ilda_resgatada"),
+                    requer = all(noFlag("ilda_resgatada"), noFlag("quina_fugiu")),
                     teste = teste(Skill.LADINAGEM, 13, vantagemSe = item("ferramentas_ladrao"), porque = "Você tem ferramentas de ladrão"),
                     sucesso = out("O cadeado cede com um clique. Lá dentro, amarrada a uma cadeira, Ilda Maresia ergue o queixo: 'Demoraram.' Vocês saem pelos fundos antes que os carcereiros terminem a partida.",
                         marca("ilda_resgatada"), conhece("ilda"), missao("q_ilda", 2, QuestStatus.CONCLUIDA), pista("local_pedra"), pista("rachadura"), marco("ilda_livre"), xp(50), next = "a2_ilda"),
@@ -108,11 +133,11 @@ object Act2 {
                     requer = noFlag("ilda_resgatada"),
                     combate = "e_armazem", sucesso = out("Vocês saem de trás dos sacos de sal com as armas em punho."), umaVez = false,
                     palavras = listOf("render", "atacar", "lutar", "carcereiros")),
-                opcao("troca", "Exigir a soltura de Ilda como parte do acordo", CONVERSAR, "Teste de Persuasão. Só para aliados do Consórcio.",
+                opcao("troca", "Mandar pedir a Quina a soltura de Ilda, como parte do acordo", CONVERSAR, "Teste de Persuasão. Só para aliados do Consórcio.",
                     requer = all(flag("acordo_consorcio"), noFlag("ilda_resgatada")),
                     teste = teste(Skill.PERSUASAO, 15),
-                    sucesso = out("Quina hesita, mas cede: 'Um gesto de boa-fé.' Ilda sai do depósito e cospe nos sapatos dele.", marca("ilda_resgatada"), conhece("ilda"), missao("q_ilda", 2, QuestStatus.CONCLUIDA), pista("local_pedra"), pista("rachadura"), marco("ilda_livre"), xp(40), next = "a2_ilda"),
-                    falha = out("'Depois da entrega', responde Quina, e manda reforçar a guarda."),
+                    sucesso = out("Um guarda corre até o toldo e volta com um bilhete de Quina: 'Um gesto de boa-fé.' A porta do depósito se abre, e Ilda sai esfregando os pulsos. Antes de ir, cospe nas botas do guarda.", marca("ilda_resgatada"), conhece("ilda"), missao("q_ilda", 2, QuestStatus.CONCLUIDA), pista("local_pedra"), pista("rachadura"), marco("ilda_livre"), xp(40), next = "a2_ilda"),
+                    falha = out("O guarda volta do toldo com a resposta de Quina, 'Depois da entrega', e com mais dois homens para vigiar a porta."),
                     palavras = listOf("exigir", "soltura", "acordo", "libertar")),
                 ir("voltar", "Sair do armazém", "a2_encruzilhada", palavras = listOf("sair", "voltar")),
             ),
@@ -146,11 +171,15 @@ object Act2 {
             "a2_gruta", 2, "A Gruta das Conchas", "gruta_conchas", "cena_gruta_conchas",
             """
             Vocês chegam à Gruta das Conchas, onde vivem os Filhos do Recife. O vento faz as conchas penduradas nas paredes baterem umas nas outras.
+
+            À luz das fogueiras, famílias remendam redes de pesca. Saluá, uma senhora de tranças brancas, canta baixinho. Ao lado dela, um jovem chamado Taren se levanta com um arpão na mão. "Gente da vila. O que vieram roubar agora?"
             """.trimIndent(),
+            revisit = "Vocês voltam à Gruta das Conchas. As famílias erguem os olhos das redes. Saluá continua cantando baixinho, e Taren não larga o arpão.",
+            instead = listOf(
+                flag("recife_inimigo") to "A Gruta das Conchas está vazia. As fogueiras estão frias, as redes ficaram para trás e as conchas batem sozinhas nas paredes. Os Filhos do Recife foram embora.",
+            ),
             variants = listOf(
-                noFlag("recife_inimigo") to "À luz das fogueiras, famílias remendam redes de pesca.\n\nSaluá, uma senhora de tranças brancas, canta baixinho. Ao lado dela, um jovem chamado Taren se levanta com um arpão na mão. \"Gente da vila. O que vieram roubar agora?\"",
-                flag("recife_inimigo") to "Não há mais ninguém aqui. As fogueiras estão frias.",
-                all(flag("taren_respeita"), noFlag("recife_inimigo")) to "Taren acena para vocês com o queixo — quase um cumprimento.",
+                all(flag("taren_respeita"), noFlag("recife_inimigo")) to "Taren acena para vocês com o queixo. É quase um cumprimento.",
             ),
             aiBrief = "Gruta marinha coberta de conchas, lar dos Filhos do Recife. Se a gruta estiver vazia, não inclua moradores. A anciã é Saluá e o jovem é Taren.",
             npcs = listOf("salua", "taren"),
@@ -205,6 +234,8 @@ object Act2 {
 
             Frei Anselmo aproxima uma vela para enxergar vocês. "Quase ninguém vem aqui. O que vocês querem consultar?"
             """.trimIndent(),
+            revisit = "Vocês descem de novo ao Arquivo de Sal. Frei Anselmo ergue a vela ao ouvir os passos na escada.",
+            variants = listOf(flag("diario_obtido") to "O esconderijo atrás da tábua solta está vazio: o diário do primeiro faroleiro agora está com vocês."),
             aiBrief = "Arquivo subterrâneo do Templo das Marés, com livros antigos e mapas. Frei Anselmo, monge idoso, gentil e visivelmente culpado por algo.",
             npcs = listOf("anselmo"),
             onEnter = listOf(revela("templo"), conhece("anselmo"), missao("q_verdade", 0)),
@@ -244,26 +275,30 @@ object Act2 {
 
             "Pelo jeito, vocês já descobriram o que aconteceu." Ela continua de costas para vocês.
             """.trimIndent(),
+            variants = listOf(
+                clue("benedita_acordo") to "Sobre a mesa está aberto o contrato com o selo do Consórcio. A assinatura no pé da página é a dela.",
+                clue("lanternas_falsas") to "Ela também já sabe o que vocês descobriram sobre as lanternas falsas. Numa vila pequena, segredo corre mais do que maré.",
+            ),
             aiBrief = "Benedita, encurralada, sabe que o grupo descobriu segredos (o acordo com o Consórcio e/ou o crime dos fundadores). Lá fora, a vila se prepara para a maré grande.",
             npcs = listOf("benedita"),
             choices = listOf(
-                opcao("revelar", "Convocar a vila e revelar a verdade sobre as Lanternas Falsas", DECIDIR, "Teste de Persuasão para que a vila aceite a verdade.",
-                    requer = clue("lanternas_falsas"),
+                opcao("revelar", "Convocar a vila e revelar a verdade sobre as Lanternas Falsas", DECIDIR, "Teste de Persuasão para que a vila aceite a verdade. Não dá para voltar atrás.",
+                    requer = all(clue("lanternas_falsas"), noFlag("segredo_guardado")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = item("diario_primeiro"), porque = "Vocês têm o diário como prova"),
-                    sucesso = out("No largo do templo, vocês leem a confissão de Aurélio Brisa. Há gritos, depois choro, depois um silêncio pesado. Um velho pescador tira o chapéu e diz: 'Então devemos isso a eles.' A vila inteira concorda.",
+                    sucesso = out("No largo do templo, vocês contam a história do naufrágio da Estrela de Ondral. Há gritos, depois choro, depois um silêncio pesado. Um velho pescador tira o chapéu e diz: 'Então devemos isso a eles.' A vila inteira concorda.",
                         marca("verdade_revelada"), relacao("vila", 1), relacao("recife", 1), marco("verdade"), missao("q_verdade", 1, QuestStatus.CONCLUIDA), xp(40)),
                     falha = out("A verdade cai como uma pedra num poço. Uns chamam vocês de mentirosos, outros choram, outros vão embora calados. A vila fica dividida — mas agora todos sabem.",
                         marca("verdade_revelada"), relacao("vila", -1), relacao("recife", 1), marco("verdade"), missao("q_verdade", 1, QuestStatus.CONCLUIDA), xp(20)),
                     palavras = listOf("revelar", "verdade", "vila", "convocar", "contar")),
-                opcao("silencio", "Guardar o segredo em troca da ajuda dela", DECIDIR, "A vila não saberá. Benedita paga pelo silêncio.",
-                    requer = clue("lanternas_falsas"),
-                    sucesso = out("Benedita fecha os olhos, aliviada e envergonhada. Coloca uma bolsa de moedas na mesa.", marca("segredo_guardado"), ouro(50), missao("q_verdade", 1, QuestStatus.CONCLUIDA)),
+                opcao("silencio", "Prometer guardar o segredo dos fundadores", DECIDIR, "A vila não saberá. Benedita paga pelo silêncio. Não dá para voltar atrás.",
+                    requer = all(clue("lanternas_falsas"), noFlag("verdade_revelada")),
+                    sucesso = out("Benedita fecha os olhos, aliviada e envergonhada. Tira uma bolsa de moedas da gaveta e a empurra pela mesa. 'Pela vila', diz, sem olhar para vocês.", marca("segredo_guardado"), ouro(50), missao("q_verdade", 1, QuestStatus.CONCLUIDA)),
                     palavras = listOf("segredo", "silêncio", "guardar", "esconder")),
                 opcao("anular", "Exigir que Benedita anule a venda do farol", CONVERSAR, "Teste de Intimidação.",
                     requer = clue("benedita_acordo"),
                     teste = teste(Skill.INTIMIDACAO, 12),
                     sucesso = out("Benedita rasga a cópia do contrato diante de vocês. 'O Consórcio vai nos esmagar. Mas pelo menos não vai ser com a minha assinatura.'", marca("acordo_anulado"), relacao("consorcio", -1), relacao("vila", 1), xp(20)),
-                    falha = out("'Vocês não entendem de dívidas', ela responde, e chama os guardas da vila para acompanhá-los até a porta."),
+                    falha = out("'Vocês não entendem de dívidas', ela responde, seca. 'Sem esse dinheiro, a vila não passa do inverno.' O contrato volta para a gaveta."),
                     palavras = listOf("anular", "venda", "contrato", "exigir")),
                 ir("voltar", "Sair", "a2_encruzilhada", palavras = listOf("sair", "voltar")),
             ),
@@ -276,7 +311,9 @@ object Act2 {
             O espírito que vai à frente usa uma coroa de coral negro. Ele levanta a mão. Vocês ouvem um rosnado na névoa.
             """.trimIndent(),
             variants = listOf(
-                any(rel("recife", 2), flag("rosa_aliada"), rel("consorcio", 2)) to "Seus aliados chegam correndo para ajudar a defender a praça.",
+                rel("recife", 2) to "Pela praia chegam os Filhos do Recife, com arpões e tochas. Taren grita que esta noite os mortos não levam ninguém.",
+                flag("rosa_aliada") to "Rosa Vidal e os Lanternas Pardas descem a rua do templo de espada na mão.",
+                rel("consorcio", 2) to "Guardas de uniforme branco do Consórcio chegam marchando. Quina não quer perder o investimento.",
             ),
             aiBrief = "Noite da bruma: os afogados invadem a vila liderados pelo Capitão Afogado (espírito do capitão da Estrela de Ondral). Os moradores se refugiam no templo. O grupo precisa defender, acalmar os espíritos ou evacuar a vila.",
             onEnter = listOf(missao("q_farol", 1)),
@@ -294,7 +331,7 @@ object Act2 {
                     teste = testeAtributo(Attr.INU, 13, vantagemSe = any(flag("canto_passagem"), flag("ilda_resgatada")), porque = "Você aprendeu o canto com quem sabe"),
                     sucesso = out("""
                         Quando você começa a cantar, os espíritos param. O Capitão Afogado aponta para o farol. "A guardiã escondeu nosso coração na Gruta do Eco. Devolvam a pedra antes da maré grande." A névoa recua.
-                        """, pista("local_pedra"), relacao("recife", 1), relacao("vila", 1), xp(50), next = "a2_revelacao"),
+                        """, pista("local_pedra"), marca("capitao_revelou"), relacao("recife", 1), relacao("vila", 1), xp(50), next = "a2_revelacao"),
                     falha = out("Sua voz falha na terceira nota. O Capitão Afogado ruge, e a bruma avança.", combate = "e_bruma_vila"),
                     palavras = listOf("cantar", "canto", "acalmar", "canção")),
                 opcao("evacuar", "Guiar os moradores até o templo", ARRISCAR, "Teste de Sobrevivência. Protege a vila, mas não detém a bruma.",
@@ -307,10 +344,14 @@ object Act2 {
         Scene(
             "a2_revelacao", 2, "Depois da bruma", "vila", "cena_depois_bruma",
             """
-            Ao amanhecer, a névoa se afasta. A vila resistiu ao ataque.
-
-            Vocês descobriram onde está a Pedra-Aurora. Ela fica na Gruta do Eco, bem debaixo do farol. A maré grande chega hoje à noite.
+            Ao amanhecer, a névoa se afasta. A vila resistiu ao ataque, mas a maré grande chega hoje à noite.
             """.trimIndent(),
+            variants = listOf(
+                flag("ilda_resgatada") to "Ilda não perde tempo. \"A pedra está na Gruta do Eco, debaixo do farol, atrás da parede de concha. Fui eu que a escondi lá. Vamos buscá-la antes que se parta.\"",
+                all(noFlag("ilda_resgatada"), flag("capitao_revelou")) to "Vocês lembram as palavras do Capitão Afogado: a pedra está na Gruta do Eco, bem debaixo do farol.",
+                all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), clue("cancao_ilda")) to "Vocês lembram o que Tomé contou: a avó falava de uma gruta debaixo do farol, a Gruta do Eco. É lá que a pedra está.",
+                all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), not(clue("cancao_ilda"))) to "Um pescador chega correndo. Viu homens de Quina descendo as falésias com cordas, rumo à Gruta do Eco, debaixo do farol. Se o Consórcio procura lá, a pedra só pode estar lá.",
+            ),
             aiBrief = "Manhã após a noite da bruma. A vila está ferida mas sobreviveu. O grupo sabe que a pedra está na Gruta do Eco, sob o farol, e que a maré grande chega esta noite.",
             onEnter = listOf(pista("local_pedra"), revela("gruta_eco"), marco("noite_bruma"), missao("q_farol", 1)),
             choices = listOf(

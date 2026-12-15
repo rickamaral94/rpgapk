@@ -140,7 +140,21 @@ data class Check(
     val hidden: Boolean = false,
     val advantageIf: Cond? = null,
     val advantageWhy: String = "",
-)
+) {
+    /**
+     * Motivo da vantagem para mostrar ao jogador. Quando a condição é "qualquer um de" e o motivo traz uma alternativa
+     * por condição, separadas por " / ", mostra só as que valem agora (nada de "Ilda / Rosa confirmam").
+     */
+    fun whyFor(s: CampaignState): String {
+        val c = advantageIf
+        val parts = advantageWhy.split(" / ").map { it.trim() }
+        if (c is Cond.AnyOf && parts.size == c.items.size && parts.size > 1) {
+            val held = c.items.indices.filter { c.items[it].eval(s) }.map { parts[it] }
+            if (held.isNotEmpty()) return held.joinToString("; ")
+        }
+        return advantageWhy
+    }
+}
 
 data class Outcome(
     val text: String, val effects: List<Effect> = emptyList(), val next: String? = null, val combat: String? = null,
