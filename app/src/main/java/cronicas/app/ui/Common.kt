@@ -11,9 +11,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,8 +46,6 @@ import cronicas.engine.Glossary
 import cronicas.engine.GlossaryTerm
 import cronicas.engine.Condition
 import cronicas.engine.Lucidity
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Paleta do app. A aventura de terror troca o mar azul por musgo, osso e sangue seco: [Palette.terror] é lido
@@ -106,11 +104,24 @@ fun assetBitmap(name: String, sample: Int = 1): ImageBitmap? {
     val ctx = LocalContext.current.applicationContext
     val key = "$name@$sample"
     // Enquanto a imagem nova carrega, a anterior continua na tela (sem piscar entre cenas).
-    val state = produceState(cache.get(key), key) {
-        value = cache.get(key) ?: withContext(Dispatchers.IO) { decode(ctx, name, sample) }?.also { cache.put(key, it) }
+    val state = remember { mutableStateOf(cache.get(key)) }
+    // A decodificação roda numa thread de fundo e o resultado volta pela thread principal.
+    // Nada da composição fica suspenso esperando outra thread: a tela só muda na thread da interface.
+    DisposableEffect(key) {
+        val cached = cache.get(key)
+        var alive = true
+        if (cached != null) state.value = cached
+        else decoder.execute {
+            val bmp = decode(ctx, name, sample)?.also { cache.put(key, it) }
+            mainHandler.post { if (alive && bmp != null) state.value = bmp }
+        }
+        onDispose { alive = false }
     }
     return state.value
 }
+
+private val decoder = java.util.concurrent.Executors.newFixedThreadPool(2) { r -> Thread(r, "imagens").apply { isDaemon = true } }
+private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
 @Composable
 fun AssetImage(name: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop, description: String? = null, sample: Int = 1) {
