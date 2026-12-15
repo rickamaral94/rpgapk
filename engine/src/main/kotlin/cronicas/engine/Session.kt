@@ -68,6 +68,9 @@ class GameSession(
 
     fun choose(choiceId: String) = process(engine.choose(state, choiceId))
 
+    /** Depois do prefácio: começa a primeira cena. */
+    fun beginJourney() = process(engine.beginJourney(state))
+
     fun roll(manual: List<Int>? = null, rollerId: String? = null) = process(engine.rollPending(state, manual, rollerId))
 
     fun talkTopic(npcId: String, topicId: String) = process(engine.talk(state, npcId, topicId))
@@ -87,6 +90,7 @@ class GameSession(
 
     /** Ação livre digitada pelo jogador. Devolve uma mensagem se o mestre não entendeu. */
     fun freeAction(text: String): String? {
+        if (state.prologuePending) return "Leia o prefácio e toque em \"Começar a jornada\"."
         if (text.isBlank()) return "Descreva o que seu personagem faz."
         return when (val plan = master.interpretFreeAction(engine, state, text)) {
             is FreeActionPlan.UseChoice -> {
@@ -124,7 +128,7 @@ class GameSession(
      * Só acrescenta TEXTO ao diário: o motor não é chamado, então nenhuma recompensa ou efeito é reaplicado.
      */
     fun redescribeScene(): Boolean {
-        if (state.phase != Phase.CENA) return false
+        if (state.phase != Phase.CENA || state.prologuePending) return false
         engine.describeFull = true
         try { narrate(master.sceneNarration(engine, state, onPartial)) } finally { engine.describeFull = false }
         save()

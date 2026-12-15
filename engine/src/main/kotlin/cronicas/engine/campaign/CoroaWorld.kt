@@ -434,6 +434,27 @@ object CoroaWorld {
         MilestoneDef("final", "O destino do dragão e do vale foi decidido."),
     )
 
+    /** Prefácio: lido antes da primeira cena, para situar o grupo. */
+    val prologue = listOf(
+        PrologueSection("O Vale de Corvalto", """
+            No reino de Aldária, entre florestas escuras e colinas de pedra, fica o Vale de Corvalto. Lá embaixo, a aldeia de Pedravau vive do trigo e do moinho. No alto do rochedo, o Castelo de Corvalto guarda o vale há gerações.
+
+            Ao norte se ergue o Monte Fendido. Diz a lenda que debaixo dele dorme um dragão vermelho, Vharzul, a Fauce Rubra, posto para dormir há trezentos anos por uma coroa mágica: a Coroa de Brasa.
+        """),
+        PrologueSection("O que anda acontecendo", """
+            Faz um mês que o velho barão de Corvalto morreu, de repente. Desde então, a fumaça voltou a subir do Monte Fendido, e as histórias que correm pelas estradas do vale ficaram mais estranhas a cada semana.
+        """),
+        PrologueSection("Quem são vocês", """
+            Vocês são aventureiros de passagem: gente de espada, de arco, de magia ou de fé. Cada um chegou a Pedravau por um caminho diferente, atrás de trabalho, de uma lenda ou só de um teto para a noite. Até hoje, vocês nunca tinham se visto.
+        """, party = true),
+        PrologueSection("Onde vocês estão", """
+            É noite e chove forte. A chuva empurrou todos para a única estalagem da aldeia, o Javali Dourado, e para a mesma mesa, perto da lareira. Berta, a dona, serve ensopado e cerveja. Um bardo canta num canto, e dois lenhadores bebem no fundo da sala.
+        """),
+        PrologueSection("O que está em jogo", """
+            Por enquanto, só uma noite seca e um prato quente. Mas esta é a última noite tranquila do vale. Daqui a pouco, a porta da estalagem vai se abrir.
+        """),
+    )
+
     val endings = listOf(
         EndingDef("fim_sono", "O Sono do Dragão", "fim_sono",
             "A Palavra de Sono ecoa pelo salão. A Coroa de Brasa se ilumina e Vharzul adormece sobre a pedra quente. A fumaça deixa de sair da montanha. De volta a Corvalto, a coroa é guardada na cripta. Todo inverno, uma pessoa de confiança desce até lá para repetir a Palavra."),

@@ -40,6 +40,9 @@ class D20Source(private val rng: Rng, manual: List<Int>?) {
     }
 }
 
+/** Quem "fala" a entrada do prefácio no diário (a interface mostra essa entrada como um cartão próprio). */
+const val PROLOGUE_SPEAKER = "Prefácio"
+
 class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val combat = CombatEngine(this)
 
@@ -52,8 +55,38 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.passDeviceScreen = characters.map { it.playerName.trim().lowercase() }.distinct().size > 1
         val ev = mutableListOf<GameEvent>()
         log(s, LogKind.SISTEMA, "Campanha \"${name}\" iniciada com ${characters.joinToString { "${it.name} (${it.playerName})" }}.")
-        enterScene(s, content.startScene, ev)
+        if (content.prologue.isNotEmpty()) {
+            // Primeiro o prefácio; a primeira cena só começa quando o grupo pedir (beginJourney).
+            s.sceneId = content.startScene
+            s.prologuePending = true
+            log(s, LogKind.NARRACAO, prologueText(s), Source.ROTEIRO, PROLOGUE_SPEAKER)
+        } else enterScene(s, content.startScene, ev)
         return s to ev
+    }
+
+    /** Texto do prefácio. Títulos começam com "## " (a voz descarta o símbolo e faz uma pausa). */
+    fun prologueText(s: CampaignState): String = content.prologue.joinToString("\n\n") { sec ->
+        val party = if (!sec.party) "" else "\n\n" + partyLine(s)
+        "## ${sec.heading}\n\n${sec.text.trimIndent().trim()}$party"
+    }
+
+    private fun partyLine(s: CampaignState): String {
+        val names = s.characters.map { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}" }
+        val list = if (names.size == 1) names[0] else names.dropLast(1).joinToString("; ") + "; e " + names.last()
+        return "Nesta história: $list."
+    }
+
+    /** Fim do prefácio: o grupo entra na primeira cena. */
+    fun beginJourney(s: CampaignState): List<GameEvent> {
+        if (!s.prologuePending) throw RuleViolation("A jornada já começou.")
+        s.prologuePending = false
+        val ev = mutableListOf<GameEvent>()
+        enterScene(s, content.startScene, ev)
+        return ev
+    }
+
+    private fun requireStarted(s: CampaignState) {
+        if (s.prologuePending) throw RuleViolation("Leia o prefácio e toque em \"Começar a jornada\".")
     }
 
     fun scene(s: CampaignState): Scene = content.scene(s.sceneId)
@@ -157,6 +190,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     @Volatile var describeFull = false
 
     fun choiceViews(s: CampaignState): List<ChoiceView> {
+        if (s.prologuePending) return emptyList()
         val sc = scene(s)
         return sc.choices.mapNotNull { ch ->
             if (ch.once && "${sc.id}/${ch.id}" in s.usedChoices) return@mapNotNull null
@@ -174,6 +208,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     fun choose(s: CampaignState, choiceId: String): List<GameEvent> {
+        requireStarted(s)
         if (s.phase != Phase.CENA) throw RuleViolation("Agora não é hora de escolher uma opção (${s.phase}).")
         val sc = scene(s)
         val view = choiceViews(s).firstOrNull { it.choice.id == choiceId } ?: throw RuleViolation("Opção indisponível.")
@@ -247,6 +282,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     fun rollPending(s: CampaignState, manual: List<Int>? = null, rollerId: String? = null): List<GameEvent> {
+        requireStarted(s)
         val pc = s.pendingCheck ?: throw RuleViolation("Não há teste pendente.")
         if (s.phase != Phase.TESTE_PENDENTE) throw RuleViolation("Não há teste pendente.")
         val roller = s.char(rollerId ?: pc.characterId)
@@ -324,7 +360,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     // ------------------------------------------------------------------ conversa com NPCs
-    fun npcsHere(s: CampaignState): List<Npc> = scene(s).npcs.map { content.npc(it) }.filter { n ->
+    fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
         if (n.presentIf != null) return@filter n.presentIf.eval(s)
         // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada
         when (n.id) {
@@ -339,6 +375,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun availableTopics(s: CampaignState, npc: Npc): List<Topic> = npc.topics.filter { it.requires?.eval(s) ?: true }
 
     fun talk(s: CampaignState, npcId: String, topicId: String, narratedByAi: Boolean = false): List<GameEvent> {
+        requireStarted(s)
         if (s.phase != Phase.CENA) throw RuleViolation("Agora não é hora de conversar.")
         val npc = npcsHere(s).firstOrNull { it.id == npcId } ?: throw RuleViolation("Este personagem não está aqui.")
         val t = availableTopics(s, npc).firstOrNull { it.id == topicId } ?: throw RuleViolation("Assunto indisponível.")

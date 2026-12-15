@@ -29,6 +29,7 @@ class B_CampanhaGuiadaTest {
         val drafts = (0 until players).map { CharacterDraft.pregen(it, "Jogador ${it + 1}") }
         rule.runOnUiThread { rule.vm.createCampaign(name, drafts, DmMode.GUIADO) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         assertTrue(rule.has("modo_guiado"))
         val moves = mutableMapOf<String, Int>()
         var steps = 0

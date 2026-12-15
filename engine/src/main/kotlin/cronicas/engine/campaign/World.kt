@@ -344,6 +344,29 @@ object World {
         MilestoneDef("final", "O destino do farol foi decidido."),
     )
 
+    /** Prefácio: lido antes da primeira cena, para situar o grupo. */
+    val prologue = listOf(
+        PrologueSection("A Costa de Ondral", """
+            No alto das falésias da Costa de Ondral, à beira do Mar Cinzento, fica Brisaleira, uma vila de pescadores de casas de pedra caiada e redes estendidas ao vento.
+
+            Todas as noites, sobe do mar uma névoa espessa que o povo chama de Bruma. Os pescadores dizem que, lá dentro, cantam os afogados. Há cento e vinte anos, quem guia os barcos através dela é o Farol da Vigília, numa ilhota em frente à vila. A luz do farol vem de um cristal, a Pedra-Aurora, que só brilha quando a faroleira canta para ele.
+        """),
+        PrologueSection("O que aconteceu", """
+            Há três noites, o farol se apagou. Ontem, sem a luz, o barco Gaivota Rubra bateu nas pedras.
+
+            E Ilda Maresia, a velha faroleira que canta para a pedra há cinquenta anos, desapareceu sem deixar recado. Sem saber a quem recorrer, a vila mandou pedir ajuda a quem passasse pela estrada da costa.
+        """),
+        PrologueSection("Quem são vocês", """
+            Vocês são viajantes que ouviram o pedido e resolveram atender. Cada um tem o seu motivo: a recompensa, a curiosidade ou uma dívida antiga com o mar. Vocês se conheceram hoje à tarde, na estrada, e decidiram seguir juntos.
+        """, party = true),
+        PrologueSection("Onde vocês estão", """
+            O sol está se pondo. A estrada termina na praça de Brisaleira. Do outro lado da baía, o farol é só uma sombra escura contra o céu, e a Bruma já começa a subir do mar.
+        """),
+        PrologueSection("O que está em jogo", """
+            Sem a luz, nenhum barco sai para pescar, e cada noite de névoa pode afundar mais um. Encontrem Ilda, descubram quem apagou o farol e decidam o que fazer com a luz. Talvez nem todos em Brisaleira queiram que ela volte.
+        """),
+    )
+
     val endings = listOf(
         EndingDef("fim_luz", "A Luz Renovada", "fim_luz",
             "A Pedra-Aurora volta ao suporte de bronze. Quando a canção termina, a luz do farol atravessa a névoa. Ao amanhecer, os barcos voltam a sair. Sob a água, os mortos continuam chamando. Na vila, só se ouve o vento."),

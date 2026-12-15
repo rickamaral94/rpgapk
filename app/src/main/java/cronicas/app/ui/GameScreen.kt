@@ -219,10 +219,17 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     }
     LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
-            val img = v.combat?.let { vm.content.encounter(it.encounterId).image } ?: v.endingId?.let { vm.content.ending(it).image } ?: sc.image
+            val img = when {
+                v.prologuePending && vm.content.coverImage.isNotBlank() -> vm.content.coverImage
+                else -> v.combat?.let { vm.content.encounter(it.encounterId).image } ?: v.endingId?.let { vm.content.ending(it).image } ?: sc.image
+            }
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 AssetImage(img, Modifier.fillMaxSize(), description = sc.title)
-                Text(if (sc.ending) sc.title else "Ato ${sc.act} — ${vm.content.actTitles[sc.act] ?: ""}\n${sc.title}",
+                Text(when {
+                    v.prologuePending -> "${vm.content.title}\nPrefácio"
+                    sc.ending -> sc.title
+                    else -> "Ato ${sc.act} — ${vm.content.actTitles[sc.act] ?: ""}\n${sc.title}"
+                },
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().background(SeaDark.copy(alpha = 0.67f)).padding(8.dp), fontWeight = FontWeight.Bold)
             }
         }
@@ -248,9 +255,34 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
                     v.phase == Phase.FIM || v.endingId != null -> EpilogueActions(vm, v)
                     v.phase == Phase.TESTE_PENDENTE -> RollPanel(vm, v)
                     v.phase == Phase.COMBATE -> CombatPanel(vm, v)
+                    v.prologuePending -> ProloguePanel(vm)
                     else -> ScenePanel(vm, v)
                 }
             }
+        }
+    }
+}
+
+/** Fim do prefácio: o grupo decide quando a história começa. */
+@Composable
+private fun ProloguePanel(vm: GameViewModel) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Quando todos tiverem lido (ou ouvido), comecem.", color = Mist, fontSize = 13.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { vm.beginJourney() }, Modifier.fillMaxWidth().testTag("comecar_jornada")) { Text("Começar a jornada") }
+    }
+}
+
+/** O prefácio aparece como um cartão: títulos de cada parte em destaque, texto do roteiro embaixo. */
+@Composable
+private fun PrologueCard(e: LogEntry, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(10.dp)).background(Sea.copy(alpha = 0.12f)).padding(12.dp).testTag("prefacio")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Prefácio", fontWeight = FontWeight.Bold, color = Lamp, fontSize = 18.sp); Spacer(Modifier.width(8.dp)); SourceTag(e.source)
+        }
+        e.text.split("\n\n").forEach { p ->
+            if (p.startsWith("## ")) Text(p.removePrefix("## "), Modifier.padding(top = 12.dp), fontWeight = FontWeight.Bold, color = Lamp, fontSize = 15.sp)
+            else Text(p, Modifier.padding(top = 4.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
     }
 }
@@ -271,7 +303,7 @@ private fun VoiceControls(vm: GameViewModel) {
 private fun LogItem(e: LogEntry, roll: CheckResult?) {
     val pad = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
     when (e.kind) {
-        LogKind.NARRACAO -> Column(pad) {
+        LogKind.NARRACAO -> if (e.speaker == PROLOGUE_SPEAKER) PrologueCard(e, pad) else Column(pad) {
             Row { SourceTag(e.source) }
             Text(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }

@@ -27,6 +27,7 @@ object CoroaCampaign {
             milestones = CoroaWorld.milestones,
             endings = CoroaWorld.endings,
             epilogue = CoroaWorld.epilogue,
+            prologue = CoroaWorld.prologue,
             flagNames = CoroaWorld.flagNames,
             actTitles = CoroaWorld.actTitles,
             heroesLabel = "Heróis de Corvalto",

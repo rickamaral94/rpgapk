@@ -250,6 +250,8 @@ class CampaignState(
     val askedTopics: MutableList<String> = mutableListOf(),
     /** A cena foi reaberta sem o grupo sair dela (por exemplo, depois de uma luta ali mesmo). */
     var reentry: Boolean = false,
+    /** O prefácio foi lido e a primeira cena ainda não começou (o grupo precisa tocar em "Começar a jornada"). */
+    var prologuePending: Boolean = false,
     /** Últimas rolagens de d20 já decididas pelo motor, para a interface animar o dado e tocar sons. Só leitura para a tela. */
     val diceFeed: MutableList<DiceEvent> = mutableListOf(),
     var diceSeq: Long = 0,

@@ -178,6 +178,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ ações de jogo
     fun choose(id: String) = act("O mestre está narrando…") { it.choose(id) }
+    /** Fim do prefácio: para a leitura em voz (se ainda estiver lendo) e começa a primeira cena. */
+    fun beginJourney() { narrator.skip(); act("O mestre está narrando…") { it.beginJourney() } }
     fun roll(manual: List<Int>?, rollerId: String?) = act("Rolando…") { it.roll(manual, rollerId) }
     fun freeAction(text: String) = act("O mestre está pensando…") { s -> s.freeAction(text)?.let { message = it } }
     fun talkTopic(npc: String, topic: String) = act("Conversando…") { it.talkTopic(npc, topic) }

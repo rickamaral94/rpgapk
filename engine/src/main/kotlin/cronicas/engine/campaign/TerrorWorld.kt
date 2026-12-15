@@ -259,6 +259,31 @@ object TerrorWorld {
         MilestoneDef("final", "O destino da Porta foi decidido."),
     )
 
+    /** Prefácio: lido antes da primeira cena, para situar o grupo. */
+    val prologue = listOf(
+        PrologueSection("Brasil, 1926", """
+            É junho de 1926, inverno. No litoral sul, no fim de uma estrada de terra, fica Sant'Ana do Breu, uma vila de pescadores de casas caiadas e ruas de areia.
+
+            Em frente à vila, numa ilha de pedra negra, funciona o Asilo Santa Clara do Mar, um hospital para doentes mentais dirigido por um médico famoso, o Dr. Otaviano Ferraz.
+        """),
+        PrologueSection("A carta", """
+            Há três semanas, cada um de vocês recebeu, em cidades diferentes, a mesma carta escrita à mão. Quem assinava era a Irmã Celeste, enfermeira do asilo.
+
+            "Venham ao Breu antes da lua nova. Ele sabe o nome de vocês. Vocês prometeram."
+
+            Nenhum de vocês conhece Irmã Celeste. Nenhum de vocês se lembra de ter prometido nada. Mesmo assim, ninguém conseguiu jogar a carta fora.
+        """),
+        PrologueSection("Quem são vocês", """
+            Vocês são gente da cidade, com profissões e passados diferentes. Há uma coisa em comum, que ninguém comenta: um ano inteiro da vida de vocês, 1919, ficou apagado na memória, como uma fotografia que pegou chuva.
+        """, party = true),
+        PrologueSection("Onde vocês estão", """
+            É noite e chove fino. Vocês viajam no último ônibus da estrada de terra, sacolejando há horas, sem saber que os outros passageiros vão para o mesmo lugar. Pela janela, já aparece o mar. A lua nova começa amanhã.
+        """),
+        PrologueSection("Como o medo funciona aqui", """
+            Cada personagem tem Lucidez. O que vocês virem pode desgastá-la, e quem perde demais começa a ver coisas que não estão lá. Conversar, se esconder e fugir são sempre caminhos válidos. Lutar quase nunca resolve.
+        """),
+    )
+
     val endings = listOf(
         EndingDef("fim_despertar", "O Sino que Acorda", "fim_despertar",
             "A Porta se fecha com um estrondo de bronze que atravessa a rocha. Lá em cima, às 3h33, o sino de Sant'Ana toca pela última vez, e desta vez acorda a vila. Os moradores do Breu abrem os olhos em suas camas. Muitos choram sem saber por quê. Vocês ajudam os internos a subir a escada. Lá fora, o dia amanhece. Agora vocês se lembram de tudo."),

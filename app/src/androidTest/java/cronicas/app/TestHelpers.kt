@@ -167,3 +167,15 @@ fun Rule.combatStepUi(v: CampaignState) {
         else -> { say("${c.name} encerra o turno"); clickInScene("encerrar_turno"); idle() }
     }
 }
+
+/**
+ * Campanha nova começa pelo prefácio: confere o cartão e toca em "Começar a jornada".
+ * Numa campanha reaberta (ou já começada) não faz nada.
+ */
+fun Rule.startJourney() {
+    if (vm.view?.prologuePending != true) return
+    waitInScene("prefacio")
+    clickInScene("comecar_jornada")
+    idle()
+    waitUntil(120_000) { vm.view?.prologuePending == false }
+}

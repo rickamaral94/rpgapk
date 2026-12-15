@@ -75,6 +75,7 @@ class C_MestreIaEmuladorTest {
         rule.runOnUiThread { vm.createCampaign("IA no emulador", listOf(CharacterDraft.pregen(0, "Ana")), DmMode.IA) }
         rule.waitTag("tela_jogo", 3_600_000)
         rule.idle(3_600_000)
+        rule.startJourney()
         val v = vm.view!!
         assertEquals(DmMode.IA, vm.activeMode)
         assertTrue(rule.has("modo_ia"))

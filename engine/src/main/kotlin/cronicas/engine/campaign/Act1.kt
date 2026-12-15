@@ -10,7 +10,7 @@ object Act1 {
             """
             Quando vocês chegam a Brisaleira, já está escurecendo. Do outro lado da baía, o farol continua apagado.
 
-            Benedita, a líder da vila, vem ao encontro de vocês. "O farol está apagado há três noites. Ontem um barco bateu nas pedras. Ilda, que cuida do farol, desapareceu. Vocês podem procurar por ela?"
+            Uma mulher de xale verde atravessa a praça ao encontro de vocês. É Benedita, a líder da vila. "Vocês vieram pelo nosso pedido? Graças às marés. Ilda sumiu, e cada noite sem farol é um barco a menos. Vocês podem procurar por ela?"
             """.trimIndent(),
             aiBrief = "Os heróis chegam ao entardecer à praça de Brisaleira. Benedita Coralina pede ajuda: o farol está apagado há três noites, a faroleira Ilda Maresia desapareceu e o barco Gaivota Rubra naufragou ontem. Ela oferece 50 moedas de sal.",
             npcs = listOf("benedita"),

@@ -298,6 +298,12 @@ data class QuestDef(val id: String, val nome: String, val etapas: List<String>)
 data class LocationDef(val id: String, val nome: String, val x: Float, val y: Float, val descricao: String, val links: List<String> = emptyList())
 data class Faction(val id: String, val nome: String, val descricao: String)
 data class MilestoneDef(val id: String, val resumo: String)
+/**
+ * Uma parte do prefácio, lido antes da primeira cena para situar o grupo: o mundo, o que aconteceu, quem são,
+ * onde estão. Com [party], o motor acrescenta os nomes de quem está na mesa.
+ */
+data class PrologueSection(val heading: String, val text: String, val party: Boolean = false)
+
 data class EndingDef(val id: String, val title: String, val image: String, val text: String)
 data class EpilogueFragment(val cond: Cond, val text: String)
 /** Personagem pronto para quem quer começar rápido. */
@@ -332,6 +338,8 @@ class CampaignContent(
     val mapImage: String = "mapa_base",
     /** Classes, origens e retratos oferecidos na criação de personagem desta aventura. */
     val classIds: List<String> = Rules.classes.keys.toList(),
+    /** Prefácio da jornada. Vazio: a campanha começa direto na primeira cena. */
+    val prologue: List<PrologueSection> = emptyList(),
     val originIds: List<String> = Rules.origins.keys.toList(),
     val portraits: List<Pair<String, String>> = emptyList(),
     val pregens: List<Pregen> = emptyList(),

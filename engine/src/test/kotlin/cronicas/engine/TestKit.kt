@@ -15,11 +15,13 @@ object TestKit {
 
     fun tempDir(): File = Files.createTempDirectory("cronicas").toFile()
 
-    fun newSession(n: Int = 2, seed: Long = 1, master: GameMaster = GuidedMaster(), store: SaveStore? = null, content: CampaignContent = this.content): GameSession {
+    /** Sessão nova. Com [prologo] = false (o padrão nos testes de regras), o prefácio é lido e a jornada já começa. */
+    fun newSession(n: Int = 2, seed: Long = 1, master: GameMaster = GuidedMaster(), store: SaveStore? = null, content: CampaignContent = this.content, prologo: Boolean = false): GameSession {
         val engine = GameEngine(content, DefaultRng(seed))
         val (state, ev) = engine.newCampaign("Teste", party(n, content), master.mode, id = "camp-$seed-$n")
         val session = GameSession(engine, state, master) { st -> store?.save(st) }
         session.start(ev)
+        if (!prologo && state.prologuePending) session.beginJourney()
         return session
     }
 }

@@ -10,7 +10,7 @@ object CoroaAct1 {
             """
             "Levaram minha filha! Alguém me ajude!"
 
-            O bardo para de cantar na taverna Javali Dourado, em Pedravau. Um homem coberto de farinha está à porta, encharcado de chuva. Berta, a dona da taverna, corre até ele. "Hugo, onde está a Elinor?"
+            O bardo para de cantar. Um homem coberto de farinha está à porta, encharcado de chuva. Berta, a dona da taverna, corre até ele. "Hugo, onde está a Elinor?"
 
             Hugo trabalha no moinho da vila. Ele aponta para a floresta. "Os goblins levaram a menina pra lá." Dois lenhadores riem no fundo da sala. Hugo olha para a mesa de vocês e espera uma resposta.
             """.trimIndent(),

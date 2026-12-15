@@ -11,11 +11,11 @@ object TerrorAct1 {
         Scene(
             "c1_chegada", 1, "O último ônibus", "estacao", "cena_chegada",
             """
-            É junho de 1926. O último ônibus da noite para em Sant'Ana do Breu. Vocês se conhecem ao descer do ônibus e descobrem que todos receberam a mesma carta.
+            O ônibus para no fim da estrada, em Sant'Ana do Breu. O motorista mal espera vocês descerem e já quer partir.
 
-            "Venham ao Breu antes da lua nova. Ele sabe o nome de vocês. Vocês prometeram."
+            Debaixo do lampião do ponto, vocês percebem que cada um segura a mesma carta. Vocês nunca se viram. Mesmo assim, o rosto dos outros parece familiar.
 
-            Quem escreveu foi a Irmã Celeste, do Asilo Santa Clara do Mar. A lua nova começa amanhã. Do outro lado do canal, na ilha onde fica o asilo, só uma janela está acesa.
+            Do outro lado do canal, na ilha onde fica o asilo, só uma janela está acesa.
             """.trimIndent(),
             variants = listOf(
                 delirio(4) to "A janela acesa na ilha pisca. Você tem certeza: ela piscou na hora em que você olhou.",

@@ -165,6 +165,7 @@ class AiHostTest {
         val out = File(System.getProperty("java.io.tmpdir"), file).also { it.writeText("") }
         val session = GameSession(engine, state, ai) {}
         session.start(ev)
+        if (state.prologuePending) session.beginJourney()
         val bot = Bot(session, prefs, dice = 17, freeActions = free, talks = talks, log = { out.appendText(it + "\n") })
         val ending = bot.play(4000)
         // transcrição completa para revisão humana

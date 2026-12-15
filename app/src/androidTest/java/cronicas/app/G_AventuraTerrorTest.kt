@@ -52,6 +52,8 @@ class G_AventuraTerrorTest {
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000)
         rule.idle()
+        assertTrue("prefácio antes da primeira cena", rule.vm.view!!.prologuePending)
+        rule.startJourney()
 
         val v0 = rule.vm.view!!
         assertEquals("o_que_sonha", v0.contentId)
@@ -119,6 +121,7 @@ class G_AventuraTerrorTest {
         val drafts = (0 until 2).map { CharacterDraft.pregen(it, "Jogador ${it + 1}", content) }
         rule.runOnUiThread { rule.vm.createCampaign("Sal completo", drafts, DmMode.GUIADO) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         assertTrue(rule.has("modo_guiado"))
         val moves = mutableMapOf<String, Int>()
         val talked = mutableSetOf<String>()

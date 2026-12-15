@@ -53,6 +53,8 @@ class D_AventuraMedievalTest {
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000)
         rule.idle()
+        assertTrue("prefácio antes da primeira cena", rule.vm.view!!.prologuePending)
+        rule.startJourney()
 
         val v0 = rule.vm.view!!
         assertEquals("coroa_de_brasa", v0.contentId)
@@ -115,6 +117,7 @@ class D_AventuraMedievalTest {
         val drafts = (0 until players).map { CharacterDraft.pregen(it, "Jogador ${it + 1}", content) }
         rule.runOnUiThread { rule.vm.createCampaign(name, drafts, DmMode.GUIADO) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         assertTrue(rule.has("modo_guiado"))
         val moves = mutableMapOf<String, Int>()
         var steps = 0

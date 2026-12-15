@@ -41,6 +41,7 @@ class A2_ReabrirEBackupTest {
         rule.waitUntil(60_000) { rule.vm.campaigns.any { it.id == id } }
         rule.click("continuar")
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         val v = rule.vm.view!!
         assertEquals(id, v.id)
         assertEquals(scene, v.sceneId)
@@ -111,6 +112,7 @@ class A2_ReabrirEBackupTest {
         rule.waitUntil(120_000) { rule.vm.busy == null }
         rule.runOnUiThread { rule.vm.openCampaign(restored.id) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         assertEquals(restored.id, rule.vm.view!!.id)
     }
 }

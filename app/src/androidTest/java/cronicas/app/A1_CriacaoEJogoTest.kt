@@ -57,6 +57,8 @@ class A1_CriacaoEJogoTest {
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000)
         rule.idle()
+        assertTrue("prefácio antes da primeira cena", rule.vm.view!!.prologuePending)
+        rule.startJourney()
 
         val v0 = rule.vm.view!!
         assertEquals(2, v0.characters.size)

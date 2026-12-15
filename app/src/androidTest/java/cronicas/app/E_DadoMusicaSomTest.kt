@@ -58,6 +58,7 @@ class E_DadoMusicaSomTest {
         rule.click("mestre_guiado")
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         assertEquals("c1_javali", rule.vm.view!!.sceneId)
         rule.waitUntil(30_000) { rule.vm.audio.currentTrack == "taverna" }
         say("estalagem: trilha ${rule.vm.audio.currentTrack}, tocando ${rule.vm.audio.playingTrack}")

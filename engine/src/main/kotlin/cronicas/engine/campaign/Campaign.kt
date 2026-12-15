@@ -27,6 +27,7 @@ object FarolCampaign {
             milestones = World.milestones,
             endings = World.endings,
             epilogue = World.epilogue,
+            prologue = World.prologue,
             flagNames = World.flagNames,
             actTitles = World.actTitles,
             heroesLabel = "Heróis de Brisaleira",

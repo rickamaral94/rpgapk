@@ -68,6 +68,7 @@ class F_PartidaComSomTest {
         val drafts = (0 until players).map { CharacterDraft.pregen(it, "Jogador ${it + 1}", content) }
         rule.runOnUiThread { rule.vm.createCampaign(name, drafts, DmMode.GUIADO) }
         rule.waitTag("tela_jogo", 300_000); rule.idle()
+        rule.startJourney()
         val moves = mutableMapOf<String, Int>()
         val tracks = linkedSetOf<String>()
         var lastScene = ""

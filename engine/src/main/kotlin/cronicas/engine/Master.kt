@@ -259,7 +259,7 @@ ${c.worldBrief.substringBefore(" Tom:")}
         val rels = s.relations.filter { it.value != 0 }.map { "${e.content.factionName(it.key)}: ${if (it.value > 0) "amistosa" else "hostil"}" }
         if (rels.isNotEmpty()) append("RELAÇÕES: ${rels.joinToString("; ")}\n")
         val recent = s.log.filter { it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
-        if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.take(220).replace("\n", " ") } + "\n")
+        if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.replace("## ", "").take(220).replace("\n", " ") } + "\n")
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
 
