@@ -78,7 +78,7 @@ private fun ClassSection(d: CharacterDraft, guided: Boolean, content: CampaignCo
     content.classes.forEach { c ->
         val sel = d.clazz == c.id
         Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
-            d.clazz = c.id; d.applyClassDefaults(); changed()
+            d.selectClass(content, c.id); changed()
         }.testTag("classe_${c.id}"), colors = CardDefaults.cardColors(containerColor = if (sel) Sea else MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -234,14 +234,36 @@ private fun SpellSection(d: CharacterDraft, changed: () -> Unit) {
 
 @Composable
 private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed: () -> Unit) {
-    SectionTitle("Retrato")
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
-        content.portraits.ifEmpty { Rules.portraits }.forEach { (id, desc) ->
-            Column(Modifier.padding(4.dp).clickable { d.portrait = id; changed() }.testTag("retrato_$id"), horizontalAlignment = Alignment.CenterHorizontally) {
-                Portrait(id, 72.dp, highlight = d.portrait == id)
-                Text(desc, fontSize = 10.sp, modifier = Modifier.width(80.dp), maxLines = 2)
+    val pair = content.classPortraits[d.clazz]
+    val gallery = content.portraits.ifEmpty { Rules.portraits }
+    @Composable
+    fun Option(id: String, label: String, featured: Boolean) {
+        val selected = d.portrait == id
+        Column(
+            Modifier.padding(4.dp).clickable { d.portrait = id; changed() }.testTag("retrato_$id"),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Portrait(id, if (featured) 96.dp else 72.dp, highlight = selected)
+            if (featured) {
+                Text(label, color = if (selected) Lamp else Foam, fontWeight = FontWeight.Bold)
+                if (selected) Text("Selecionado", color = Lamp, fontSize = 12.sp)
+            } else {
+                Text(label, fontSize = 11.sp, modifier = Modifier.width(90.dp), maxLines = 3)
             }
         }
+    }
+    if (pair != null) {
+        SectionTitle("Retratos de ${Rules.clazz(d.clazz).nome}")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Option(pair.female, "Feminino", true)
+            Option(pair.male, "Masculino", true)
+        }
+    }
+    SectionTitle("Outros retratos da campanha")
+    Row(Modifier.horizontalScroll(rememberScrollState())) {
+        gallery.filter { it.first != pair?.female && it.first != pair?.male }
+            .sortedByDescending { it.first == d.portrait }
+            .forEach { (id, desc) -> Option(id, desc, false) }
     }
 }
 

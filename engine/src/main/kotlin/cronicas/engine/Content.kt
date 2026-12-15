@@ -307,6 +307,8 @@ data class PrologueSection(val heading: String, val text: String, val party: Boo
 data class EndingDef(val id: String, val title: String, val image: String, val text: String)
 data class EpilogueFragment(val cond: Cond, val text: String)
 /** Personagem pronto para quem quer começar rápido. */
+data class ClassPortraits(val female: String, val male: String)
+
 data class Pregen(val name: String, val clazz: String, val origin: String, val portrait: String)
 
 class CampaignContent(
@@ -342,6 +344,7 @@ class CampaignContent(
     val prologue: List<PrologueSection> = emptyList(),
     val originIds: List<String> = Rules.origins.keys.toList(),
     val portraits: List<Pair<String, String>> = emptyList(),
+    val classPortraits: Map<String, ClassPortraits> = emptyMap(),
     val pregens: List<Pregen> = emptyList(),
     /** Termos que a IA não pode citar enquanto a pista correspondente não foi descoberta. */
     val secretTerms: Map<String, List<String>> = emptyMap(),

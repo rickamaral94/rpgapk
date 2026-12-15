@@ -42,6 +42,8 @@ class G_AventuraTerrorTest {
         while (!rule.has("retrato_retrato_t04") && guard++ < 5) rule.click("proximo")
         assertTrue("retratos de 1926", rule.has("retrato_retrato_t04"))
         assertFalse("retratos de fantasia não aparecem", rule.has("retrato_retrato_m05"))
+        assertTrue(rule.has("retrato_retrato_t02"))
+        rule.click("retrato_retrato_tclasse1")
         rule.click("retrato_retrato_t04")
         rule.click("proximo")                    // -> Resumo
         assertTrue("a ficha mostra a Lucidez", rule.hasText("Lucidez"))

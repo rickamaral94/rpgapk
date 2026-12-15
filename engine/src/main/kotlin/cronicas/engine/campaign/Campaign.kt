@@ -1,5 +1,6 @@
 package cronicas.engine.campaign
 
+import cronicas.engine.ClassPortraits
 import cronicas.engine.CampaignContent
 import cronicas.engine.Pregen
 
@@ -41,6 +42,16 @@ object FarolCampaign {
                 "retrato_03" to "Guerreira de trança", "retrato_04" to "Batedor encapuzado",
                 "retrato_05" to "Sacerdotisa de véu azul", "retrato_06" to "Velho lobo-do-mar",
                 "retrato_07" to "Jovem de cabelo cacheado", "retrato_08" to "Mercenária de cicatriz",
+                "retrato_bclasse0" to "Guardião de armadura",
+                "retrato_bclasse1" to "Batedora de capuz",
+                "retrato_bclasse2" to "Arcanista de óculos",
+                "retrato_bclasse3" to "Sacerdote da Maré",
+            ),
+            classPortraits = mapOf(
+                "guardiao" to ClassPortraits("retrato_03", "retrato_bclasse0"),
+                "batedor" to ClassPortraits("retrato_bclasse1", "retrato_04"),
+                "arcanista" to ClassPortraits("retrato_02", "retrato_bclasse2"),
+                "vigia" to ClassPortraits("retrato_05", "retrato_bclasse3"),
             ),
             pregens = listOf(
                 Pregen("Marta Salgueiro", "guardiao", "pescador", "retrato_03"),

@@ -1,5 +1,6 @@
 package cronicas.engine.campaign
 
+import cronicas.engine.ClassPortraits
 import cronicas.engine.CampaignContent
 import cronicas.engine.Pregen
 
@@ -45,6 +46,20 @@ object TerrorCampaign {
                 "retrato_t03" to "Médica de cabelo curto", "retrato_t04" to "Ocultista de óculos redondos",
                 "retrato_t05" to "Repórter de boina", "retrato_t06" to "Padre jovem",
                 "retrato_t07" to "Pescadora de lenço", "retrato_t08" to "Herdeira de luto",
+                "retrato_tclasse0" to "Veterana de guerra",
+                "retrato_tclasse1" to "Detetive de chapéu",
+                "retrato_tclasse2" to "Médico de bigode",
+                "retrato_tclasse3" to "Ocultista de cabelos brancos",
+                "retrato_tclasse4" to "Repórter de boné",
+                "retrato_tclasse5" to "Freira de véu preto",
+            ),
+            classPortraits = mapOf(
+                "combatente" to ClassPortraits("retrato_tclasse0", "retrato_t01"),
+                "detetive" to ClassPortraits("retrato_t02", "retrato_tclasse1"),
+                "medica" to ClassPortraits("retrato_t03", "retrato_tclasse2"),
+                "ocultista" to ClassPortraits("retrato_tclasse3", "retrato_t04"),
+                "reporter" to ClassPortraits("retrato_t05", "retrato_tclasse4"),
+                "religioso" to ClassPortraits("retrato_tclasse5", "retrato_t06"),
             ),
             pregens = listOf(
                 Pregen("Antônio Coutinho", "combatente", "policial", "retrato_t01"),

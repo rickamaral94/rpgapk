@@ -44,6 +44,7 @@ class D_AventuraMedievalTest {
         rule.click("proximo")                    // -> Magias (as recomendadas já vêm marcadas)
         rule.click("proximo")                    // -> Retrato
         rule.click("retrato_retrato_m05")
+        rule.click("retrato_retrato_mclasse4")
         rule.click("proximo")                    // -> Resumo
         assertTrue(rule.hasText("Defesa"))
         rule.click("confirmar_ficha")
@@ -60,7 +61,7 @@ class D_AventuraMedievalTest {
         assertEquals("coroa_de_brasa", v0.contentId)
         assertEquals("c1_javali", v0.sceneId)
         val z = v0.characters.first { it.name == "Zélia Faísca" }
-        assertEquals("feiticeiro", z.clazz); assertEquals("aprendiz", z.origin); assertEquals("retrato_m05", z.portrait)
+        assertEquals("feiticeiro", z.clazz); assertEquals("aprendiz", z.origin); assertEquals("retrato_mclasse4", z.portrait)
         assertTrue("Raio de Fogo vem com a classe", Calc.abilities(z).any { it.id == "raio_de_fogo" })
         val davi = v0.characters.first { it.playerName == "Davi" }
         assertTrue("personagem pronto é da aventura medieval", davi.clazz in CoroaCampaign.content.classIds)

@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.rickamaral94.cronicasdamare"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.6.1"
+        versionCode = 13
+        versionName = "1.6.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
@@ -52,7 +52,7 @@ android {
     buildTypes {
         debug {
             if (providers.gradleProperty("testeIsolado").orNull == "true") {
-                applicationIdSuffix = ".teste161"
+                applicationIdSuffix = ".teste162"
                 versionNameSuffix = "-teste"
             }
         }
@@ -103,7 +103,7 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test:rules:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
