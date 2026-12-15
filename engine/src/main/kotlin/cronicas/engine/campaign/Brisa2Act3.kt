@@ -18,7 +18,7 @@ object Brisa2Act3 {
         Scene(
             "b3_vespera", 3, "A noite da maré grande", "vila", "cena_bruma",
             """
-            O sol se põe vermelho. Pela primeira vez em três noites, o sino não espera a meia-noite: começa a tocar assim que escurece e não para mais.
+            Vocês dormiram algumas horas, até o fim da tarde. O sol se põe vermelho. Pela primeira vez em três noites, o sino não espera a meia-noite: começa a tocar assim que escurece e não para mais.
 
             Lá longe, depois do recife, o mar virou uma parede escura que cresce devagar. Os velhos da vila olham para ela em silêncio. Ninguém precisa explicar o que é.
             """.trimIndent(),
@@ -30,7 +30,7 @@ object Brisa2Act3 {
                 flag("recife_canta") to "Na praia sul, as tochas do Recife se acendem uma a uma.",
             ),
             aiBrief = "Início do Ato III, ao anoitecer da maré grande. O sino toca sem parar e o mar é uma parede escura que cresce além do recife. Daqui o grupo vai ao rochedo do sino, onde Otília espera.",
-            onEnter = listOf(marco("ato2"), missao("q2_mar", 2)),
+            onEnter = listOf(marco("ato2"), missao("q2_mar", 2), descanso(true)),
             choices = listOf(
                 ir("ir_sino", "Atravessar a lama até o rochedo do sino", "b3_sino", dica = "O canto precisa ser desfeito onde foi cantado.", palavras = listOf("sino", "rochedo", "ir", "lama")),
                 opcao("alarme", "Tocar o sino do templo e mandar todo mundo subir", CONVERSAR, "Teste de Intimidação. Última chance de tirar a vila do caminho.",
@@ -39,8 +39,6 @@ object Brisa2Act3 {
                     sucesso = out("O sino do templo toca por cima do Sino Afogado. Portas se abrem, gente sai de camisola, e a fila de lanternas sobe as falésias.", marca("evacuacao"), relacao("vila", 1), xp(20)),
                     falha = out("Alguns moradores saem. Outros fecham as janelas e rezam.", marca("evacuacao_parcial")),
                     palavras = listOf("alarme", "sino", "templo", "avisar", "subir")),
-                opcao("descanso", "Recuperar o fôlego antes de descer", DESCANSAR, "Descanso curto. Só uma vez.",
-                    sucesso = out("Vocês sentam na mureta da praça e respiram fundo enquanto o sino toca.", descanso(false))),
             ),
         ),
         Scene(
@@ -178,9 +176,9 @@ object Brisa2Act3 {
             ),
         ),
         fim("fim2_carta", "A Carta do Sal", "vila", "As salinas voltam ao povo do Recife.", "Final: a Carta do Sal chegou aos magistrados; o Consórcio perde o sal da costa e Brisaleira assume a dívida com o Recife.", missao("q2_estrela", 2, QuestStatus.CONCLUIDA)),
-        fim("fim2_mare_mansa", "A Maré Mansa", "vila", "O mar volta devagar, e o passado continua no fundo.", "Final: o mar voltou sem a Grande Onda; a Carta não chegou a Porto Aurífero e o Consórcio vai embora sem castigo.", se(clue("carta_sal"), missao("q2_estrela", 2, QuestStatus.CONCLUIDA))),
+        fim("fim2_mare_mansa", "A Maré Mansa", "vila", "O mar volta devagar, e o passado continua no fundo.", "Final: o mar voltou sem a Grande Onda; a Carta não chegou a Porto Aurífero e o Consórcio vai embora sem castigo.", se(visited("b2_estrela"), missao("q2_estrela", 2, QuestStatus.CONCLUIDA))),
         fim("fim2_silencio", "O Preço do Silêncio", "vila", "A Carta do Sal vai para o cofre do Consórcio.", "Final: a Carta foi vendida ao Consórcio; a vila ficou rica e o Recife, sem as salinas.", missao("q2_estrela", 2, QuestStatus.CONCLUIDA)),
         fim("fim2_onda", "A Grande Onda", "vila", "O mar volta de uma vez sobre Brisaleira.", "Final: a Grande Onda atingiu a vila; a retirada decide quantos se salvaram.", missao("q2_mar", 2, QuestStatus.FALHOU)),
-        fim("fim2_queimada", "A Carta Queimada", "sino", "Otília vence, e a Carta vira cinza.", "Final: Otília derrotou o grupo e queimou a Carta do Sal; o Consórcio fica com o sal da costa.", missao("q2_mar", 2, QuestStatus.FALHOU), se(clue("estrela_exposta"), missao("q2_estrela", 2, QuestStatus.FALHOU))),
+        fim("fim2_queimada", "A Carta Queimada", "sino", "Otília vence, e a Carta vira cinza.", "Final: Otília derrotou o grupo e queimou a Carta do Sal; o Consórcio fica com o sal da costa.", missao("q2_mar", 2, QuestStatus.FALHOU), se(visited("b2_estrela"), missao("q2_estrela", 2, QuestStatus.FALHOU))),
     )
 }

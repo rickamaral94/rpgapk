@@ -9,6 +9,8 @@ import cronicas.engine.campaign.Brisa2World.recifeAmigo
 object Brisa2Act2 {
     /** Os mortos da Estrela ainda guardam o navio (ninguém cantou a passagem deles no ano passado). */
     private val mortosNaEstrela = all(noFlag("antes_fim_passagem"), noFlag("antes_fim_pacto"))
+    /** O caminho até a cabine já foi aberto (pelos mortos, pela luta ou contra os mergulhadores). */
+    private val caminhoAberto = any(flag("estrela_em_paz"), flag("estrela_vencida"), flag("casco_livre"))
     private val sabeDasLanternas = any(flag("antes_pista_lanternas_falsas"), flag("antes_verdade_revelada"), flag("antes_item_diario_primeiro"))
 
     val scenes = listOf(
@@ -48,6 +50,7 @@ object Brisa2Act2 {
             Cordas e bombas de água do Consórcio cercam a popa, a parte de trás do navio. Ali ficava a cabine do capitão.
             """.trimIndent(),
             revisit = "Vocês voltam ao casco da Estrela. A lama em volta dele já começou a secar e rachar.",
+            instead = listOf(caminhoAberto to "O casco da Estrela está quieto. O caminho até a popa, onde fica a cabine do capitão, está aberto."),
             variants = listOf(
                 mortosNaEstrela to "Quando vocês tocam o casco, a lama em volta começa a borbulhar. Os mergulhadores do Consórcio não chegam perto: preferem trabalhar de longe, com ganchos compridos.",
                 nao(mortosNaEstrela) to "O casco está em silêncio. Os mortos desta tripulação partiram no ano passado. Só os mergulhadores do Consórcio trabalham ali, cavando em volta da popa.",
@@ -56,25 +59,26 @@ object Brisa2Act2 {
             onEnter = listOf(revela("estrela"), marco("estrela"), missao("q2_estrela", 0), pista("estrela_exposta")),
             choices = listOf(
                 opcao("pedir_passagem", "Pedir passagem aos mortos da Estrela", CONVERSAR, "Teste de História. Saber o que aconteceu naquela noite ajuda.",
-                    requer = mortosNaEstrela,
+                    requer = all(mortosNaEstrela, nao(caminhoAberto)),
                     teste = teste(Skill.HISTORIA, 14, vantagemSe = sabeDasLanternas, porque = "Vocês sabem da Noite das Lanternas Falsas"),
                     sucesso = out("Da lama sobe um vulto coroado de corais negros: o Capitão da Estrela. Vocês contam o que sabem da noite das lanternas falsas. O capitão escuta, imóvel. \"Então alguém lembrou.\" Os mortos se afastam do caminho da cabine.", marca("estrela_em_paz"), relacao("recife", 1), xp(40), next = "b2_cabine"),
                     falha = out("As palavras de vocês soam como desculpas de quem acendeu as lanternas. A lama ferve.", combate = "e2_estrela"),
                     palavras = listOf("mortos", "passagem", "pedir", "capitão", "falar")),
                 opcao("forcar_mortos", "Abrir caminho entre os mortos à força", LUTAR, "Combate contra os guardiões da Estrela.",
-                    requer = mortosNaEstrela,
+                    requer = all(mortosNaEstrela, nao(caminhoAberto)),
                     combate = "e2_estrela", sucesso = out("Vocês sobem no casco de armas na mão."), umaVez = false,
                     palavras = listOf("lutar", "forçar", "atacar", "mortos")),
                 opcao("entrar_escondido", "Entrar na popa sem ser visto pelos mergulhadores", FURTIVO, "Teste de Furtividade.",
-                    requer = nao(mortosNaEstrela),
+                    requer = all(nao(mortosNaEstrela), nao(caminhoAberto)),
                     teste = teste(Skill.FURTIVIDADE, 13),
-                    sucesso = out("Vocês esperam a troca de turno dos mergulhadores e se enfiam por um rombo no casco, direto na popa.", xp(15), next = "b2_cabine"),
+                    sucesso = out("Vocês esperam a troca de turno dos mergulhadores e se enfiam por um rombo no casco, direto na popa.", marca("casco_livre"), xp(15), next = "b2_cabine"),
                     falha = out("Um mergulhador vê vocês e sopra um apito. Os outros largam as pás e pegam os arpões.", combate = "e2_casco"),
                     palavras = listOf("entrar", "esconder", "popa", "escondido")),
                 opcao("expulsar_mergulhadores", "Expulsar os mergulhadores do casco", LUTAR, "Combate.",
-                    requer = nao(mortosNaEstrela),
+                    requer = all(nao(mortosNaEstrela), nao(caminhoAberto)),
                     combate = "e2_casco", sucesso = out("Vocês avançam pela lama contra os mergulhadores."), umaVez = false,
                     palavras = listOf("expulsar", "mergulhadores", "lutar", "atacar")),
+                ir("ir_cabine", "Entrar na cabine do capitão", "b2_cabine", requer = caminhoAberto, palavras = listOf("cabine", "entrar", "popa", "capitão")),
                 ir("voltar", "Voltar à vila", "b2_amanhecer", palavras = listOf("voltar", "vila")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),

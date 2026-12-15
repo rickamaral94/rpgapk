@@ -120,7 +120,7 @@ object Brisa2World {
             "Cortês e amargo. Serve chá a Otília com um sorriso que não chega aos olhos.",
             listOf(
                 Topic("posto", "O que aconteceu com o inspetor?", "Foi rebaixado a secretário. Carrego a pena e o chá da Superintendente. Ela me trouxe para lembrar a todos o preço de um fracasso. Eu sou o exemplo."),
-                Topic("trair", "E se Otília caísse?", "(Ele mexe o chá devagar.) O Consórcio precisaria de alguém que conhece a costa. Alguém paciente. Eu sei onde ela guarda as ordens. Sei também que ela pretende zarpar antes da maré grande.", requires = rel("consorcio", -1), effects = listOf(marca("quina_virou")), clue = "plano_otilia"),
+                Topic("trair", "E se Otília caísse?", "(Ele olha para a escada da cabine e baixa a voz.) O Consórcio precisaria de alguém que conhece a costa. Alguém paciente. Se vocês tiverem uma proposta, façam logo. Eu não repito a oferta.", requires = all(aqui("b2_porao"), noFlag("quina_virou"))),
             )),
         Npc("anselmo", "Frei Anselmo", "Guardião do Arquivo do Templo das Marés",
             "Monge muito velho, curvado, de hábito azul desbotado e óculos de vidro grosso.",
@@ -153,8 +153,8 @@ object Brisa2World {
             negotiation = Negotiation(listOf(Skill.INTIMIDACAO, Skill.ENGANACAO), 14, "Convencer a patrulha de que o fundo da baía é da vila"),
             fleeDc = 12,
             outcomes = mapOf(
-                VITORIA to out("O último mergulhador cai sentado na lama. Ofegante dentro do capacete, ele aponta para longe: \"A trilha de estacas leva ao casco. A chefe quer o cofre antes da maré grande.\"", pista("estrela_exposta"), relacao("consorcio", -1)),
-                NEGOCIACAO to out("Os homens recolhem as estacas e voltam para o navio, resmungando. Um deles deixa cair um mapa da trilha até o casco.", pista("estrela_exposta")),
+                VITORIA to out("O último mergulhador cai sentado na lama. Ofegante dentro do capacete, ele aponta para longe: \"A trilha de estacas leva ao casco. A chefe quer o cofre antes da maré grande.\"", pista("estrela_exposta"), relacao("consorcio", -1), marca("patrulha_vencida")),
+                NEGOCIACAO to out("Os homens recolhem as estacas e voltam para o navio, resmungando. Um deles deixa cair um mapa da trilha até o casco.", pista("estrela_exposta"), marca("patrulha_vencida")),
                 FUGA to out("Vocês recuam pela lama até as docas, com virotes passando por cima da cabeça.", next = "b1_vila"),
                 RENDICAO to out("Os homens do Consórcio tiram as moedas de vocês e os mandam de volta para a vila.", ouro(-15), next = "b1_vila"),
                 DERROTA to out("Vocês acordam nas docas, cobertos de lama até os cabelos. Alguém da vila arrastou vocês até ali.", ouro(-10), next = "b1_vila"),
@@ -192,8 +192,8 @@ object Brisa2World {
             spawns("mergulhador" to 1, "mergulhador" to 2, "guarda2" to 3, "atirador" to 4),
             negotiation = Negotiation(listOf(Skill.INTIMIDACAO, Skill.PERSUASAO), 14, "Convencer os mergulhadores de que o casco não vale a vida deles"),
             outcomes = mapOf(
-                VITORIA to out("Os mergulhadores fogem pela lama, deixando as pás para trás. O caminho até a popa está livre.", relacao("consorcio", -1), next = "b2_cabine"),
-                NEGOCIACAO to out("Os mergulhadores se entreolham dentro dos capacetes. \"A gente ganha por dia, não por briga.\" Eles se afastam e deixam vocês passarem.", next = "b2_cabine"),
+                VITORIA to out("Os mergulhadores fogem pela lama, deixando as pás para trás. O caminho até a popa está livre.", relacao("consorcio", -1), marca("casco_livre"), next = "b2_cabine"),
+                NEGOCIACAO to out("Os mergulhadores se entreolham dentro dos capacetes. \"A gente ganha por dia, não por briga.\" Eles se afastam e deixam vocês passarem.", marca("casco_livre"), next = "b2_cabine"),
                 FUGA to out("Vocês voltam correndo pela lama até a vila.", next = "b2_amanhecer"),
                 RENDICAO to out("Os mergulhadores tomam as moedas de vocês e os mandam embora.", ouro(-15), next = "b2_amanhecer"),
                 DERROTA to out("Vocês acordam na lama, longe do casco. As pás continuam cavando.", next = "b2_amanhecer"),
@@ -343,11 +343,13 @@ object Brisa2World {
         EpilogueFragment(all(noFlag("evacuacao"), final("fim2_onda", "fim2_queimada")), "Sem aviso, muitos moradores dormiam quando a água chegou. O templo enterrou sete pescadores naquela semana."),
         EpilogueFragment(flag("otilia_presa"), "Otília Brandão foi entregue aos magistrados de Porto Aurífero. Desta vez, o Consórcio não pagou a fiança: uma conta que não fecha se abandona."),
         EpilogueFragment(flag("otilia_recuou"), "Otília Brandão zarpou com a Garça Branca antes do amanhecer. Dizem que fez as contas no caminho e não gostou do resultado."),
-        EpilogueFragment(flag("quina_virou"), "Lázaro Quina voltou a ser inspetor, agora no lugar de Otília. Manda a vocês, todo ano, um bilhete educado e nada mais."),
-        EpilogueFragment(all(rel("tome", 1), nao(final("fim2_onda"))), "Tomé subiu os 212 degraus do farol naquela madrugada e ficou lá em cima até ver o primeiro barco sair para pescar."),
+        EpilogueFragment(all(flag("quina_virou"), any(flag("otilia_presa"), flag("otilia_recuou"))), "Lázaro Quina voltou a ser inspetor, agora no lugar de Otília. Manda a vocês, todo ano, um bilhete educado e nada mais."),
+        EpilogueFragment(all(rel("tome", 1), nao(final("fim2_onda", "fim2_queimada"))), "Tomé subiu os 212 degraus do farol naquela madrugada e ficou lá em cima até ver o primeiro barco sair para pescar."),
         EpilogueFragment(all(flag("antes_fim_luz"), nao(final("fim2_onda", "fim2_queimada"))), "A Pedra-Aurora brilhou a noite inteira enquanto o mar voltava, como se também cantasse."),
         EpilogueFragment(flag("estrela_em_paz"), "Os tripulantes da Estrela de Ondral não voltaram a sair da lama. O Capitão da Estrela fez as pazes com a vila que o afundou."),
-        EpilogueFragment(all(clue("pagamento"), nao(final("fim2_carta"))), "O livro de contas dos fundadores voltou para a prateleira mais alta do arquivo. Quem sabe ler, sabe onde está."),
+        EpilogueFragment(all(clue("pagamento"), noFlag("copias_enviadas"), noFlag("vila_sabe"), nao(final("fim2_carta"))), "O livro de contas dos fundadores voltou para a prateleira mais alta do arquivo. Quem sabe ler, sabe onde está."),
+        EpilogueFragment(all(flag("copias_enviadas"), nao(final("fim2_carta"))), "As cópias do livro dos fundadores chegaram a Porto Aurífero. Os magistrados abriram um processo que, dizem, vai durar mais do que todos vocês."),
+        EpilogueFragment(all(item("carta_sal"), final("fim2_onda")), "A Carta do Sal sobreviveu à onda, embrulhada em oleado. Um mês depois, chegou aos magistrados de Porto Aurífero, e o rei não assinou a carta régia."),
     )
 
     val flagNames = mapOf(

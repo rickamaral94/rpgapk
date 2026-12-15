@@ -156,6 +156,7 @@ object Brisa2Act1 {
             Perto das estacas, dois homens de escafandro e um guarda de uniforme branco medem o chão com uma corda.
             """.trimIndent(),
             revisit = "Vocês voltam ao fundo da baía. As poças diminuíram. A fileira de estacas continua lá, em direção ao recife.",
+            variants = listOf(flag("patrulha_vencida") to "Da patrulha do Consórcio só sobraram as estacas e uma corda abandonada na lama."),
             aiBrief = "O fundo da baía, exposto: lama, peixes morrendo, moradores com cestos, barcos tombados. Uma trilha de estacas do Consórcio leva ao recife, onde está o casco da Estrela. Uma patrulha (dois mergulhadores de escafandro e um guarda) mede o caminho.",
             onEnter = listOf(revela("leito")),
             choices = listOf(
@@ -170,6 +171,7 @@ object Brisa2Act1 {
                     falha = out("Um mergulhador vira o capacete de latão na direção de vocês e aponta. O guarda grita.", combate = "e2_patrulha"),
                     palavras = listOf("estacas", "seguir", "esconder", "recife", "trilha")),
                 opcao("expulsar", "Expulsar a patrulha do Consórcio", LUTAR, "Combate. A baía é da vila.",
+                    requer = noFlag("patrulha_vencida"),
                     combate = "e2_patrulha", sucesso = out("Vocês atravessam a lama direto para cima da patrulha."), umaVez = false,
                     palavras = listOf("expulsar", "patrulha", "lutar", "atacar", "guarda")),
                 ir("voltar", "Voltar à praça", "b1_vila", palavras = listOf("voltar", "praça", "vila")),

@@ -123,7 +123,7 @@ class Brisa2CampaignTest {
         "b1_sino" to listOf("esgueirar", "conversar", "lutar"),
         "b1_otilia" to listOf("ler_otilia", "recusar"),
         "b2_amanhecer" to listOf("ir_estrela", "ir_arquivo", "ir_garca", "ir_recife", "ir_conselho", "dormir", "esperar"),
-        "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores"),
+        "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores", "ir_cabine"),
         "b2_cabine" to listOf("diario_bordo", "erguer_viga", "voltar"),
         "b2_arquivo" to listOf("procurar", "copias", "voltar"),
         "b2_garca" to listOf("barco_recife", "disfarce", "nadar"),
