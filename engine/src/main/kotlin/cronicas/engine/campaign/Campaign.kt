@@ -12,7 +12,7 @@ object FarolCampaign {
             id = ID,
             version = VERSION,
             title = "A Luz de Brisaleira",
-            synopsis = "O farol de uma vila costeira apagou, a faroleira sumiu e a bruma está cada vez mais faminta. " +
+            synopsis = "O farol de Brisaleira está apagado há três noites. A faroleira sumiu e um barco naufragou na névoa. " +
                 "Descubra quem levou a luz, escolha em quem confiar e decida o destino do Farol da Vigília.",
             worldBrief = World.WORLD_BRIEF,
             startScene = "a1_chegada",
@@ -31,7 +31,7 @@ object FarolCampaign {
             actTitles = World.actTitles,
             heroesLabel = "Heróis de Brisaleira",
             tagline = "Mistério costeiro · farol, bruma e espíritos do mar",
-            coverImage = "cena_farol",
+            coverImage = "capa_brisaleira",
             mapImage = "mapa_base",
             classIds = listOf("guardiao", "batedor", "arcanista", "vigia"),
             originIds = listOf("pescador", "erudito", "contrabandista", "novico", "ex_guarda"),

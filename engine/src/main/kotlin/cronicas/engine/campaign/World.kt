@@ -12,7 +12,7 @@ object World {
     const val WORLD_BRIEF = """Mundo: a Costa de Ondral, litoral frio e rochoso à beira do Mar Cinzento. Brisaleira é uma vila de pescadores no alto das falésias, com casas de pedra caiada, redes estendidas e um templo dedicado às marés. Na ilhota do Penedo do Vigia fica o Farol da Vigília, ligado à vila por um passadiço de pedra que só aparece na maré baixa. A luz do farol vem da Pedra-Aurora, um cristal que brilha quando a faroleira canta para ele. À noite, do mar sobe a Bruma, uma névoa espessa onde se ouvem vozes e onde vagam os Afogados, espíritos pálidos de marinheiros mortos. Há magia discreta: preces que curam, estudiosos que conjuram luz e fogo azul. Moeda: moedas de sal (ms). Tom: mistério costeiro, melancolia e coragem; violência possível, mas negociação e investigação são sempre caminhos válidos."""
 
     val factions = listOf(
-        Faction("vila", "Vila de Brisaleira", "Pescadores teimosos e hospitaleiros, governados pela alcaide Benedita Coralina."),
+        Faction("vila", "Vila de Brisaleira", "Pescadores teimosos e hospitaleiros, liderados por Benedita Coralina."),
         Faction("consorcio", "Consórcio do Sal Branco", "Companhia mercante de Porto Aurífero que controla o comércio de sal e as rotas da costa."),
         Faction("recife", "Filhos do Recife", "Povo do mar que vive nas grutas da costa sul, guardião de cantos antigos."),
         Faction("rosa", "Rosa Vidal", "Capitã dos mercenários Lanternas Pardas."),
@@ -20,17 +20,15 @@ object World {
     )
 
     val npcs = listOf(
-        Npc("benedita", "Benedita Coralina", "Alcaide de Brisaleira",
+        Npc("benedita", "Benedita Coralina", "Líder de Brisaleira",
             "Mulher de cinquenta anos, xale de lã verde, mãos calejadas de quem já puxou rede. Fala rápido e olha muito para o mar.",
             "Quer o farol aceso e a vila protegida, mas também precisa pagar as dívidas da vila.", "npc_benedita", "vila",
             "Prática, cansada, defensiva quando o assunto é o passado da vila ou o Consórcio. Trata os heróis com educação apressada.",
             listOf(
-                Topic("farol", "O que aconteceu com o farol?", "Há três noites a luz simplesmente sumiu. Na manhã seguinte, a porta do farol estava aberta e a Ilda tinha desaparecido. Ontem a Gaivota Rubra bateu nas pedras por causa da escuridão.", requires = not(aqui("a2_benedita"))),
-                Topic("ilda", "Quem é a faroleira?", "Ilda Maresia. Setenta anos, teimosa como uma craca. Ninguém mais sabe cantar para a Pedra-Aurora. O neto dela, o Tomé, mora na casa amarela do alto.", requires = not(aqui("a2_benedita"))),
-                Topic("consorcio", "Que forasteiros de casaco pardo são esses?", "Gente de passagem... comerciantes. O Consórcio do Sal Branco tem negócios em toda a costa. Isso não tem nada a ver com o farol.", requires = all(clue("casacos_pardos"), not(clue("benedita_acordo"))), effects = listOf(marca("desconfia_benedita"))),
-                Topic("venda", "Por que a senhora vendeu o farol ao Consórcio?", "(Ela fecha os olhos.) Porque a vila deve mais do que pesca num ano inteiro. O Consórcio prometeu quitar tudo e manter a luz acesa. Eu não sabia que iam levar a Ilda. Juro que não sabia.", requires = clue("benedita_acordo")),
-                Topic("passado", "O que a senhora sabe sobre a Estrela de Ondral?", "(Ela empalidece.) Um naufrágio antigo, de antes do farol existir. Coisa de velhos. Não perca tempo com isso.", requires = all(clue("estrela_ondral"), not(clue("lanternas_falsas"))), effects = listOf(marca("desconfia_benedita"))),
-                Topic("lanternas", "A senhora sabia das lanternas falsas?", "(Ela demora a responder.) Toda alcaide recebe a chave do arquivo e uma frase: 'O que está no fundo fica no fundo.' Eu nunca abri aquele diário. Achei que não abrir me deixava inocente.", requires = clue("lanternas_falsas")),
+                Topic("farol", "O que aconteceu com o farol?", "Há três noites a luz simplesmente sumiu. Na manhã seguinte, a porta do farol estava aberta e a Ilda tinha desaparecido. Ontem a Gaivota Rubra bateu nas pedras por causa da escuridão."),
+                Topic("ilda", "Quem é a faroleira?", "Ilda Maresia. Setenta anos, teimosa como uma craca. Ninguém mais sabe cantar para a Pedra-Aurora. O neto dela, o Tomé, mora na casa amarela do alto."),
+                Topic("consorcio", "Que forasteiros de casaco pardo são esses?", "Gente de passagem... comerciantes. O Consórcio do Sal Branco tem negócios em toda a costa. Isso não tem nada a ver com o farol.", requires = clue("casacos_pardos"), effects = listOf(marca("desconfia_benedita"))),
+                Topic("passado", "O que a senhora sabe sobre a Estrela de Ondral?", "Foi um naufrágio, muito antes de construírem o farol. Coisa de velhos. Não perca tempo com isso.", requires = clue("estrela_ondral"), effects = listOf(marca("desconfia_benedita"))),
             )),
         Npc("joca", "Joca Ferrugem", "Taverneiro da Âncora Torta",
             "Homem redondo de barba ruiva desbotada, avental manchado de vinho de algas. Sabe de tudo que acontece na vila.",
@@ -46,8 +44,8 @@ object World {
             "Foi contratada para 'recuperar propriedade', mas não gosta de sequestrar velhas.", "npc_rosa", "rosa",
             "Seca, direta, irônica. Respeita coragem e honestidade; despreza bajulação.",
             listOf(
-                Topic("quem", "Para quem você trabalha?", "Para quem paga. Desta vez, o Inspetor Lázaro Quina, do Consórcio. Ele diz que a pedra do farol é propriedade da Companhia.", requires = clue("insignia_rosa"), clue = "nome_quina"),
-                Topic("duvidas", "Você concorda com o que estão fazendo?", "Me contrataram para escoltar carga, não para prender uma avó num armazém de sal. Quina quer que ela cante a pedra para fora do esconderijo. Ela se recusa.", requires = all(rel("rosa", 1), noFlag("ilda_resgatada")), clue = "plano_quina"),
+                Topic("quem", "Para quem você trabalha?", "Para quem paga. Desta vez, o Inspetor Lázaro Quina, do Consórcio. Ele diz que a pedra do farol é propriedade do Consórcio.", requires = clue("insignia_rosa"), clue = "nome_quina"),
+                Topic("duvidas", "Você concorda com o que estão fazendo?", "Me contrataram para escoltar carga, não para prender uma avó num armazém de sal. Quina quer que ela cante a pedra para fora do esconderijo. Ela se recusa.", requires = rel("rosa", 1), clue = "plano_quina"),
             )),
         Npc("tome", "Tomé Maresia", "Neto da faroleira",
             "Menino de catorze anos, magro, olhos vermelhos de não dormir, segurando um molho de chaves.",
@@ -70,9 +68,8 @@ object World {
             "Cortês, frio, sempre razoável na superfície. Acredita sinceramente que lucro e ordem são a mesma coisa. Nunca levanta a voz.",
             listOf(
                 Topic("pedra", "Por que o Consórcio quer a pedra?", "Uma pedra que acende sozinha vale mais nas mãos de quem pode protegê-la. Em Porto Aurífero ela iluminaria cem navios, não meia dúzia de barcos de pesca.", clue = "plano_quina"),
-                Topic("direito", "Com que direito?", "Com o direito de quem pagou. A alcaide de vocês assinou a venda do farol para quitar as dívidas da vila. Está tudo em papel.", clue = "benedita_acordo"),
-                Topic("ilda", "Onde está Ilda Maresia?", "A senhora Maresia é nossa hóspede, no armazém. Está bem tratada. Sairá assim que colaborar.", requires = all(clue("nome_quina"), noFlag("ilda_resgatada")), clue = "paradeiro_ilda"),
-                Topic("ilda_solta", "E agora que Ilda está livre?", "(Ele limpa uma mancha invisível da luva.) A senhora Maresia era uma garantia, não um objetivo. A pedra continua escondida, e o contrato continua assinado. Sou um homem paciente.", requires = flag("ilda_resgatada")),
+                Topic("direito", "Com que direito?", "Com o direito de quem pagou. Benedita assinou a venda do farol para quitar as dívidas da vila. Está tudo em papel.", clue = "benedita_acordo"),
+                Topic("ilda", "Onde está Ilda Maresia?", "A senhora Maresia é nossa hóspede. Está bem tratada. Sairá assim que colaborar.", requires = clue("nome_quina"), clue = "paradeiro_ilda"),
             )),
         Npc("salua", "Saluá", "Cantora das Marés dos Filhos do Recife",
             "Anciã de pele curtida pelo sal, tranças brancas enfeitadas com conchas, voz grave que ecoa na gruta.",
@@ -82,6 +79,7 @@ object World {
                 Topic("lenda", "O que é a Pedra-Aurora para vocês?", "Para nós, ela é o Coração do Recife. Foi arrancada de nós na noite em que a Estrela de Ondral se partiu nas pedras. Enquanto ela brilha naquele farol, nossos mortos não descansam.", requires = rel("recife", 1), clue = "coracao_recife"),
                 Topic("ilda", "Vocês conhecem Ilda Maresia?", "A guardiã da luz veio a nós com um diário velho e lágrimas nos olhos. Eu dei a ela minha concha-canto como promessa. Ela ia devolver o coração... antes que ele se partisse.", requires = any(item("concha_canto"), rel("recife", 1))),
                 Topic("rachadura", "O que acontece se a pedra se partir?", "A pedra está rachando. Na maré grande, se ninguém cantar a passagem, a bruma inteira se levanta com fúria. Nem vila, nem barco, nem farol.", requires = rel("recife", 1), clue = "rachadura"),
+                Topic("canto", "Pode nos ensinar o canto?", "O Canto da Passagem fecha o caminho entre os vivos e os mortos. Escutem como se canta.", requires = rel("recife", 2), effects = listOf(marca("canto_passagem"))),
             )),
         Npc("taren", "Taren", "Guerreiro dos Filhos do Recife",
             "Rapaz de vinte anos, tatuagens de ondas nos braços, arpão de osso de baleia sempre à mão.",
@@ -97,17 +95,16 @@ object World {
             "Gentil, culpado, fala em sussurros e cita provérbios do mar.",
             listOf(
                 Topic("arquivo", "O que guarda o arquivo?", "Crônicas, mapas de correntes, registros de nascimentos... e alguns livros que talvez fosse melhor queimar."),
-                Topic("estrela", "O que sabe da Estrela de Ondral?", "(Ele tira os óculos.) Sei que os fundadores desta vila pediram perdão ao mar a vida inteira. Procure o diário de Aurélio Brisa, o primeiro faroleiro.", requires = all(clue("estrela_ondral"), noFlag("diario_obtido"))),
-                Topic("diario", "O que fazemos com o diário?", "Agora ele é de vocês, e o peso também. Carreguei esse segredo por quarenta anos. Façam com ele o que eu não tive coragem de fazer.", requires = flag("diario_obtido")),
+                Topic("estrela", "O que sabe da Estrela de Ondral?", "(Ele tira os óculos.) Sei que os fundadores desta vila pediram perdão ao mar a vida inteira. Procure o diário de Aurélio Brisa, o primeiro faroleiro.", requires = clue("estrela_ondral")),
             )),
         Npc("ilda", "Ilda Maresia", "Faroleira da Vigília",
             "Senhora pequena e rija de setenta anos, cabelo branco preso em coque, voz afinada de quem canta há meio século.",
             "Devolver o Coração do Recife antes que ele se parta, e reparar o crime dos antepassados.", "npc_ilda", "vila",
             "Firme, mordaz, carinhosa com o neto. Não tem medo de ninguém e detesta ser tratada como frágil.",
             listOf(
-                Topic("tome", "Quer notícias do Tomé?", "(A voz dela falha pela primeira vez.) Ele está bem? Aquele menino tem a teimosia da avó. Quando isto acabar, eu mesma subo a ladeira da casa amarela para puxar a orelha dele.", requires = aqui("a2_ilda")),
-                Topic("quina", "O que Quina queria da senhora?", "Que eu cantasse a pedra para fora da parede. Ele tem contrato, tem guardas, tem chá em xícara de porcelana. Só não tem a voz. E a minha ele não levou.", requires = aqui("a2_ilda"), clue = "plano_quina"),
-                Topic("escolha", "O que a senhora faria no nosso lugar?", "Acendi essa luz por quarenta anos sem saber o que ela custava. Agora sei. A vila precisa de luz, mas não ao preço de prender os mortos de outro povo. A escolha é de vocês. Só peço que escolham olhando para o mar.", requires = aqui("a3_decisao")),
+                Topic("pedra", "Onde está a Pedra-Aurora?", "Eu mesma a tirei do farol e a escondi na Gruta do Eco, atrás da parede de madrepérola. Só abre com a canção dos faroleiros.", requires = flag("ilda_resgatada"), clue = "local_pedra"),
+                Topic("verdade", "Por que apagou a luz?", "Porque li o diário do primeiro faroleiro. A pedra é o coração roubado do povo do Recife, e prende os mortos deles na bruma. Está rachando. Eu ia devolvê-la.", requires = flag("ilda_resgatada"), clue = "lanternas_falsas"),
+                Topic("cancao", "Pode nos ensinar a canção dos faroleiros?", "Prestem atenção. Três notas para a maré, duas para a lua, uma para quem se foi.", requires = flag("ilda_resgatada"), clue = "cancao_ilda"),
             )),
     )
 
@@ -116,14 +113,14 @@ object World {
         EnemyDef("mercenario", "Lanterna Parda (espadachim)", "Mercenário de casaco pardo com espada curta e lanterna no cinto.", 13, 14, 4, "1d8+2", false, 1, 25, "inimigo_mercenario"),
         EnemyDef("besteiro", "Lanterna Parda (besteiro)", "Mercenário com besta leve, prefere ficar à distância.", 10, 13, 4, "1d8+1", true, 2, 25, "inimigo_besteiro"),
         EnemyDef("guarda", "Guarda do Consórcio", "Soldado de uniforme branco e couraça polida.", 15, 15, 4, "1d8+2", false, 0, 30, "inimigo_guarda"),
-        EnemyDef("afogado_menor", "Afogado errante", "Vulto pálido e gotejante, de olhos vazios.", 7, 10, 3, "1d6", false, 0, 10, "inimigo_afogado", morale = false),
+        EnemyDef("afogado_menor", "Afogado errante", "Vulto pálido e gotejante, de olhos vazios.", 7, 10, 3, "1d6", false, 0, 10, "inimigo_afogado_errante", morale = false),
         EnemyDef("afogado", "Afogado da bruma", "Espírito de marinheiro com algas no lugar dos cabelos; seu toque gela os ossos.", 14, 11, 4, "1d6+2", false, 0, 25, "inimigo_afogado", morale = false),
         EnemyDef("capitao_afogado", "Capitão Afogado", "O espírito do capitão da Estrela de Ondral, coroado de corais negros.", 30, 12, 5, "1d10+3", false, 1, 80, "inimigo_capitao", morale = false,
             special = EnemySpecial("Lamento das Profundezas", 3, Condition.AMEDRONTADO, 1, Attr.INU, 12, description = "solta um lamento que gela a alma")),
         EnemyDef("guerreiro_recife", "Guerreiro do Recife", "Lutador ágil que arremessa dardos de osso.", 12, 13, 4, "1d6+2", true, 2, 25, "inimigo_recife"),
-        EnemyDef("taren_inimigo", "Taren", "O jovem guerreiro do Recife, rápido e furioso com seu arpão.", 30, 14, 5, "1d8+3", false, 3, 90, "npc_taren", morale = false,
+        EnemyDef("taren_inimigo", "Taren", "O jovem guerreiro do Recife, rápido e furioso com seu arpão.", 30, 14, 5, "1d8+3", false, 3, 90, "inimigo_taren", morale = false,
             special = EnemySpecial("Arpão Puxador", 2, Condition.CAIDO, 1, Attr.FOR, 13, description = "arremessa o arpão e puxa a corda")),
-        EnemyDef("quina_inimigo", "Lázaro Quina", "O inspetor luta com uma bengala-espada e truques sujos.", 38, 15, 6, "2d6+3", false, 3, 120, "npc_quina", morale = false,
+        EnemyDef("quina_inimigo", "Lázaro Quina", "O inspetor luta com uma bengala-espada e truques sujos.", 38, 15, 6, "2d6+3", false, 3, 120, "inimigo_quina", morale = false,
             special = EnemySpecial("Sal nos Olhos", 3, Condition.ATORDOADO, 1, Attr.DES, 13, description = "atira um punhado de sal grosso nos olhos")),
     )
 
@@ -186,11 +183,11 @@ object World {
             aiBrief = "Guardas do Consórcio protegendo as salinas."),
         Encounter("e_salinas", "Ataque às Salinas", "cena_salinas",
             "Vocês avançam contra o acampamento. Quina recua para trás dos guardas, ajeitando as luvas.",
-            "Montes de sal dão cobertura; o armazém de madeira fica ao fundo, Longe.",
+            "Montes de sal dão cobertura; o escritório de madeira fica Longe.",
             spawns("guarda" to 1, "guarda" to 1, "besteiro" to 1, "mercenario" to 2, "besteiro" to 3, "guarda" to 4),
             negotiation = Negotiation(listOf(Skill.INTIMIDACAO, Skill.PERSUASAO), 15, "Exigir trégua"),
             outcomes = mapOf(
-                VITORIA to out("Os guardas caem ou fogem. Quina escapa numa carroça rumo às falésias. Agora nada separa vocês do armazém.", relacao("consorcio", -3), marca("quina_fugiu"), marca("infiltrado"), pista("paradeiro_ilda"), next = "a2_armazem"),
+                VITORIA to out("Os guardas estão derrotados. Quina fugiu numa carroça rumo às falésias. O armazém está à mercê de vocês.", relacao("consorcio", -3), marca("quina_fugiu"), marca("infiltrado"), pista("paradeiro_ilda"), next = "a2_armazem"),
                 NEGOCIACAO to out("Quina ergue a mão: 'Basta. Conversemos como gente civilizada.'", relacao("consorcio", -1), next = "a2_salinas"),
                 FUGA to out("Vocês recuam para a estrada.", next = "a2_encruzilhada"),
                 RENDICAO to out("Quina manda soltá-los na estrada, 'com os cumprimentos do Consórcio'.", ouro(-15), next = "a2_encruzilhada"),
@@ -265,7 +262,7 @@ object World {
             aiBrief = "Ataque dos afogados à vila, com aliados ajudando."),
         Encounter("e_final_quina", "O Inspetor na Gruta", "cena_confronto",
             "Lázaro Quina desembainha a bengala-espada. 'Eu ofereci um acordo. Lembrem-se disso.'",
-            "Estalagmites dão cobertura; Perto da parede de madrepérola, a água chega aos joelhos.",
+            "Estalagmites dão cobertura; a água chega aos joelhos Perto da parede de madrepérola.",
             spawns("quina_inimigo" to 1, "mercenario" to 1, "besteiro" to 1, "guarda" to 2, "mercenario" to 3, "besteiro" to 4),
             negotiation = Negotiation(listOf(Skill.INTIMIDACAO, Skill.PERSUASAO), 16, "Mostrar a Quina que o plano dele já fracassou", requires = any(clue("plano_quina"), flag("rosa_aliada"))),
             outcomes = mapOf(
@@ -298,7 +295,7 @@ object World {
         ClueDef("estrela_ondral", "O navio Estrela de Ondral", "Uma página rasgada menciona o navio Estrela de Ondral e 'as luzes que mentiram'."),
         ClueDef("vozes_bruma", "Vozes na bruma", "Os afogados repetem: 'devolvam o coração'. Antes do naufrágio da Gaivota Rubra, uma luz verde atraiu o barco."),
         ClueDef("selo_docas", "Caixote do Consórcio", "Um caixote do naufrágio tem o selo do Consórcio e um manifesto: 'destino Porto Aurífero — carga: pedra luminosa'."),
-        ClueDef("botas_farol", "Lanternas no passadiço", "Na noite em que a luz apagou, muitas lanternas cruzaram o passadiço e alguém gritou o nome de Ilda. Depois, homens de botas cravejadas reviraram o farol."),
+        ClueDef("botas_farol", "Pegadas de botas", "Botas cravejadas de vários homens arrastaram alguém do farol até o atracadouro."),
         ClueDef("concha_farol", "Uma concha-canto no farol", "Uma flauta de concha dos Filhos do Recife estava caída na sala da lâmpada."),
         ClueDef("nome_quina", "Inspetor Lázaro Quina", "Os mercenários trabalham para o Inspetor Lázaro Quina, do Consórcio do Sal Branco."),
         ClueDef("paradeiro_ilda", "Onde está Ilda", "Ilda Maresia está presa no armazém de sal do Consórcio, nas salinas."),
@@ -307,7 +304,7 @@ object World {
         ClueDef("rachadura", "A pedra está rachando", "A Pedra-Aurora está se partindo. Na maré grande, se ninguém cantar a passagem, a bruma se levantará com fúria."),
         ClueDef("local_pedra", "A Gruta do Eco", "Ilda escondeu a Pedra-Aurora na Gruta do Eco, sob o farol, atrás de uma parede de madrepérola que só abre com canto."),
         ClueDef("plano_quina", "O plano de Quina", "Quina quer forçar Ilda a cantar a pedra para fora do esconderijo e levá-la para Porto Aurífero."),
-        ClueDef("benedita_acordo", "O acordo da alcaide", "Benedita assinou a venda do farol ao Consórcio para quitar as dívidas da vila."),
+        ClueDef("benedita_acordo", "O acordo de Benedita", "Benedita assinou a venda do farol ao Consórcio para quitar as dívidas da vila."),
     )
 
     val quests = listOf(
@@ -318,21 +315,21 @@ object World {
     )
 
     val locations = listOf(
-        LocationDef("vila", "Vila de Brisaleira", 0.56f, 0.42f, "Casas de pedra caiada no alto das falésias.", listOf("docas", "casa_ilda", "templo", "passadico", "estrada")),
-        LocationDef("docas", "Docas", 0.45f, 0.56f, "Cais de madeira e o casco partido da Gaivota Rubra.", listOf("vila")),
-        LocationDef("casa_ilda", "Casa da Faroleira", 0.66f, 0.27f, "Casinha amarela no ponto mais alto da vila.", listOf("vila")),
-        LocationDef("templo", "Templo das Marés", 0.72f, 0.48f, "Templo de pedra azulada com o Arquivo de Sal.", listOf("vila")),
-        LocationDef("passadico", "Passadiço", 0.36f, 0.36f, "Caminho de pedra que só aparece na maré baixa.", listOf("vila", "farol")),
-        LocationDef("farol", "Farol da Vigília", 0.21f, 0.30f, "Torre branca no Penedo do Vigia.", listOf("passadico", "gruta_eco")),
-        LocationDef("gruta_eco", "Gruta do Eco", 0.17f, 0.45f, "Caverna marinha sob o farol.", listOf("farol")),
-        LocationDef("estrada", "Estrada das Falésias", 0.70f, 0.66f, "Encruzilhada entre a vila, as salinas e a praia sul.", listOf("vila", "salinas", "gruta_conchas")),
-        LocationDef("salinas", "Salinas do Sal Branco", 0.84f, 0.80f, "Tanques de sal e o acampamento do Consórcio.", listOf("estrada")),
-        LocationDef("gruta_conchas", "Gruta das Conchas", 0.36f, 0.82f, "Lar dos Filhos do Recife.", listOf("estrada")),
+        LocationDef("vila", "Vila de Brisaleira", 0.53f, 0.37f, "Casas de pedra caiada no alto das falésias.", listOf("docas", "casa_ilda", "templo", "passadico", "estrada")),
+        LocationDef("docas", "Docas", 0.44f, 0.42f, "Cais de madeira e o casco partido da Gaivota Rubra.", listOf("vila")),
+        LocationDef("casa_ilda", "Casa da Faroleira", 0.7f, 0.28f, "Casinha amarela no ponto mais alto da vila.", listOf("vila")),
+        LocationDef("templo", "Templo das Marés", 0.76f, 0.49f, "Templo de pedra azulada com o Arquivo de Sal.", listOf("vila")),
+        LocationDef("passadico", "Passadiço", 0.34f, 0.32f, "Caminho de pedra que só aparece na maré baixa.", listOf("vila", "farol")),
+        LocationDef("farol", "Farol da Vigília", 0.195f, 0.245f, "Torre branca no Penedo do Vigia.", listOf("passadico", "gruta_eco")),
+        LocationDef("gruta_eco", "Gruta do Eco", 0.135f, 0.29f, "Caverna marinha sob o farol.", listOf("farol")),
+        LocationDef("estrada", "Estrada das Falésias", 0.63f, 0.625f, "Encruzilhada entre a vila, as salinas e a praia sul.", listOf("vila", "salinas", "gruta_conchas")),
+        LocationDef("salinas", "Salinas do Sal Branco", 0.8f, 0.76f, "Tanques de sal e o acampamento do Consórcio.", listOf("estrada")),
+        LocationDef("gruta_conchas", "Gruta das Conchas", 0.37f, 0.79f, "Lar dos Filhos do Recife.", listOf("estrada")),
     )
 
     val milestones = listOf(
         MilestoneDef("chegada", "O grupo chegou a Brisaleira na noite em que o farol completava três dias apagado e aceitou investigar."),
-        MilestoneDef("farol_visitado", "O grupo entrou no Farol da Vigília e encontrou o berço da Pedra-Aurora vazio."),
+        MilestoneDef("farol_visitado", "O grupo entrou no Farol da Vigília e encontrou o suporte da Pedra-Aurora vazio."),
         MilestoneDef("ato1", "Fim do Ato I: o grupo sabe que o Consórcio está por trás do sumiço de Ilda e que a pedra desapareceu."),
         MilestoneDef("ilda_livre", "Ilda Maresia foi resgatada do armazém do Consórcio."),
         MilestoneDef("aliado_consorcio", "O grupo aceitou trabalhar para o Consórcio do Sal Branco."),
@@ -346,15 +343,15 @@ object World {
 
     val endings = listOf(
         EndingDef("fim_luz", "A Luz Renovada", "fim_luz",
-            "A Pedra-Aurora volta ao berço de bronze e, quando a canção termina, a luz atravessa a bruma como uma lâmina. Os barcos voltam a sair ao amanhecer. Lá embaixo, nas águas escuras, vozes pálidas continuam chamando — mas ninguém em Brisaleira as ouve por cima do vento."),
+            "A Pedra-Aurora volta ao suporte de bronze. Quando a canção termina, a luz do farol atravessa a névoa. Ao amanhecer, os barcos voltam a sair. Sob a água, os mortos continuam chamando. Na vila, só se ouve o vento."),
         EndingDef("fim_passagem", "A Passagem dos Afogados", "fim_passagem",
-            "O Coração do Recife é devolvido ao mar entre cantos graves. A bruma brilha por dentro, como se cada gota fosse uma vela, e centenas de vultos sobem devagar até sumirem no céu. Na manhã seguinte, o farol da Vigília arde com óleo comum — mais fraco, mais humano — e o mar está estranhamente calmo."),
+            "Ao som do Canto da Passagem, o Coração do Recife volta ao mar. A névoa se ilumina e centenas de figuras sobem até desaparecer no céu. Na manhã seguinte, uma chama de óleo comum ilumina o Farol da Vigília. A luz é mais fraca, mas o mar está calmo."),
         EndingDef("fim_vendida", "A Luz Vendida", "fim_vendida",
-            "A Pedra-Aurora parte num cofre do Consórcio rumo a Porto Aurífero. Brisaleira recebe uma bolsa gorda e um farol a óleo novinho, que mal fura a bruma. Os barcos saem menos. Nas noites de maré grande, a bruma sobe mais alta a cada ano."),
+            "O Consórcio leva a Pedra-Aurora para Porto Aurífero. Com o dinheiro da venda, Brisaleira ganha um farol a óleo. A nova luz mal atravessa a névoa. A cada ano, a névoa avança mais sobre a vila e menos barcos saem para pescar."),
         EndingDef("fim_pacto", "O Pacto das Duas Marés", "fim_pacto",
-            "Saluá canta de um lado do berço; do outro, a gente de Brisaleira responde. A pedra não se apaga nem se prende: torna-se um farol de passagem, que guia os barcos para o porto e os mortos para o descanso. Brisaleira e o Recife dividem as chaves do farol pela primeira vez em cento e vinte anos."),
+            "Saluá e Ilda cantam juntas, uma de cada lado da Pedra-Aurora. Agora a luz guia os barcos até o porto e mostra aos mortos o caminho para o descanso. Pela primeira vez em cento e vinte anos, Brisaleira e o Recife dividem as chaves do farol."),
         EndingDef("fim_bruma", "A Bruma Vence", "fim_bruma",
-            "O barco de Quina some na bruma com a Pedra-Aurora. Na maré grande, a névoa sobe como uma onda e engole o passadiço, as docas e metade da vila. Brisaleira sobrevive, mas seus moradores partem para o interior. O farol fica de pé, vazio, à espera de quem um dia tente de novo."),
+            "O barco de Quina desaparece na névoa com a Pedra-Aurora. Na maré grande, a névoa cobre o passadiço, as docas e metade de Brisaleira. Os moradores se refugiam no interior. O farol continua de pé, vazio e apagado."),
     )
 
     val epilogue = listOf(
@@ -368,7 +365,7 @@ object World {
         EpilogueFragment(all(rel("recife", 2), noFlag("recife_inimigo")), "Os Filhos do Recife voltaram a trocar peixe e cantos com a vila. Taren aparece de vez em quando na taverna, só para perder no braço de ferro."),
         EpilogueFragment(flag("recife_inimigo"), "Os Filhos do Recife abandonaram a Gruta das Conchas. Ninguém sabe para onde foram."),
         EpilogueFragment(flag("acordo_anulado"), "Benedita anulou a venda do farol e renunciou ao cargo no ano seguinte; a vila elegeu Joca Ferrugem, para espanto geral."),
-        EpilogueFragment(all(flag("acordo_consorcio"), noFlag("vendeu_pedra")), "O Consórcio do Sal Branco jamais perdoou a quebra do acordo: o nome de vocês está na lista negra de todos os portos da Companhia."),
+        EpilogueFragment(all(flag("acordo_consorcio"), noFlag("vendeu_pedra")), "O Consórcio do Sal Branco jamais perdoou a quebra do acordo: o nome de vocês está na lista negra de todos os portos do Consórcio."),
         EpilogueFragment(flag("quina_derrotado"), "Lázaro Quina foi entregue aos magistrados de Porto Aurífero, que o soltaram em uma semana — mas ele nunca mais pisou na Costa de Ondral."),
         EpilogueFragment(flag("pedra_rachada"), "A rachadura da pedra nunca fechou de todo. Talvez, numa geração, alguém precise escolher de novo."),
         EpilogueFragment(flag("luz_fraca"), "Sem a voz certa, a luz do farol bruxuleia nas noites de vento. Os pescadores aprenderam a contar as piscadas."),
@@ -380,7 +377,7 @@ object World {
         "ilda_resgatada" to "Ilda resgatada", "canto_passagem" to "conhecer o Canto da Passagem", "acordo_consorcio" to "acordo com o Consórcio",
         "verdade_revelada" to "verdade revelada à vila", "rosa_aliada" to "Rosa Vidal como aliada", "taren_respeita" to "respeito de Taren",
         "recife_inimigo" to "inimizade com o Recife", "pedra_rachada" to "pedra rachada", "chegou_furtivo" to "chegada silenciosa",
-        "desconfia_benedita" to "desconfiar da alcaide", "infiltrado" to "infiltração nas salinas", "barco_recife" to "barco do Recife",
+        "desconfia_benedita" to "desconfiar de Benedita", "infiltrado" to "infiltração nas salinas", "barco_recife" to "barco do Recife",
         "paz_mediada" to "paz mediada", "prova_mare" to "Prova da Maré", "ouviu_afogados" to "ter ouvido os afogados",
         "acordo_anulado" to "venda do farol anulada", "segredo_guardado" to "segredo guardado", "quina_alerta" to "Quina alertado",
     )

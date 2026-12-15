@@ -122,10 +122,10 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration = safe("narração da cena", {
         val facts = e.sceneText(s)
-        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n${e.scene(s).aiBrief}\n$facts\n\n" +
-            "TAREFA: Descreva esta cena para os jogadores em um único parágrafo de 3 a 5 frases, com sons, cheiros e luz. " +
-            "Se houver personagens, mostre o que estão fazendo. Termine perguntando o que o grupo faz. Não liste opções."
-        val out = gen(e, user, null, 220, 0.75f, onPartial)
+        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
+            "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
+            "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
+        val out = gen(e, user, null, 220, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
 
@@ -137,8 +137,8 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "$rollTxt\n" +
             (if (facts.freeAction) "FATOS: a tentativa ${if (facts.success == true) "funciona" else "não funciona"}. Ela não revela pistas novas nem dá itens.\n"
             else "FATOS DO RESULTADO (obrigatórios, não contradiga):\n${facts.text}\n") +
-            "\nTAREFA: Narre o que acontece em 2 a 4 frases, fiel aos fatos e ao resultado. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
-        val out = gen(e, user, null, 160, 0.7f, onPartial)
+            "\nTAREFA: Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação. Em seguida, explique a consequência concreta e preserve as pistas. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
+        val out = gen(e, user, null, 160, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts.text + " " + e.sceneText(s)), Source.IA)
     }, { fallback.outcomeNarration(e, s, facts, roll) })
 
@@ -147,7 +147,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val npcs = e.npcsHere(s)
         // Fala dirigida a alguém presente vai direto para a conversa (a IA escreve a resposta do personagem).
         Prompts.addressedNpc(npcs, text)?.let { return FreeActionPlan.Talk(it.id, null) }
-        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA: ${e.scene(s).aiBrief}\n" +
+        val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA: ${e.sceneText(s)}\n" +
             "OPÇÕES DA CENA (id: descrição):\n" + choices.joinToString("\n") { "${it.choice.id}: ${it.choice.label}" } +
             (if (npcs.isNotEmpty()) "\nPERSONAGENS PRESENTES (id: nome, papel): " + npcs.joinToString("; ") { "${it.id}: ${it.name}, ${it.role}" } else "") +
             "\nPERÍCIAS: " + Skill.entries.joinToString(", ") { it.name } +
@@ -193,7 +193,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val fact = topic?.let { "O QUE ${npc.name.uppercase()} RESPONDE (fato oficial, diga com suas palavras, sem acrescentar segredos): ${it.answer}\n" }
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
-            "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Sem aspas e sem narração."
+            "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
         val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList()), npc.name)
         // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
         if (topic != null && !Prompts.conveys(fala, topic.answer)) {
@@ -234,18 +234,20 @@ object SpoilerGuard {
 
 object Prompts {
     /** Tom da aventura de terror: medo pelo que não se vê, sem gore gratuito e sem mexer na Lucidez (só o motor mexe). */
-    private const val TERROR_TONE = """Tom: terror psicológico e cósmico, lento e opressivo. Assuste pelo detalhe errado, pelo som, pelo que quase se vê; nunca descreva a criatura inteira.
-Use sentidos: cheiro de sal e éter, umidade, frio, ruídos. Sem violência explícita nem gore. Quando um personagem estiver abalado ou delirante, deixe a narração dele um pouco estranha, mas nunca diga que ele perdeu ou ganhou Lucidez.
+    private const val TERROR_TONE = """No terror, mostre o fato estranho em linguagem comum. Deixe a causa em aberto. Diferencie sonho, lembrança e presente. Não invente visões nem descreva violência explícita. Não fale de pontos de Lucidez.
 """
     fun system(c: CampaignContent): String = """Você é o Mestre de Jogo de um RPG de mesa de ${if (c.mood == "terror") "terror psicológico" else "fantasia"}, narrando em português do Brasil para um grupo de jogadores.
 ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:
-- Narre em segunda pessoa do plural ("vocês") ou falando com o personagem pelo nome, com frases vivas e curtas.
+- Narre em segunda pessoa do plural ("vocês") ou falando com o personagem pelo nome, com frases curtas em português brasileiro simples. Diga quem age, o que acontece e o que muda. Evite palavras raras, metáforas vagas e repetições.
 - Use apenas os FATOS fornecidos. Não invente pistas, segredos, itens, recompensas, nomes de lugares ou personagens novos importantes.
 - Nunca revele o que o grupo ainda não descobriu. Se não souber algo, deixe no mistério.
 - Nunca decida nem mude o resultado de dados: o motor de regras já decidiu.
 - Não fale de mecânicas, números, pontos de vida ou XP: o aplicativo mostra isso.
 - Mantenha a continuidade com o que já aconteceu.
-${c.worldBrief}"""
+${c.worldBrief.substringBefore(" Tom:")}
+- Fale como numa conversa à mesa. Uma ideia por frase. Use palavras do dia a dia. Evite floreios, comparações, enigmas e frases soltas.
+- Se o roteiro já está claro, preserve a frase. Só mencione sons, cheiros ou objetos que ajudem a entender a ação. Não acrescente uma conclusão poética.
+- Use o mesmo nome para cada pessoa, objeto ou lugar. Explique termos incomuns na primeira vez que aparecerem."""
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
     fun context(e: GameEngine, s: CampaignState): String = buildString {
@@ -293,9 +295,10 @@ ${c.worldBrief}"""
         val stop = Regex("(?im)^\\s*(tarefas?\\s*:|op[cç][oõ]es\\s*:|aqui est[aã]o|o grupo (pode|deve) (escolher|optar|decidir)|\\d+[.)]\\s|[-•]\\s)")
         stop.find(t)?.let { m -> if (m.range.first > 60) t = t.substring(0, m.range.first) }
         val rules = Regex("SUCESSO|FALHA|(?i:\\bd20\\b|\\bCD\\s*\\d|\\bXP\\b|→|dado físico)")
-        val seen = recent.flatMap { it.split(Regex("(?<=[.!?…])\\s+")) }.toMutableList()
+        val boundary = Regex("""(?<!\bDr\.)(?<!\bDra\.)(?<!\bSr\.)(?<!\bSra\.)(?:(?<=[.!?…])|(?<=[.!?…]["”»]))\s+""")
+        val seen = recent.flatMap { it.split(boundary) }.toMutableList()
         val paragraphs = t.split(Regex("\\n\\s*\\n")).mapNotNull { p ->
-            val kept = p.trim().split(Regex("(?<=[.!?…])\\s+")).filter { sent ->
+            val kept = p.trim().split(boundary).filter { sent ->
                 val ok = sent.isNotBlank() && !rules.containsMatchIn(sent) && seen.none { similar(it, sent) }
                 if (ok) seen += sent
                 ok
@@ -304,9 +307,10 @@ ${c.worldBrief}"""
         }
         t = paragraphs.joinToString("\n\n").trim()
         // frase final cortada
-        if (t.isNotEmpty() && t.last() !in ".!?…\"”»") {
-            val cut = t.lastIndexOfAny(charArrayOf('.', '!', '?', '…'))
-            if (cut >= 15) t = t.substring(0, cut + 1)
+        val endsInTitle = Regex("""\b(?:Dr|Dra|Sr|Sra)\.$""").containsMatchIn(t)
+        if (endsInTitle || (t.isNotEmpty() && t.last() !in ".!?…\"”»")) {
+            val cut = boundary.findAll(t).lastOrNull()?.range?.first ?: 0
+            t = t.substring(0, cut).trimEnd()
         }
         if (t.length < 25) throw IllegalStateException("texto gerado ficou vazio após a limpeza")
         return t

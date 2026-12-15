@@ -111,7 +111,7 @@ class CombatEngine(private val g: GameEngine) {
                 val c = s.char(cur.id)
                 if (c.isDown) continue
                 if (c.has(Condition.ATORDOADO) || c.has(Condition.ADORMECIDO)) {
-                    say(s, cs, ev, "${c.name} está ${if (c.has(Condition.ATORDOADO)) "atordoado" else "adormecido"} e perde o turno.")
+                    say(s, cs, ev, "${c.name} perde o turno ${if (c.has(Condition.ATORDOADO)) "por causa do atordoamento" else "porque está dormindo"}.")
                     tick(c.conditions); continue
                 }
                 tick(c.conditions)
@@ -131,13 +131,13 @@ class CombatEngine(private val g: GameEngine) {
     private fun enemyTurn(s: CampaignState, cs: CombatState, e: EnemyState, ev: MutableList<GameEvent>) {
         val d = content.enemy(e.defId)
         if (e.has(Condition.ATORDOADO) || e.has(Condition.ADORMECIDO)) {
-            say(s, cs, ev, "${e.name} está ${if (e.has(Condition.ATORDOADO)) "atordoado" else "adormecido"} e perde o turno.")
+            say(s, cs, ev, "${e.name} perde o turno ${if (e.has(Condition.ATORDOADO)) "por causa do atordoamento" else "porque está dormindo"}.")
             tick(e.conditions); return
         }
         tick(e.conditions)
         if (d.morale && e.hp <= e.maxHp / 3) {
             e.fled = true
-            say(s, cs, ev, "${e.name}, muito ferido, foge da luta!")
+            say(s, cs, ev, "${e.name} foge da luta por causa dos ferimentos!")
             return
         }
         val alive = s.characters.filter { !it.isDown }
@@ -148,14 +148,14 @@ class CombatEngine(private val g: GameEngine) {
             return
         }
         if (!d.ranged) {
-            if (e.has(Condition.AMEDRONTADO) && e.zone != Zone.PERTO) { say(s, cs, ev, "${e.name} hesita, amedrontado."); return }
+            if (e.has(Condition.AMEDRONTADO) && e.zone != Zone.PERTO) { say(s, cs, ev, "${e.name} hesita e não avança por medo."); return }
             if (e.zone != Zone.PERTO) { e.zone = Zone.PERTO }
             var near = alive.filter { zoneOf(cs, it) == Zone.PERTO }
             if (near.isEmpty()) {
                 val t = alive.minBy { it.hp }
-                if (e.has(Condition.CONTIDO)) { say(s, cs, ev, "${e.name} está contido e não alcança ninguém."); return }
+                if (e.has(Condition.CONTIDO)) { say(s, cs, ev, "${e.name} não consegue se mover para alcançar o grupo."); return }
                 cs.zones[t.id] = Zone.PERTO
-                say(s, cs, ev, "${e.name} avança até ${t.name} e o combate fica Perto.")
+                say(s, cs, ev, "${e.name} avança até ${t.name} e fica ao alcance de um ataque corpo a corpo.")
                 near = listOf(t)
             }
             enemyAttack(s, cs, e, d, near.minBy { it.hp }, ev)
@@ -248,7 +248,7 @@ class CombatEngine(private val g: GameEngine) {
         if (c.itemCount(w.id) <= 0 && c.weapon != w.id) return AttackPlan(false, emptyList(), emptyList(), 0, "Você não tem essa arma.")
         val pz = zoneOf(cs, c)
         val melee = w.arma == WeaponKind.CORPO || (w.arma == WeaponKind.ARREMESSO && pz == Zone.PERTO && e.zone == Zone.PERTO)
-        if (melee && (pz != Zone.PERTO || e.zone != Zone.PERTO)) return AttackPlan(true, emptyList(), emptyList(), 0, "Ataque corpo a corpo exige você e o alvo Perto.")
+        if (melee && (pz != Zone.PERTO || e.zone != Zone.PERTO)) return AttackPlan(true, emptyList(), emptyList(), 0, "Para atacar corpo a corpo, você e o alvo precisam estar na zona Perto.")
         return planCommon(s, c, e, melee, attacks)
     }
 
@@ -302,7 +302,7 @@ class CombatEngine(private val g: GameEngine) {
         when (action) {
             is CombatAction.Move -> {
                 if (cs.moved) throw RuleViolation("Você já se moveu neste turno.")
-                if (c.has(Condition.CONTIDO)) throw RuleViolation("${c.name} está contido e não pode se mover.")
+                if (c.has(Condition.CONTIDO)) throw RuleViolation("${c.name} não pode se mover enquanto durar a imobilização.")
                 if (c.has(Condition.CAIDO)) { c.remove(Condition.CAIDO); cs.moved = true; say(s, cs, ev, "${c.name} se levanta (gasta o movimento)."); return ev }
                 if (action.zone == Zone.PERTO && c.has(Condition.AMEDRONTADO)) throw RuleViolation("Amedrontado, ${c.name} não consegue se aproximar.")
                 cs.moved = true
@@ -315,12 +315,12 @@ class CombatEngine(private val g: GameEngine) {
                     cs.zones[c.id] = Zone.PERTO
                     if (target != null && target.zone != Zone.PERTO) {
                         target.zone = Zone.PERTO
-                        say(s, cs, ev, "${c.name} avança até ${target.name} e o engaja: agora estão Perto.")
-                    } else say(s, cs, ev, "${c.name} avança para Perto.")
+                        say(s, cs, ev, "${c.name} se aproxima de ${target.name}. Agora é possível atacar corpo a corpo.")
+                    } else say(s, cs, ev, "${c.name} avança até a zona de combate corpo a corpo.")
                 } else {
                     if (zoneOf(cs, c) == action.zone) { cs.moved = false; throw RuleViolation("Você já está nessa posição.") }
                     cs.zones[c.id] = action.zone
-                    say(s, cs, ev, "${c.name} se move para ${action.zone.nome}.")
+                    say(s, cs, ev, "${c.name} ${if (action.zone == Zone.COBERTURA) "se abriga atrás da cobertura" else "se afasta do combate corpo a corpo"}.")
                 }
             }
             is CombatAction.Attack -> {
@@ -364,23 +364,23 @@ class CombatEngine(private val g: GameEngine) {
                 }
                 cs.acted = true
             }
-            CombatAction.Dodge -> { needAction(cs); c.add(Condition.ESQUIVANDO, 1); cs.acted = true; say(s, cs, ev, "${c.name} se esquiva: ataques contra ele têm desvantagem até o próximo turno.") }
+            CombatAction.Dodge -> { needAction(cs); c.add(Condition.ESQUIVANDO, 1); cs.acted = true; say(s, cs, ev, "${c.name} prepara uma esquiva. Até o próximo turno, quem atacar ${c.name} terá desvantagem.") }
             CombatAction.Hide -> { needAction(cs); hide(s, cs, c, d20, ev); cs.acted = true }
             is CombatAction.Help -> {
                 needAction(cs)
                 val ally = s.char(action.allyId)
                 if (ally.id == c.id || ally.isDown) throw RuleViolation("Escolha um aliado consciente.")
                 ally.add(Condition.AJUDADO, -1); cs.acted = true
-                say(s, cs, ev, "${c.name} ajuda ${ally.name}: o próximo ataque ou teste dele terá vantagem.")
+                say(s, cs, ev, "${c.name} ajuda ${ally.name}, que terá vantagem no próximo ataque ou teste.")
             }
             is CombatAction.Stabilize -> {
                 needAction(cs)
                 val ally = s.char(action.allyId)
-                if (!ally.isDown) throw RuleViolation("${ally.name} não está caído.")
+                if (!ally.isDown) throw RuleViolation("${ally.name} não precisa de estabilização.")
                 val (r, line) = skillRoll(s, c, Skill.MEDICINA, 10, d20)
                 val wounded = ally.hp <= 0 || ally.has(Condition.INCONSCIENTE)
                 if (r && wounded) heal(ally, 1)
-                say(s, cs, ev, "Estabilizar ${ally.name} — $line" + if (r && wounded) " ${ally.name} volta com 1 PV." else if (r) " ${c.name} segura o rosto de ${ally.name} e o chama pelo nome até ele voltar." else "", manual = manualFlag(manual))
+                say(s, cs, ev, "Estabilizar ${ally.name} — $line" + if (r && wounded) " ${ally.name} volta com 1 PV." else if (r) " ${c.name} chama ${ally.name} pelo nome até receber uma resposta." else "", manual = manualFlag(manual))
                 if (r && ally.has(Condition.PERDIDO)) g.changeLucidez(s, ally, 1, ev)
                 cs.acted = true
             }
@@ -465,7 +465,7 @@ class CombatEngine(private val g: GameEngine) {
         if (zoneOf(cs, c) == Zone.PERTO) throw RuleViolation("Para se esconder, fique Longe ou atrás de cobertura.")
         val (ok, line) = skillRoll(s, c, Skill.FURTIVIDADE, 12, d20)
         if (ok) c.add(Condition.ESCONDIDO, -1)
-        say(s, cs, ev, "Esconder-se — $line" + if (ok) " ${c.name} está Escondido." else "")
+        say(s, cs, ev, "Esconder-se — $line" + if (ok) " ${c.name} consegue se esconder." else "")
     }
 
     private data class AttackRoll(val kept: Int, val text: String, val manual: Boolean, val rolls: List<Int>)
@@ -531,7 +531,7 @@ class CombatEngine(private val g: GameEngine) {
 
     private fun enemyStatus(e: EnemyState): String = when {
         e.hp <= 0 -> " ${e.name} cai!"
-        e.hp <= e.maxHp / 3 -> " ${e.name} está gravemente ferido."
+        e.hp <= e.maxHp / 3 -> " ${e.name} tem ferimentos graves."
         e.hp <= e.maxHp / 2 -> " ${e.name} está sangrando."
         else -> ""
     }
@@ -613,7 +613,7 @@ class CombatEngine(private val g: GameEngine) {
                     val dmg = if (saved) (if (eff.halfOnSave) dmgRoll.total / 2 else 0) else dmgRoll.total
                     damageEnemy(t, dmg)
                     var line = "${t.name} — teste de ${eff.save.nome}: $sv contra CD $dc → ${if (saved) "resiste" else "falha"}; sofre $dmg de dano (${dmgRoll.describe()})."
-                    if (!saved && eff.pushAway && t.active) { t.zone = Zone.LONGE; line += " É empurrado para Longe." }
+                    if (!saved && eff.pushAway && t.active) { t.zone = Zone.LONGE; line += " O impacto empurra o alvo para longe." }
                     say(s, cs, ev, line + enemyStatus(t))
                 }
             }
@@ -670,7 +670,7 @@ class CombatEngine(private val g: GameEngine) {
             c.conditions.removeAll { it.rounds >= 0 || it.condition in COMBAT_ONLY }
             if (c.hp <= 0 || c.has(Condition.INCONSCIENTE)) {
                 c.remove(Condition.INCONSCIENTE); c.hp = 1; c.add(Condition.EXAUSTO)
-                ev += GameEvent.Info("${c.name} se recupera com 1 PV, mas fica Exausto até um descanso longo.")
+                ev += GameEvent.Info("${c.name} volta com 1 PV. A exaustão causa desvantagem em testes de perícia até o próximo descanso longo.")
             }
         }
         s.combat = null

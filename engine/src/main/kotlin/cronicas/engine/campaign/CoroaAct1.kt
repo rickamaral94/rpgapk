@@ -8,34 +8,39 @@ object CoroaAct1 {
         Scene(
             "c1_javali", 1, "O Javali Dourado", "pedravau", "cena_javali",
             """
-            A chuva bate nas janelas do Javali Dourado, a estalagem de Pedravau. Lá dentro há fogo na lareira, cheiro de ensopado e cerveja escura, lenhadores jogando dados e um bardo desafinado. Vocês, viajantes de lugares diferentes, acabaram dividindo a mesma mesa perto do fogo.
+            "Levaram minha filha! Alguém me ajude!"
 
-            De repente a porta se escancara. Um homem enorme, coberto de farinha e de lama, entra com um forcado na mão. "Goblins! Levaram a minha Elinor! Alguém... alguém me ajude, pelo amor da Aurora!" A estalagem inteira fica em silêncio. Ninguém se mexe. Todos os olhos se voltam para a mesa de vocês.
+            O bardo para de cantar na taverna Javali Dourado, em Pedravau. Um homem coberto de farinha está à porta, encharcado de chuva. Berta, a dona da taverna, corre até ele. "Hugo, onde está a Elinor?"
+
+            Hugo trabalha no moinho da vila. Ele aponta para a floresta. "Os goblins levaram a menina pra lá." Dois lenhadores riem no fundo da sala. Hugo olha para a mesa de vocês e espera uma resposta.
             """.trimIndent(),
             aiBrief = "Início clássico na estalagem Javali Dourado, em noite de chuva. O moleiro Hugo entra desesperado: goblins levaram sua filha Elinor, de 12 anos. A estalajadeira Berta Cerveira está no balcão. Os heróis acabaram de se conhecer.",
             npcs = listOf("hugo", "berta"),
             onEnter = listOf(revela("pedravau"), conhece("hugo"), conhece("berta"), marco("chegada")),
             choices = listOf(
-                opcao("aceitar", "Levantar-se e oferecer ajuda ao moleiro", CONVERSAR, "Hugo explica o que aconteceu e aceita qualquer ajuda.",
+                opcao("aceitar", "Ajudar Hugo a encontrar Elinor", CONVERSAR, "Hugo explica o que aconteceu e aceita qualquer ajuda.",
                     sucesso = out("""
-                        Hugo agarra a mão de vocês com as duas mãos cheias de farinha. "Os goblins vieram ontem à noite, pelo moinho. Eram muitos, com flechas pretas. Levaram ela para o lado da floresta." Ele engole o choro. "Tenho quarenta coroas guardadas. São de vocês."
-                        Berta, do balcão, completa: "A estrada da floresta passa pelas colinas da Toca Funda, meu bem. É onde os goblins moram. Mas vão pelo moinho primeiro, que é onde ficaram os rastros."
+                        Hugo respira fundo. "Ontem à noite, os goblins atacaram meu moinho. Levaram Elinor pela estrada da floresta. Pago quarenta coroas se trouxerem minha filha de volta."
+
+                        Berta aponta pela janela. "Comecem pelo moinho. Procurem as pegadas na lama. Elas devem levar à Toca Funda, onde os goblins vivem."
                         """, marca("aceitou"), missao("q_elinor", 0), missao("q_coroa", 0), revela("moinho"), revela("estrada"), relacao("vila", 1), next = "c1_praca"),
                     palavras = listOf("ajudar", "aceitar", "levantar", "moleiro", "sim", "vamos")),
-                opcao("berta", "Perguntar a Berta o que está acontecendo no vale", CONVERSAR, "Teste de Persuasão para conseguir os boatos de verdade.",
+                opcao("berta", "Perguntar a Berta o que está acontecendo no vale", CONVERSAR, "Teste de Persuasão para saber o que os moradores andam dizendo.",
                     teste = teste(Skill.PERSUASAO, 10, vantagemSe = origem("estalajadeiro"), porque = "Você sabe falar a língua de quem vive atrás de um balcão"),
                     sucesso = out("""
-                        Berta se debruça no balcão e baixa a voz. "O velho barão morreu do nada, há um mês. Logo depois, o Monte Fendido começou a soltar fumaça, e os goblins desceram das colinas. E tem gente jurando que viu mortos andando perto do cemitério velho." Ela se benze. "Os velhos dizem que a montanha guarda um dragão, e que a coroa do barão é que mantém ele dormindo."
+                        Berta baixa a voz. "O barão morreu de repente, faz um mês. Depois disso, o Monte Fendido começou a soltar fumaça. Os goblins desceram das colinas e tem gente que viu mortos andando no cemitério."
+
+                        "Dizem que um dragão dorme debaixo da montanha. É a coroa do barão que mantém o bicho dormindo."
                         """, pista("tremores"), xp(10)),
                     falha = out("'Goblins, lobos, fumaça na montanha, o de sempre, meu bem', diz Berta, ocupada com os pedidos. 'E o barão morreu. Mas isso todo mundo sabe.'", pista("tremores")),
                     palavras = listOf("berta", "boatos", "vale", "notícias", "estalajadeira")),
-                opcao("briga", "Encarar os lenhadores que riem do desespero do moleiro", LUTAR, "Uma briga de taverna, sem intenção de matar.",
+                opcao("briga", "Confrontar os lenhadores que riram de Hugo", LUTAR, "Uma briga de taverna, sem intenção de matar.",
                     combate = "e_briga_javali", sucesso = out("Você bate a caneca na mesa dos lenhadores. 'Acham graça, é?'"),
                     palavras = listOf("briga", "lenhadores", "socar", "lutar", "riem")),
                 opcao("bardo", "Pedir ao bardo uma canção sobre a Coroa de Brasa", INVESTIGAR, "Teste de História para separar a lenda dos exageros.",
                     teste = teste(Skill.HISTORIA, 12, vantagemSe = any(origem("aprendiz"), origem("acolito")), porque = "Você já leu essa história nos livros"),
                     sucesso = out("""
-                        O bardo canta, desafinado, sobre o Rei-Ferreiro que forjou uma coroa com fogo de dragão. Você reconhece a versão antiga da lenda: a coroa não foi forjada com fogo de dragão, mas com uma brasa arrancada do peito do dragão, enquanto ele dormia. Um detalhe que os bardos sempre esquecem.
+                        Na canção, o Rei-Ferreiro usa fogo de dragão para fazer a coroa. Você se lembra de um detalhe que o bardo deixou de fora. O rei tirou uma brasa do peito do dragão enquanto ele dormia e a colocou na coroa.
                         """, marca("lenda_brasa"), xp(10)),
                     falha = out("O bardo canta doze estrofes sobre um rei, uma coroa e uma donzela que ninguém lembra quem era. Você só aprende que ele não sabe rimar."),
                     palavras = listOf("bardo", "canção", "lenda", "coroa", "história")),
@@ -46,9 +51,9 @@ object CoroaAct1 {
         Scene(
             "c1_praca", 1, "A praça de Pedravau", "pedravau", "cena_pedravau",
             """
-            A chuva diminuiu. A praça de Pedravau é um largo de lama em volta de um poço de pedra, cercado de casas de palha com as janelas trancadas. O velho regedor, Bento, está de pé ao lado do poço, apoiado na bengala, olhando para o norte. Lá, contra as nuvens, o Monte Fendido solta um fio de fumaça avermelhada.
+            Na praça de Pedravau, vocês veem o moinho perto do riacho. Ainda sai fumaça de lá. Do outro lado da praça começa a estrada que leva à floresta.
 
-            Do moinho, à beira do riacho, ainda sai fumaça dos sacos queimados. Para o leste, a estrada da floresta some entre os carvalhos.
+            Bento, o líder da vila, está junto ao poço. Ele observa uma coluna de fumaça vermelha que sobe do Monte Fendido, ao norte.
             """.trimIndent(),
             variants = listOf(
                 flag("elinor_resgatada") to "Hugo não sai do lado da filha, que dorme no colo dele perto do poço.",
@@ -64,8 +69,9 @@ object CoroaAct1 {
                 opcao("bento", "Conversar com o velho Bento", CONVERSAR, "O regedor serviu no castelo. Teste de Perspicácia para ganhar a confiança dele.",
                     teste = teste(Skill.PERSPICACIA, 11, vantagemSe = origem("escudeiro"), porque = "Você também serviu a um senhor"),
                     sucesso = out("""
-                        Bento estuda vocês por um bom tempo e por fim fala: "Quando eu era guarda do castelo, todo inverno o barão descia à cripta com a Coroa de Brasa e dizia umas palavras antigas. A montanha ficava quieta o ano todo. Este inverno, o barão morreu antes de descer." Ele aponta a fumaça com a bengala. "E olhem lá."
-                        Antes de vocês saírem, ele acrescenta: "Os goblins nunca foram problema. Viviam nas minas da montanha. Alguma coisa expulsou eles de lá."
+                        "Quando eu era guarda, via o barão levar a coroa até os túmulos sob o castelo. Todo inverno ele repetia as mesmas palavras. A montanha ficava quieta por mais um ano. Desta vez ele morreu antes de fazer o ritual."
+
+                        Bento aponta para a fumaça. "Os goblins moravam nas minas. Alguma coisa os expulsou de lá."
                         """, pista("tremores"), relacao("vila", 1), xp(15)),
                     falha = out("'Forasteiros', resmunga Bento. 'Tragam a menina de volta e aí a gente conversa.'"),
                     palavras = listOf("bento", "regedor", "velho", "conversar")),
@@ -77,7 +83,9 @@ object CoroaAct1 {
         Scene(
             "c1_moinho", 1, "O moinho saqueado", "moinho", "cena_moinho",
             """
-            O moinho de Hugo fica à beira do riacho, com a grande roda d'água ainda girando devagar. A porta foi arrombada, sacos de farinha estão rasgados pelo chão e há marcas de fogo na parede. Cravadas na madeira da porta, várias flechas tortas, de penas negras. Na lama do quintal, pegadas pequenas, de pés descalços, se misturam com as marcas das botas de Hugo.
+            A porta do moinho de Hugo foi arrombada. Há flechas de penas negras na madeira e farinha espalhada pelo chão.
+
+            No quintal, a lama guardou as marcas das botas de Hugo. Entre elas, vocês veem pequenas pegadas de pés descalços.
             """.trimIndent(),
             aiBrief = "Moinho saqueado pelos goblins: farinha espalhada, porta arrombada, flechas de penas negras cravadas na porta e pegadas pequenas na lama.",
             onEnter = listOf(revela("moinho")),
@@ -105,9 +113,11 @@ object CoroaAct1 {
         Scene(
             "c1_estrada", 1, "A estrada da floresta", "estrada", "cena_estrada_floresta",
             """
-            A estrada da floresta é estreita e escura, coberta por galhos de carvalhos tão antigos que se encontram lá em cima como o teto de uma igreja. A lua aparece entre as nuvens. Em algum lugar, um lobo uiva, e outro responde, mais perto. Muito mais perto.
+            A estrada para a Toca Funda passa por uma mata fechada. A luz da lua mal chega ao chão.
+
+            Há marcas de patas na terra molhada.
             """.trimIndent(),
-            variants = listOf(Cond.Used("c1_estrada", "lobos") to "Pelos cantos da estrada, tufos de pelo cinza lembram o encontro com os lobos."),
+            variants = listOf(not(Cond.Used("c1_estrada", "lobos")) to "Um lobo uiva ao longe. Outro responde bem perto da estrada.", Cond.Used("c1_estrada", "lobos") to "Pelos cantos da estrada, tufos de pelo cinza lembram o encontro com os lobos."),
             aiBrief = "Estrada estreita e escura na floresta de carvalhos, à noite. Uma matilha de lobos assustados ronda. A estrada leva às colinas da Toca Funda.",
             onEnter = listOf(revela("estrada")),
             choices = listOf(
@@ -128,7 +138,9 @@ object CoroaAct1 {
         Scene(
             "c1_toca_entrada", 1, "A boca da Toca Funda", "toca_funda", "cena_toca_entrada",
             """
-            Nas colinas rochosas, a boca da Toca Funda se abre como uma bocarra escura, enfeitada com crânios de cabra, panelas velhas e uma placa escrita com carvão: "GOBLIN SÓ. GENTE GRANDE NÃO." Dois goblins de sentinela cochilam encostados nas lanças, ao lado de uma fogueira quase apagada. De dentro, vem cheiro de fumaça, cogumelo e medo.
+            Dois goblins cochilam na entrada da Toca Funda. A fogueira dos guardas está quase apagada.
+
+            Uma placa pendurada entre panelas velhas avisa em letras tortas. "SÓ GOBLIN. GENTE GRANDE NÃO ENTRA."
             """.trimIndent(),
             aiBrief = "Entrada da caverna dos goblins nas colinas, com decoração tosca e uma placa. Sentinelas goblins cochilam. Dá para lutar, se esgueirar, enganar ou anunciar-se.",
             onEnter = listOf(revela("toca_funda")),
@@ -153,27 +165,32 @@ object CoroaAct1 {
         Scene(
             "c1_toca_salao", 1, "O salão de Gorgolho", "toca_funda", "cena_toca_salao",
             """
-            O túnel desemboca numa caverna grande, iluminada por cogumelos que brilham azul. Há sacos de farinha roubados empilhados por todo lado, galinhas presas em cestos e uns trinta goblins amontoados, mais assustados que ferozes. Num trono feito de barris, um goblin barrigudo com uma panela na cabeça bate a clava no braço do trono. Atrás dele, numa jaula de madeira, uma menina de tranças ruivas segura as grades e olha para vocês: Elinor.
+            No fim do túnel, vocês encontram cerca de trinta goblins. Eles se apertam entre sacos de farinha e cestos de galinhas. A luz azul dos cogumelos revela uma jaula atrás de uma pilha de barris.
+
+            Gorgolho, o chefe dos goblins, está sentado nos barris com uma panela na cabeça. Ele bate na madeira com um porrete para pedir silêncio.
             """.trimIndent(),
             variants = listOf(
+                noFlag("elinor_resgatada") to "Uma menina de tranças ruivas segura as grades da jaula. É Elinor, a filha de Hugo.",
                 flag("elinor_resgatada") to "A jaula está aberta. Elinor segura a mão de vocês e não larga de jeito nenhum.",
                 flag("entrada_furtiva") to "Ninguém viu vocês chegarem. Os goblins estão de costas, discutindo sobre galinhas.",
             ),
-            aiBrief = "Salão da caverna goblin, iluminado por cogumelos azuis. Gorgolho, chefe fanfarrão de panela na cabeça, num trono de barris. Elinor (12 anos) está numa jaula atrás dele. Os goblins estão com medo dos 'ossudos' (mortos-vivos) que os expulsaram das minas.",
+            aiBrief = "Salão da caverna goblin, iluminado por cogumelos azuis. Gorgolho, chefe fanfarrão de panela na cabeça, num trono de barris. A jaula fica atrás dele. Siga a descrição atual para saber se Elinor ainda está presa. Os goblins estão com medo dos 'ossudos' (mortos-vivos) que os expulsaram das minas.",
             npcs = listOf("gorgolho"),
             onEnter = listOf(conhece("gorgolho")),
             choices = listOf(
-                opcao("ouvir", "Exigir explicações de Gorgolho", CONVERSAR, "Gorgolho adora falar de si mesmo.",
+                opcao("ouvir", "Perguntar por que Gorgolho levou Elinor", CONVERSAR, "Gorgolho adora falar de si mesmo.",
                     requer = noFlag("elinor_resgatada"),
                     sucesso = out("""
-                        "Gorgolho é o maior chefe goblin de todos os tempos!", ele anuncia. "Mas... ossudos. Mortos que andam. Vieram das profundezas com um homem de manto preto e expulsaram o clã das minas." Ele aponta a jaula. "Ninguém escuta goblin. Gorgolho pegou a menina para a gente grande escutar. Lutem com os ossudos, e a menina volta."
+                        O chefe aponta para a jaula. "Gorgolho trouxe a menina pra vocês ouvirem. Um homem de preto veio com um monte de esqueletos e expulsou a gente das minas. Se vocês enfrentarem os esqueletos, eu solto a menina."
                         """, pista("ossudos")),
                     palavras = listOf("explicar", "conversar", "gorgolho", "por quê", "exigir")),
                 opcao("negociar", "Prometer ajuda contra os ossudos em troca de Elinor", CONVERSAR, "Teste de Persuasão. Uma promessa feita a goblins ainda é uma promessa.",
                     requer = all(clue("ossudos"), noFlag("elinor_resgatada")),
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(rel("goblins", 1), origem("estalajadeiro")), porque = "Os goblins já simpatizam com vocês"),
                     sucesso = out("""
-                        Gorgolho cospe na mão e a estende para vocês. "Trato feito, gente grande!" Os goblins abrem a jaula, e Elinor corre para vocês. Gorgolho entrega também um amuleto de osso entalhado, um crânio pequeno com olhos de vidro verde: "Tirado de um ossudo. Fede a cripta. E esquenta quando eles chegam perto."
+                        "Trato feito!" Gorgolho manda abrir a jaula. Elinor corre até vocês.
+
+                        O chefe entrega um amuleto de osso. "Tirei de um esqueleto. Quando tem outro por perto, isso aqui esquenta."
                         """, marca("elinor_resgatada"), marca("pacto_goblin"), relacao("goblins", 2), ganha("amuleto_osso"), missao("q_elinor", 1), marco("elinor"), xp(40)),
                     falha = out("Gorgolho cruza os braços. 'Gente grande mente. Gorgolho quer prova! Gorgolho quer... luta!'", combate = "e_gorgolho"),
                     palavras = listOf("prometer", "trato", "ajuda", "negociar", "acordo")),
@@ -201,7 +218,9 @@ object CoroaAct1 {
         Scene(
             "c1_noite", 1, "Os mortos marcham", "pedravau", "cena_vila_noite",
             """
-            Os sinos de Pedravau tocam sem parar. Na praça, à luz de tochas, os aldeões se amontoam com forcados e machados de lenha. Do norte, pela estrada do cemitério velho, vem um som de ossos batendo em ossos. Então eles aparecem: esqueletos de armaduras enferrujadas, com chamas verdes no lugar dos olhos, marchando em fila na direção do poço.
+            Os sinos de Pedravau dão o alarme. Esqueletos de armadura marcham do cemitério em direção à praça. A cada passo, vocês ouvem o barulho dos ossos batendo no metal.
+
+            Os moradores se juntam perto do poço com as ferramentas que conseguiram pegar.
             """.trimIndent(),
             variants = listOf(
                 item("amuleto_osso") to "O amuleto de osso esquenta tanto que queima através da roupa.",
@@ -224,9 +243,9 @@ object CoroaAct1 {
         Scene(
             "c1_convocacao", 1, "O corvo de Corvalto", "pedravau", "cena_pedravau",
             """
-            Quando o último osso para de rolar, cavaleiros de tabardo negro e prata, bordado com um corvo, entram na praça. À frente deles vem uma mulher grisalha de cota de malha amassada e um machado nas costas. Ela olha os ossos espalhados, olha para vocês e desce do cavalo.
+            Uma patrulha chega à praça depois da luta. A capitã desce do cavalo, olha os ossos espalhados pelo chão e entrega uma carta a vocês.
 
-            "Capitã Brunilda Ferraz, da guarda de Corvalto." Ela estende um pergaminho lacrado com cera preta. "Dona Isolda, a herdeira do castelo, quer falar com quem enfrenta mortos e volta para contar. Parece que são vocês."
+            "Sou Brunilda Ferraz, da guarda de Corvalto. Dona Isolda, a herdeira do castelo, quer saber como vocês enfrentaram os mortos. Vim chamar vocês para uma conversa."
             """.trimIndent(),
             variants = listOf(
                 flag("elinor_resgatada") to "Hugo abraça vocês um por um, deixando todos brancos de farinha, e enfia na mão de vocês uma bolsinha de moedas.",
@@ -239,13 +258,13 @@ object CoroaAct1 {
                 opcao("perguntar", "Perguntar à capitã o que está acontecendo no castelo", CONVERSAR, "Teste de Perspicácia.",
                     teste = teste(Skill.PERSPICACIA, 12),
                     sucesso = out("""
-                        Brunilda hesita, depois fala baixo: "O barão morreu à mesa, depois de um cálice de vinho. Disseram que foi o coração. E desde então o mordomo, Dom Rodrigo, manda e desmanda no castelo." Ela cospe de lado. "Não confio em homem que gira o anel quando mente."
+                        Brunilda baixa a voz. "O barão morreu logo depois de beber vinho. Disseram que foi o coração. Desde então, Dom Rodrigo, o mordomo, manda no castelo. Reparem no anel dele. Sempre que mente, ele gira o anel."
                         """, marca("desconfia_rodrigo"), relacao("castelo", 1), xp(15)),
                     falha = out("'Perguntem à Dona Isolda. Eu só levo recados e corto cabeças.'"),
                     palavras = listOf("capitã", "castelo", "perguntar", "brunilda")),
                 opcao("partir", "Descansar e partir para o castelo ao amanhecer (fim do Ato I)", DECIDIR, "Descanso longo. Começa o Ato II.",
                     sucesso = out("""
-                        Vocês dormem no Javali Dourado, em camas de verdade pela primeira vez em dias. Ao amanhecer, Berta embrulha pão e queijo para a viagem, e a estrada sobe para o rochedo onde o Castelo de Corvalto espera, cinzento contra o céu, com a fumaça do Monte Fendido ao fundo.
+                        Vocês passam a noite no Javali Dourado. Ao amanhecer, Berta entrega pão e queijo para a viagem. Na subida para o castelo, vocês avistam a fumaça vermelha atrás das torres.
                         """, se(flag("elinor_resgatada"), ouro(40)), marca("convocados"), marco("ato1"), xp(60), descanso(true),
                         missao("q_coroa", 0), next = "c2_encruzilhada"),
                     palavras = listOf("partir", "descansar", "castelo", "amanhecer", "dormir")),

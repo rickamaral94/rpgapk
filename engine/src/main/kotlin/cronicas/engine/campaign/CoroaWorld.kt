@@ -39,7 +39,7 @@ object CoroaWorld {
             listOf(
                 Topic("ataques", "O que tem atacado a aldeia?", "Goblins, à noite. Levam comida, ferramentas... e agora a filha do Hugo. Uns dizem que viram mortos andando junto, mas isso eu só acredito vendo."),
                 Topic("coroa", "O que o senhor sabe da Coroa de Brasa?", "Quando eu era guarda do castelo, todo inverno o barão descia à cripta com a coroa e dizia umas palavras antigas. A montanha ficava quieta o ano todo. Este inverno, o barão morreu antes de descer.", clue = "tremores"),
-                Topic("goblins", "Os goblins sempre foram um problema?", "Nunca! Viviam nas minas velhas de Monte Fendido e só desciam para trocar cogumelos por sal. Alguma coisa expulsou eles lá de dentro."),
+                Topic("goblins", "Os goblins sempre foram um problema?", "Nunca! Viviam nas minas velhas de Monte Fendido e só desciam para trocar cogumelos por sal. Alguma coisa os expulsou das minas."),
             )),
         Npc("hugo", "Hugo Moleiro", "Moleiro de Pedravau",
             "Homem enorme coberto de farinha, com os olhos vermelhos de chorar e um forcado na mão.",
@@ -74,7 +74,7 @@ object CoroaWorld {
             listOf(
                 Topic("barao", "Como foi a morte do barão?", "Uma tragédia. O coração dele, coitado. Eu mesmo servi o vinho naquela noite... quero dizer, eu estava presente.", effects = listOf(marca("desconfia_rodrigo"))),
                 Topic("cripta", "Alguém entrou na cripta?", "Impossível. As chaves nunca saem de perto de mim. E da senhora, claro."),
-            )),
+            ), presentIf = all(noFlag("rodrigo_preso"), noFlag("rodrigo_fugiu"))),
         Npc("brunilda", "Capitã Brunilda Ferraz", "Capitã da guarda de Corvalto",
             "Mulher de quarenta anos, alta, de cabelo grisalho curto, cota de malha amassada e um machado de batalha nas costas.",
             "Proteger Dona Isolda e o vale; acha que a guarda está pequena demais para o que vem aí.", "npc_brunilda", "castelo",
@@ -356,7 +356,7 @@ object CoroaWorld {
                 DERROTA to out("Vocês e seus aliados caem um a um. Morvan pousa a coroa entre os chifres do dragão.", next = "fim_sombrio"),
             ),
             aiBrief = "Confronto com Morvan com a ajuda dos aliados reunidos no Ato II."),
-        Encounter("e_dragao", "A Fauce Rubra", "cena_dragao",
+        Encounter("e_dragao", "A Fauce Rubra", "cena_furia",
             "Vharzul se ergue, e o salão fica pequeno. 'LADRÕES.' O calor das escamas faz o ar tremer.",
             "Colunas de pedra derretida dão cobertura; o dragão ocupa metade do salão e alcança tudo que está Perto.",
             spawns("dragao" to 1),
@@ -369,7 +369,7 @@ object CoroaWorld {
                 DERROTA to out("O fogo engole o salão. Quando vocês acordam, arrastados por mãos amigas até a encosta, o céu do vale está vermelho.", next = "fim_chamas"),
             ),
             aiBrief = "Combate contra Vharzul, a Fauce Rubra, totalmente desperto. Extremamente perigoso."),
-        Encounter("e_dragao_aliados", "A Fauce Rubra (com aliados)", "cena_dragao",
+        Encounter("e_dragao_aliados", "A Fauce Rubra (com aliados)", "cena_furia",
             "Balistas do castelo, machados orcs e flechas goblins acertam o dragão ainda sonolento. 'LADRÕES!' Mas ele já sangra.",
             "Os aliados distraem o dragão pelos flancos; colunas de pedra dão cobertura.",
             spawns("dragao_ferido" to 1),
@@ -436,15 +436,15 @@ object CoroaWorld {
 
     val endings = listOf(
         EndingDef("fim_sono", "O Sono do Dragão", "fim_sono",
-            "As sílabas antigas ecoam pelo salão, e a Coroa de Brasa brilha como um sol pequeno. Vharzul pisca devagar, cada vez mais devagar, e afunda de novo na pedra quente, ronronando como um gato do tamanho de uma igreja. A montanha para de fumegar. A coroa volta à cripta de Corvalto, e desta vez, todo inverno, alguém de confiança desce para dizer a Palavra."),
+            "A Palavra de Sono ecoa pelo salão. A Coroa de Brasa se ilumina e Vharzul adormece sobre a pedra quente. A fumaça deixa de sair da montanha. De volta a Corvalto, a coroa é guardada na cripta. Todo inverno, uma pessoa de confiança desce até lá para repetir a Palavra."),
         EndingDef("fim_dragao", "A Queda da Fauce Rubra", "fim_dragao",
-            "O dragão que aterrorizou Aldária por séculos jaz morto no coração do Monte Fendido. Os bardos ainda vão cantar essa história por cem anos, e a cada vez o dragão fica maior. Das escamas de Vharzul, os ferreiros do vale forjam escudos que não queimam, e a montanha, enfim, esfria."),
+            "Vharzul está morto. Depois de séculos de medo, o vale vê o Monte Fendido esfriar. Os ferreiros usam as escamas do dragão para fazer escudos que resistem ao fogo. Os bardos contam a história da batalha. A cada versão, o dragão fica um pouco maior."),
         EndingDef("fim_pacto_fogo", "O Pacto do Fogo", "fim_pacto_fogo",
-            "A brasa volta ao peito do dragão com um clarão que ilumina a montanha por dentro. Vharzul respira fundo, pela primeira vez em trezentos anos inteiro, e olha para vocês com algo parecido com respeito. 'Um ladrão que devolve. Que coisa rara.' Ao amanhecer, uma sombra imensa cruza o céu rumo ao norte e nunca mais volta. O nome de vocês, dizem, está gravado na memória de um dragão."),
+            "Um clarão ilumina a caverna quando a brasa volta ao peito de Vharzul. O dragão respira fundo e olha para vocês com respeito. 'Um ladrão que devolve o que roubou. Que coisa rara.' Ao amanhecer, Vharzul voa para o norte. Nunca mais volta a Aldária."),
         EndingDef("fim_chamas", "O Vale em Chamas", "fim_chamas",
-            "Vharzul sai da montanha como um incêndio com asas. Os campos de trigo, o moinho, metade de Pedravau: tudo arde numa única noite. O povo do vale sobrevive atrás das muralhas de Corvalto, mas o dragão faz do Monte Fendido seu trono e cobra tributo de toda a região. Talvez, um dia, outros heróis tentem de novo."),
+            "Vharzul deixa a montanha. Numa só noite, o fogo destrói os campos de trigo, o moinho e metade de Pedravau. Os moradores se abrigam em Corvalto. Do alto do Monte Fendido, o dragão agora exige tributos de todo o vale."),
         EndingDef("fim_sombrio", "O Senhor do Dragão", "fim_sombrio",
-            "A Coroa de Brasa se acomoda entre os chifres de Vharzul, e os olhos dourados do dragão ficam verdes como a vela de Morvan. Na manhã seguinte, um dragão de olhos verdes pousa no pátio de Corvalto com um necromante nas costas. Aldária ganhou um novo senhor. Nas tavernas, em voz baixa, ainda se fala do grupo que quase o impediu."),
+            "A Coroa de Brasa se encaixa entre os chifres de Vharzul. Os olhos do dragão ficam verdes como a chama da vela de Morvan. Na manhã seguinte, o mago chega ao castelo nas costas do dragão. Agora Morvan governa Aldária. Nas tavernas, ainda se fala em voz baixa do grupo que quase o impediu."),
     )
 
     val epilogue = listOf(

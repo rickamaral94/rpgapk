@@ -26,16 +26,18 @@ object CoroaAct3 {
         opcao(id, "Enfrentar a Fauce Rubra", LUTAR, "Um combate extremamente perigoso.",
             requer = not(aliados), combate = "e_dragao", sucesso = out("Vocês erguem as armas contra um dragão. Os bardos vão adorar, se alguém sobreviver para contar."), umaVez = false,
             palavras = listOf("lutar", "dragão", "matar", "enfrentar", "atacar")),
-        opcao("${id}_aliados", "Enfrentar a Fauce Rubra com os aliados", LUTAR, "Balistas, machados e flechas ajudam vocês.",
+        opcao("${id}_aliados", "Enfrentar o dragão Vharzul com os aliados", LUTAR, "Balistas, machados e flechas ajudam vocês.",
             requer = aliados, combate = "e_dragao_aliados", sucesso = out("'Agora!', grita alguém, e uma chuva de flechas, machados e virotes de balista acerta o dragão."), umaVez = false,
             palavras = listOf("lutar", "dragão", "matar", "enfrentar", "aliados")),
     )
 
     val scenes = listOf(
         Scene(
-            "c3_sope", 3, "O sopé do Monte Fendido", "monte", "cena_monte",
+            "c3_sope", 3, "A base do Monte Fendido", "monte", "cena_monte",
             """
-            O Monte Fendido parece uma montanha partida ao meio por um machado de gigante. Da fenda sobe uma fumaça vermelha que cheira a enxofre, e o chão treme de tempos em tempos, como se alguém roncasse lá embaixo. Há três caminhos para dentro: a ponte de pedra sobre o riacho negro, que leva ao Portão Velho dos anões; as bocas das minas velhas dos goblins, escondidas entre as pedras; e o próprio Portão Velho, que pode ser tomado à força, se houver força para isso.
+            Vocês chegam à base do Monte Fendido. O chão treme e pedras rolam pela encosta.
+
+            A ponte leva direto ao Portão Velho. Os orcs podem ajudar num ataque de frente. Há também uma passagem escondida nas minas. Para encontrá-la, vocês precisam de um mapa ou de um guia goblin.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_aliados") to "Ugra e a Horda esperam o seu sinal, de machados nas mãos.",
@@ -61,14 +63,16 @@ object CoroaAct3 {
         Scene(
             "c3_ponte", 3, "A ponte do troll", "ponte", "cena_ponte",
             """
-            A ponte de pedra é estreita, sem parapeito, sobre um riacho de águas negras que fumegam. Assim que vocês pisam nela, a água borbulha e um troll de três metros se levanta, pingando lodo, com uma clava de tronco no ombro e um babador de saco amarrado no pescoço. "Ninguém passa sem pagar! Grumbo cobra pedágio! Ou charada! Grumbo gosta de charada!"
+            Assim que vocês pisam na ponte, um troll de três metros sai do riacho e bloqueia a passagem. Ele carrega um tronco no ombro e usa um saco de pano como babador.
+
+            "Grumbo cobra pedágio! Querem passar? Paguem ou resolvam uma charada!"
             """.trimIndent(),
             aiBrief = "Ponte de pedra estreita sobre um riacho fumegante. Grumbo, um troll enorme, guloso e bobo, cobra pedágio ou pede uma charada. Também dá para lutar ou enganá-lo.",
             onEnter = listOf(revela("ponte")),
             choices = listOf(
                 opcao("charada", "Propor uma charada ao troll", CONVERSAR, "Teste de Inteligência. Se ele adivinhar, quer briga.",
                     teste = testeAtributo(Attr.INT, 12, vantagemSe = any(classe("mago"), origem("aprendiz"), origem("estalajadeiro")), porque = "Você conhece charadas de sobra"),
-                    sucesso = out("'O que é, o que é: quanto mais se tira, maior fica?' Grumbo pensa. Pensa mais. Fumaça quase sai das orelhas. 'Desisto! Grumbo desiste!' Vocês respondem: 'um buraco'. O troll gargalha tanto que cai sentado no riacho, e vocês passam.", xp(30), next = "c3_ossario"),
+                    sucesso = out("\"Quanto mais se tira, maior fica. O que é?\" Grumbo pensa um pouco e desiste. Quando vocês respondem \"um buraco\", ele ri tanto que cai sentado no riacho. O caminho está livre.", xp(30), next = "c3_ossario"),
                     falha = out("'Uma pedra!', grita Grumbo, errado, mas convencido de que acertou. 'Grumbo ganhou! Agora Grumbo come!'", combate = "e_troll"),
                     palavras = listOf("charada", "enigma", "adivinha", "propor")),
                 opcao("pagar", "Pagar o pedágio", CONVERSAR, "Custa 20 coroas (ou o que vocês tiverem).",
@@ -83,7 +87,9 @@ object CoroaAct3 {
         Scene(
             "c3_minas", 3, "As minas velhas", "monte", "cena_minas",
             """
-            As minas velhas são um labirinto de túneis baixos escorados por vigas podres, com trilhos enferrujados e carrinhos tombados. O calor aumenta a cada passo. Em algum lugar lá embaixo, um som rítmico e profundo faz as pedras vibrarem: a respiração de algo enorme.
+            Vocês descem pelos túneis da mina, passando por carrinhos tombados. As vigas de madeira estão podres e o ar fica cada vez mais quente.
+
+            De repente, o chão vibra. Alguns segundos depois, vibra de novo. É o ritmo da respiração de algo enorme lá embaixo.
             """.trimIndent(),
             variants = listOf(flag("pacto_goblin") to "Gorgolho vai na frente, com a panela na cabeça e uma vela na mão, sussurrando 'por aqui, por aqui'."),
             aiBrief = "Túneis apertados e quentes das minas velhas dos goblins, que levam por um caminho secreto ao salão do dragão. Dá para se perder.",
@@ -100,7 +106,9 @@ object CoroaAct3 {
         Scene(
             "c3_ossario", 3, "O ossário dos mineiros", "monte", "cena_ossario",
             """
-            Depois do Portão Velho, um corredor largo leva ao ossário dos antigos mineiros anões. As paredes são feitas de crânios e ossos empilhados com cuidado, e em cada nicho arde uma vela verde. Quando vocês entram, os crânios todos giram, devagar, para olhar para vocês. Alguns ossos começam a se desprender das paredes.
+            Vocês entram no corredor onde os anões guardavam os ossos dos mineiros. Velas verdes iluminam as paredes cobertas de crânios.
+
+            Quando vocês dão o primeiro passo, os crânios viram na direção do grupo. Ossos começam a se soltar das paredes.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_no_portao") to "Atrás de vocês, a Horda de Ugra segura o portão e grita para vocês seguirem em frente.",
@@ -132,30 +140,32 @@ object CoroaAct3 {
         Scene(
             "c3_salao", 3, "O salão da Fauce Rubra", "covil", "cena_salao_dragao",
             """
-            A escadaria termina numa caverna imensa, tão quente que o ar treme. No chão, montanhas de moedas de ouro derretidas e endurecidas como cera. E sobre elas, enrolado como um gato do tamanho de uma igreja, dorme Vharzul, a Fauce Rubra: escamas cor de ferrugem, chifres como torres, e no peito uma cicatriz escura, onde falta uma brasa.
+            Vharzul, o dragão, dorme sobre uma pilha de moedas. O calor já derreteu parte do ouro.
 
-            Diante da cabeça do dragão, sobre um altar de pedra, um homem pálido de manto de penas de corvo ergue a Coroa de Brasa, que arde como um sol pequeno. Esqueletos formam um círculo ao redor dele. Ele recita em voz alta, e a cada palavra o dragão se mexe no sono.
+            Esqueletos guardam o altar onde o mago Morvan ergue a Coroa de Brasa. A cada palavra do ritual, o dragão se mexe.
             """.trimIndent(),
             variants = listOf(
                 flag("chegada_secreta") to "Vocês estão numa fresta no alto da parede, escondidos. Ninguém sabe que estão aqui.",
                 flag("capturados") to "Vocês estão de joelhos, amarrados, entre os esqueletos. Mas as cordas estão frouxas, e os mortos não sabem dar nós.",
-                flag("aldemar_aliado") to "Aldemar, ao lado de vocês, aperta o cajado. 'Morvan', ele chama. O necromante para por um instante.",
-                flag("morvan_alerta") to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
+                all(flag("aldemar_aliado"), noFlag("chegada_secreta")) to "Aldemar aperta o cajado. 'Morvan', ele chama. O necromante para por um instante.",
+                all(flag("morvan_alerta"), noFlag("chegada_secreta")) to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
             ),
             aiBrief = "O covil do dragão: caverna imensa e quente, ouro derretido, Vharzul dormindo e se mexendo. Morvan, o necromante, no altar diante da cabeça do dragão, ergue a Coroa de Brasa e recita o ritual para dominá-lo. Esqueletos o protegem.",
             npcs = listOf("morvan", "vharzul"),
             onEnter = listOf(revela("covil"), conhece("morvan"), pista("nome_morvan")),
             choices = lutarMorvan("lutar") + listOf(
-                opcao("roubar", "Arrancar a coroa das mãos de Morvan num bote", FURTIVO, "Teste de Acrobacia. Se falhar, a luta começa.",
+                opcao("roubar", "Pegar a coroa de surpresa antes que Morvan reaja", FURTIVO, "Teste de Acrobacia. Se falhar, a luta começa.",
                     teste = teste(Skill.ACROBACIA, 15, vantagemSe = any(flag("chegada_secreta"), classe("ladino")), porque = "Ninguém viu vocês chegarem / mãos rápidas são o seu ofício"),
-                    sucesso = out("Você salta da sombra, agarra a coroa e rola pelo ouro derretido. Morvan grita de fúria, o círculo de esqueletos se desfaz, e o necromante foge pelas sombras, amaldiçoando vocês. Mas o ritual, interrompido no meio, deixou o dragão acordando.", ganha("coroa_brasa"), marca("morvan_fugiu"), marca("ritual_interrompido"), marco("coroa"), missao("q_coroa", 1), xp(60), next = "c3_despertar"),
+                    sucesso = out("Você pega a coroa e rola para longe do ouro derretido. Os esqueletos se dispersam e Morvan foge. O ritual parou, mas o dragão já começou a acordar.", ganha("coroa_brasa"), marca("morvan_fugiu"), marca("ritual_interrompido"), marco("coroa"), missao("q_coroa", 1), xp(60), next = "c3_despertar"),
                     falha = out("Morvan gira o cajado sem nem olhar. 'Previsível.' Os mortos fecham o cerco.", dano("1d6")),
                     palavras = listOf("roubar", "arrancar", "coroa", "agarrar", "saltar")),
                 opcao("aldemar", "Deixar Aldemar enfrentar o antigo aprendiz", CONVERSAR, "Teste de Persuasão para apoiar as palavras do mago.",
                     requer = all(flag("aldemar_aliado"), clue("plano_morvan")), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = flag("palavra_sono"), porque = "Vocês também sabem a Palavra"),
                     sucesso = out("""
-                        "Morvan, olhe para ele. Olhe de verdade", diz Aldemar. "Ninguém prende um dragão. Ele vai te devorar no instante em que abrir os olhos." Vocês confirmam cada palavra. Morvan hesita, e nesse segundo Aldemar ergue o cajado: correntes de luz prendem o necromante. A Coroa de Brasa cai e rola até vocês. O dragão, porém, já está acordando.
+                        "Morvan, assim que esse dragão abrir os olhos, ele vai devorar você." Morvan hesita ao ouvir o aviso de Aldemar. O mago aproveita e o prende com correntes de luz.
+
+                        A coroa cai aos pés de vocês. Vharzul já está acordando.
                         """, ganha("coroa_brasa"), marca("morvan_derrotado"), marco("coroa"), missao("q_coroa", 1), relacao("aldemar", 1), xp(80), next = "c3_despertar"),
                     falha = out("Morvan ri. 'Ainda com sermões, velho?' Uma onda de frio joga Aldemar no chão.", dano("1d6")),
                     palavras = listOf("aldemar", "mestre", "aprendiz", "convencer")),
@@ -163,25 +173,27 @@ object CoroaAct3 {
             improv = Improv(successEffects = listOf(xp(5)), note = "Morvan é vaidoso e despreza Aldemar; o dragão está quase acordando e cada barulho alto o agita."),
         ),
         Scene(
-            "c3_ritual", 3, "A coroação sombria", "covil", "cena_salao_dragao",
+            "c3_ritual", 3, "A coroação sombria", "covil", "cena_ritual",
             """
-            Morvan sobe no focinho do dragão, a Coroa de Brasa erguida acima da cabeça, recitando a última linha do ritual. A coroa começa a descer devagar entre os chifres de Vharzul, que abre um olho. Ainda dá tempo, por um fio.
+            Morvan sobe no focinho de Vharzul e começa a colocar a Coroa de Brasa entre os chifres do dragão. Um dos olhos de Vharzul se abre.
+
+            Faltam poucos segundos para a coroa tocar a cabeça do dragão e completar o ritual.
             """.trimIndent(),
             aiBrief = "Morvan está prestes a pousar a coroa na cabeça do dragão que acorda. Última chance de impedir.",
             npcs = listOf("morvan"),
             choices = listOf(
-                opcao("saltar", "Correr e saltar sobre o necromante", ARRISCAR, "Teste de Atletismo.",
+                opcao("saltar", "Saltar sobre Morvan para interromper o ritual", ARRISCAR, "Teste de Atletismo.",
                     teste = teste(Skill.ATLETISMO, 14, vantagemSe = classe("guerreiro"), porque = "Você foi treinado para esse tipo de loucura"),
                     sucesso = out("Você escala o focinho do dragão em três passos e se joga sobre Morvan. Os dois rolam pelo ouro, e a coroa cai nas suas mãos. O necromante foge pelas sombras. O dragão abre o outro olho.", ganha("coroa_brasa"), marca("morvan_fugiu"), marco("coroa"), missao("q_coroa", 1), xp(40), next = "c3_despertar"),
                     falha = out("Você escorrega no ouro derretido. Quando levanta a cabeça, a coroa já está entre os chifres do dragão.", next = "fim_sombrio"),
                     palavras = listOf("saltar", "correr", "pular", "impedir")),
-                opcao("flecha", "Atirar na coroa para derrubá-la das mãos dele", ARRISCAR, "Teste de Destreza. Só quem tem arco ou besta pode tentar.",
+                opcao("flecha", "Atirar na coroa para tirá-la das mãos de Morvan", ARRISCAR, "Teste de Destreza. Só quem tem arco ou besta pode tentar.",
                     requer = any(classe("arqueiro"), classe("batedor")), mostrarBloqueada = true,
                     teste = testeAtributo(Attr.DES, 13),
                     sucesso = out("A flecha acerta o aro da coroa com um estalo metálico. A Coroa de Brasa voa longe e cai aos seus pés. Morvan, desarmado, foge pelas sombras.", ganha("coroa_brasa"), marca("morvan_fugiu"), marco("coroa"), missao("q_coroa", 1), xp(40), next = "c3_despertar"),
                     falha = out("A flecha passa a um dedo da coroa. Tarde demais.", next = "fim_sombrio"),
                     palavras = listOf("atirar", "flecha", "arco", "mirar")),
-                opcao("contra_feitico", "Pedir a Aldemar um contrafeitiço", DECIDIR, "O velho mago ainda tem um truque.",
+                opcao("contra_feitico", "Pedir a Aldemar que interrompa o feitiço", DECIDIR, "O velho mago ainda tem um truque.",
                     requer = flag("aldemar_aliado"), mostrarBloqueada = true,
                     sucesso = out("Aldemar grita uma única palavra, e a coroa salta das mãos de Morvan como se tivesse levado um coice. O necromante foge. Aldemar cai sentado, exausto: 'Peguem logo essa coisa!'", ganha("coroa_brasa"), marca("morvan_fugiu"), marco("coroa"), missao("q_coroa", 1), next = "c3_despertar"),
                     palavras = listOf("aldemar", "contrafeitiço", "mago", "magia")),
@@ -190,9 +202,9 @@ object CoroaAct3 {
         Scene(
             "c3_despertar", 3, "O despertar do dragão", "covil", "cena_dragao",
             """
-            O chão treme. O ouro escorre como água. Vharzul, a Fauce Rubra, ergue a cabeça imensa, e os olhos de ouro derretido se fixam em vocês, ou melhor, na coisa que vocês seguram: a Coroa de Brasa. A voz dele enche a caverna como um trovão abafado.
+            Vharzul levanta a cabeça. O chão treme e o ouro derretido escorre pela caverna. O dragão olha para a Coroa de Brasa nas mãos de vocês.
 
-            "LADRÕES. Vocês têm o que é MEU."
+            "Ladrões! Essa coroa é minha!"
             """.trimIndent(),
             variants = listOf(
                 aliados to "Atrás de vocês, seus aliados se espalham pelo salão, prontos para o que vier.",
@@ -223,9 +235,11 @@ object CoroaAct3 {
             improv = Improv(note = "O dragão é vaidoso, antiquíssimo e odeia ladrões; bajulação ganha tempo, mas não resolve nada sozinha."),
         ),
         Scene(
-            "c3_furia", 3, "A fúria da Fauce Rubra", "covil", "cena_dragao",
+            "c3_furia", 3, "A fúria da Fauce Rubra", "covil", "cena_furia",
             """
-            Vharzul se ergue inteiro, e as asas abertas tocam as duas paredes do salão. O calor queima a pele e seca os olhos. Não há mais conversa possível: ou vocês lutam, ou correm.
+            Vharzul abre as asas de uma parede à outra da caverna. O calor faz os olhos de vocês arderem. O dragão avança sem esperar resposta.
+
+            Vocês ainda podem fugir ou ficar e lutar.
             """.trimIndent(),
             aiBrief = "O dragão está totalmente desperto e furioso. Restam lutar ou fugir.",
             npcs = listOf("vharzul"),

@@ -1,0 +1,40 @@
+name: Verificar campanhas e APK
+on:
+  push:
+    branches: [revisao/artes-e-narracao]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+      - run: ./gradlew :engine:test :app:assembleDebug -PtesteIsolado=true --stacktrace --max-workers=2
+      - run: python3 tools/art/check-apk.py app/build/outputs/apk/debug/*.apk
+      - name: Conferir pacote e registrar resultados
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test "$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")" = "io.github.rickamaral94.cronicasdamare.teste151"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          sha256sum "$apk"
+          python3 - <<'PYTEST'
+          import glob, xml.etree.ElementTree as ET
+          results = [ET.parse(file).getroot() for file in glob.glob('engine/build/test-results/test/TEST-*.xml')]
+          for key in ['tests', 'skipped', 'failures', 'errors']:
+              print(key, sum(int(node.get(key, 0)) for node in results))
+          PYTEST
+          mv "$apk" app/build/outputs/apk/debug/CronicasDaMare-1.5.1-teste.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cronicas-teste
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

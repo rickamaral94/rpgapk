@@ -11,7 +11,9 @@ object CoroaAct2 {
         Scene(
             "c2_encruzilhada", 2, "A Cruz dos Três Caminhos", "encruzilhada", "cena_encruzilhada_medieval",
             """
-            Na Cruz dos Três Caminhos, uma cruz de pedra coberta de musgo marca o encontro das estradas do vale. Ao sul, o caminho sobe até o rochedo do Castelo de Corvalto, com suas bandeiras negras com o corvo prateado. A oeste, no alto de uma colina pelada, a Torre de Vidro-Negro do mago Aldemar reflete as nuvens. A leste, o Bosque Velho se estende escuro até as tendas dos orcs. E ao norte, sempre ao norte, o Monte Fendido solta sua fumaça vermelha.
+            Na encruzilhada, vocês avistam o Castelo de Corvalto ao sul e a torre do mago Aldemar a oeste. Para chegar ao acampamento dos orcs, é preciso atravessar o Bosque Velho, a leste.
+
+            Ao norte, uma faixa de fumaça vermelha marca a direção do Monte Fendido.
             """.trimIndent(),
             variants = listOf(
                 pronto to "Lá no alto, a fumaça da montanha está mais grossa a cada hora. A lua nova é amanhã à noite.",
@@ -37,9 +39,12 @@ object CoroaAct2 {
         Scene(
             "c2_castelo", 2, "O salão de Corvalto", "castelo", "cena_salao_castelo",
             """
-            O salão do Castelo de Corvalto é comprido e frio, com estandartes negros pendurados nas vigas e uma lareira onde caberia um boi. Na cadeira alta do barão senta-se uma jovem de vestido de luto, com uma espada grande demais apoiada nos joelhos: Dona Isolda. À direita dela, um homem alto de gibão negro impecável gira um anel de sinete no dedo: o mordomo, Dom Rodrigo. Encostada numa coluna, a capitã Brunilda observa tudo de braços cruzados.
+            No salão do castelo, Dona Isolda ocupa o lugar do pai, o barão que morreu há um mês. Ela segura uma espada sobre os joelhos.
+
+            A capitã Brunilda está de pé junto a uma coluna, de olho em quem entra.
             """.trimIndent(),
             variants = listOf(
+                rodrigoLivre to "Dom Rodrigo, o mordomo do castelo, está ao lado de Isolda. Ele gira um anel no dedo.",
                 flag("rodrigo_preso") to "A cadeira ao lado de Isolda está vazia. Dom Rodrigo está acorrentado na torre fria.",
                 flag("rodrigo_fugiu") to "Dom Rodrigo sumiu. Os guardas reviram cada canto do castelo, em vão.",
             ),
@@ -49,8 +54,11 @@ object CoroaAct2 {
             choices = listOf(
                 opcao("isolda", "Ouvir Dona Isolda", CONVERSAR, "A herdeira explica por que chamou vocês.",
                     sucesso = out("""
-                        "Meu pai morreu à mesa, depois de um cálice de vinho. Disseram que foi o coração." Isolda aperta o punho da espada. "Desde então a montanha fumega, os goblins descem, os mortos andam. Meu pai dizia que, enquanto a Coroa de Brasa estiver na cripta, o vale está seguro." Ela estende uma chave de ferro preto com um corvo no anel. "Quero que vocês desçam à cripta e me digam que ela ainda está lá."
-                        Dom Rodrigo dá um passo à frente. "Senhora, a cripta é sagrada, esses forasteiros..." Isolda o interrompe com um gesto.
+                        Isolda entrega a vocês uma chave de ferro. "Meu pai morreu logo depois de beber vinho. Disseram que foi o coração. Desde então, os mortos começaram a andar e a montanha voltou a soltar fumaça."
+
+                        "Meu pai dizia que a Coroa de Brasa protegia o vale. Desçam à cripta, onde enterramos os barões, e vejam se a coroa ainda está lá."
+
+                        Dom Rodrigo tenta protestar, mas Isolda ergue a mão e ele se cala.
                         """, ganha("chave_cripta"), missao("q_coroa", 0), missao("q_traidor", 0)),
                     palavras = listOf("isolda", "ouvir", "herdeira", "conversar", "senhora")),
                 opcao("observar", "Observar Dom Rodrigo enquanto Isolda fala", INVESTIGAR, "Teste de Perspicácia.",
@@ -66,7 +74,11 @@ object CoroaAct2 {
                     requer = all(item("cartas_rodrigo"), rodrigoLivre), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 13, vantagemSe = clue("barao_envenenado"), porque = "Vocês também têm a prova do veneno"),
                     sucesso = out("""
-                        Isolda lê as cartas em silêncio, e as mãos dela tremem. Brunilda já está atrás de Rodrigo antes que ele dê um passo. O mordomo cai de joelhos e confessa: pôs erva-moura no vinho do barão e entregou a Coroa de Brasa a 'M.', que lhe prometeu o vale. "Ele está na montanha", soluça. "Vai acordar o dragão na lua nova."
+                        Isolda lê as cartas. Brunilda prende Rodrigo antes que ele consiga fugir.
+
+                        O mordomo confessa que envenenou o vinho do barão com erva-moura. Entregou a coroa a um homem que assina as cartas com a letra M. Em troca, Rodrigo governaria o vale.
+
+                        "Ele está na montanha. Vai acordar o dragão na lua nova."
                         """, marca("rodrigo_preso"), pista("rodrigo_traidor"), pista("barao_envenenado"), relacao("castelo", 2), marco("traidor"), missao("q_traidor", 1, QuestStatus.CONCLUIDA), xp(50)),
                     falha = out("Rodrigo ri, nervoso. 'Falsificações!' E puxa um florete de dentro da bengala.", combate = "e_rodrigo"),
                     palavras = listOf("cartas", "mostrar", "expor", "acusar", "provas")),
@@ -85,7 +97,9 @@ object CoroaAct2 {
         Scene(
             "c2_cripta", 2, "A cripta dos barões", "castelo", "cena_cripta",
             """
-            A escada desce em espiral até a cripta, gelada e silenciosa. Estátuas de barões de pedra dormem sobre seus túmulos, com espadas no peito. No centro, sobre o túmulo do Rei-Ferreiro, há uma almofada de veludo vermelho com a marca de uma coroa... e mais nada. A Coroa de Brasa sumiu. Num nicho ao lado, ainda sem lápide, está o caixão do Barão Aldric.
+            A Coroa de Brasa desapareceu. Na cripta do castelo, vocês encontram a almofada onde ela ficava, sobre o túmulo do Rei-Ferreiro. O peso da coroa deixou uma marca no veludo.
+
+            Ao lado está o caixão do barão Aldric. Ainda não colocaram a lápide.
             """.trimIndent(),
             aiBrief = "Cripta gelada do castelo, com estátuas de barões. A almofada onde ficava a Coroa de Brasa está vazia. Há uma inscrição antiga no túmulo do Rei-Ferreiro e o caixão recente do Barão Aldric num nicho.",
             onEnter = listOf(pista("coroa_sumiu"), missao("q_coroa", 1)),
@@ -93,7 +107,7 @@ object CoroaAct2 {
                 opcao("inscricao", "Ler a inscrição antiga do túmulo do Rei-Ferreiro", INVESTIGAR, "Teste de História.",
                     teste = teste(Skill.HISTORIA, 13, vantagemSe = any(flag("lenda_brasa"), origem("aprendiz"), origem("acolito")), porque = "Vocês já conhecem a versão antiga da lenda"),
                     sucesso = out("""
-                        As letras estão gastas, mas você lê: "Aqui jaz Galdino, o Rei-Ferreiro, que arrancou a brasa do peito da Fauce Rubra enquanto ela dormia e a prendeu no ferro. Enquanto a brasa estiver presa e a Palavra for dita, a fera dormirá. Se a brasa voltar ao peito, a fera será livre." A coroa não é só uma coroa: é um pedaço do próprio dragão.
+                        A inscrição conta como Galdino, o Rei-Ferreiro, prendeu na coroa uma brasa tirada do peito do dragão. Para manter o dragão adormecido, a brasa precisa ficar na coroa e alguém deve dizer a Palavra de Sono. Devolver a brasa ao dragão vai libertá-lo.
                         """, pista("verdade_coroa"), xp(20)),
                     falha = out("A inscrição fala de um rei, de um ferro e de uma fera. O resto está gasto demais."),
                     palavras = listOf("inscrição", "ler", "túmulo", "rei", "ferreiro")),
@@ -114,7 +128,9 @@ object CoroaAct2 {
         Scene(
             "c2_aposentos", 2, "Os aposentos do mordomo", "castelo", "cena_aposentos",
             """
-            Os aposentos de Dom Rodrigo são arrumados como um altar: livros alinhados pela cor, roupas dobradas em ângulos perfeitos, um tinteiro de prata sobre a escrivaninha. Há um cheiro doce no ar, de flores secas e de algo mais amargo por baixo. Passos de guardas soam no corredor, indo e voltando.
+            Vocês entram no quarto de Dom Rodrigo. Um cheiro amargo se mistura ao perfume das flores secas sobre a escrivaninha. Os livros estão em ordem e as roupas, bem dobradas.
+
+            Passos se aproximam pelo corredor. Os guardas estão fazendo a ronda.
             """.trimIndent(),
             aiBrief = "Quarto impecável do mordomo Rodrigo, na ala leste. Há uma escrivaninha com gaveta trancada e um cheiro amargo de veneno escondido. Guardas patrulham o corredor.",
             choices = listOf(
@@ -137,14 +153,16 @@ object CoroaAct2 {
         Scene(
             "c2_torre", 2, "A porta da Torre de Vidro-Negro", "torre", "cena_torre",
             """
-            A Torre de Vidro-Negro é estreita e alta, feita de pedra escura com janelas de vidro fumê que refletem o céu como olhos fechados. A porta é guardada por duas armaduras completas, de pé como estátuas, com runas apagadas nos elmos. Sobre a porta, um corvo grande e despenteado olha para vocês e grasna: "Vendedores? Não queremos!"
+            Duas armaduras imóveis bloqueiam a entrada da torre de Aldemar. Há símbolos gravados nos capacetes.
+
+            Um corvo empoleirado acima da porta olha para vocês e fala. "Vieram vender alguma coisa? A gente não quer!"
             """.trimIndent(),
             aiBrief = "Base da torre do mago Aldemar, na colina oeste. Duas armaduras animadas guardam a porta e pedem senha. Bico, o corvo falante e grosseiro, vigia de cima.",
             onEnter = listOf(revela("torre")),
             choices = listOf(
-                opcao("runas", "Decifrar as runas dos elmos e dar a senha", INVESTIGAR, "Teste de Arcanismo.",
+                opcao("runas", "Ler os símbolos nos capacetes e descobrir a senha", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 13, vantagemSe = any(classe("mago"), origem("aprendiz")), porque = "Você já viu guardiões assim nos livros"),
-                    sucesso = out("As runas formam uma charada simples para quem lê o alfabeto dos magos: 'O que sobe e nunca desce?' Você responde 'fumaça', e as armaduras se afastam com uma reverência metálica.", xp(20), next = "c2_torre_topo"),
+                    sucesso = out("Você decifra a charada escrita nas runas. 'Nasço do fogo, subo pelo ar e me desfaço ao vento. Quem sou?' Você responde 'fumaça'. As armaduras se curvam e abrem passagem.", xp(20), next = "c2_torre_topo"),
                     falha = out("Você diz uma palavra qualquer. As runas acendem em vermelho: 'ERRADO.'", combate = "e_armaduras"),
                     palavras = listOf("runas", "senha", "decifrar", "charada")),
                 opcao("bico", "Convencer o corvo a chamar o mago", CONVERSAR, "Teste de Persuasão. O corvo é muito, muito mal-educado.",
@@ -162,16 +180,18 @@ object CoroaAct2 {
         Scene(
             "c2_torre_topo", 2, "O laboratório de Aldemar", "torre", "cena_torre_topo",
             """
-            O alto da torre é uma sala redonda entulhada de livros, frascos borbulhantes, mapas das estrelas e um crocodilo empalhado pendurado no teto. Um velho de barba branca até a cintura e chapéu pontudo remendado olha para vocês por cima de óculos de cristal. Bico pousa no ombro dele. "Visitas", diz o mago, sem entusiasmo. "Bico, prepare o chá. Bico? Ah, é verdade, você é um corvo."
+            Vocês encontram o mago Aldemar no alto da torre, cercado de livros e frascos que borbulham. Ele levanta os olhos do livro quando o corvo pousa no seu ombro.
+
+            "Bico, sirva o chá às visitas." O corvo ergue uma asa. "Ah, é. Eu mesmo sirvo."
             """.trimIndent(),
             variants = listOf(flag("aldemar_aliado") to "Aldemar já está enfiando livros e frascos numa mochila velha, resmungando sobre a idade."),
             aiBrief = "Laboratório bagunçado do mago Aldemar, velho sábio, distraído e culpado (foi mestre do necromante Morvan). O corvo Bico completa as frases dele com grosserias. Aldemar sabe o segredo da Coroa de Brasa e a Palavra de Sono.",
             npcs = listOf("aldemar"),
             onEnter = listOf(conhece("aldemar"), revela("torre")),
             choices = listOf(
-                opcao("segredo", "Perguntar o que é, de verdade, a Coroa de Brasa", CONVERSAR, "Aldemar adora explicar coisas.",
+                opcao("segredo", "Perguntar como a Coroa de Brasa funciona", CONVERSAR, "Aldemar adora explicar coisas.",
                     sucesso = out("""
-                        "A pedra da coroa", diz Aldemar, limpando os óculos, "não é pedra. É uma brasa arrancada do peito do próprio dragão, há trezentos anos, pelo Rei-Ferreiro. Com ela presa no ferro e com a Palavra de Sono, Vharzul dorme. Se a brasa voltar ao peito dele, ele fica livre." Bico completa: "E furioso!"
+                        Aldemar tira os óculos. "Aquilo que parece uma pedra na coroa é uma brasa. Há trezentos anos, o Rei-Ferreiro tirou essa brasa do peito de Vharzul. Enquanto ela estiver na coroa, a Palavra de Sono mantém o dragão dormindo. Se devolverem a brasa, ele fica livre."
                         """, pista("verdade_coroa"), pista("tremores")),
                     palavras = listOf("coroa", "segredo", "brasa", "verdade", "dragão")),
                 opcao("amuleto", "Mostrar o amuleto de osso ao mago", CONVERSAR, "Aldemar pode reconhecer de onde ele vem.",
@@ -204,10 +224,12 @@ object CoroaAct2 {
         Scene(
             "c2_bosque", 2, "O Bosque Velho", "bosque", "cena_bosque",
             """
-            O Bosque Velho é escuro mesmo ao meio-dia. As árvores são tortas e cobertas de musgo, e entre elas pendem teias grossas como cordas de navio, cheias de ossos de animais. Algo grande se mexe lá em cima, nos galhos. No meio da trilha, preso numa teia, um vulto enorme e verde se debate e solta palavrões numa língua gutural.
+            A trilha para o acampamento dos orcs atravessa o Bosque Velho. Teias grossas ligam as árvores. Há ossos de animais presos nos fios.
             """.trimIndent(),
             variants = listOf(
-                flag("aranhas_vencidas") to "As teias estão rasgadas e silenciosas. As aranhas que sobraram fugiram para o alto.",
+                noFlag("aranhas_vencidas") to "Algo pesado se move nos galhos acima de vocês.",
+                noFlag("batedor_salvo") to "Um orc está preso numa teia no meio da trilha. Ele se debate e pede ajuda.",
+                flag("aranhas_vencidas") to "As aranhas fugiram para o alto das árvores.",
                 flag("batedor_salvo") to "O batedor orc espera por vocês na beira da trilha, esfregando os pulsos.",
             ),
             aiBrief = "Floresta antiga e escura, com teias enormes. Aranhas gigantes caçam nos galhos. Um batedor orc está preso numa teia no meio da trilha. Além do bosque fica o acampamento orc.",
@@ -240,7 +262,9 @@ object CoroaAct2 {
         Scene(
             "c2_orcs", 2, "O acampamento da Horda", "acampamento", "cena_acampamento_orc",
             """
-            Numa clareira além do Bosque Velho, dezenas de tendas de couro cercam uma grande fogueira. Há orcs afiando machados, sim, mas também velhos orcs remendando redes e crianças orcs correndo atrás de um porco fugido. No centro, sentada num toco como num trono, uma orc enorme de presa quebrada e tranças com anéis de ferro observa vocês chegarem: Ugra Dente-Partido.
+            Na clareira depois do bosque fica o acampamento dos orcs. Crianças correm entre as tendas atrás de um porco que escapou.
+
+            Perto da fogueira, uma orc de tranças e uma presa quebrada observa a chegada de vocês. É Ugra Dente-Partido, a líder do grupo.
             """.trimIndent(),
             variants = listOf(
                 flag("orcs_aliados") to "Os orcs saúdam vocês batendo nos escudos. Ugra ergue a caneca na sua direção.",
@@ -259,7 +283,7 @@ object CoroaAct2 {
                     requer = noFlag("orcs_aliados"),
                     combate = "e_ugra", sucesso = out("'Assim que se fala!' Os orcs formam um círculo de escudos em volta de vocês."),
                     palavras = listOf("duelo", "desafio", "lutar", "aço", "honra")),
-                opcao("alianca", "Propor uma aliança contra o necromante", CONVERSAR, "Teste de Persuasão. Os orcs respeitam quem ajuda o seu povo.",
+                opcao("alianca", "Pedir ajuda aos orcs para enfrentar Morvan", CONVERSAR, "Teste de Persuasão. Os orcs respeitam quem ajuda o seu povo.",
                     requer = noFlag("orcs_aliados"),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(flag("batedor_salvo"), flag("salvos_pelos_orcs"), clue("orcs_inocentes")), porque = "Vocês já mostraram que não são inimigos dos orcs"),
                     sucesso = out("""
@@ -269,7 +293,7 @@ object CoroaAct2 {
                     palavras = listOf("aliança", "propor", "necromante", "juntos", "ajuda")),
                 opcao("caminho", "Perguntar sobre o caminho para o Monte Fendido", CONVERSAR, "Os orcs viram coisas na montanha.",
                     requer = any(rel("orcs", 1), flag("orcs_aliados")),
-                    sucesso = out("'O Portão Velho dos anões fica na encosta leste', diz Ugra. 'Ugra viu luzes verdes lá, à noite, e um homem de preto entrando com mortos atrás. E na ponte de pedra, no caminho, mora um troll que cobra pedágio. Muito burro. Muito forte.'", revela("ponte"), revela("monte"), xp(10)),
+                    sucesso = out("Ugra aponta para o leste. \"Vi um homem de preto entrar pelo Portão Velho dos anões. Os mortos foram atrás dele. À noite, dá pra ver luzes verdes lá. Cuidado com o troll na ponte. Ele cobra pedágio.\"", revela("ponte"), revela("monte"), xp(10)),
                     palavras = listOf("caminho", "montanha", "portão", "monte")),
                 ir("voltar", "Voltar à Cruz dos Três Caminhos", "c2_encruzilhada", palavras = listOf("voltar", "encruzilhada")),
             ),
@@ -278,10 +302,12 @@ object CoroaAct2 {
         Scene(
             "c2_conselho", 2, "O conselho de guerra", "castelo", "cena_conselho_guerra",
             """
-            O salão de Corvalto está cheio de tochas e de gente nervosa. Sobre a mesa comprida, um mapa do vale com o Monte Fendido marcado em vermelho. Dona Isolda está de pé à cabeceira, com a espada do pai na cintura. A lua nova é amanhã à noite. Seja lá o que for acontecer na montanha, vai acontecer então.
+            Isolda abre o mapa do vale na mesa do conselho e aponta para o Monte Fendido. "A lua nova começa amanhã à noite. Temos até lá para chegar à montanha."
+
+            Ainda falta decidir por onde entrar e quem vai com vocês.
             """.trimIndent(),
             variants = listOf(
-                flag("castelo_aliado") to "Brunilda e trinta lanças esperam no pátio, com duas balistas sobre carroças.",
+                flag("castelo_aliado") to "Brunilda e trinta soldados esperam no pátio, com duas balistas sobre carroças.",
                 flag("orcs_aliados") to "Ugra e seus guerreiros estão encostados nas paredes do salão, para horror dos criados.",
                 flag("aldemar_aliado") to "Aldemar cochila numa cadeira perto da lareira, com Bico no chapéu.",
                 flag("pacto_goblin") to "Pela janela, um goblin de panela na cabeça acena freneticamente do pátio: Gorgolho veio cumprir o trato.",
@@ -297,7 +323,9 @@ object CoroaAct2 {
                     palavras = listOf("planejar", "mapa", "estudar", "plano")),
                 opcao("partir", "Partir para o Monte Fendido (fim do Ato II)", DECIDIR, "Descanso longo. Começa o Ato III.",
                     sucesso = out("""
-                        Vocês dormem poucas horas e partem antes do amanhecer. Isolda, no portão, entrega a cada um uma fita negra com o corvo de prata. "Voltem", é tudo o que ela diz. A estrada sobe para o norte, e o ar vai ficando quente e cheirando a enxofre.
+                        Antes do amanhecer, Isolda entrega a cada um de vocês uma fita preta com o corvo de prata do castelo. "Voltem vivos."
+
+                        Vocês seguem para o norte. O ar esquenta e começa a cheirar a enxofre.
                         """, se(rodrigoLivre, marca("rodrigo_fugiu"), marca("morvan_alerta")), marco("ato2"), xp(80), descanso(true),
                         missao("q_coroa", 1), next = "c3_sope"),
                     palavras = listOf("partir", "montanha", "ir", "dormir", "descansar")),

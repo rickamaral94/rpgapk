@@ -12,8 +12,8 @@ object CoroaCampaign {
             id = ID,
             version = VERSION,
             title = "A Coroa de Brasa",
-            synopsis = "Goblins assustados, mortos que marcham, um castelo com um traidor e um dragão que dorme sob a montanha. " +
-                "Encontre a Coroa de Brasa antes que um necromante a use, reúna aliados improváveis e decida o destino do Vale de Corvalto.",
+            synopsis = "Goblins levaram a filha do moleiro. Ao seguir os rastros, vocês descobrem por que os mortos voltaram a marchar pelo vale. " +
+                "Reúnam aliados e recuperem a Coroa de Brasa antes que um mago use o poder dela para controlar um dragão.",
             worldBrief = CoroaWorld.WORLD_BRIEF,
             startScene = "c1_javali",
             scenes = CoroaAct1.scenes + CoroaAct2.scenes + CoroaAct3.scenes,
