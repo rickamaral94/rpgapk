@@ -55,7 +55,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
         }
         if (prev != null) ContinuationHeader(vm, prev, dropped)
         else {
-            MenuArt()
+            MenuArt(vm.audio.animatedScenes)
             Journeys(vm, expanded, { expanded = it }, vm.content.id) { adv ->
                 if (vm.content.id != adv.id) {
                     vm.selectAdventure(adv.id)

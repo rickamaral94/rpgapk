@@ -25,6 +25,16 @@ class AudioDirector(private val ctx: Context) {
     private val main = Handler(Looper.getMainLooper())
 
     var musicOn by mutableStateOf(prefs.getBoolean("musica", true)); private set
+    var animatedScenes by mutableStateOf(prefs.getBoolean("cenarios_animados", true)); private set
+    var ambientOn by mutableStateOf(prefs.getBoolean("sons_ambiente", true)); private set
+    fun updateAnimatedScenes(on: Boolean) {
+        animatedScenes = on
+        prefs.edit().putBoolean("cenarios_animados", on).apply()
+    }
+    fun updateAmbientOn(on: Boolean) {
+        ambientOn = on
+        prefs.edit().putBoolean("sons_ambiente", on).apply()
+    }
     var effectsOn by mutableStateOf(prefs.getBoolean("efeitos", true)); private set
     var musicVolume by mutableStateOf(prefs.getFloat("vol_musica", 0.45f)); private set
     var effectsVolume by mutableStateOf(prefs.getFloat("vol_efeitos", 0.9f)); private set

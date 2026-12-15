@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.8.1 ]]; then grep -F "versionCode='21' versionName='1.8.1'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.0 ]]; then grep -F "versionCode='22' versionName='1.9.0'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'O Mar que Recua ganha 60 ilustrações próprias. Toque para ampliar as cenas e reveja as pistas descobertas no diário. Os seis combates alternam duas artes por rodada. Doze cenas têm sons ambientes. Atualização direta desde a 1.7.3.' > notas
+          echo 'A Taverna ganha brasas e o Farol recebe chuva. Cenas selecionadas usam neblina, chuva e sons locais. Em Configurações, ajuste Animar cenários e Sons do ambiente. Instale por cima da 1.8.1.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

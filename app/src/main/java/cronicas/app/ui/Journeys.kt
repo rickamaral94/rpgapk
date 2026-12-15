@@ -32,7 +32,7 @@ private val brass = Color(0xFFB48A4E)
 private val ink = Color(0xFF061923)
 
 @Composable
-fun MenuArt(settings: (() -> Unit)? = null) {
+fun MenuArt(animated: Boolean, settings: (() -> Unit)? = null) {
     val home = settings != null
     val edge = if (home) Color(0xFF20130F) else SeaDark
     Column {
@@ -49,6 +49,7 @@ fun MenuArt(settings: (() -> Unit)? = null) {
             Image(painterResource(if (home) R.drawable.taverna_menu else R.drawable.farol_menu),
                 if (home) "Mesa da taverna diante do farol" else "Farol de Brisaleira na tempestade",
                 Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = Alignment.CenterEnd)
+            Atmosphere(if (home) Weather.Embers else Weather.Rain, animated, Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.72f to Color.Transparent, 1f to edge)))
         }
     }
@@ -100,7 +101,8 @@ fun Journeys(vm: GameViewModel, expanded: String?, expand: (String?) -> Unit,
                 }, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(88.dp).height(82.dp)) {
                     AssetImage(root.coverImage, Modifier.matchParentSize())
-                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.65f to Color.Transparent, 1f to Color(0xFF153B4C))))
+                    Atmosphere(if (home) Weather.Embers else Weather.Rain, animated, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.65f to Color.Transparent, 1f to Color(0xFF153B4C))))
                 }
                 Column(Modifier.weight(1f).padding(8.dp)) {
                     Text(root.title, color = gold, fontSize = 19.sp, fontFamily = FontFamily.Serif)

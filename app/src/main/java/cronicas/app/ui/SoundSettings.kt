@@ -17,6 +17,8 @@ import cronicas.app.AudioDirector
 fun SoundSettingsDialog(a: AudioDirector, onClose: () -> Unit) {
     AlertDialog(onDismissRequest = onClose, title = { Text("Música, efeitos e dado") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()).testTag("ajustes_som")) {
+            Toggle("Animar cenários", a.animatedScenes, "cenarios_animados") { a.updateAnimatedScenes(it) }
+            Toggle("Sons do ambiente", a.ambientOn, "sons_ambiente") { a.updateAmbientOn(it) }
             Toggle("Música ambiente", a.musicOn, "som_musica") { a.updateMusicOn(it) }
             Text("Volume da música", fontSize = 13.sp)
             Slider(a.musicVolume, { a.updateMusicVolume(it) }, enabled = a.musicOn, modifier = Modifier.testTag("som_vol_musica"))

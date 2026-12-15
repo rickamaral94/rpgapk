@@ -207,11 +207,12 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
 }
 
 @Composable
-internal fun Illustration(image: String, description: String, caption: String? = null) {
+internal fun Illustration(image: String, description: String, caption: String? = null, weather: Weather? = null) {
     var enlarged by remember(image) { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("arte_$image")
         .clickable(onClickLabel = "Ampliar ilustração") { enlarged = true }) {
         AssetImage(image, Modifier.fillMaxSize(), description = description)
+        Atmosphere(weather, !enlarged, Modifier.matchParentSize())
         if (caption != null) Text(caption, Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .background(SeaDark.copy(alpha = 0.72f)).padding(8.dp), fontWeight = FontWeight.Bold)
     }
@@ -234,7 +235,7 @@ private fun StoryPanel(vm: GameViewModel, v: CampaignState, sc: Scene, image: St
         sc.ending -> sc.title
         else -> "${vm.content.actTitles[sc.act] ?: "Ato ${sc.act}"}\n${sc.title}"
     }
-    Illustration(image, sc.title, title)
+    Illustration(image, sc.title, title, if (vm.audio.animatedScenes && !v.prologuePending) sceneWeather(sc.location, image) else null)
 }
 
 // ======================================================================================= Cena

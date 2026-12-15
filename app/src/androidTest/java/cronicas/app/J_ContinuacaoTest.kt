@@ -78,7 +78,17 @@ class J_ContinuacaoTest {
         rule.waitTag("home")
         rule.click("configuracoes")
         rule.waitTag("abrir_modelo")
-        rule.click("fechar_config")
+        rule.click("abrir_som_home")
+        val audio = rule.vm.audio
+        val animated = audio.animatedScenes
+        val ambient = audio.ambientOn
+        rule.click("cenarios_animados")
+        assertEquals(!animated, audio.animatedScenes)
+        rule.click("sons_ambiente")
+        assertEquals(!ambient, audio.ambientOn)
+        rule.click("sons_ambiente")
+        rule.click("cenarios_animados")
+        rule.click("fechar_som")
         rule.waitTag(root)
         assertFalse(rule.has(sequel))
         rule.click(root)

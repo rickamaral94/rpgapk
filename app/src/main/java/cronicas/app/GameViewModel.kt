@@ -147,9 +147,24 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         var last: String? = null
         while (isActive) {
             delay(rnd.nextLong(35_000, 95_000))
+            if (!audio.ambientOn || !audio.effectsOn || !audio.isForeground || narrator.speaking) continue
+            if (screen == Screen.Home || screen == Screen.NewCampaign) {
+                val sound = if (screen == Screen.Home) "lareira" else "chuva"
+                audio.sfx(sound, 0.42f, pan = if (screen == Screen.Home) -0.22f else 0.22f)
+                continue
+            }
+            if (screen != Screen.Game) continue
             val v = view ?: continue
             if (v.prologuePending || !audio.effectsOn || narrator.speaking) continue
-            val pool = content.sceneAmbience[v.sceneId].orEmpty().ifEmpty { content.ambientSfx }.filter { it != last }
+            val scene = content.scene(v.sceneId)
+            val local = when {
+                "taverna" in scene.image || scene.location == "acampamento" -> listOf("lareira", "rangido")
+                scene.location in setOf("cais", "praia", "travessia", "passadico") -> listOf("ondas", "rangido")
+                scene.location in setOf("toca_funda", "monte", "gruta_eco") -> listOf("gotejar", "rangido")
+                else -> emptyList()
+            }
+            val candidates = (content.sceneAmbience[v.sceneId].orEmpty() + local).distinct().ifEmpty { content.ambientSfx }
+            val pool = candidates.filter { it != last }.ifEmpty { candidates }
             if (pool.isEmpty() || v.phase != Phase.CENA || busy != null || !audio.isForeground) continue
             val name = pool[rnd.nextInt(pool.size)]
             last = name

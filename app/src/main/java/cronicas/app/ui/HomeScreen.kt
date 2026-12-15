@@ -47,7 +47,7 @@ fun HomeScreen(vm: GameViewModel) {
     val last = vm.campaigns.firstOrNull { !it.ended }
     LazyColumn(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20130F), Color(0xFF20130F), Color(0xFF071822)))).testTag("home"),
         contentPadding = PaddingValues(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        item { MenuArt { settingsOpen = true } }
+        item { MenuArt(vm.audio.animatedScenes) { settingsOpen = true } }
         item {
             Column(Modifier.widthIn(max = 700.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
                 if (last != null) {
