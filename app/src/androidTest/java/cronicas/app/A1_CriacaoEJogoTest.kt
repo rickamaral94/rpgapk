@@ -61,7 +61,7 @@ class A1_CriacaoEJogoTest {
         rule.startJourney()
 
         val v0 = rule.vm.view!!
-        assertEquals(2, v0.characters.size)
+        assertEquals("personagens: ${v0.characters.map { it.name + " (" + it.playerName + ")" }}", 2, v0.characters.size)
         val lia = v0.characters.first { it.name == "Lia Maré" }
         assertEquals("batedor", lia.clazz); assertEquals("pescador", lia.origin); assertEquals("retrato_07", lia.portrait)
         assertTrue("modo guiado indicado na tela", rule.has("modo_guiado"))
