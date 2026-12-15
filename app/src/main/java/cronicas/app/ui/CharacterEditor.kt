@@ -263,7 +263,7 @@ private fun PortraitSection(d: CharacterDraft, content: CampaignContent, changed
         }
     }
     SectionTitle("Outros retratos da campanha")
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).testTag("galeria_retratos")) {
         gallery.filter { it.first != pair?.female && it.first != pair?.male }
             .sortedByDescending { it.first == d.portrait }
             .forEach { (id, desc) -> key(id) { Option(id, desc, false, d.portrait == id) } }

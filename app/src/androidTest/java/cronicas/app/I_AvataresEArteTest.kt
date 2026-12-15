@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -50,7 +51,7 @@ class I_AvataresEArteTest {
             // Escolha livre: um retrato fora dos pares de classe não muda ao trocar de classe.
             val paired = c.classPortraits.values.flatMap { listOf(it.female, it.male) }.toSet()
             val extra = c.portraits.first { it.first !in paired }.first
-            rule.click("retrato_$extra")
+            scrollTo("retrato_$extra"); rule.onNodeWithTag("retrato_$extra").performClick(); rule.waitForIdle()
             scrollTo("retrato_$extra"); rule.onNodeWithTag("retrato_$extra").assertIsSelected()
             rule.click("classe_${c.classIds.last()}")
             rule.click("classe_${c.classIds.first()}")
@@ -87,8 +88,13 @@ class I_AvataresEArteTest {
         say("199 pinturas abrem no aparelho (${bytes / 1024} KB em JPG)")
     }
 
+    /**
+     * Os "outros retratos" ficam numa faixa que rola para os lados dentro da tela que rola para baixo.
+     * O performScrollTo só rola o contêiner mais próximo: primeiro traz a faixa para a tela, depois o retrato para a faixa.
+     */
     private fun scrollTo(tag: String) {
         rule.waitTag(tag)
+        runCatching { rule.onNodeWithTag("galeria_retratos").performScrollTo() }
         runCatching { rule.onNodeWithTag(tag).performScrollTo() }
         rule.waitForIdle()
     }
