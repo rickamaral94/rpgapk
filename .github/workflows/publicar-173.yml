@@ -31,8 +31,9 @@ jobs:
           "$bt/aapt" dump badging CronicasDaMare.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare' versionCode='18' versionName='1.7.3'" info
           grep -F "application-label:'Crônicas da Maré'" info
-          "$bt/apksigner" verify --print-certs CronicasDaMare.apk > cert
-          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' cert)" = 25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d
+          "$bt/apksigner" verify --verbose --print-certs CronicasDaMare.apk > cert || { cat cert; exit 1; }
+          cat cert
+          test "$(sed -n 's/^[[:space:]]*Signer #[0-9]* certificate SHA-256 digest: //p' cert)" = 25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d
       - uses: actions/upload-artifact@v4
         with:
           name: oficial
