@@ -153,7 +153,7 @@ fun MapTab(vm: GameViewModel, v: CampaignState) {
                     } else chart && (a.id == "farol" || a.id == "vila" || a.id == "casa_ilda")
                     // Os nomes completos continuam na lista abaixo da carta.
                     val caption = if (breu) when (a.id) {
-                        "estacao" -> "Jardineira"
+                        "estacao" -> "Ônibus"
                         "pensao" -> "Pensão"
                         "largo" -> "Largo"
                         "igreja" -> "Sant’Ana"
