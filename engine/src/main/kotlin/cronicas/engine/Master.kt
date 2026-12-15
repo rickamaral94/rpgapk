@@ -126,7 +126,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
             "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
         val out = gen(e, user, null, 220, 0.45f, onPartial)
-        Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts), Source.IA)
+        Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
 
     override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration = safe("narração do resultado", {
@@ -139,7 +139,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             else "FATOS DO RESULTADO (obrigatórios, não contradiga):\n${facts.text}\n") +
             "\nTAREFA: Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação. Em seguida, explique a consequência concreta e preserve as pistas. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
         val out = gen(e, user, null, 160, 0.45f, onPartial)
-        Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s)), facts.text + " " + e.sceneText(s)), Source.IA)
+        Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts.text + " " + e.sceneText(s)), Source.IA)
     }, { fallback.outcomeNarration(e, s, facts, roll) })
 
     override fun interpretFreeAction(e: GameEngine, s: CampaignState, text: String): FreeActionPlan = try {
@@ -164,7 +164,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
             ?: throw IllegalStateException("resposta fora do formato")
         lastError = null
-        plan
+        polishPlan(e, s, plan, text)
     } catch (t: Throwable) {
         lastError = "interpretação da ação: ${t.message ?: t.javaClass.simpleName}"
         when (val p = fallback.interpretFreeAction(e, s, text)) {
@@ -172,6 +172,23 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             is FreeActionPlan.Test -> p.copy(narration = p.narration?.copy(fallbackReason = lastError))
             is FreeActionPlan.Talk -> p.copy(narration = p.narration?.copy(fallbackReason = lastError))
             else -> p
+        }
+    }
+
+    /**
+     * A narração da tentativa passa pela mesma limpeza das outras: sem eco da fala do jogador, sem "Nome:" solto,
+     * sem frase cortada. Se não sobrar nada, a ação segue sem essa frase (ou, numa ação só de descrição, cai no roteiro).
+     */
+    private fun polishPlan(e: GameEngine, s: CampaignState, plan: FreeActionPlan, text: String): FreeActionPlan {
+        fun p(n: Narration?): Narration? = n?.let {
+            runCatching { it.copy(text = Prompts.polish(it.text, Prompts.recentNarration(s), Prompts.speakerNames(e, s), listOf(text) + Prompts.playerLines(s))) }.getOrNull()
+        }
+        return when (plan) {
+            is FreeActionPlan.UseChoice -> plan.copy(narration = p(plan.narration))
+            is FreeActionPlan.Test -> plan.copy(narration = p(plan.narration))
+            is FreeActionPlan.Talk -> plan.copy(narration = p(plan.narration))
+            is FreeActionPlan.Narrate -> FreeActionPlan.Narrate(p(plan.narration) ?: throw IllegalStateException("narração vazia após a limpeza"))
+            is FreeActionPlan.NotUnderstood -> plan
         }
     }
 
@@ -194,7 +211,8 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
-        val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList()), npc.name)
+        // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
+        val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
         // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
         if (topic != null && !Prompts.conveys(fala, topic.answer)) {
             lastError = "a fala gerada não transmitia a informação oficial"
@@ -282,6 +300,12 @@ ${c.worldBrief.substringBefore(" Tom:")}
     /** Últimas narrações já mostradas (para não repetir frases). */
     fun recentNarration(s: CampaignState): List<String> = s.log.takeLast(12).filter { it.kind == LogKind.NARRACAO }.map { it.text }
 
+    /** O que os jogadores fizeram ou disseram há pouco, sem o "Nome:": o modelo pequeno às vezes só repete isso. */
+    fun playerLines(s: CampaignState): List<String> = s.log.takeLast(12).filter { it.kind == LogKind.JOGADOR }.map { it.text.substringAfter(": ") }
+
+    /** Nomes que o modelo às vezes põe como rótulo ("Marta Salgueiro: ...") no começo de um parágrafo de narração. */
+    fun speakerNames(e: GameEngine, s: CampaignState): List<String> = s.characters.map { it.name } + e.content.npcs.map { it.name }
+
     private fun norm(t: String) = Text.fold(t).replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
     private fun words(t: String) = norm(t).split(" ").filter { it.length >= 4 }.toSet()
     private fun similar(a: String, b: String): Boolean {
@@ -294,8 +318,20 @@ ${c.worldBrief.substringBefore(" Tom:")}
      * Limpa a narração de um modelo pequeno: tira listas de opções, números de regras (o motor já mostra a rolagem),
      * frases repetidas (dentro do texto e das narrações recentes) e a frase final cortada no limite de tokens.
      */
-    fun polish(raw: String, recent: List<String>): String {
+    /** Mesma frase, não só as mesmas palavras: uma narração que cita a ação e acrescenta algo fica. */
+    private fun echo(a: String, b: String): Boolean {
+        val wa = words(a); val wb = words(b)
+        if (wa.isEmpty() || wb.isEmpty()) return false
+        return wa.intersect(wb).size.toDouble() / maxOf(wa.size, wb.size) >= 0.8
+    }
+
+    fun polish(raw: String, recent: List<String>, names: List<String> = emptyList(), echoes: List<String> = emptyList()): String {
         var t = clean(raw)
+        // "Aqui está a cena:" e afins: o modelo anuncia o texto em vez de narrar
+        t = t.replace(Regex("(?im)^\\s*(aqui est[aá]|segue|eis) (a|o|uma|um) [^:\\n]{1,40}:\\s*"), "")
+        // "Marta Salgueiro: ..." no começo de um parágrafo de narração
+        for (n in names.filter { it.isNotBlank() }.sortedByDescending { it.length })
+            t = t.replace(Regex("(?m)^\\s*" + Regex.escape(n) + "\\s*:\\s*"), "")
         val stop = Regex("(?im)^\\s*(tarefas?\\s*:|op[cç][oõ]es\\s*:|aqui est[aã]o|o grupo (pode|deve) (escolher|optar|decidir)|\\d+[.)]\\s|[-•]\\s)")
         stop.find(t)?.let { m -> if (m.range.first > 60) t = t.substring(0, m.range.first) }
         val rules = Regex("SUCESSO|FALHA|(?i:\\bd20\\b|\\bCD\\s*\\d|\\bXP\\b|→|dado físico)")
@@ -303,7 +339,7 @@ ${c.worldBrief.substringBefore(" Tom:")}
         val seen = recent.flatMap { it.split(boundary) }.toMutableList()
         val paragraphs = t.split(Regex("\\n\\s*\\n")).mapNotNull { p ->
             val kept = p.trim().split(boundary).filter { sent ->
-                val ok = sent.isNotBlank() && !rules.containsMatchIn(sent) && seen.none { similar(it, sent) }
+                val ok = sent.isNotBlank() && !sent.trimEnd().endsWith(":") && !rules.containsMatchIn(sent) && seen.none { similar(it, sent) } && echoes.none { echo(it, sent) }
                 if (ok) seen += sent
                 ok
             }

@@ -24,6 +24,36 @@ Tarefas:
         assertEquals("Joca acena do balcão da taverna.", t)
     }
 
+    /** Casos da partida do capítulo 2 da Brisaleira com a IA real (1.7.0). */
+    @Test fun tiraAnuncioRotuloDeNomeEEcoDaOpcao() {
+        val acao = listOf("Olhar a baía com atenção, do alto da estrada")
+        val names = listOf("Marta Salgueiro", "Ilda Maresia")
+        val t = Prompts.polish("Aqui está a cena:\nMarta Salgueiro: Olhar a baía com atenção, do alto da estrada.\n\nIlda Maresia: \"Até que enfim\", diz a faroleira, apontando a luneta para o navio branco.", emptyList(), names, acao)
+        assertFalse(t, t.contains("Aqui está"))
+        assertFalse(t, t.contains("Olhar a baía"))
+        assertFalse(t, t.startsWith("Ilda Maresia:"))
+        assertTrue(t, t.contains("apontando a luneta para o navio branco"))
+    }
+
+    @Test fun ecoDaFalaDoJogadorNaoViraFalaDoPersonagem() {
+        val player = "Pergunto ao Tomé o que a Ilda diria se visse a baía assim"
+        val reply = runCatching { Prompts.polish("Pergunto ao Tomé o que a Ilda diria se visse a baía assim.", emptyList(), echoes = listOf(player)) }
+        assertTrue("o eco some e a fala cai para o roteiro", reply.isFailure)
+    }
+
+    @Test fun tiraTituloDaCenaSoltoEFraseQueAcabaEmDoisPontos() {
+        val t = Prompts.polish("O amanhecer\n\nAmanhece. O mar volta onde sempre esteve.\n\nConsequência concreta:\n\nOs barcos flutuam de novo nas docas.", emptyList(), echoes = listOf("O amanhecer"))
+        assertFalse(t, t.startsWith("O amanhecer"))
+        assertFalse(t, t.contains("Consequência"))
+        assertTrue(t, t.contains("Os barcos flutuam"))
+    }
+
+    @Test fun narracaoQueCitaAAcaoEAcrescentaFica() {
+        val acao = listOf("Ajudar os moradores a levar os peixes para as poças fundas")
+        val t = Prompts.polish("Ilan Corvo ajuda os moradores a levar os peixes para as poças fundas, e um velho pescador aperta a mão dele com força.", emptyList(), echoes = acao)
+        assertTrue(t, t.contains("velho pescador"))
+    }
+
     @Test fun palavraFalhaMinusculaNaoESuprimida() {
         val t = Prompts.polish("A corda escorrega e a tentativa falha por pouco. Vocês recuam, encharcados.", emptyList())
         assertTrue(t.contains("falha por pouco"))
