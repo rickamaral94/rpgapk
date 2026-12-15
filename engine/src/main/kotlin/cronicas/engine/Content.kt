@@ -49,6 +49,11 @@ sealed class Cond {
         override fun eval(s: CampaignState) = (s.sceneVisits[sceneId] ?: 0) == 0
         override fun describe(c: CampaignContent) = "ainda não ter ido a ${c.scene(sceneId).title}"
     }
+    /** O grupo está agora nesta cena (para falas que dependem de onde a conversa acontece). */
+    data class Here(val sceneId: String) : Cond() {
+        override fun eval(s: CampaignState) = s.sceneId == sceneId
+        override fun describe(c: CampaignContent) = "estar em ${c.scene(sceneId).title}"
+    }
     data class Used(val sceneId: String, val choiceId: String) : Cond() {
         override fun eval(s: CampaignState) = "$sceneId/$choiceId" in s.usedChoices
         override fun describe(c: CampaignContent) = "ter feito outra ação antes"
@@ -137,7 +142,16 @@ data class Check(
     val advantageWhy: String = "",
 )
 
-data class Outcome(val text: String, val effects: List<Effect> = emptyList(), val next: String? = null, val combat: String? = null)
+data class Outcome(
+    val text: String, val effects: List<Effect> = emptyList(), val next: String? = null, val combat: String? = null,
+    /** Frases acrescentadas ao texto quando a condição vale no momento do resultado (antes dos efeitos). */
+    val variants: List<Pair<Cond, String>> = emptyList(),
+) {
+    fun textFor(s: CampaignState): String {
+        val extra = variants.filter { it.first.eval(s) }.map { it.second }
+        return (listOf(text) + extra).filter { it.isNotBlank() }.joinToString(" ")
+    }
+}
 
 data class Choice(
     val id: String,
@@ -175,6 +189,10 @@ data class Scene(
     val choices: List<Choice>,
     val improv: Improv = Improv(),
     val ending: Boolean = false,
+    /** Texto curto para quando o grupo VOLTA a esta cena (em vez de repetir a descrição inteira). */
+    val revisit: String = "",
+    /** Descrições que SUBSTITUEM a principal quando a condição vale (a primeira que valer), p. ex. o lugar depois de esvaziado. */
+    val instead: List<Pair<Cond, String>> = emptyList(),
 )
 
 data class Spawn(val enemyId: String, val minParty: Int = 1)

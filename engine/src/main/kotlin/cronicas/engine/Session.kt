@@ -123,7 +123,8 @@ class GameSession(
      */
     fun redescribeScene(): Boolean {
         if (state.phase != Phase.CENA) return false
-        narrate(master.sceneNarration(engine, state, onPartial))
+        engine.describeFull = true
+        try { narrate(master.sceneNarration(engine, state, onPartial)) } finally { engine.describeFull = false }
         save()
         return true
     }

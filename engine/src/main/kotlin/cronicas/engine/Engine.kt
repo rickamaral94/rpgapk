@@ -81,6 +81,12 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         }
     }
 
+    /** Nome da relação com um grupo, de −3 a +3. */
+    fun relationWord(v: Int) = when {
+        v <= -3 -> "hostil"; v == -2 -> "inimiga"; v == -1 -> "desconfiada"; v == 0 -> "neutra"
+        v == 1 -> "simpática"; v == 2 -> "amiga"; else -> "aliada"
+    }
+
     // ------------------------------------------------------------------ cenas
     fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
         val sc = content.scene(id)
@@ -123,10 +129,16 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     /** Texto do roteiro para a cena (usado pelo mestre guiado e como base factual para a IA). */
-    fun sceneText(s: CampaignState, sc: Scene = scene(s)): String {
+    fun sceneText(s: CampaignState, sc: Scene = scene(s), full: Boolean = describeFull): String {
+        val returning = !full && sc.revisit.isNotBlank() && (s.sceneVisits[sc.id] ?: 0) > 1
+        val base = sc.instead.firstOrNull { it.first.eval(s) }?.second
+            ?: if (returning) sc.revisit else sc.narration
         val extra = sc.variants.filter { it.first.eval(s) }.joinToString("\n\n") { it.second }
-        return if (extra.isBlank()) sc.narration else sc.narration + "\n\n" + extra
+        return if (extra.isBlank()) base else base + "\n\n" + extra
     }
+
+    /** Ligado só enquanto o jogador pede para descrever a cena de novo: aí vale a descrição inteira. */
+    @Volatile var describeFull = false
 
     fun choiceViews(s: CampaignState): List<ChoiceView> {
         val sc = scene(s)
@@ -168,13 +180,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             }
             ch.combat != null -> {
                 markUsed(s, sc, ch)
-                if (ch.success.text.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, ch.success.text)
+                ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
                 applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev)
                 combat.start(s, ch.combat, ev)
             }
             else -> {
                 markUsed(s, sc, ch)
-                if (ch.success.text.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, ch.success.text)
+                ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
                 applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev)
                 if (ch.kind != ChoiceKind.MOVER && s.autoRotate) rotateActive(s)
             }
@@ -256,7 +268,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 val ch = sc.choices.first { it.id == pc.choiceId }
                 markUsed(s, sc, ch)
                 val out = if (result.success) ch.success else (ch.failure ?: Outcome("Não deu certo."))
-                ev += GameEvent.OutcomeFacts(ch.label, result.success, out.text)
+                ev += GameEvent.OutcomeFacts(ch.label, result.success, out.textFor(s))
                 applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev)
             }
             CheckOrigin.ACAO_LIVRE -> {
@@ -363,7 +375,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Relation -> if (once(s, "rel:$key")) {
                 val old = s.relation(e.id)
                 s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
-                if (s.relations[e.id] != old) reward("Relação com ${content.factionName(e.id)}: ${Text.signed(s.relations[e.id]!!)} (${if (e.delta > 0) "melhorou" else "piorou"})")
+                val now = s.relations[e.id]!!
+                if (now != old) reward("Relação com ${content.factionName(e.id)} ${if (now > old) "melhorou" else "piorou"}: agora ${relationWord(now)} (${Text.signed(now)})")
             }
             is Effect.Xp -> if (once(s, "xp:$key")) grantXp(s, e.amount, ev)
             is Effect.GiveItem -> if (once(s, "item:$key")) {

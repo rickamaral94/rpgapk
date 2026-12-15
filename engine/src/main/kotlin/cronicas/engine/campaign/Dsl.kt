@@ -22,7 +22,8 @@ fun conhece(npc: String) = Effect.Meet(npc)
 fun se(cond: Cond, vararg entao: Effect) = Effect.If(cond, entao.toList())
 fun seSenao(cond: Cond, entao: List<Effect>, senao: List<Effect>) = Effect.If(cond, entao, senao)
 
-fun out(texto: String, vararg efeitos: Effect, next: String? = null, combate: String? = null) = Outcome(texto.trimIndent(), efeitos.toList(), next, combate)
+fun out(texto: String, vararg efeitos: Effect, next: String? = null, combate: String? = null, conforme: List<Pair<Cond, String>> = emptyList()) =
+    Outcome(texto.trimIndent(), efeitos.toList(), next, combate, conforme)
 
 fun teste(s: Skill, cd: Int, oculta: Boolean = false, vantagemSe: Cond? = null, porque: String = "") =
     Check(s, s.attr, cd, oculta, vantagemSe, porque)
@@ -41,6 +42,8 @@ fun ir(id: String, rotulo: String, destino: String, requer: Cond? = null, dica: 
     Choice(id, rotulo, ChoiceKind.MOVER, dica, requer, false, null, null, Outcome("", emptyList(), destino), null, false, palavras)
 
 fun visited(id: String) = Cond.Visited(id)
+fun aqui(id: String) = Cond.Here(id)
+fun nao(c: Cond) = Cond.Not(c)
 fun used(scene: String, choice: String) = Cond.Used(scene, choice)
 fun origem(id: String) = Cond.Origin(id)
 fun classe(id: String) = Cond.Clazz(id)

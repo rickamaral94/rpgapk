@@ -681,7 +681,7 @@ class CombatEngine(private val g: GameEngine) {
         s.phase = Phase.CENA
         cs.outcomeApplied = true
         val out = enc.outcomes[outcome] ?: Outcome("O confronto termina.")
-        ev += GameEvent.OutcomeFacts(enc.title + " — " + outcome.nome, outcome == CombatOutcome.VITORIA || outcome == CombatOutcome.NEGOCIACAO, out.text)
+        ev += GameEvent.OutcomeFacts(enc.title + " — " + outcome.nome, outcome == CombatOutcome.VITORIA || outcome == CombatOutcome.NEGOCIACAO, out.textFor(s))
         if (outcome == CombatOutcome.VITORIA || outcome == CombatOutcome.NEGOCIACAO) {
             val xp = cs.enemies.sumOf { content.enemy(it.defId).xp }
             if ("xp:enc:${enc.id}" !in s.rewardLedger) {

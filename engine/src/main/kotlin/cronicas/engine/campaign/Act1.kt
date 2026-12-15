@@ -35,6 +35,7 @@ object Act1 {
             """
             A noite cai depressa. Lampiões de óleo tremem nas janelas e a bruma começa a subir da enseada em fiapos brancos. Daqui se vê tudo: a taverna Âncora Torta com sua placa torta rangendo, a casa amarela da faroleira no alto da ladeira, as docas lá embaixo e, além delas, a linha escura do passadiço esperando a maré baixar.
             """.trimIndent(),
+            revisit = "De volta à praça. A bruma já sobe pelas ruas; a placa da Âncora Torta range, a casa amarela brilha no alto da ladeira e, além das docas, o passadiço espera a maré baixar.",
             variants = listOf(
                 all(visited("a1_taverna"), visited("a1_casa"), visited("a1_docas")) to "Vocês já percorreram a vila inteira. Só falta o farol.",
                 Cond.Clue("casacos_pardos") to "De vez em quando, um vulto de casaco pardo cruza a praça em direção ao passadiço.",
@@ -54,6 +55,7 @@ object Act1 {
             """
             A Âncora Torta é quente, barulhenta e cheira a vinho de algas e peixe frito. Joca Ferrugem, o taverneiro ruivo, enxuga canecas atrás do balcão. Numa mesa, estivadores bêbados zombam da "velha maluca do farol". No canto mais escuro, uma mulher de capa cinzenta bebe sozinha, de costas para a parede e de olho na porta.
             """.trimIndent(),
+            revisit = "A Âncora Torta continua quente e barulhenta. Joca acena do balcão com um pano no ombro.",
             variants = listOf(flag("rosa_alerta") to "A mulher de capa cinzenta já não está mais no canto."),
             aiBrief = "Taverna movimentada. Joca Ferrugem (taverneiro fofoqueiro) atrás do balcão; estivadores bêbados zombando da faroleira; uma mulher de capa cinzenta sozinha no canto, observando a porta (é Rosa Vidal, mas o grupo ainda não sabe o nome dela nem para quem trabalha).",
             npcs = listOf("joca", "rosa"),
@@ -90,6 +92,7 @@ object Act1 {
             """
             A casa amarela de Ilda Maresia fica no ponto mais alto da vila, com conchas penduradas na janela que tilintam ao vento. Lá dentro, tudo está arrumado demais — menos a escrivaninha, coberta de velas derretidas e papéis. Um menino magro de catorze anos, Tomé, segura um molho de chaves junto ao peito e olha vocês com olhos vermelhos de quem não dorme.
             """.trimIndent(),
+            revisit = "Vocês sobem de novo à casa amarela. As conchas da janela tilintam, e Tomé abre a porta antes que alguém bata.",
             aiBrief = "Casa simples da faroleira. Tomé, o neto de 14 anos, está sozinho, assustado e desconfiado. A escrivaninha de Ilda está bagunçada, com velas derretidas e papéis.",
             npcs = listOf("tome"),
             onEnter = listOf(revela("casa_ilda"), conhece("tome")),
@@ -120,6 +123,7 @@ object Act1 {
             """
             Nas docas, a bruma já cobre a água como leite. O casco da Gaivota Rubra está partido contra as pedras, e destroços batem no cais a cada onda. Sentado num caixote, com o braço numa tipoia, Nilo das Redes — o único sobrevivente — olha fixo para o mar. Às vezes, de dentro da bruma, parece vir um murmúrio de vozes.
             """.trimIndent(),
+            revisit = "As docas estão mais frias agora. O casco da Gaivota Rubra range contra as pedras, e Nilo continua no caixote, olhando a bruma.",
             aiBrief = "Docas enevoadas, destroços do barco Gaivota Rubra, o marinheiro Nilo (sobrevivente) em choque. Da bruma vêm murmúrios estranhos.",
             npcs = listOf("nilo"),
             onEnter = listOf(revela("docas"), conhece("nilo")),
@@ -152,7 +156,7 @@ object Act1 {
                 opcao("atravessar", "Atravessar lendo a maré, pedra por pedra", ARRISCAR, "Teste de Sobrevivência. Sucesso: chegam sem ser notados.",
                     teste = teste(Skill.SOBREVIVENCIA, 12, vantagemSe = origem("pescador"), porque = "Você conhece essa maré desde criança"),
                     sucesso = out("Vocês saltam de pedra em pedra no ritmo das ondas e chegam à base do farol em silêncio, escondidos pela bruma.", marca("chegou_furtivo"), revela("farol"), xp(10), next = "a1_farol"),
-                    falha = out("Uma onda inesperada derruba todos na água gelada. Vocês chegam ao farol encharcados, tossindo — e fazendo barulho.", dano("1d4", Alvo.TODOS), revela("farol"), next = "a1_farol"),
+                    falha = out("Uma onda inesperada derruba todos na água gelada. Vocês chegam ao farol encharcados, tossindo e fazendo barulho.", dano("1d4", Alvo.TODOS), revela("farol"), next = "a1_farol"),
                     palavras = listOf("atravessar", "maré", "pedras", "seguir", "farol")),
                 ir("voltar", "Voltar à praça", "a1_vila", palavras = listOf("voltar", "praça")),
             ),
@@ -162,7 +166,10 @@ object Act1 {
             """
             A porta de ferro do farol está escancarada. Lá dentro, à luz de lanternas, homens de casaco pardo reviram baús, arrancam tábuas do chão e praguejam. "Não está aqui!", grita um. "Quina vai arrancar nosso couro."
             """.trimIndent(),
-            variants = listOf(flag("chegou_furtivo") to "Eles ainda não perceberam vocês, escondidos na bruma junto à porta."),
+            variants = listOf(
+                flag("chegou_furtivo") to "Eles ainda não perceberam vocês, escondidos na bruma junto à porta.",
+                noFlag("chegou_furtivo") to "Encharcados e tossindo, vocês param na porta. Um dos homens ergue a lanterna na sua direção: \"Quem vem lá?\"",
+            ),
             aiBrief = "Térreo do farol, porta arrombada. Mercenários de casaco pardo procuram algo freneticamente e não encontram. Mencionam um chefe chamado Quina.",
             onEnter = listOf(revela("farol"), marco("farol_visitado"), missao("q_farol", 0)),
             choices = listOf(
@@ -197,8 +204,8 @@ object Act1 {
             choices = listOf(
                 opcao("examinar", "Examinar a sala com cuidado", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 11),
-                    sucesso = out("Marcas de botas cravejadas vão até a escada — vários homens, arrastando alguém. E sob o berço, caída, uma flauta de concha entalhada com espirais: um objeto do povo do Recife. Curiosamente, o berço não foi arrombado: a pedra foi retirada com cuidado.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
-                    falha = out("No meio da bagunça, a única coisa que salta aos olhos é uma flauta de concha caída sob o berço.", pista("concha_farol"), ganha("concha_canto")),
+                    sucesso = out("Marcas de botas cravejadas sobem e descem a escada: vários homens, que reviraram tudo depois que a pedra já tinha sumido. Sob o berço, caída, há uma flauta de concha entalhada com espirais, um objeto do povo do Recife. E o berço não foi arrombado: a pedra foi retirada com cuidado, por alguém que sabia o que estava fazendo.", pista("botas_farol"), pista("concha_farol"), ganha("concha_canto"), xp(15)),
+                    falha = out("A bagunça é grande demais para ler qualquer coisa nela. Só uma coisa salta aos olhos: uma flauta de concha caída sob o berço.", pista("concha_farol"), ganha("concha_canto")),
                     palavras = listOf("examinar", "procurar", "berço", "sala", "pistas")),
                 opcao("arcanismo", "Estudar o berço de bronze", INVESTIGAR, "Teste de Arcanismo.",
                     teste = teste(Skill.ARCANISMO, 12, vantagemSe = classe("arcanista"), porque = "Sua formação arcana ajuda"),
@@ -228,7 +235,7 @@ object Act1 {
                     sucesso = out("""
                         Benedita desaba. "A vila deve três anos de impostos ao Consórcio. Quina me ofereceu perdoar tudo... se eu assinasse a venda do farol. Eu assinei. Eu não sabia que iam levar a Ilda!"
                         """, pista("benedita_acordo"), missao("q_verdade", 0), xp(15)),
-                    falha = out("'Como ousam?' Benedita se levanta, ofendida. 'Façam o trabalho pelo qual estou pagando.'"),
+                    falha = out("\"Como ousam?\" Benedita se levanta, ofendida. \"Façam o trabalho pelo qual estou pagando.\" Mas as mãos dela tremem.", marca("desconfia_benedita")),
                     palavras = listOf("pressionar", "consórcio", "benedita", "verdade", "acordo")),
                 opcao("fim_ato1", "Descansar e seguir as pistas (fim do Ato I)", DECIDIR, "Descanso longo. As pistas apontam para as salinas do Consórcio e para a Gruta das Conchas.",
                     sucesso = out("""
