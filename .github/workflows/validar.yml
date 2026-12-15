@@ -1,14 +1,14 @@
-name: Verificar campanhas e APK
+name: Publicar Crônicas da Maré
 on:
   push:
-    branches: [revisao/rolagem-172]
+    branches: [publicacao/v1.7.3]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  validar:
+  compilar:
+    if: github.ref == 'refs/heads/publicacao/v1.7.3'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,26 +17,59 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
+      - name: Verificar disponibilidade da chave
+        env:
+          OK: ${{ (secrets.CRONICAS_KEYSTORE_BASE64 != '' || secrets.CRONICAS_KEYSTORE != '') && secrets.CRONICAS_KEYSTORE_PASSWORD != '' && secrets.CRONICAS_KEY_ALIAS != '' && secrets.CRONICAS_KEY_PASSWORD != '' }}
+        run: echo "Assinatura configurada = $OK"
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
-      - run: ./gradlew :engine:test :app:assembleDebug -PtesteIsolado=true --stacktrace --max-workers=2
-      - run: python3 tools/art/check-apk.py app/build/outputs/apk/debug/*.apk
-      - name: Conferir pacote e registrar resultados
+      - run: ./gradlew :engine:test :app:assembleRelease --max-workers=2
+      - name: Validar compilação
         run: |
-          apk=app/build/outputs/apk/debug/app-debug.apk
-          test "$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")" = "io.github.rickamaral94.cronicasdamare.teste172"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
-          sha256sum "$apk"
-          unzip -p "$apk" res/drawable-nodpi-v4/dado_coroado.webp > /tmp/dado.webp || unzip -p "$apk" "res/*/dado_coroado.webp" > /tmp/dado.webp
-          cmp /tmp/dado.webp app/src/main/res/drawable-nodpi/dado_coroado.webp
-          python3 - <<'PYTEST'
-          import glob, xml.etree.ElementTree as ET
-          results = [ET.parse(file).getroot() for file in glob.glob('engine/build/test-results/test/TEST-*.xml')]
-          for key in ['tests', 'skipped', 'failures', 'errors']:
-              print(key, sum(int(node.get(key, 0)) for node in results))
-          PYTEST
-          mv "$apk" app/build/outputs/apk/debug/CronicasDaMare-1.7.2-teste.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          python3 tools/art/check-apk.py unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
+          grep -F "package: name='io.github.rickamaral94.cronicasdamare' versionCode='18' versionName='1.7.3'" info
+          grep -F "application-label:'Crônicas da Maré'" info
       - uses: actions/upload-artifact@v4
         with:
-          name: cronicas-teste
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: compilacao-sem-assinatura
+          path: unsigned.apk
+          retention-days: 7
+      - name: Assinar exclusivamente com a chave oficial
+        env:
+          JKS: ${{ secrets.CRONICAS_KEYSTORE_BASE64 || secrets.CRONICAS_KEYSTORE }}
+          STORE_PASS: ${{ secrets.CRONICAS_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.CRONICAS_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.CRONICAS_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$JKS" || { echo "::error::Falta a chave oficial de distribuição"; exit 1; }
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$JKS" | base64 -d > "$key"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out CronicasDaMare.apk unsigned.apk
+          "$bt/apksigner" verify --print-certs CronicasDaMare.apk > cert
+          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' cert)" = de28bba0863251612915daad5b4fef0ce404ab8925d28adda6caf865d4356288
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oficial
+          path: CronicasDaMare.apk
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oficial
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo 'A ficha mantém a posição ao distribuir pontos. O instalador usa o pacote e a assinatura oficiais. Quem usa a edição de teste deve exportar as campanhas antes de migrar.' > notas
+          echo >> notas
+          sha256sum CronicasDaMare.apk >> notas
+          gh release create v1.7.3 CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest
