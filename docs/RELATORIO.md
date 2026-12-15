@@ -1,7 +1,111 @@
-# Relatório das versões 1.6.3, 1.6.0, 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.7.0, 1.6.3, 1.6.0, 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.7.0
+
+**Por que esta versão existe.** O dono do projeto pediu mais história depois do fim, na mesma aventura: "Vamos seguir com a luz da brisaleira, também em 3 atos". Ele aceitou a proposta abaixo:
+- os mesmos personagens continuam;
+- o final do capítulo 1 decide o começo;
+- há um prefácio "um ano depois";
+- dá para entrar gente nova;
+- o epílogo ganha o botão "Continuar a história";
+- os saves antigos continuam valendo, sem recompensa duplicada;
+- os modos guiado e IA funcionam.
+
+## O que mudou
+- **Capítulo 2, "A Luz de Brisaleira II: O Mar que Recua"** (`Brisa2World.kt`, `Brisa2Act1..3.kt`, `Brisa2Campaign.kt`). Veja [release-1.7.0.md](release-1.7.0.md).
+  - 3 atos, 21 cenas e 5 finais.
+  - 11 personagens com tópicos de conversa, 6 adversários, 6 combates, 10 pistas e 4 missões.
+  - Um prefácio com cinco trechos que dependem do final anterior.
+  - 34 termos no glossário.
+- **Motor:**
+  - `CampaignContent` ganhou `continues`, `chapter`, `maxLevel`, `startingXp` e `priorEndings`.
+  - `GameEngine.continueFrom` leva os heróis e muda as marcas, pistas e itens de missão do capítulo anterior para `antes_*`.
+  - Recusa continuar uma história sem final, de outra aventura ou que já foi continuada.
+  - `newCampaign(priorEnding = …)` serve para começar do zero.
+  - O save tem `prequelId`, `sequelId` e `priorEndingId`. Os saves antigos abrem sem esses campos.
+- **Regras:**
+  - Os níveis 6 e 7 só existem onde a aventura permite (`maxLevel`). As outras continuam no nível 5.
+  - Cada classe da Brisaleira ganhou uma habilidade no nível 6.
+  - No nível 6 há mais 2 pontos de atributo, e o Ataque Furtivo chega a 4d6 no nível 7.
+  - Os recursos de classe foram estendidos até o nível 7.
+- **Equilíbrio na continuação:**
+  - Quem vem do capítulo 1 mantém o XP e sobe pelo menos até o nível 5.
+  - O recém-chegado recebe a média do grupo.
+  - O combate final foi suavizado depois das partidas aleatórias: Otília tem 50 PV, e no jogo solo há um inimigo a menos.
+- **App:**
+  - O epílogo ganhou o botão "Continuar a história: capítulo N". Depois de começado o capítulo, o botão vira "Abrir o capítulo N".
+  - A tela de continuação mostra os veteranos (dá para deixar algum para trás) e os recém-chegados.
+  - Na nova campanha do capítulo 2, o grupo escolhe o final do capítulo 1.
+  - A ficha mostra o nível máximo da aventura.
+  - O capítulo novo é gravado antes do vínculo no anterior. Se o save do capítulo 2 for apagado, a continuação fica liberada de novo.
+- **Correções que os testes pegaram:**
+  - Abrir um save de outra aventura com a tela de jogo aberta dava "Cena desconhecida".
+  - Ao abrir outra campanha, a tela "passe o aparelho" aparecia por cima do prefácio.
+  - No roteiro, lutas podiam se repetir depois de vencidas, e Quina mudava de lado com uma pergunta feita na frente da chefe.
+  - Dois trechos do epílogo contradiziam o final "A Carta Queimada".
+
+## Testado na 1.7.0
+- **Motor:** 148 testes, 0 falhas. 9 foram pulados porque precisam do modelo de IA, da voz ou de variável de ambiente.
+  - `PromptsTest`: 5 casos novos, tirados das partidas com a IA real (anúncio, rótulo de nome, eco da ação, eco da fala do jogador, título solto, frase pendurada, pedaços do pedido) e um que garante que a narração que cita a ação e acrescenta algo fica.
+  - `Brisa2CampaignTest`, 12 testes:
+    - continuação com relações, marcas, pistas e itens;
+    - recusa de capítulo sem fim, de outra aventura e de continuar duas vezes;
+    - recém-chegado na média do grupo;
+    - começo do zero para cada um dos 5 finais anteriores;
+    - níveis 6 e 7 só no capítulo 2;
+    - os finais Carta do Sal, Maré Mansa, Preço do Silêncio, Grande Onda e Carta Queimada;
+    - 120 partidas aleatórias sem travar e sem recompensa repetida;
+    - save antigo sem os campos novos.
+  - **Partidas aleatórias** (120): onda 72, queimada 41, carta 4, silêncio 3. Os finais bons exigem escolhas; jogar no acaso costuma acabar mal, como no capítulo 1 e na Coroa.
+  - **Leitura das transcrições** completas (sementes 5 e 23): os problemas encontrados foram corrigidos e a leitura repetida.
+- **Emulador** (API 30, x86_64, sem aceleração), `J_ContinuacaoTest`: passou, 2 testes em 1060 s.
+  - Capítulo 1 com dois heróis até "A Luz Renovada".
+  - "Continuar a história": os 2 veteranos foram listados, entrou 1 recém-chegado e todos começaram no nível 5 com 1000 XP.
+  - O capítulo 1 ficou apontando para o 2. Reaberto, o botão virou "Abrir o capítulo 2" e abriu o mesmo save, sem criar outro e com o mesmo XP.
+  - Capítulo 2 até "A Grande Onda", nível 6, epílogo na tela e sem botão de continuar.
+  - Capítulo 2 do zero com o final "A Bruma Vence": o personagem começou no nível 5 com 2 pontos de atributo para distribuir.
+  - Memória: no máximo 143 MB de PSS.
+  - O J rodou com o APK anterior às mudanças na limpeza do texto da IA. Essas mudanças só valem no modo IA e foram testadas no motor e nas partidas com o modelo real.
+  - Antes de passar, o teste rodou mais quatro vezes:
+    - a primeira pegou o "Cena desconhecida";
+    - a segunda e a terceira, a tela "passe o aparelho";
+    - na quarta, o emulador travou por falta de CPU (ANR), porque a partida com a IA real rodava ao mesmo tempo. A partida da IA foi pausada durante a quinta rodada.
+- **APK de distribuição:**
+  - versão 15 / 1.7.0, `io.github.rickamaral94.cronicasdamare`;
+  - assinado com o certificado de sempre (`DE:28:BB:A0…35:62:88`) e conferido com `apksigner`;
+  - `tools/art/check-apk.py` conferiu as 199 imagens.
+- **Mestre IA com o modelo real** (computador, Qwen2.5-1.5B q4_k_m, rede desligada): `AiHostTest.capitulo2DaBrisaleiraComIA`. A partida começa do final "O Pacto das Duas Marés", com dois heróis no nível 5, ações livres e conversas.
+  - **Três partidas, as três até o final "A Carta do Sal":**
+
+    | Partida | Respostas da IA | Quedas para o roteiro | Chamadas | Média por resposta |
+    | --- | --- | --- | --- | --- |
+    | 1ª, antes das correções | 76 | 4 | 81 | 58 s, com o emulador disputando a CPU e 20 min de pausa |
+    | 2ª | 73 | 7 | 81 | 12,8 s |
+    | 3ª | 74 | 6 | 81 | 12,1 s |
+
+  - **O que a IA nunca fez:** mudar a ficha, dar recompensa ou alterar um resultado de dado. O livro de recompensas não tem repetições, e toda recompensa saiu do motor.
+  - **Problemas que a 1ª partida mostrou e foram corrigidos** na limpeza do texto (`Prompts.polish`), para todas as aventuras:
+    - o modelo anunciava o texto ("Aqui está a cena:");
+    - repetia a opção escolhida com o nome do personagem na frente ("Marta Salgueiro: Olhar a baía com atenção…");
+    - repetia a fala do jogador como se fosse a resposta de Ilda;
+    - devolvia o título da cena sozinho;
+    - deixava frases terminando em dois-pontos ("Ilan Corvo responde:").
+    - A narração das ações livres agora passa pela mesma limpeza.
+  - **Problema que a 2ª partida mostrou e foi corrigido:** pedaços do próprio pedido apareciam como narração ("Este resultado é definitivo.", "Na primeira frase, diga…").
+  - **Na 3ª partida:** zero vazamentos do pedido e zero anúncios. Restam erros do próprio modelo, que a limpeza não pega sem cortar texto bom:
+    - troca de nome ("Ilana Corvo");
+    - fatos inventados de leve: Frei Anselmo "no porão", Ainá indo "ao cofre de chumbo";
+    - uma menção ao número do dado ("tirou 19 contra o CD secreta de 14").
+
+    Nada disso muda regra, ficha ou recompensa. É a mesma qualidade irregular que as outras aventuras mostram com este modelo.
+  - **Escopo:** o capítulo 2 funciona no modo IA do começo ao fim, com o roteiro assumindo quando a IA falha. A qualidade do texto continua abaixo da do modo guiado.
+  - As transcrições das três partidas foram entregues junto com o APK.
+- **Pendências:**
+  - o capítulo 2 usa pinturas do capítulo 1 e retratos emprestados para Ainá e Otília; veja [artes-pedido-1.7.0.md](artes-pedido-1.7.0.md);
+  - A1, A2, B, D, G, I, E, F e H não rodaram de novo: o fluxo deles não mudou, e os testes do motor cobrem as três aventuras inteiras.
 
 # Versão 1.6.3
 

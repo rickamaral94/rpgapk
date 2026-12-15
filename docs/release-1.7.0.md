@@ -33,7 +33,14 @@ Os velhos dizem que um mar que recua assim volta numa onda só. O Consórcio do 
   Os personagens também ganham mais 2 pontos de atributo, e o Ataque Furtivo chega a 4d6 no nível 7. As outras aventuras continuam com o limite no nível 5.
 - **Personagens novos no capítulo:** Otília Brandão, a Superintendente; Ainá, a cantora desaparecida; Lázaro Quina, rebaixado a secretário. Também aparecem mergulhadores de capacete de latão, a tripulação afogada da Estrela e o capitão dela.
 - **Glossário:** 34 palavras de época explicadas no jogo, como grilhões, escafandro, carta régia e magistrados.
-- **Modo guiado e Mestre IA:** os dois funcionam no capítulo 2. O resultado da partida com o modelo real está no [relatório](RELATORIO.md).
+- **Modo guiado e Mestre IA:** os dois funcionam no capítulo 2. O Mestre IA jogou o capítulo inteiro três vezes com o modelo real, no computador, até o final "A Carta do Sal". Nunca mexeu em regra, ficha ou recompensa. O texto dele continua irregular, como nas outras aventuras: detalhes no [relatório](RELATORIO.md).
+- **Mestre IA mais limpo, em todas as aventuras:** a narração já não traz:
+  - "Aqui está a cena:";
+  - a opção escolhida repetida com o nome do personagem na frente;
+  - a fala do jogador repetida como resposta;
+  - o título da cena solto;
+  - frases terminando em dois-pontos;
+  - pedaços das instruções internas.
 
 ### Saves
 - **Não se repete nada:** um capítulo 1 só pode ser continuado uma vez. Depois disso, o botão no epílogo vira "Abrir o capítulo 2" e abre o mesmo save. Nenhuma recompensa é dada de novo.
@@ -49,4 +56,6 @@ A lista do que falta pintar, com os nomes de arquivo, está em [artes-pedido-1.7
 - **APK:** `CronicasDaMare-1.7.0.apk`. Android 8.0 ou superior.
 - **Versão:** 1.7.0 (15). Instale por cima de qualquer versão anterior: os saves e as vozes baixadas continuam.
 - **Identificador:** `io.github.rickamaral94.cronicasdamare`, o de sempre.
+- **SHA-256 do APK:** `c1ff0ec890c75e5d197e06854f98e444ebf0dd9cab56f6e4f38b7fc39cc6ed9d`
+- **Tamanho:** 66,2 MB (66.194.714 bytes).
 - **Assinatura:** a mesma de todas as versões, certificado SHA-256 `DE:28:BB:A0:86:32:51:61:29:15:DA:AD:5B:4F:EF:0C:E4:04:AB:89:25:D2:8A:DD:A6:CA:F8:65:D4:35:62:88`.
