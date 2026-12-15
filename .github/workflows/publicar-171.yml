@@ -1,0 +1,54 @@
+name: Publicar Crônicas da Maré 1.7.1
+on:
+  push:
+    branches: [publicacao/v1.7.1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verificar o instalador da compilação aprovada
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/16901058734/zip" > pacote.zip
+          echo 'b20bc5378e144e644c1d8b302a0bfcf37d072ad9177ed95302b475f1e32c3516  pacote.zip' | sha256sum -c -
+          unzip pacote.zip CronicasDaMare-1.7.1-teste.apk
+          echo 'c865e7080edfb11fa478f824e01211604beebb1129a56ce28b5c0a2ce18cdc72  CronicasDaMare-1.7.1-teste.apk' > hash.txt
+          sha256sum -c hash.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify CronicasDaMare-1.7.1-teste.apk
+      - name: Criar release e validar o download
+        run: |
+          set -euo pipefail
+          cat > notas.md <<'NOTAS'
+          ## Crônicas da Maré 1.7.1
+
+          Baixe **CronicasDaMare-1.7.1-teste.apk** na seção de arquivos desta release.
+
+          **Instalação no Android**  
+          Esta edição de teste instala separadamente. Para manter o progresso, use **Exportar** na versão anterior e **Restaurar backup (.json)** nesta versão.
+
+          ### Novidades
+
+          - Os capítulos de cada aventura aparecem juntos e na ordem da história.
+          - O Mar que Recua é liberado ao concluir A Luz de Brisaleira com qualquer final. Restaurar uma partida concluída também libera a sequência.
+          - Continue com seus heróis ou crie um novo grupo. A Coroa de Brasa e O Que Sonha Sob o Sal seguem disponíveis desde o início.
+          - Novo ícone do D20 coroado.
+
+          ### Verificação
+
+          138 testes do motor passaram e 9 foram ignorados. As três aventuras foram testadas no emulador Android 13.
+
+          **SHA-256 do APK**  
+          `c865e7080edfb11fa478f824e01211604beebb1129a56ce28b5c0a2ce18cdc72`
+          NOTAS
+          gh release create v1.7.1 CronicasDaMare-1.7.1-teste.apk --target 06e33447fc368c69f796cf383b5659b16a6d186b --title 'Crônicas da Maré 1.7.1' --notes-file notas.md --latest
+          gh release view v1.7.1 --json url,assets,isDraft,isPrerelease,targetCommitish
+          gh release download v1.7.1 --pattern '*.apk' --dir conferido
+          cd conferido
+          sha256sum -c ../hash.txt
