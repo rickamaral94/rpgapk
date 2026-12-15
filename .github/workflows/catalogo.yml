@@ -1,0 +1,21 @@
+name: Conferir recursos
+on:
+  push:
+    branches: [teste/catalogo-171]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: |
+            app/src/main/res
+            .github
+          persist-credentials: false
+      - run: |
+          git rev-parse HEAD~1^{tree}
+          git ls-tree -r --name-only HEAD~1 | grep -Ei 'icon|launcher|save|repository|\.yml$|AGENTS.md|store.kt'
