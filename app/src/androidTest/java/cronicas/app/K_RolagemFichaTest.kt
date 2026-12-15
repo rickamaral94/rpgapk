@@ -44,6 +44,25 @@ class K_RolagemFichaTest {
         }
     }
 
+    @Test fun retornoCampanha() = rule.withoutMusic {
+        rule.waitTag("home")
+        rule.click("nova_campanha")
+        fun campaignOffset() = rule.onNodeWithTag("nova_campanha_tela").fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange].value()
+        for (tag in listOf("criar_livre", "criar_guiado")) {
+            val create = rule.onNodeWithTag(tag)
+            create.performScrollTo()
+            rule.waitForIdle()
+            val before = campaignOffset()
+            assertTrue("Campanha deve estar rolada", before > 0f)
+            create.performClick()
+            rule.click("cancelar_ficha")
+            rule.waitTag("nova_campanha_tela")
+            rule.waitForIdle()
+            assertEquals(before, campaignOffset(), 1f)
+        }
+    }
+
     @Test fun livre() = checkPoints(false)
     @Test fun guiado() = checkPoints(true)
 }

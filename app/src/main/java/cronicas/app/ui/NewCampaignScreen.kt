@@ -37,6 +37,8 @@ fun NewCampaignScreen(vm: GameViewModel) {
     val veterans = prev?.characters?.count { it.id !in dropped } ?: 0
     val party = veterans + drafts.size
 
+    // A campanha continua na mesma posição enquanto a ficha ocupa a tela.
+    val campaignScroll = rememberScrollState()
     editing?.let { (idx, guided) ->
         val base = if (idx >= 0) drafts[idx] else CharacterDraft.blank(vm.content)
         CharacterEditor(base, guided, vm.content, solo = party + (if (idx < 0) 1 else 0) == 1,
@@ -45,7 +47,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
         return
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("nova_campanha_tela")) {
+    Column(Modifier.fillMaxSize().verticalScroll(campaignScroll).padding(16.dp).testTag("nova_campanha_tela")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.screen = Screen.Home }) { Text("‹ Voltar") }
             Text(if (prev != null) "Continuar a história" else "Nova campanha", style = MaterialTheme.typography.headlineSmall)
