@@ -30,7 +30,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
 import cronicas.engine.Character
+import cronicas.engine.Glossary
+import cronicas.engine.GlossaryTerm
 import cronicas.engine.Condition
 import cronicas.engine.Lucidity
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +123,55 @@ fun AssetImage(name: String, modifier: Modifier = Modifier, contentScale: Conten
 fun Portrait(name: String, size: Dp, modifier: Modifier = Modifier, highlight: Boolean = false) {
     val sample = sampleFor(with(LocalDensity.current) { size.toPx() })
     AssetImage(name, modifier.size(size).clip(CircleShape).border(if (highlight) 3.dp else 1.dp, if (highlight) Lamp else Mist, CircleShape), sample = sample)
+}
+
+/** Termos do glossário da aventura em jogo e a ação de abrir o significado de um deles. */
+class GlossaryUi(val terms: List<GlossaryTerm>, val open: (GlossaryTerm) -> Unit)
+
+val LocalGlossary = staticCompositionLocalOf<GlossaryUi?> { null }
+
+/**
+ * Texto com as palavras de época sublinhadas. O toque numa delas abre o significado.
+ * Fora da tela de jogo, sem glossário, é um Text comum.
+ */
+@Composable
+fun GlossText(
+    text: String, modifier: Modifier = Modifier, fontSize: TextUnit = TextUnit.Unspecified, lineHeight: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null, fontWeight: FontWeight? = null, color: Color = Color.Unspecified,
+) {
+    val g = LocalGlossary.current
+    val hits = remember(text, g) { if (g == null) emptyList() else Glossary.find(text, g.terms) }
+    if (hits.isEmpty()) {
+        Text(text, modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, lineHeight = lineHeight)
+        return
+    }
+    val linkColor = Lamp
+    val annotated = remember(text, hits, linkColor) {
+        buildAnnotatedString {
+            append(text)
+            for (h in hits) addLink(
+                LinkAnnotation.Clickable("glossario:" + h.term.term, TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) { g?.open(h.term) },
+                h.start, h.end,
+            )
+        }
+    }
+    Text(annotated, modifier.semantics { glossaryTerms = hits.joinToString("|") { it.term.term } },
+        color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, lineHeight = lineHeight)
+}
+
+/** Para os testes de interface: quais termos do glossário um texto destacou. */
+val GlossaryTermsKey = SemanticsPropertyKey<String>("GlossaryTerms")
+var SemanticsPropertyReceiver.glossaryTerms by GlossaryTermsKey
+
+@Composable
+fun GlossaryDialog(t: GlossaryTerm, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        modifier = Modifier.testTag("glossario_dialogo"),
+        title = { Text(t.term.replaceFirstChar { it.uppercase() }, color = Lamp) },
+        text = { Text(t.meaning, lineHeight = 22.sp) },
+        confirmButton = { TextButton(onClick = onClose, Modifier.testTag("glossario_ok")) { Text("Entendi") } },
+    )
 }
 
 @Composable

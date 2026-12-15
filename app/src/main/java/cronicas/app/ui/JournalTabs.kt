@@ -44,7 +44,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
     val content = vm.content
     Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(sub, edgePadding = 8.dp, containerColor = MaterialTheme.colorScheme.background) {
-            listOf("Resumo", "Pistas", "Missões", "Personagens", "Histórico").forEachIndexed { i, t ->
+            listOf("Resumo", "Pistas", "Missões", "Personagens", "Glossário", "Histórico").forEachIndexed { i, t ->
                 Tab(sub == i, { sub = i }, text = { Text(t) }, modifier = Modifier.testTag("diario_$t"))
             }
         }
@@ -94,7 +94,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                                     n.faction?.let { Text("Relação com ${content.factionName(it)}: ${Text.signed(v.relation(it))}", fontSize = 12.sp) }
                                 }
                             }
-                            Text(n.description, fontSize = 13.sp)
+                            GlossText(n.description, fontSize = 13.sp)
                         }
                     }
                     val foes = vm.engine.facedEnemies(v)
@@ -104,13 +104,24 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                             InfoCard(Modifier.padding(vertical = 4.dp).testTag("adversario_${d.id}")) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Portrait(d.journalImage, 52.dp); Spacer(Modifier.width(8.dp))
-                                    Column { Text(d.name, fontWeight = FontWeight.Bold); Text(d.description, fontSize = 13.sp) }
+                                    Column { Text(d.name, fontWeight = FontWeight.Bold); GlossText(d.description, fontSize = 13.sp) }
                                 }
                             }
                         }
                     }
                 }
                 4 -> {
+                    val seen = remember(v.logSeq) { Glossary.seen(v, content.glossary) }
+                    Text("Palavras de época ou pouco usadas hoje que já apareceram na história. Durante o jogo, elas ficam sublinhadas: toque para ver o significado.", fontSize = 13.sp, color = Mist)
+                    if (seen.isEmpty()) Text("Nenhuma ainda.", color = Mist, modifier = Modifier.padding(top = 8.dp))
+                    seen.forEach { t ->
+                        InfoCard(Modifier.padding(vertical = 4.dp).testTag("glossario_${t.term}")) {
+                            Text(t.term.replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.Bold, color = Lamp)
+                            Text(t.meaning, fontSize = 14.sp)
+                        }
+                    }
+                }
+                5 -> {
                     v.log.forEach { e ->
                         val prefix = when (e.source) { Source.IA -> "[IA] "; Source.ROTEIRO -> "[Roteiro] "; Source.MOTOR -> "[Regras] "; Source.JOGADOR -> "" }
                         Text(prefix + (if (e.kind == LogKind.VISAO) "(só ${e.speaker} percebe) " else e.speaker?.let { "$it: " } ?: "") + e.text.replace("## ", "") + if (e.manual) " [dado físico]" else "", fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp))

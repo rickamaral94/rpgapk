@@ -69,6 +69,17 @@ class G_AventuraTerrorTest {
         assertTrue("barra de Lucidez de quem joga", rule.has("lucidez_${v0.activeCharacter.id}"))
         say("terror: ${a.name} Lucidez ${a.lucidez}/${a.maxLucidez}; ${saulo.name} (${saulo.clazz}) ${saulo.lucidez}/${saulo.maxLucidez}")
 
+        // palavras de 1926 sublinhadas: o toque abre a explicação, e a aba Glossário do diário guarda as que já apareceram
+        val tocada = rule.tapGlossaryWord()
+        assertNotNull("uma palavra de época sublinhada na cena abre a explicação", tocada)
+        say("glossário: tocou em \"$tocada\"")
+        rule.click("glossario_ok")
+        assertFalse(rule.has("glossario_dialogo"))
+        rule.click("aba_Diário")
+        rule.click("diario_Glossário")
+        assertTrue("o diário explica \"asilo\", que aparece no prefácio", rule.has("glossario_asilo"))
+        rule.click("aba_Cena")
+
         // joga pela interface até alguém perder Lucidez (a noite na pensão, o sonho ou o cemitério)
         fun lost() = rule.vm.view!!.characters.any { it.lucidez < it.maxLucidez }
         rule.withoutMusic { rule.playByUi(150) { lost() || rule.vm.view!!.phase == Phase.FIM } }

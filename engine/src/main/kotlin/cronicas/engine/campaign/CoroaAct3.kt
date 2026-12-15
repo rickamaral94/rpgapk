@@ -27,7 +27,7 @@ object CoroaAct3 {
             requer = not(aliados), combate = "e_dragao", sucesso = out("Vocês erguem as armas contra um dragão. Os bardos vão adorar, se alguém sobreviver para contar."), umaVez = false,
             palavras = listOf("lutar", "dragão", "matar", "enfrentar", "atacar")),
         opcao("${id}_aliados", "Enfrentar o dragão Vharzul com os aliados", LUTAR, "Balistas, machados e flechas ajudam vocês.",
-            requer = aliados, combate = "e_dragao_aliados", sucesso = out("'Agora!', grita alguém, e uma chuva de flechas, machados e virotes de balista acerta o dragão."), umaVez = false,
+            requer = aliados, combate = "e_dragao_aliados", sucesso = out("\"Agora!\", grita alguém, e uma chuva de flechas, machados e virotes de balista acerta o dragão."), umaVez = false,
             palavras = listOf("lutar", "dragão", "matar", "enfrentar", "aliados")),
     )
 
@@ -42,7 +42,7 @@ object CoroaAct3 {
             variants = listOf(
                 flag("orcs_aliados") to "Ugra e a Horda esperam o seu sinal, de machados nas mãos.",
                 flag("castelo_aliado") to "Brunilda posiciona as balistas numa rocha alta, apontadas para a fenda.",
-                flag("pacto_goblin") to "Gorgolho aponta um buraco entre as pedras: 'Por ali! Gorgolho conhece todos os túneis!'",
+                flag("pacto_goblin") to "Gorgolho aponta um buraco entre as pedras: \"Por ali! Gorgolho conhece todos os túneis!\"",
                 flag("morvan_alerta") to "Lá no alto, luzes verdes piscam no Portão Velho: alguém avisou Morvan que vocês estão vindo.",
             ),
             aiBrief = "Sopé do Monte Fendido, na noite de lua nova. Fumaça vermelha, enxofre, tremores. Caminhos: a ponte do troll até o Portão Velho dos anões; os túneis secretos dos goblins (se tiverem o mapa ou o pacto com os goblins); ou o ataque frontal ao portão com os orcs (se forem aliados).",
@@ -73,10 +73,10 @@ object CoroaAct3 {
                 opcao("charada", "Propor uma charada ao troll", CONVERSAR, "Teste de Inteligência. Se ele adivinhar, quer briga.",
                     teste = testeAtributo(Attr.INT, 12, vantagemSe = any(classe("mago"), origem("aprendiz"), origem("estalajadeiro")), porque = "Você conhece charadas de sobra"),
                     sucesso = out("\"Quanto mais se tira, maior fica. O que é?\" Grumbo pensa um pouco e desiste. Quando vocês respondem \"um buraco\", ele ri tanto que cai sentado no riacho. O caminho está livre.", xp(30), next = "c3_ossario"),
-                    falha = out("'Uma pedra!', grita Grumbo, errado, mas convencido de que acertou. 'Grumbo ganhou! Agora Grumbo come!'", combate = "e_troll"),
+                    falha = out("\"Uma pedra!\", grita Grumbo, errado, mas convencido de que acertou. \"Grumbo ganhou! Agora Grumbo come!\"", combate = "e_troll"),
                     palavras = listOf("charada", "enigma", "adivinha", "propor")),
                 opcao("pagar", "Pagar o pedágio", CONVERSAR, "Custa 20 coroas (ou o que vocês tiverem).",
-                    sucesso = out("Grumbo morde cada moeda para ver se é de verdade e sai da frente, satisfeito. 'Volta sempre! Paga sempre!'", ouro(-20), next = "c3_ossario"),
+                    sucesso = out("Grumbo morde cada moeda para ver se é de verdade e sai da frente, satisfeito. \"Volta sempre! Paga sempre!\"", ouro(-20), next = "c3_ossario"),
                     palavras = listOf("pagar", "pedágio", "moedas", "dinheiro")),
                 opcao("lutar", "Abrir caminho à força", LUTAR, "Combate contra o troll.",
                     combate = "e_troll", sucesso = out("Vocês sacam as armas. Grumbo sorri, mostrando dentes do tamanho de telhas."),
@@ -91,7 +91,7 @@ object CoroaAct3 {
 
             De repente, o chão vibra. Alguns segundos depois, vibra de novo. É o ritmo da respiração de algo enorme lá embaixo.
             """.trimIndent(),
-            variants = listOf(flag("pacto_goblin") to "Gorgolho vai na frente, com a panela na cabeça e uma vela na mão, sussurrando 'por aqui, por aqui'."),
+            variants = listOf(flag("pacto_goblin") to "Gorgolho vai na frente, com a panela na cabeça e uma vela na mão, sussurrando \"por aqui, por aqui\"."),
             aiBrief = "Túneis apertados e quentes das minas velhas dos goblins, que levam por um caminho secreto ao salão do dragão. Dá para se perder.",
             onEnter = listOf(revela("monte")),
             choices = listOf(
@@ -132,7 +132,7 @@ object CoroaAct3 {
                     palavras = listOf("expulsar", "símbolo", "sagrado", "aurora", "prece")),
                 opcao("horda", "Deixar a Horda segurar os mortos e correr para baixo", MOVER, "Os orcs ficam para trás, lutando.",
                     requer = flag("orcs_no_portao"),
-                    sucesso = out("'VÃO!', berra Ugra, partindo um esqueleto ao meio. Vocês correm entre os orcs e os mortos e descem a escadaria.", next = "c3_salao"),
+                    sucesso = out("\"VÃO!\", berra Ugra, partindo um esqueleto ao meio. Vocês correm entre os orcs e os mortos e descem a escadaria.", next = "c3_salao"),
                     palavras = listOf("horda", "orcs", "correr", "segurar")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),
@@ -147,8 +147,8 @@ object CoroaAct3 {
             variants = listOf(
                 flag("chegada_secreta") to "Vocês estão numa fresta no alto da parede, escondidos. Ninguém sabe que estão aqui.",
                 flag("capturados") to "Vocês estão de joelhos, amarrados, entre os esqueletos. Mas as cordas estão frouxas, e os mortos não sabem dar nós.",
-                all(flag("aldemar_aliado"), noFlag("chegada_secreta")) to "Aldemar aperta o cajado. 'Morvan', ele chama. O necromante para por um instante.",
-                all(flag("morvan_alerta"), noFlag("chegada_secreta")) to "Morvan sorri ao ver vocês. 'Rodrigo mandou lembranças. Eu estava esperando.'",
+                all(flag("aldemar_aliado"), noFlag("chegada_secreta")) to "Aldemar aperta o cajado. \"Morvan\", ele chama. O necromante para por um instante.",
+                all(flag("morvan_alerta"), noFlag("chegada_secreta")) to "Morvan sorri ao ver vocês. \"Rodrigo mandou lembranças. Eu estava esperando.\"",
             ),
             aiBrief = "O covil do dragão: caverna imensa e quente, ouro derretido, Vharzul dormindo e se mexendo. Morvan, o necromante, no altar diante da cabeça do dragão, ergue a Coroa de Brasa e recita o ritual para dominá-lo. Esqueletos o protegem.",
             npcs = listOf("morvan"),
@@ -157,7 +157,7 @@ object CoroaAct3 {
                 opcao("roubar", "Pegar a coroa de surpresa antes que Morvan reaja", FURTIVO, "Teste de Acrobacia. Se falhar, a luta começa.",
                     teste = teste(Skill.ACROBACIA, 15, vantagemSe = any(flag("chegada_secreta"), classe("ladino")), porque = "Ninguém viu vocês chegarem / Mãos rápidas são o seu ofício"),
                     sucesso = out("Você pega a coroa e rola para longe do ouro derretido. Os esqueletos se dispersam e Morvan foge. O ritual parou, mas o dragão já começou a acordar.", ganha("coroa_brasa"), marca("morvan_fugiu"), marca("ritual_interrompido"), marco("coroa"), missao("q_coroa", 1), xp(60), next = "c3_despertar"),
-                    falha = out("Morvan gira o cajado sem nem olhar. 'Previsível.' Os mortos fecham o cerco.", dano("1d6")),
+                    falha = out("Morvan gira o cajado sem nem olhar. \"Previsível.\" Os mortos fecham o cerco.", dano("1d6")),
                     palavras = listOf("roubar", "arrancar", "coroa", "agarrar", "saltar")),
                 opcao("aldemar", "Deixar Aldemar enfrentar o antigo aprendiz", CONVERSAR, "Teste de Persuasão para apoiar as palavras do mago.",
                     requer = all(flag("aldemar_aliado"), clue("plano_morvan")), mostrarBloqueada = true,
@@ -167,7 +167,7 @@ object CoroaAct3 {
 
                         A coroa cai aos pés de vocês. Vharzul já está acordando.
                         """, ganha("coroa_brasa"), marca("morvan_derrotado"), marco("coroa"), missao("q_coroa", 1), relacao("aldemar", 1), xp(80), next = "c3_despertar"),
-                    falha = out("Morvan ri. 'Ainda com sermões, velho?' Uma onda de frio joga Aldemar no chão.", dano("1d6")),
+                    falha = out("Morvan ri. \"Ainda com sermões, velho?\" Uma onda de frio joga Aldemar no chão.", dano("1d6")),
                     palavras = listOf("aldemar", "mestre", "aprendiz", "convencer")),
             ),
             improv = Improv(successEffects = listOf(xp(5)), note = "Morvan é vaidoso e despreza Aldemar; o dragão está quase acordando e cada barulho alto o agita."),
@@ -195,7 +195,7 @@ object CoroaAct3 {
                     palavras = listOf("atirar", "flecha", "arco", "mirar")),
                 opcao("contra_feitico", "Pedir a Aldemar que interrompa o feitiço", DECIDIR, "O velho mago ainda tem um truque.",
                     requer = flag("aldemar_aliado"), mostrarBloqueada = true,
-                    sucesso = out("Aldemar grita uma única palavra, e a coroa salta das mãos de Morvan como se tivesse levado um coice. O necromante foge. Aldemar cai sentado, exausto: 'Peguem logo essa coisa!'", ganha("coroa_brasa"), marca("morvan_fugiu"), marco("coroa"), missao("q_coroa", 1), next = "c3_despertar"),
+                    sucesso = out("Aldemar grita uma única palavra, e a coroa salta das mãos de Morvan como se tivesse levado um coice. O necromante foge. Aldemar cai sentado, exausto: \"Peguem logo essa coisa!\"", ganha("coroa_brasa"), marca("morvan_fugiu"), marco("coroa"), missao("q_coroa", 1), next = "c3_despertar"),
                     palavras = listOf("aldemar", "contrafeitiço", "mago", "magia")),
             ),
         ),
@@ -225,8 +225,8 @@ object CoroaAct3 {
                 opcao("devolver", "Oferecer a brasa de volta em troca da paz do vale", CONVERSAR, "Teste de Persuasão. O dragão fica livre, mas pode partir.",
                     requer = all(item("coroa_brasa"), clue("verdade_coroa")), mostrarBloqueada = true,
                     teste = teste(Skill.PERSUASAO, 15, vantagemSe = any(flag("lenda_brasa"), classe("feiticeiro")), porque = "Vocês sabem como agradar um dragão / O fogo do seu sangue fala a língua dele"),
-                    sucesso = out("'Devolvemos o que é seu', vocês dizem. 'Em troca, Aldária nunca mais verá suas asas.' O dragão fica em silêncio por uma eternidade. Então abaixa a cabeça até o chão.", relacao("castelo", 1), next = "fim_pacto_fogo"),
-                    falha = out("'Vocês ousam NEGOCIAR com o que me roubaram?' O fogo sobe pela garganta do dragão.", next = "c3_furia"),
+                    sucesso = out("\"Devolvemos o que é seu\", vocês dizem. \"Em troca, Aldária nunca mais verá suas asas.\" O dragão fica em silêncio por uma eternidade. Então abaixa a cabeça até o chão.", relacao("castelo", 1), next = "fim_pacto_fogo"),
+                    falha = out("\"Vocês ousam NEGOCIAR com o que me roubaram?\" O fogo sobe pela garganta do dragão.", next = "c3_furia"),
                     palavras = listOf("devolver", "brasa", "paz", "pacto", "negociar", "oferecer")),
             ) + lutarDragao("lutar") + listOf(
                 opcao("fugir", "Fugir com a coroa e avisar o vale", MOVER, "O dragão vai atrás de vocês.",

@@ -72,7 +72,7 @@ object Act1 {
                 opcao("boatos", "Pagar uma rodada e ouvir os boatos", CONVERSAR, "Teste de Persuasão. Custa algumas moedas.",
                     teste = teste(Skill.PERSUASAO, 10, vantagemSe = origem("pescador"), porque = "Pescadores locais confiam em você"),
                     sucesso = out("Depois da primeira rodada, os clientes contam o que viram. Seis forasteiros de casaco pardo chegaram há uma semana. Pagam com moedas novas do Consórcio e rondam o passadiço à noite.", ouro(-2), pista("casacos_pardos"), xp(10)),
-                    falha = out("Os pescadores bebem a rodada e desconversam. Só Joca, ao recolher o dinheiro, resmunga: 'Pergunte aos casacos pardos que rondam o passadiço...'", ouro(-4), pista("casacos_pardos")),
+                    falha = out("Os pescadores bebem a rodada e desconversam. Só Joca, ao recolher o dinheiro, resmunga: \"Pergunte aos casacos pardos que rondam o passadiço...\"", ouro(-4), pista("casacos_pardos")),
                     palavras = listOf("boatos", "rodada", "beber", "perguntar", "fofoca")),
                 opcao("observar_rosa", "Observar a mulher de capa cinzenta", INVESTIGAR, "Teste de Perspicácia.",
                     requer = noFlag("rosa_alerta"),
@@ -86,7 +86,7 @@ object Act1 {
                     sucesso = out("""
                         "Sou Rosa Vidal, capitã dos Lanternas Pardas. O inspetor Lázaro Quina nos contratou para recuperar uma coisa que, segundo ele, pertence ao Consórcio. Já estou desconfiando desse serviço. Se precisarem de mim, voltem aqui."
                         """, pista("nome_quina"), relacao("rosa", 1), conhece("rosa"), xp(15)),
-                    falha = out("'Cuide da sua vida, forasteiro.' Ela se levanta devagar, deixando bem à vista a espada curta no cinto, e sai.", relacao("rosa", -1), marca("rosa_alerta")),
+                    falha = out("\"Cuide da sua vida, forasteiro.\" Ela se levanta devagar, deixando bem à vista a espada curta no cinto, e sai.", relacao("rosa", -1), marca("rosa_alerta")),
                     palavras = listOf("insígnia", "confrontar", "consórcio", "rosa")),
                 opcao("briga", "Confrontar os homens que zombam de Ilda", LUTAR, "Uma briga de taverna, sem intenção de matar.",
                     combate = "e_briga", sucesso = out("Você bate na mesa dos estivadores e exige respeito pela faroleira."),
@@ -112,16 +112,16 @@ object Act1 {
                     sucesso = out("""
                         Tomé entrega a chave do farol. "Toda noite a vovó cantava para a pedra. Ela dizia que só a canção abria o coração. Também falava de uma gruta debaixo do farol, a Gruta do Eco." O garoto canta três notas para vocês.
                         """, ganha("chave_farol"), pista("cancao_ilda"), relacao("tome", 1), xp(15)),
-                    falha = out("Tomé se encolhe. Entrega a chave do farol sem dizer palavra — 'é pra devolver a luz' — e se tranca no quarto.", ganha("chave_farol"), marca("tome_fechado")),
+                    falha = out("Tomé se encolhe. Entrega a chave do farol sem dizer palavra — \"é pra devolver a luz\" — e se tranca no quarto.", ganha("chave_farol"), marca("tome_fechado")),
                     palavras = listOf("acalmar", "tomé", "prometer", "consolar", "menino")),
                 opcao("vasculhar", "Examinar a escrivaninha de Ilda", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = origem("erudito"), porque = "Você lê letra antiga com facilidade"),
-                    sucesso = out("Entre papéis queimados, você encontra uma página rasgada de um diário muito antigo: '...a Estrela de Ondral, as luzes que mentiram, e o coração que tomamos do mar...'. O resto está ilegível.", ganha("pagina_diario"), pista("estrela_ondral"), xp(15)),
+                    sucesso = out("Entre papéis queimados, você encontra uma página rasgada de um diário muito antigo: \"...a Estrela de Ondral, as luzes que mentiram, e o coração que tomamos do mar...\". O resto está ilegível.", ganha("pagina_diario"), pista("estrela_ondral"), xp(15)),
                     falha = out("Só restam cinzas na lareira e contas de velas. Tomé, da porta, olha feio para você mexendo nas coisas da avó.", relacao("tome", -1)),
                     palavras = listOf("escrivaninha", "papéis", "examinar", "procurar", "diário", "mesa")),
                 opcao("curar_tome", "Reparar no curativo malfeito na mão de Tomé", INVESTIGAR, "Teste de Medicina.",
                     teste = teste(Skill.MEDICINA, 10),
-                    sucesso = out("Você limpa e enfaixa o corte. Tomé conta, baixinho: 'Cortei no vidro da janela, quando vi as lanternas no passadiço. Eram muitas... e gritaram o nome da vovó.'", relacao("tome", 1), pista("botas_farol"), xp(10)),
+                    sucesso = out("Você limpa e enfaixa o corte. Tomé conta, baixinho: \"Cortei no vidro da janela, quando vi as lanternas no passadiço. Eram muitas... e gritaram o nome da vovó.\"", relacao("tome", 1), pista("botas_farol"), xp(10)),
                     falha = out("Você aperta demais a atadura e Tomé puxa a mão, emburrado."),
                     palavras = listOf("mão", "curativo", "ferida", "medicina", "tratar")),
                 ir("voltar", "Voltar à praça", "a1_vila", palavras = listOf("voltar", "sair", "praça")),
@@ -142,12 +142,12 @@ object Act1 {
             choices = listOf(
                 opcao("nilo", "Conversar com Nilo sobre o naufrágio", CONVERSAR, "Teste de Perspicácia para entender o que ele realmente viu.",
                     teste = teste(Skill.PERSPICACIA, 10),
-                    sucesso = out("'Não tinha luz no farol', diz Nilo. 'Aí apareceu uma luz verde na bruma, e vozes chamando a gente pelo nome. O capitão virou o leme pra elas... e as pedras vieram.' Ele treme. 'Diziam: devolvam o coração.'", pista("vozes_bruma"), xp(10)),
-                    falha = out("Nilo só repete 'as vozes, as vozes' e começa a chorar. Você não consegue tirar mais nada dele esta noite."),
+                    sucesso = out("\"Não tinha luz no farol\", diz Nilo. \"Aí apareceu uma luz verde na bruma, e vozes chamando a gente pelo nome. O capitão virou o leme pra elas... e as pedras vieram.\" Ele treme. \"Diziam: devolvam o coração.\"", pista("vozes_bruma"), xp(10)),
+                    falha = out("Nilo só repete \"as vozes, as vozes\" e começa a chorar. Você não consegue tirar mais nada dele esta noite."),
                     palavras = listOf("nilo", "marinheiro", "sobrevivente", "conversar", "naufrágio")),
                 opcao("destrocos", "Revirar os destroços da Gaivota Rubra", INVESTIGAR, "Teste de Investigação. As tábuas estão escorregadias.",
                     teste = teste(Skill.INVESTIGACAO, 13),
-                    sucesso = out("Entre cordas e redes, um caixote lacrado chama atenção: o selo é uma balança sobre ondas. Dentro, correntes novas e um manifesto: 'Destino: Porto Aurífero. Carga: pedra luminosa (1). Responsável: Insp. L. Q.'", ganha("selo_consorcio"), pista("selo_docas"), xp(15)),
+                    sucesso = out("Entre cordas e redes, um caixote lacrado chama atenção: o selo é uma balança sobre ondas. Dentro, correntes novas e um manifesto: \"Destino: Porto Aurífero. Carga: pedra luminosa (1). Responsável: Insp. L. Q.\"", ganha("selo_consorcio"), pista("selo_docas"), xp(15)),
                     falha = out("Você escorrega numa tábua coberta de limo e bate as costelas no cais.", dano("1d4")),
                     palavras = listOf("destroços", "revirar", "caixote", "barco", "procurar")),
                 opcao("bruma", "Ir até a beira do cais e responder às vozes", ARRISCAR, "Algo está na bruma. Pode virar luta — ou conversa.",
@@ -197,14 +197,14 @@ object Act1 {
 
                         Outro homem responde. "E se o povo da gruta estiver com a pedra? Achei uma flauta deles lá em cima." Os homens saem pelo caminho de pedras.
                         """, pista("nome_quina"), pista("paradeiro_ilda"), xp(25), next = "a1_farol_topo"),
-                    falha = out("Uma pedra rola sob seu pé. 'Quem está aí?!' As lanternas se viram para vocês.", combate = "e_farol"),
+                    falha = out("Uma pedra rola sob seu pé. \"Quem está aí?!\" As lanternas se viram para vocês.", combate = "e_farol"),
                     palavras = listOf("escutar", "ouvir", "esconder", "espiar")),
                 opcao("blefar", "Fingir ser enviados do Consórcio", CONVERSAR, "Teste de Enganação.",
                     teste = teste(Skill.ENGANACAO, 14, vantagemSe = any(item("selo_consorcio"), origem("ex_guarda")), porque = "Você tem um selo do Consórcio / Você foi guarda e sabe dar ordens"),
                     sucesso = out("""
-                        "O Inspetor Quina mandou checar o serviço", você diz. Os mercenários se perfilam. "A pedra não está aqui, senhor. A velha continua no armazém das salinas, sem cantar." Eles juntam as coisas e vão embora.
+                        "O Inspetor Quina mandou checar o serviço", você diz. Os mercenários endireitam a postura. "A pedra não está aqui, senhor. A velha continua no armazém das salinas, sem cantar." Eles juntam as coisas e vão embora.
                         """, pista("nome_quina"), pista("paradeiro_ilda"), xp(25), next = "a1_farol_topo"),
-                    falha = out("'Quina não manda ninguém com essa cara.' Espadas saem das bainhas.", combate = "e_farol"),
+                    falha = out("\"Quina não manda ninguém com essa cara.\" Espadas saem das bainhas.", combate = "e_farol"),
                     palavras = listOf("fingir", "blefar", "mentir", "consórcio", "enviados")),
                 opcao("lutar", "Atacar os mercenários", LUTAR, "Combate. Eles são profissionais, mas talvez aceitem negociar.",
                     combate = "e_farol", sucesso = out("Vocês avançam para dentro do farol."),
@@ -245,7 +245,7 @@ object Act1 {
             """.trimIndent(),
             variants = listOf(
                 flag("humilhados") to "Vocês ainda têm as marcas das cordas nos pulsos.",
-                clue("nome_quina") to "Quando vocês dizem o nome 'Quina', a xícara de Benedita para no ar.",
+                clue("nome_quina") to "Quando vocês dizem o nome \"Quina\", a xícara de Benedita para no ar.",
             ),
             aiBrief = "Manhã cinzenta na casa de Benedita. O grupo relata o que descobriu. Benedita fica nervosa com qualquer menção ao Consórcio.",
             npcs = listOf("benedita"),

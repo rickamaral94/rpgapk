@@ -43,7 +43,11 @@ fun GameScreen(vm: GameViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(false) }
     var switchPlayer by remember { mutableStateOf(false) }
+    // Palavras de época: sublinhadas no texto; o toque abre o significado.
+    var gloss by remember { mutableStateOf<GlossaryTerm?>(null) }
+    val glossUi = remember(vm.content.id) { GlossaryUi(vm.content.glossary) { gloss = it } }
 
+    CompositionLocalProvider(LocalGlossary provides glossUi) {
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().testTag("tela_jogo")) {
         // Barra superior: campanha + mestre ativo (sempre visível, para nunca confundir IA com roteiro)
@@ -127,6 +131,8 @@ fun GameScreen(vm: GameViewModel) {
             }
         }
     }
+    }
+    gloss?.let { g -> GlossaryDialog(g) { gloss = null } }
 }
 
 /**
@@ -282,7 +288,7 @@ private fun PrologueCard(e: LogEntry, modifier: Modifier) {
         }
         e.text.split("\n\n").forEach { p ->
             if (p.startsWith("## ")) Text(p.removePrefix("## "), Modifier.padding(top = 12.dp), fontWeight = FontWeight.Bold, color = Lamp, fontSize = 15.sp)
-            else Text(p, Modifier.padding(top = 4.dp), lineHeight = 22.sp, fontSize = 16.sp)
+            else GlossText(p, Modifier.padding(top = 4.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
     }
 }
@@ -305,13 +311,13 @@ private fun LogItem(e: LogEntry, roll: CheckResult?, portrait: String? = null) {
     when (e.kind) {
         LogKind.NARRACAO -> if (e.speaker == PROLOGUE_SPEAKER) PrologueCard(e, pad) else Column(pad) {
             Row { SourceTag(e.source) }
-            Text(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
+            GlossText(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
         LogKind.NPC -> Row(pad.clip(RoundedCornerShape(8.dp)).background(Sea.copy(alpha = 0.14f)).padding(8.dp)) {
             if (portrait != null) { Portrait(portrait, 44.dp, Modifier.testTag("fala_retrato")); Spacer(Modifier.width(8.dp)) }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
-                Text("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
+                GlossText("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
             }
         }
         // alucinação: só quem está abalado ou delirante percebe (texto do roteiro, nunca da IA)
@@ -320,7 +326,7 @@ private fun LogItem(e: LogEntry, roll: CheckResult?, portrait: String? = null) {
                 Text("Só ${e.speaker ?: "alguém"} percebe", fontWeight = FontWeight.Bold, color = Coral, fontSize = 13.sp)
                 Spacer(Modifier.width(6.dp)); SourceTag(e.source)
             }
-            Text(e.text, fontStyle = FontStyle.Italic, lineHeight = 21.sp, color = Foam.copy(alpha = 0.85f))
+            GlossText(e.text, fontStyle = FontStyle.Italic, lineHeight = 21.sp, color = Foam.copy(alpha = 0.85f))
         }
         LogKind.JOGADOR -> Text("▶ ${e.text}", pad, color = Mist, fontWeight = FontWeight.SemiBold)
         LogKind.ROLAGEM -> if (roll != null) DiceCard(roll, pad) else Column(pad) {

@@ -33,6 +33,7 @@ object TerrorCampaign {
             endings = TerrorWorld.endings,
             epilogue = TerrorWorld.epilogue,
             prologue = TerrorWorld.prologue,
+            glossary = Glossarios.terror,
             flagNames = TerrorWorld.flagNames,
             actTitles = TerrorWorld.actTitles,
             heroesLabel = "Investigadores do Breu",

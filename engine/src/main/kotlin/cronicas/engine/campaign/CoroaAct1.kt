@@ -37,10 +37,10 @@ object CoroaAct1 {
 
                         "Dizem que um dragão dorme debaixo da montanha. É a coroa do barão que mantém o bicho dormindo."
                         """, pista("tremores"), xp(10)),
-                    falha = out("'Goblins, lobos, fumaça na montanha, o de sempre, meu bem', diz Berta, ocupada com os pedidos. 'E o barão morreu. Mas isso todo mundo sabe.'", pista("tremores")),
+                    falha = out("\"Goblins, lobos, fumaça na montanha, o de sempre, meu bem\", diz Berta, ocupada com os pedidos. \"E o barão morreu. Mas isso todo mundo sabe.\"", pista("tremores")),
                     palavras = listOf("berta", "boatos", "vale", "notícias", "estalajadeira")),
                 opcao("briga", "Confrontar os lenhadores que riram de Hugo", LUTAR, "Uma briga de taverna, sem intenção de matar.",
-                    combate = "e_briga_javali", sucesso = out("Você bate a caneca na mesa dos lenhadores. 'Acham graça, é?'"),
+                    combate = "e_briga_javali", sucesso = out("Você bate a caneca na mesa dos lenhadores. \"Acham graça, é?\""),
                     palavras = listOf("briga", "lenhadores", "socar", "lutar", "riem")),
                 opcao("bardo", "Pedir ao bardo uma canção sobre a Coroa de Brasa", INVESTIGAR, "Teste de História para separar a lenda dos exageros.",
                     teste = teste(Skill.HISTORIA, 12, vantagemSe = any(origem("aprendiz"), origem("acolito")), porque = "Você já leu essa história nos livros"),
@@ -58,7 +58,7 @@ object CoroaAct1 {
             """
             Na praça de Pedravau, vocês veem o moinho perto do riacho. Ainda sai fumaça de lá. Do outro lado da praça começa a estrada que leva à floresta.
 
-            Bento, o líder da vila, está junto ao poço. Ele observa uma coluna de fumaça vermelha que sobe do Monte Fendido, ao norte.
+            Bento, o regedor, como é chamado o chefe da aldeia, está junto ao poço. Ele observa uma coluna de fumaça vermelha que sobe do Monte Fendido, ao norte.
             """.trimIndent(),
             revisit = "Vocês voltam à praça de Pedravau. Bento continua junto ao poço, de olho na fumaça do Monte Fendido.",
             variants = listOf(
@@ -82,7 +82,7 @@ object CoroaAct1 {
                             not(perguntou("bento", "goblins")) to "Bento aponta para a fumaça. \"Os goblins moravam nas minas. Alguma coisa os expulsou de lá.\"",
                             all(perguntou("bento", "coroa"), perguntou("bento", "goblins")) to "\"Se forem ao castelo, digam à capitã Brunilda que o velho Bento mandou. Ela vai ouvir vocês.\"",
                         )),
-                    falha = out("Bento responde o básico e mais nada. 'Forasteiros. Tragam a menina de volta e aí a gente conversa de verdade.'"),
+                    falha = out("Bento responde o básico e mais nada. \"Forasteiros. Tragam a menina de volta e aí a gente conversa de verdade.\""),
                     palavras = listOf("bento", "regedor", "velho", "conversar")),
                 opcao("descanso_curto", "Descansar uma hora perto da lareira do Javali", DESCANSAR, "Descanso curto: recupera PV e habilidades de descanso curto. Só uma vez.",
                     sucesso = out("Berta serve ensopado quente e não cobra nada. Lá fora, a chuva para de vez.", descanso(false))),
@@ -111,8 +111,8 @@ object CoroaAct1 {
                     palavras = listOf("pegadas", "rastros", "seguir", "rastrear", "lama")),
                 opcao("consolar", "Ajudar Hugo a arrumar o moinho e ouvir o que ele viu", CONVERSAR, "Teste de Medicina: Hugo está ferido e nem percebeu.",
                     teste = teste(Skill.MEDICINA, 10, vantagemSe = classe("clerigo"), porque = "Cuidar dos aflitos é a sua vocação"),
-                    sucesso = out("Você limpa um corte feio no braço de Hugo. Mais calmo, ele lembra: 'Os goblins gritavam uma palavra... ossudos! Ossudos! Como se estivessem com mais medo do que eu.' Ele entrega uma poção de cura que guardava para emergências.", ganha("pocao_cura"), relacao("vila", 1), xp(10)),
-                    falha = out("Hugo puxa o braço. 'Estou bem! Vão atrás da minha filha!'"),
+                    sucesso = out("Você limpa um corte feio no braço de Hugo. Mais calmo, ele lembra: \"Os goblins gritavam uma palavra... ossudos! Ossudos! Como se estivessem com mais medo do que eu.\" Ele entrega uma poção de cura que guardava para emergências.", ganha("pocao_cura"), relacao("vila", 1), xp(10)),
+                    falha = out("Hugo puxa o braço. \"Estou bem! Vão atrás da minha filha!\""),
                     palavras = listOf("hugo", "ajudar", "consolar", "ferido", "curar")),
                 ir("voltar", "Voltar à praça", "c1_praca", palavras = listOf("voltar", "praça", "aldeia")),
                 ir("estrada", "Seguir os rastros pela estrada da floresta", "c1_estrada", palavras = listOf("estrada", "floresta", "seguir")),
@@ -159,10 +159,10 @@ object CoroaAct1 {
                     sucesso = out("Vocês passam na ponta dos pés entre os dois goblins roncando e descem pelo túnel até o salão.", marca("entrada_furtiva"), xp(15), next = "c1_toca_salao"),
                     falha = out("Alguém chuta uma panela. As sentinelas acordam aos berros!", combate = "e_goblins_entrada"),
                     palavras = listOf("esgueirar", "passar", "furtivo", "escondido", "silêncio")),
-                opcao("blefar", "Anunciar-se como 'embaixadores da gente grande'", CONVERSAR, "Teste de Enganação ou de Persuasão (o maior). Goblins adoram pompa.",
+                opcao("blefar", "Anunciar-se como \"embaixadores da gente grande\"", CONVERSAR, "Teste de Enganação ou de Persuasão (o maior). Goblins adoram pompa.",
                     teste = teste(Skill.ENGANACAO, 12, vantagemSe = classe("feiticeiro"), porque = "Seu carisma brilha como fogo"),
-                    sucesso = out("Os goblins arregalam os olhos. 'Embaixadores! Com chapéu e tudo!' Eles escoltam vocês, com muita cerimônia, até o chefe.", relacao("goblins", 1), xp(15), next = "c1_toca_salao"),
-                    falha = out("'Embaixador é coisa que se come?', pergunta um goblin. O outro já está gritando por reforços.", combate = "e_goblins_entrada"),
+                    sucesso = out("Os goblins arregalam os olhos. \"Embaixadores! Com chapéu e tudo!\" Eles escoltam vocês, com muita cerimônia, até o chefe.", relacao("goblins", 1), xp(15), next = "c1_toca_salao"),
+                    falha = out("\"Embaixador é coisa que se come?\", pergunta um goblin. O outro já está gritando por reforços.", combate = "e_goblins_entrada"),
                     palavras = listOf("anunciar", "embaixador", "conversar", "blefar", "enganar")),
                 opcao("atacar", "Atacar as sentinelas", LUTAR, "Combate contra os goblins da entrada.",
                     combate = "e_goblins_entrada", sucesso = out("Vocês avançam sobre a fogueira com as armas em punho."),
@@ -183,7 +183,7 @@ object CoroaAct1 {
                 flag("elinor_resgatada") to "A jaula está aberta. Elinor segura a mão de vocês e não larga de jeito nenhum.",
                 flag("entrada_furtiva") to "Ninguém viu vocês chegarem. Os goblins estão de costas, discutindo sobre galinhas.",
             ),
-            aiBrief = "Salão da caverna goblin, iluminado por cogumelos azuis. Gorgolho, chefe fanfarrão de panela na cabeça, num trono de barris. A jaula fica atrás dele. Siga a descrição atual para saber se Elinor ainda está presa. Os goblins estão com medo dos 'ossudos' (mortos-vivos) que os expulsaram das minas.",
+            aiBrief = "Salão da caverna goblin, iluminado por cogumelos azuis. Gorgolho, chefe fanfarrão de panela na cabeça, num trono de barris. A jaula fica atrás dele. Siga a descrição atual para saber se Elinor ainda está presa. Os goblins estão com medo dos \"ossudos\" (mortos-vivos) que os expulsaram das minas.",
             npcs = listOf("gorgolho"),
             onEnter = listOf(conhece("gorgolho")),
             choices = listOf(
@@ -201,13 +201,13 @@ object CoroaAct1 {
 
                         O chefe entrega um amuleto de osso. "Tirei de um esqueleto. Quando tem outro por perto, isso aqui esquenta."
                         """, marca("elinor_resgatada"), marca("pacto_goblin"), relacao("goblins", 2), ganha("amuleto_osso"), missao("q_elinor", 1), marco("elinor"), xp(40)),
-                    falha = out("Gorgolho cruza os braços. 'Gente grande mente. Gorgolho quer prova! Gorgolho quer... luta!'", combate = "e_gorgolho"),
+                    falha = out("Gorgolho cruza os braços. \"Gente grande mente. Gorgolho quer prova! Gorgolho quer... luta!\"", combate = "e_gorgolho"),
                     palavras = listOf("prometer", "trato", "ajuda", "negociar", "acordo")),
                 opcao("libertar", "Abrir a jaula de Elinor às escondidas", FURTIVO, "Teste de Ladinagem. Se falhar, a luta começa.",
                     requer = noFlag("elinor_resgatada"),
                     teste = teste(Skill.LADINAGEM, 13, vantagemSe = flag("entrada_furtiva"), porque = "Ninguém sabe que vocês estão aqui"),
                     sucesso = out("O cadeado é um nó de corda e um prego torto. Você o abre em segundos, e Elinor sai na ponta dos pés. No caminho, você ainda pega um amuleto de osso pendurado no trono como troféu.", marca("elinor_resgatada"), ganha("amuleto_osso"), missao("q_elinor", 1), marco("elinor"), xp(30)),
-                    falha = out("A jaula range alto. Trinta cabeças verdes se viram para você. 'LADRÃO!'", combate = "e_gorgolho"),
+                    falha = out("A jaula range alto. Trinta cabeças verdes se viram para você. \"LADRÃO!\"", combate = "e_gorgolho"),
                     palavras = listOf("jaula", "abrir", "libertar", "soltar", "escondido")),
                 opcao("lutar", "Atacar Gorgolho e libertar Elinor à força", LUTAR, "Combate contra o chefe goblin e seus guarda-costas.",
                     requer = noFlag("elinor_resgatada"),
@@ -243,7 +243,7 @@ object CoroaAct1 {
                     palavras = listOf("defender", "lutar", "esqueletos", "mortos", "praça")),
                 opcao("barricada", "Organizar os aldeões numa barricada de carroças", DECIDIR, "Teste de Persuasão ou de Intimidação. Se der certo, os mortos chegam enfraquecidos.",
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("escudeiro"), classe("guerreiro")), porque = "Você sabe dar ordens em batalha"),
-                    sucesso = out("'Carroças no meio da rua! Forcados para a frente!' Os aldeões obedecem, e a barricada segura os mortos tempo suficiente para vocês escolherem onde lutar.", relacao("vila", 1), xp(15), combate = "e_ossudos_vila"),
+                    sucesso = out("\"Carroças no meio da rua! Forcados para a frente!\" Os aldeões obedecem, e a barricada segura os mortos tempo suficiente para vocês escolherem onde lutar.", relacao("vila", 1), xp(15), combate = "e_ossudos_vila"),
                     falha = out("Ninguém escuta no meio do pânico. Os mortos chegam à praça.", combate = "e_ossudos_vila"),
                     palavras = listOf("barricada", "aldeões", "organizar", "carroças")),
             ),
@@ -269,7 +269,7 @@ object CoroaAct1 {
                     sucesso = out("""
                         Brunilda baixa a voz. "O barão morreu logo depois de beber vinho. Disseram que foi o coração. Desde então, Dom Rodrigo, o mordomo, manda no castelo. Reparem no anel dele. Sempre que mente, ele gira o anel."
                         """, marca("desconfia_rodrigo"), relacao("castelo", 1), xp(15)),
-                    falha = out("'Perguntem à Dona Isolda. Eu só levo recados e corto cabeças.'"),
+                    falha = out("\"Perguntem à Dona Isolda. Eu só levo recados e corto cabeças.\""),
                     palavras = listOf("capitã", "castelo", "perguntar", "brunilda")),
                 opcao("partir", "Descansar e partir para o castelo ao amanhecer (fim do Ato I)", DECIDIR, "Descanso longo. Começa o Ato II.",
                     sucesso = out("""

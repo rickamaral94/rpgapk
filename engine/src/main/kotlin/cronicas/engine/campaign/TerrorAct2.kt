@@ -59,7 +59,7 @@ object TerrorAct2 {
 
             Atrás dele, uma freira faz sinal para vocês tomarem cuidado. Ferraz não percebe.
             """.trimIndent(),
-            aiBrief = "Chegada ao Asilo Santa Clara do Mar, casarão gradeado na ilha. O Dr. Otaviano Ferraz recebe o grupo como 'a Turma de 1919', gentil e seguro. Irmã Celeste, a freira das cartas, está atrás dele balançando a cabeça; o doutor nunca olha para ela (ela está morta e só os investigadores a veem).",
+            aiBrief = "Chegada ao Asilo Santa Clara do Mar, casarão gradeado na ilha. O Dr. Otaviano Ferraz recebe o grupo como \"a Turma de 1919\", gentil e seguro. Irmã Celeste, a freira das cartas, está atrás dele balançando a cabeça; o doutor nunca olha para ela (ela está morta e só os investigadores a veem).",
             npcs = listOf("ferraz", "celeste"),
             onEnter = listOf(revela("asilo"), conhece("ferraz"), conhece("celeste"), marco("ferraz"), pista("turma_1919")),
             choices = listOf(
@@ -170,7 +170,7 @@ object TerrorAct2 {
             variants = listOf(
                 delirio(4) to "Nas fotos das pastas abertas, os rostos se viram devagar para acompanhar você pela sala.",
             ),
-            aiBrief = "O arquivo no sótão do asilo, cheio de pastas úmidas. Uma gaveta guarda as fichas da 'Turma de 1919', com fotos dos investigadores mais jovens, registros do Sono Profundo e a nota de que a morte deles foi registrada 'para fins administrativos'.",
+            aiBrief = "O arquivo no sótão do asilo, cheio de pastas úmidas. Uma gaveta guarda as fichas da \"Turma de 1919\", com fotos dos investigadores mais jovens, registros do Sono Profundo e a nota de que a morte deles foi registrada \"para fins administrativos\".",
             choices = listOf(
                 opcao("fichas", "Examinar as fichas dos pacientes de 1919", INVESTIGAR, "Teste de Investigação. Rápido, antes que alguém suba.",
                     teste = teste(Skill.INVESTIGACAO, 12),
@@ -267,13 +267,13 @@ object TerrorAct2 {
             revisit = "Vocês voltam à sala de banhos. O vapor continua, e os doze internos dormem nas banheiras, presos pelas lonas.",
             variants = listOf(
                 flag("celeste_encontrada") to "A cisterna está quieta agora. Na beira, alguém deixou um terço de contas pretas.",
-                all(celesteViva, clue("celeste_hidro"), nao(used("c2_hidroterapia", "cisterna"))) to "Irmã Celeste disse que 'fica' aqui. Mas ela não está em lugar nenhum da sala.",
+                all(celesteViva, clue("celeste_hidro"), nao(used("c2_hidroterapia", "cisterna"))) to "Irmã Celeste disse que dorme nesta sala, perto da cisterna. Mas ela não está em lugar nenhum.",
                 all(celesteViva, used("c2_hidroterapia", "cisterna")) to "No fundo da cisterna, o pano cinza continua boiando, atrás da última banheira.",
             ),
             aiBrief = "Sala de hidroterapia: banheiras de louça com internos presos sob lonas, vapor, azulejos brancos. No fundo, a cisterna de água morna que sobe e desce com a maré. Lá estão uma coisa que já foi um interno e o corpo de Irmã Celeste, morta há três semanas.",
             choices = listOf(
                 opcao("cisterna", "Examinar a água da cisterna com a lanterna", INVESTIGAR, "Algo se mexe lá embaixo.",
-                    combate = "e_banheira", sucesso = out("O facho da lanterna revela uma figura humana no fundo da cisterna. De repente, ela se mexe."),
+                    combate = "e_banheira", sucesso = out("A luz da lanterna revela uma figura humana no fundo da cisterna. De repente, ela se mexe."),
                     palavras = listOf("cisterna", "iluminar", "fundo", "alçapão", "água")),
                 opcao("corpo", "Trazer à superfície o que vocês viram na cisterna", INVESTIGAR, "A descoberta pode causar perda de Lucidez.",
                     requer = all(Cond.Used("c2_hidroterapia", "cisterna"), celesteViva),
@@ -312,7 +312,7 @@ object TerrorAct2 {
             variants = listOf(
                 delirio(4) to "Você vê uma pessoa de cabeça raspada deitada na sua antiga cama, de costas para você.",
             ),
-            aiBrief = "A Ala Leste, fechada desde 1919: quartos onde a Turma de 1919 dormiu durante o Sono Profundo. As paredes estão cobertas de frases na letra dos próprios investigadores: 'NÃO ESQUEÇA', 'A PORTA É O SINO', 'ALGUÉM TEM QUE FICAR'.",
+            aiBrief = "A Ala Leste, fechada desde 1919: quartos onde a Turma de 1919 dormiu durante o Sono Profundo. As paredes estão cobertas de frases na letra dos próprios investigadores: \"NÃO ESQUEÇA\", \"A PORTA É O SINO\", \"ALGUÉM TEM QUE FICAR\".",
             onEnter = listOf(revela("ala_leste"), pista("paredes"), horror(14, "1", "1d6", "a própria letra nas paredes")),
             choices = listOf(
                 opcao("cama", "Deitar na cama do seu antigo quarto e fechar os olhos", ARRISCAR, "Teste de Intuição. Talvez uma lembrança volte.",
@@ -393,7 +393,7 @@ object TerrorAct2 {
                 opcao("enganar", "Fingir uma convulsão para o enfermeiro se aproximar", ARRISCAR, "Teste de Enganação.",
                     teste = teste(Skill.ENGANACAO, 12),
                     sucesso = out("O enfermeiro solta as fivelas para evitar que você se machuque. Você se livra das tiras e solta os outros. O grupo prende o enfermeiro à cadeira e foge para o pátio.", xp(25), next = "c2_patio"),
-                    falha = out("'Boa tentativa', diz o enfermeiro, e aperta as fivelas mais um furo.", abala("1")),
+                    falha = out("\"Boa tentativa\", diz o enfermeiro, e aperta as fivelas mais um furo.", abala("1")),
                     palavras = listOf("fingir", "convulsão", "enganar", "enfermeiro")),
                 opcao("celeste", "Olhar para Irmã Celeste e esperar", CONVERSAR, "Ela ainda pode ajudar.",
                     requer = celesteViva,

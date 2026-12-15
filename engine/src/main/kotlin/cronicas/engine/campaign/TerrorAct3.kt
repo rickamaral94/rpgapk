@@ -118,7 +118,7 @@ object TerrorAct3 {
             """
             A lembrança termina. É 1926 de novo. Vocês estão na caverna sob a igreja, diante da porta de bronze do sonho. Ela ainda está entreaberta.
 
-            Ferraz rege o canto dos pacientes adormecidos. A cada voz que se junta ao coro, a Porta se abre um pouco mais. Pela fresta, vocês ouvem a respiração de algo enorme.
+            Ferraz conduz o canto dos pacientes adormecidos, como um maestro. A cada voz que se junta ao coro, a Porta se abre um pouco mais. Pela fresta, vocês ouvem a respiração de algo enorme.
 
             A água se ergue entre vocês e Ferraz. Rostos aparecem na onda. É o Arauto, uma criatura que protege o médico. Da rampa ainda dá para alcançar o sino da igreja.
             """.trimIndent(),

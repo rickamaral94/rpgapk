@@ -89,7 +89,7 @@ object TerrorAct1 {
         Scene(
             "c1_largo", 1, "A praça da igreja", "largo", "cena_largo",
             """
-            Vocês chegam à praça em frente à igreja de Sant'Ana. Uma mulher reza nos degraus. No piso de madeira do coreto, alguém desenhou dezenas de portas a giz.
+            Vocês chegam ao Largo da Matriz, a praça em frente à igreja de Sant'Ana. Uma beata, dessas senhoras que passam o dia na igreja, reza nos degraus. No meio da praça fica o coreto, o palco coberto onde a banda toca nos dias de festa. No piso de madeira dele, alguém desenhou dezenas de portas a giz.
 
             Um caminho ao lado da igreja sobe até o cemitério. A rua que desce até o mar leva ao cais, onde vocês podem procurar um barco para a ilha.
             """.trimIndent(),
@@ -190,7 +190,7 @@ object TerrorAct1 {
             variants = listOf(
                 delirio(4) to "Você ouve a cantiga da pensão. A voz parece vir de uma das covas.",
             ),
-            aiBrief = "Cemitério no morro, de frente para o mar, com cruzes viradas para a água. Trinta e uma covas iguais da 'febre de 1919', afundadas. Uma cruz nova: 'Irmã Celeste do Mar, 1901–1926', enterrada sem corpo há três semanas.",
+            aiBrief = "Cemitério no morro, de frente para o mar, com cruzes viradas para a água. Trinta e uma covas iguais da \"febre de 1919\", afundadas. Uma cruz nova: \"Irmã Celeste do Mar, 1901–1926\", enterrada sem corpo há três semanas.",
             onEnter = listOf(revela("cemiterio")),
             choices = listOf(
                 opcao("cruz", "Ler a cruz nova perto do portão", INVESTIGAR, "Sem teste.",
@@ -222,7 +222,7 @@ object TerrorAct1 {
         Scene(
             "c1_cais", 1, "O Cais dos Pescadores", "cais", "cena_cais",
             """
-            Para chegar ao asilo, vocês precisam atravessar o canal. Só há um barco a motor no cais. O dono, Mestre Arrais, está sentado na proa, fumando um cachimbo.
+            Para chegar ao asilo, vocês precisam atravessar o canal. Só há um barco a motor no cais. O dono é Mestre Arrais. "Arrais" é como se chama quem comanda um barco, e a vila inteira o chama assim. Ele está sentado na proa, fumando um cachimbo.
 
             Quando vê vocês, Arrais tira o cachimbo da boca e examina cada rosto em silêncio.
             """.trimIndent(),
@@ -235,7 +235,7 @@ object TerrorAct1 {
             npcs = listOf("arrais"),
             onEnter = listOf(revela("cais"), conhece("arrais")),
             choices = listOf(
-                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis.", requer = noFlag("arrais_pago"),
+                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis, o dinheiro da época.", requer = noFlag("arrais_pago"),
                     sucesso = out("""
                         Arrais guarda o dinheiro. "Está combinado. Levo vocês de madrugada, na maré cheia. Em 1919, ninguém pagou a volta. Nenhum daqueles passageiros voltou comigo."
                         """, ouro(-10), marca("arrais_pago"), marca("arrais_aceita"), relacao("vila", 1)),

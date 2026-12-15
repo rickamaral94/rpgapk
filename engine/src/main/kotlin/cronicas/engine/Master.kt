@@ -247,7 +247,11 @@ ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:
 ${c.worldBrief.substringBefore(" Tom:")}
 - Fale como numa conversa à mesa. Uma ideia por frase. Use palavras do dia a dia. Evite floreios, comparações, enigmas e frases soltas.
 - Se o roteiro já está claro, preserve a frase. Só mencione sons, cheiros ou objetos que ajudem a entender a ação. Não acrescente uma conclusão poética.
-- Use o mesmo nome para cada pessoa, objeto ou lugar. Explique termos incomuns na primeira vez que aparecerem."""
+- Use o mesmo nome para cada pessoa, objeto ou lugar. Explique termos incomuns na primeira vez que aparecerem.
+- Os jogadores vivem em 2026. Prefira palavras de hoje. Se usar uma palavra de época${glossaryHint(c)}, diga o que ela significa na mesma frase."""
+
+    private fun glossaryHint(c: CampaignContent): String =
+        if (c.glossary.isEmpty()) "" else " (por exemplo: " + c.glossary.filter { it.term[0].isLowerCase() }.take(6).joinToString(", ") { it.term } + ")"
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
     fun context(e: GameEngine, s: CampaignState): String = buildString {

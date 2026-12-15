@@ -23,7 +23,7 @@ object TerrorWorld {
         Npc("iracema", "Dona Iracema", "Dona da Pensão Iracema",
             "Senhora miúda de coque branco e xale preto, que cantarola sem parar uma cantiga antiga. Tem os olhos fundos de quem não dorme.",
             "Proteger o filho Tião, que voltou do mar diferente, e manter os sonhos longe da pensão.", "npc_iracema", "vila",
-            "Doce, maternal, assustada; fala baixinho, chama todos de 'meu filho' e muda de assunto quando falam do mar.",
+            "Doce, maternal, assustada; fala baixinho, chama todos de \"meu filho\" e muda de assunto quando falam do mar.",
             listOf(
                 Topic("quartos", "A senhora estava nos esperando?", "Sim. A Irmã Celeste pediu que eu reservasse os quartos. Ela me deu o nome de cada um de vocês.", relationDelta = 0),
                 Topic("cantiga", "Que cantiga é essa que a senhora canta?", "Minha avó cantava essa música pra acalmar quem sonhava com o mar. Ela começa assim. \"Dorme, dorme, meu amor. Se o mar chamar, não vá.\" Se alguém começar a andar dormindo, cantem baixinho perto dessa pessoa.", effects = listOf(marca("cantiga"))),
@@ -41,7 +41,7 @@ object TerrorWorld {
                 Topic("confissao", "O senhor quer se confessar, padre?", "Tenho medo do que vi. Ferraz levou uma caixa de livros para a ilha. Na volta, olhou direto para mim e perguntou meu nome. A gente se conhecia havia anos.", requires = rel("vila", 1), effects = listOf(xp(15))),
             )),
         Npc("arrais", "Mestre Joaquim Arrais", "Barqueiro do Breu",
-            "Velho pescador de pele de couro curtido, um olho leitoso e mãos enormes. Fuma cachimbo de barro com o fornilho virado para baixo, 'pra chuva não entrar'.",
+            "Velho pescador de pele de couro curtido, um olho leitoso e mãos enormes. Fuma cachimbo de barro com o fornilho virado para baixo, \"pra chuva não entrar\".",
             "Pagar uma dívida antiga: ele levou para a ilha gente que nunca trouxe de volta.", "npc_arrais", "vila",
             "Lacônico, supersticioso, fala por provérbios do mar. Não olha a água de frente.",
             listOf(
@@ -50,8 +50,8 @@ object TerrorWorld {
                 Topic("mar", "O que tem na água, mestre?", "Tem uma igreja no fundo do mar. Debaixo dela, uma porta de bronze. Meu avô dizia que se a gente batesse na porta, acordava uma criatura do outro lado. Nunca quis descobrir se era verdade.", clue = "igreja_afundada"),
             )),
         Npc("ferraz", "Dr. Otaviano Ferraz", "Diretor do Asilo Santa Clara do Mar",
-            "Homem alto e elegante de cinquenta anos, terno cinza impecável, pincenê de ouro e uma voz macia que nunca se altera. As unhas estão sempre úmidas.",
-            "Realizar a Grande Sessão: pôr todos para sonhar o mesmo sonho e abrir a Porta, que ele chama de 'o inconsciente do mundo'.", "npc_ferraz", "asilo",
+            "Homem alto e elegante de cinquenta anos, terno cinza impecável, pincenê de ouro (óculos sem hastes, presos ao nariz) e uma voz macia que nunca se altera. As unhas estão sempre úmidas.",
+            "Realizar a Grande Sessão: pôr todos para sonhar o mesmo sonho e abrir a Porta, que ele chama de \"o inconsciente do mundo\".", "npc_ferraz", "asilo",
             "Gentil, paciente, paternal e absolutamente seguro. Trata todos como pacientes. Nunca levanta a voz; sorri quando mentem para ele.",
             listOf(
                 Topic("boasvindas", "O senhor sabe quem nós somos?", "Vocês participaram do meu tratamento em 1919. Eu mesmo fiz vocês esquecerem o que aconteceu aqui. Na época, achei que seria melhor assim.", clue = "turma_1919"),
@@ -93,7 +93,7 @@ object TerrorWorld {
         EnemyDef("damiao", "Damião, o enfermeiro-chefe", "Homem imenso de avental manchado e cabeça raspada, com uma cicatriz de mordida no pescoço. Reza baixinho para o que sonha no fundo.", 30, 13, 5, "1d8+3", false, 1, 90, "inimigo_damiao", morale = false, portrait = "npc_damiao",
             special = EnemySpecial("Camisa de força", 3, Condition.CONTIDO, 2, Attr.FOR, 13, description = "Ele prende seus braços com as fivelas de couro")),
         EnemyDef("ferraz_inimigo", "Dr. Otaviano Ferraz", "O doutor não luta com as mãos: fala. A voz macia entra pelos ouvidos e encontra as portas que ele mesmo abriu em vocês em 1919.", 32, 13, 5, "1d6+2", true, 2, 150, "inimigo_ferraz", morale = false,
-            special = EnemySpecial("Voz do Médico", 3, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "'Durmam', ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d2")),
+            special = EnemySpecial("Voz do Médico", 3, Condition.AMEDRONTADO, 1, Attr.INU, 13, description = "\"Durmam\", ele diz, e a palavra pesa como um lençol molhado", lucidezLoss = "1d2")),
         EnemyDef("arauto", "O Rei Afogado, Arauto do Fundo", "Uma forma do tamanho de uma igreja, feita de todos os que entraram no mar: braços, rostos, cabelos, redes, tudo costurado pela água. Onde deveria haver uma cabeça, há uma porta aberta.", 60, 14, 7, "2d8+3", false, 0, 400, "inimigo_arauto", morale = false,
             special = EnemySpecial("Canto do Fundo", 2, Condition.AMEDRONTADO, 1, Attr.INU, 14, "2d6", "Mil bocas afogadas cantam a cantiga do Breu de trás para frente", lucidezLoss = "1d4"),
             saves = mapOf(Attr.INU to 4, Attr.VIG to 5)),
@@ -150,8 +150,8 @@ object TerrorWorld {
             negotiation = Negotiation(listOf(Skill.ENGANACAO, Skill.INTIMIDACAO), 14, "Convencer os enfermeiros de que o doutor mandou chamar vocês"),
             fleeDc = 12,
             outcomes = mapOf(
-                VITORIA to out("Damião cai sobre o carrinho de remédios, e os frascos se espalham pelo chão. No bolso do avental dele, entre terços e seringas, há uma chave de ferro molhada, com uma etiqueta: 'Ala Leste'.", ganha("chave_ala_leste"), marca("damiao_vencido"), relacao("asilo", -1), next = "c2_patio"),
-                NEGOCIACAO to out("Os enfermeiros se entreolham. Damião cospe no chão. 'Se o doutor mandou, o doutor que explique.' Eles deixam vocês passar, mas um deles segue vocês com os olhos até a porta.", xp(30), next = "c2_patio"),
+                VITORIA to out("Damião cai sobre o carrinho de remédios, e os frascos se espalham pelo chão. No bolso do avental dele, entre terços e seringas, há uma chave de ferro molhada, com uma etiqueta: \"Ala Leste\".", ganha("chave_ala_leste"), marca("damiao_vencido"), relacao("asilo", -1), next = "c2_patio"),
+                NEGOCIACAO to out("Os enfermeiros se entreolham. Damião cospe no chão. \"Se o doutor mandou, o doutor que explique.\" Eles deixam vocês passar, mas um deles segue vocês com os olhos até a porta.", xp(30), next = "c2_patio"),
                 FUGA to out("Vocês viram o carrinho de remédios no corredor e correm escada abaixo, com o barulho de vidro quebrado atrás.", next = "c2_patio"),
                 RENDICAO to out("Vocês se rendem. Os enfermeiros aplicam um calmante e vocês perdem a consciência.", next = "c2_contencao"),
                 DERROTA to out("Os enfermeiros imobilizam o grupo e aplicam um calmante. Vocês desmaiam.", next = "c2_contencao"),
@@ -165,7 +165,7 @@ object TerrorWorld {
             fleeDc = 13,
             outcomes = mapOf(
                 VITORIA to out("Os afogados voltam a ser água. Nos bancos, só ficam redes podres, conchas e roupas de domingo de outro século.", xp(20), next = "c3_igreja_afogada"),
-                NEGOCIACAO to out("'Requiem aeternam dona eis, Domine...' Um a um, os afogados se sentam de novo, baixam a cabeça e afundam no escuro como gente que, enfim, pode descansar.", xp(60), acalma("1d3"), marca("missa_rezada"), next = "c3_igreja_afogada"),
+                NEGOCIACAO to out("\"Requiem aeternam dona eis, Domine...\" Um a um, os afogados se sentam de novo, baixam a cabeça e afundam no escuro como gente que, enfim, pode descansar.", xp(60), acalma("1d3"), marca("missa_rezada"), next = "c3_igreja_afogada"),
                 FUGA to out("Vocês nadam por cima dos bancos até os degraus do altar, com mãos frias raspando nos tornozelos.", next = "c3_igreja_afogada"),
                 RENDICAO to out("Vocês param. Os afogados cercam vocês, e cada um encosta a testa fria na testa de vocês, um por um, como num beijo de paz. Depois voltam para os bancos.", abala("1d3", Alvo.TODOS), next = "c3_igreja_afogada"),
                 DERROTA to out("Vocês acordam nos degraus do altar, tossindo água. Os afogados estão de volta aos bancos, olhando para frente. Esperando a missa.", abala("1d2", Alvo.TODOS), next = "c3_igreja_afogada"),
@@ -193,8 +193,8 @@ object TerrorWorld {
                 VITORIA to out("Ferraz cai sentado junto ao altar. \"Eu só queria descobrir o que havia do outro lado.\" O Arauto se desfaz e a Porta começa a fechar.", marca("ferraz_derrotado"), marca("arauto_vencido"), next = "fim_despertar"),
                 NEGOCIACAO to out("Ao ouvir as próprias anotações de 1919, Ferraz começa a tremer. \"Eu prometi cuidar de vocês.\" Ele solta o bisturi e interrompe a sessão.", marca("ferraz_rendido"), marca("arauto_vencido"), xp(100), next = "fim_despertar"),
                 FUGA to out("Vocês voltam pela rampa e sobem a escada. O médico fica na caverna.", next = "fim_mare"),
-                RENDICAO to out("Vocês param. O doutor guarda o bisturi no bolso do colete e estende a mão, gentil. 'Vamos voltar para a cama.'", next = "fim_internados"),
-                DERROTA to out("O bisturi de prata brilha, e o doutor diz, muito calmo: 'Só uma picadinha.'", next = "fim_internados"),
+                RENDICAO to out("Vocês param. O doutor guarda o bisturi no bolso do colete e estende a mão, gentil. \"Vamos voltar para a cama.\"", next = "fim_internados"),
+                DERROTA to out("O bisturi de prata brilha, e o doutor diz, muito calmo: \"Só uma picadinha.\"", next = "fim_internados"),
             ),
             aiBrief = "Depois que o canto se quebra (sino, nome ou internos acordados): o Arauto se desfaz e o Dr. Ferraz, desesperado, tenta terminar a Grande Sessão com as próprias mãos."),
     )
@@ -252,7 +252,7 @@ object TerrorWorld {
         MilestoneDef("obitos", "O grupo descobriu os próprios nomes no livro de óbitos de 1919."),
         MilestoneDef("sonho", "O grupo sonhou o mesmo sonho: uma porta de bronze no fundo do mar."),
         MilestoneDef("ato1", "Fim do Ato I: às 3h33, a vila inteira caminhou dormindo para o mar, e o grupo atravessou para a ilha com Mestre Arrais."),
-        MilestoneDef("ferraz", "O Dr. Ferraz recebeu o grupo como 'a Turma de 1919'."),
+        MilestoneDef("ferraz", "O Dr. Ferraz recebeu o grupo como \"a Turma de 1919\"."),
         MilestoneDef("celeste", "O grupo encontrou o corpo de Irmã Celeste na cisterna da hidroterapia."),
         MilestoneDef("ato2", "Fim do Ato II: a Grande Sessão começou, e o grupo desceu sob a ilha."),
         MilestoneDef("lembranca", "O grupo lembrou o que fez em 1919."),
@@ -264,7 +264,7 @@ object TerrorWorld {
         PrologueSection("Brasil, 1926", """
             É junho de 1926, inverno. No litoral sul, no fim de uma estrada de terra, fica Sant'Ana do Breu, uma vila de pescadores de casas caiadas e ruas de areia.
 
-            Em frente à vila, numa ilha de pedra negra, funciona o Asilo Santa Clara do Mar, um hospital psiquiátrico dirigido por um médico famoso, o Dr. Otaviano Ferraz.
+            Em frente à vila, numa ilha de pedra negra, funciona o Asilo Santa Clara do Mar. Na época, "asilo" era o nome dos hospitais psiquiátricos. Quem dirige este é um médico famoso, o Dr. Otaviano Ferraz.
         """),
         PrologueSection("A carta", """
             Há três semanas, alguém enviou uma carta a cada um de vocês. Todas traziam a mesma mensagem escrita à mão. Quem assinava era a Irmã Celeste, enfermeira do asilo.

@@ -346,6 +346,8 @@ class CampaignContent(
     val classIds: List<String> = Rules.classes.keys.toList(),
     /** Prefácio da jornada. Vazio: a campanha começa direto na primeira cena. */
     val prologue: List<PrologueSection> = emptyList(),
+    /** Palavras de época explicadas durante o jogo (texto sublinhado e aba Glossário do diário). */
+    val glossary: List<GlossaryTerm> = emptyList(),
     val originIds: List<String> = Rules.origins.keys.toList(),
     val portraits: List<Pair<String, String>> = emptyList(),
     val classPortraits: Map<String, ClassPortraits> = emptyMap(),

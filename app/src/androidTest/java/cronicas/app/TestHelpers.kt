@@ -2,6 +2,7 @@ package cronicas.app
 
 import android.util.Log
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -178,4 +179,30 @@ fun Rule.startJourney() {
     clickInScene("comecar_jornada")
     idle()
     waitUntil(120_000) { vm.view?.prologuePending == false }
+}
+
+/**
+ * Toca numa palavra sublinhada do glossário que esteja na tela e devolve o termo tocado,
+ * ou null se nenhuma abriu a explicação. O toque cai no meio da primeira letra da palavra.
+ */
+fun Rule.tapGlossaryWord(): String? {
+    val withTerms = SemanticsMatcher("texto com glossário") { it.config.contains(cronicas.app.ui.GlossaryTermsKey) }
+    val nodes = onAllNodes(withTerms).fetchSemanticsNodes()
+    for (i in nodes.indices) {
+        val node = onAllNodes(withTerms)[i]
+        val sn = node.fetchSemanticsNode()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        sn.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        val layout = layouts.firstOrNull() ?: continue
+        val hit = Glossary.find(layout.layoutInput.text.text, vm.content.glossary).firstOrNull() ?: continue
+        val box = layout.getBoundingBox(hit.start)
+        // só toca se a letra estiver dentro da parte visível do texto
+        val visible = sn.boundsInWindow
+        val p = androidx.compose.ui.geometry.Offset(box.center.x, box.center.y)
+        if (sn.positionInWindow.y + p.y !in visible.top..visible.bottom) continue
+        runCatching { node.performTouchInput { click(p) } }
+        waitForIdle()
+        if (has("glossario_dialogo")) return hit.term.term
+    }
+    return null
 }
