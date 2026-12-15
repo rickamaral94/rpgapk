@@ -39,6 +39,7 @@ fun NewCampaignScreen(vm: GameViewModel) {
 
     // A campanha continua na mesma posição enquanto a ficha ocupa a tela.
     val campaignScroll = rememberScrollState()
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     editing?.let { (idx, guided) ->
         val base = if (idx >= 0) drafts[idx] else CharacterDraft.blank(vm.content)
         CharacterEditor(base, guided, vm.content, solo = party + (if (idx < 0) 1 else 0) == 1,
@@ -53,36 +54,21 @@ fun NewCampaignScreen(vm: GameViewModel) {
             Text(if (prev != null) "Continuar a história" else "Nova campanha", style = MaterialTheme.typography.headlineSmall)
         }
         if (prev != null) ContinuationHeader(vm, prev, dropped)
-        else SectionTitle("Aventura")
-        if (prev == null) vm.adventures.forEach { adv ->
-            val available = vm.unlocked(adv)
-            val parent = adv.continues?.let { Campaigns.byId(it) }
-            val sel = available && adv.id == vm.content.id
-            Card(Modifier.fillMaxWidth().padding(start = if (parent == null) 0.dp else 16.dp, top = 4.dp, bottom = 4.dp).clickable(enabled = available) {
-                if (!sel) { vm.selectAdventure(adv.id); drafts.clear() }
-            }.testTag("aventura_${adv.id}"), colors = CardDefaults.cardColors(containerColor = if (sel) Sea else MaterialTheme.colorScheme.surface)) {
-                Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // Capa inteira em 16:9: o recorte quadrado cortava o farol, o castelo e o asilo.
-                    AssetImage(adv.coverImage, Modifier.width(112.dp).height(63.dp).clip(RoundedCornerShape(8.dp)), description = adv.title)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(sel, null, enabled = available); Text(adv.title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (sel) Lamp else Foam) }
-                        if (!available) {
-                            Text("Bloqueado · Conclua ${parent?.title} para liberar este capítulo.",
-                                fontSize = 13.sp, color = Lamp, modifier = Modifier.testTag("bloqueado_${adv.id}"))
-                        } else {
-                            if (parent == null && vm.sequelOf(adv.id) != null)
-                                Text("Capítulo 1", fontSize = 12.sp, color = Lamp)
-                            Text(adv.tagline, fontSize = 12.sp, color = Mist)
-                        }
-                        if (sel) Text(adv.synopsis, fontSize = 13.sp)
-                        if (sel && adv.mood == "terror") Text(
-                            "Aviso: terror psicológico. Há internação psiquiátrica à força, afogamento, criança em perigo e perda de sanidade. " +
-                                "Os personagens têm Lucidez, além de PV. Melhor com fones e luz apagada, e com quem topou o tema.",
-                            fontSize = 12.sp, color = Coral, modifier = Modifier.padding(top = 4.dp).testTag("aviso_terror"))
-                    }
+        else {
+            MenuArt()
+            Journeys(vm, expanded, { expanded = it }, vm.content.id) { adv ->
+                if (vm.content.id != adv.id) {
+                    vm.selectAdventure(adv.id)
+                    drafts.clear()
                 }
             }
+            val adv = vm.content
+            SectionTitle(adv.title)
+            Text(adv.synopsis, fontSize = 14.sp)
+            if (adv.mood == "terror") Text(
+                "Aviso: terror psicológico. Há internação psiquiátrica à força, afogamento, criança em perigo e perda de sanidade. " +
+                    "Os personagens têm Lucidez, além de PV. Melhor com fones e luz apagada, e com quem topou o tema.",
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp).testTag("aviso_terror"))
         }
         if (prev == null) Text("Aventura em 3 atos · 1 a 4 jogadores no mesmo aparelho. Cada aventura tem suas próprias classes e origens; trocar de aventura limpa os personagens criados.", fontSize = 12.sp, color = Mist)
         if (prev == null && vm.content.continues != null) PriorEndingPicker(vm, priorEnding) { priorEnding = it }

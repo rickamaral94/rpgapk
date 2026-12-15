@@ -81,6 +81,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         rememberEndings(saves.filter { it.ended }.map { it.contentId })
     }
 
+    fun finished(id: String) = id in completed
+
     fun unlocked(adv: CampaignContent): Boolean = adv.continues?.let { it in completed } ?: true
 
     fun selectAdventure(id: String) {

@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.7.4 ]]; then grep -F "versionCode='19' versionName='1.7.4'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v1.8.0 ]]; then grep -F "versionCode='20' versionName='1.8.0'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -95,7 +95,7 @@ jobs:
           adb shell pm list instrumentation
           failed=0
           adb shell wm size 1080x1440
-          for test in K_RolagemFichaTest#livre K_RolagemFichaTest#guiado K_RolagemFichaTest#retornoCampanha; do
+          for test in K_RolagemFichaTest#livre K_RolagemFichaTest#guiado K_RolagemFichaTest#retornoCampanha J_ContinuacaoTest#jornadas J_ContinuacaoTest#capitulo1ContinuaNoCapitulo2; do
             echo "$test"
             adb shell am instrument -w -e class "cronicas.app.$test" io.github.rickamaral94.cronicasdamare.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result
             grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s CronicasTeste | tail -40; adb logcat -d -s AndroidRuntime | tail -50; failed=1; }
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Nova campanha mantém a posição da tela ao fechar a ficha. A distribuição de pontos preserva a rolagem nos modos livre e guiado. Instale por cima da 1.7.3. Quem usa uma versão anterior à 1.7.3 deve exportar as campanhas antes de migrar para a nova assinatura.' > notas
+          echo 'A Taverna das Marés recebe o grupo na tela inicial. No Farol, toque na jornada para mostrar ou recolher seus capítulos. Conclua o primeiro para liberar O Mar que Recua. Mestre, narração e som ficam na engrenagem. Atualize diretamente sobre a versão 1.7.3 ou 1.7.4. Quem usa uma versão anterior à 1.7.3 deve exportar as campanhas antes de migrar para a nova assinatura.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

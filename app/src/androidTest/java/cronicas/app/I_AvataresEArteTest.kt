@@ -32,6 +32,7 @@ class I_AvataresEArteTest {
         for (c in Campaigns.all.filter { it.continues == null }) {
             rule.waitTag("home")
             rule.click("nova_campanha")
+            if (rule.vm.sequelOf(c.id) != null) rule.click("jornada_${c.id}")
             rule.click("aventura_${c.id}")
             rule.click("criar_livre")
             // A galeria mostra todos os retratos da campanha: em destaque o par da classe, e os demais em seguida.

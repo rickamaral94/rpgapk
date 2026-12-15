@@ -72,6 +72,30 @@ class J_ContinuacaoTest {
         return end
     }
 
+    @Test fun jornadas() = rule.withoutMusic {
+        val root = "jornada_${FarolCampaign.ID}"
+        val sequel = "aventura_${Brisa2Campaign.ID}"
+        rule.waitTag("home")
+        rule.click("configuracoes")
+        rule.waitTag("abrir_modelo")
+        rule.click("fechar_config")
+        rule.waitTag(root)
+        assertFalse(rule.has(sequel))
+        rule.click(root)
+        rule.onNodeWithTag(sequel).assertIsNotEnabled()
+        rule.click(root)
+        assertFalse(rule.has(sequel))
+        rule.click("nova_campanha")
+        rule.waitTag(root)
+        assertFalse(rule.has(sequel))
+        rule.click("usar_pronto")
+        rule.click(root)
+        rule.onNodeWithTag(sequel).assertIsNotEnabled()
+        rule.click(root)
+        assertTrue(rule.hasText("Personagens (1/4)"))
+        assertFalse(rule.has(sequel))
+    }
+
     @Test fun capitulo1ContinuaNoCapitulo2() = rule.withoutDiceAnimation {
         rule.idle()
         assertFalse("estes testes rodam SEM o modelo", rule.vm.models.installed)
@@ -82,6 +106,7 @@ class J_ContinuacaoTest {
         if (!rule.vm.unlocked(Brisa2Campaign.content)) {
             say("Conferindo bloqueio inicial de Brisaleira II")
             rule.runOnUiThread { rule.vm.startNewCampaign() }
+            rule.click("jornada_${FarolCampaign.ID}")
             rule.waitTag("aventura_${Brisa2Campaign.ID}")
             assertTrue(rule.hasText("Bloqueado · Conclua"))
             rule.onNodeWithTag("aventura_${Brisa2Campaign.ID}").assertIsNotEnabled()
@@ -150,6 +175,7 @@ class J_ContinuacaoTest {
         rule.waitTag("home")
         rule.idle()
         rule.runOnUiThread { rule.vm.startNewCampaign() }
+        rule.click("jornada_${FarolCampaign.ID}")
         rule.click("aventura_${Brisa2Campaign.ID}")
         rule.waitTag("continuar_save_${ch1.id}")
         rule.click("final_anterior_fim_bruma")
