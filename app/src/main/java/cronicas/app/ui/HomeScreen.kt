@@ -52,7 +52,7 @@ fun HomeScreen(vm: GameViewModel) {
             Column(Modifier.widthIn(max = 700.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
                 if (last != null) {
                     MenuAction("Continuar jornada", "continuar", true,
-                        "${last.name} · Ato ${last.act} · ${last.sceneTitle}") { vm.openCampaign(last.id) }
+                        "${last.name} · Ato ${last.act} · ${last.sceneTitle}") { vm.resumeCampaign(last.id) }
                 }
                 MenuAction("Nova campanha", "nova_campanha", last == null) { vm.startNewCampaign() }
                 Journeys(vm, expanded, { expanded = it }) { chapter ->
@@ -63,7 +63,7 @@ fun HomeScreen(vm: GameViewModel) {
             }
         }
         items(vm.campaigns, key = { it.id }) { c ->
-            CampaignCard(c, onOpen = { vm.openCampaign(c.id) }, onExport = {
+            CampaignCard(c, onOpen = { vm.resumeCampaign(c.id) }, onExport = {
                 exportId = c.id
                 exporter.launch("cronicas-${c.name.replace(Regex("[^A-Za-z0-9]+"), "-").lowercase()}.json")
             }, onDelete = { confirmDelete = c })
@@ -77,6 +77,23 @@ fun HomeScreen(vm: GameViewModel) {
                 Text("Os saves ficam só neste aparelho. Exporte um backup para guardar ou levar a outro aparelho.", fontSize = 12.sp, color = Mist)
             }
         }
+    }
+    vm.recap?.let { recap ->
+        AlertDialog(onDismissRequest = vm::dismissRecap,
+            title = { Text("Na última sessão…") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AssetImage(recap.image, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+                    Text(recap.scene, style = MaterialTheme.typography.titleMedium)
+                    recap.action?.let { Text(it) }
+                    Text(recap.pending)
+                }
+            },
+            confirmButton = {
+                Button(onClick = { vm.dismissRecap(); vm.openCampaign(recap.id) }, modifier = Modifier.testTag("voltar_cena")) {
+                    Text("Voltar à cena")
+                }
+            })
     }
     if (settingsOpen) AlertDialog(
         onDismissRequest = { settingsOpen = false },

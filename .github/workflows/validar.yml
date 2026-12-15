@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.0 ]]; then grep -F "versionCode='22' versionName='1.9.0'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.1 ]]; then grep -F "versionCode='23' versionName='1.9.1'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -95,7 +95,7 @@ jobs:
           adb shell pm list instrumentation
           failed=0
           adb shell wm size 1080x1440
-          for test in I_AvataresEArteTest#pinturasAbremNoAparelho K_RolagemFichaTest#livre K_RolagemFichaTest#guiado K_RolagemFichaTest#retornoCampanha J_ContinuacaoTest#jornadas J_ContinuacaoTest#capitulo1ContinuaNoCapitulo2; do
+          for test in I_AvataresEArteTest#pinturasAbremNoAparelho K_RolagemFichaTest#livre K_RolagemFichaTest#guiado K_RolagemFichaTest#retornoCampanha J_ContinuacaoTest#jornadas J_ContinuacaoTest#retomada J_ContinuacaoTest#capitulo1ContinuaNoCapitulo2; do
             echo "$test"
             adb shell am instrument -w -e class "cronicas.app.$test" io.github.rickamaral94.cronicasdamare.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result
             grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s CronicasTeste | tail -40; adb logcat -d -s AndroidRuntime | tail -50; failed=1; }
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'A Taverna ganha brasas e o Farol recebe chuva. Cenas selecionadas usam neblina, chuva e sons locais. Em Configurações, ajuste Animar cenários e Sons do ambiente. Instale por cima da 1.8.1.' > notas
+          echo 'Depois de uma pausa de 30 minutos, Continuar jornada mostra a cena salva, a última ação registrada e o que ficou pendente. O resumo funciona offline. Instale sobre a versão 1.9.0.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

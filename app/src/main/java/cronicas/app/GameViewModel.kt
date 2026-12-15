@@ -177,6 +177,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { campaigns = withContext(worker) { listAndUnlock() } }
     }
 
+    var recap by mutableStateOf<SessionRecap?>(null)
+        private set
+
+    fun dismissRecap() { recap = null }
+
+    fun resumeCampaign(id: String) = launchWork("Abrindo campanha…") {
+        val state = store.load(id)
+        val adventure = Campaigns.byId(state.contentId)
+        if (adventure != null && !state.prologuePending && state.phase != Phase.FIM &&
+            System.currentTimeMillis() - state.updatedAt >= 30 * 60_000L) {
+            recap = adventure.sessionRecap(state)
+        } else openCampaignNow(id)
+    }
+
     fun openCampaign(id: String) = launchWork("Abrindo campanha…") { openCampaignNow(id) }
 
     private fun openCampaignNow(id: String) {

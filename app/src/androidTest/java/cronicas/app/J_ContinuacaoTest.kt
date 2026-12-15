@@ -72,6 +72,29 @@ class J_ContinuacaoTest {
         return end
     }
 
+    @Test fun retomada() = rule.withoutMusic {
+        val vm = rule.vm
+        rule.idle()
+        rule.runOnUiThread {
+            vm.selectAdventure(FarolCampaign.ID)
+            vm.createCampaign("Retomada", listOf(CharacterDraft.pregen(0, "Teste")), DmMode.GUIADO)
+        }
+        rule.waitTag("tela_jogo"); rule.idle()
+        rule.startJourney(); rule.idle()
+        val saved = vm.view!!.deepCopy()
+        rule.runOnUiThread { vm.closeCampaign() }
+        rule.waitTag("home")
+        vm.store.save(saved, System.currentTimeMillis() - 31 * 60_000L)
+        rule.runOnUiThread { vm.resumeCampaign(saved.id) }
+        rule.waitTag("voltar_cena")
+        assertTrue(rule.hasText("Na última sessão"))
+        rule.click("voltar_cena")
+        rule.waitTag("tela_jogo"); rule.idle()
+        assertEquals(saved.id, vm.view!!.id)
+        assertEquals(saved.sceneId, vm.view!!.sceneId)
+        assertEquals(saved.logSeq, vm.view!!.logSeq)
+    }
+
     @Test fun jornadas() = rule.withoutMusic {
         val root = "jornada_${FarolCampaign.ID}"
         val sequel = "aventura_${Brisa2Campaign.ID}"
