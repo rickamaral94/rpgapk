@@ -1,0 +1,39 @@
+name: Conferir assinatura de atualização
+on:
+  push:
+    branches: [teste/assinatura-173]
+permissions:
+  actions: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49595159958
+          name: compilacao-sem-assinatura
+      - name: Conferir APK de referência
+        run: |
+          echo '5b4dc58620a3da8d859cbb3d419e2bc700175c92045b0c74fa529eb0caa527fe  unsigned.apk' | sha256sum -c -
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - name: Testar assinatura e comparar certificado com a versão 1.7.3
+        env:
+          SIGNING: ${{ secrets.CRONICAS_SIGNING }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          test -n "$SIGNING" || { echo "Secret ausente"; exit 1; }
+          jq -er .keystore <<< "$SIGNING" 2>/dev/null | base64 -d > "$work/key" || { echo "Formato inválido"; exit 1; }
+          export STORE_PASS="$(jq -er .password <<< "$SIGNING" 2>/dev/null)"
+          alias_name=$(jq -er .alias <<< "$SIGNING" 2>/dev/null)
+          unset SIGNING
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" sign --ks "$work/key" --ks-key-alias "$alias_name" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out "$work/test.apk" unsigned.apk > /dev/null 2>&1 || { echo "Falha ao assinar"; exit 1; }
+          unset STORE_PASS
+          "$bt/apksigner" verify --verbose --print-certs "$work/test.apk" > "$work/cert"
+          grep -Fx 'Number of signers: 1' "$work/cert"
+          test "$(sed -n 's/^.*Signer.* certificate SHA-256 digest: //p' "$work/cert" | sort -u)" = 25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d
+          echo "Certificado idêntico ao da 1.7.3"
