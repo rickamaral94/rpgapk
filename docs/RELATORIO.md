@@ -1,7 +1,56 @@
-# Relatório das versões 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.6.0, 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.6.0
+
+**Por que esta versão existe.** O dono do projeto disse que o jogo "começa na correria": a primeira cena já é ação, e ninguém sabe ainda onde está nem por quê. O pedido foi um prefácio para cada campanha, com um resumo da situação e de onde os personagens estão, antes de o jogo começar.
+
+## O que mudou
+- **Conteúdo:**
+  - `PrologueSection` e `CampaignContent.prologue`;
+  - as três campanhas ganharam cinco partes de prefácio cada uma: o mundo, o que aconteceu, quem são vocês, onde estão e o que está em jogo;
+  - no terror, uma das partes explica a Lucidez.
+- **Motor:**
+  - `newCampaign` registra o prefácio no diário como narração do roteiro e marca `CampaignState.prologuePending`. Nessa entrada, `speaker` vale `PROLOGUE_SPEAKER`;
+  - o prefácio traz os nomes dos personagens da mesa. Só os nomes: a forma dupla das classes, como "Guerreiro(a)", ficaria estranha lida em voz alta;
+  - a primeira cena só começa com `beginJourney`;
+  - enquanto o prefácio está pendente:
+    - não há escolhas nem personagens para conversar;
+    - `choose`, `talk` e `rollPending` recusam a ação;
+    - a ação livre devolve um aviso;
+  - saves antigos carregam `prologuePending = false` e continuam de onde estavam.
+- **Voz:** cada título do prefácio começa com "## ". A preparação para a voz descarta o símbolo, e o título é dito sozinho, com pausa de parágrafo.
+- **App:**
+  - o prefácio aparece como um cartão com os títulos em destaque;
+  - o topo mostra a capa da aventura e a palavra "Prefácio";
+  - embaixo há o botão **Começar a jornada**. Ao tocar nele, a leitura em voz para e o mestre narra a primeira cena.
+- **Textos:** as primeiras cenas das três campanhas foram ajustadas para continuar o prefácio sem repeti-lo.
+  - Brisaleira: Benedita não repete o que aconteceu.
+  - Coroa: a cena não repete onde fica a estalagem.
+  - Breu: a carta não é citada de novo.
+- **Testes do app:** os testes instrumentados tocam em "Começar a jornada" depois de criar a campanha (`startJourney`). Os testes que criam a campanha pela tela conferem que o prefácio vem primeiro.
+
+## Testado na 1.6.0
+- **Motor:** 114 testes, 0 falhas.
+  - `PrologueTest` é novo. Ele confere, nas três campanhas:
+    - que nada acontece antes de "Começar a jornada";
+    - os nomes do grupo no texto;
+    - a leitura em voz dos títulos;
+    - que o prefácio pendente sobrevive ao save.
+  - Os testes de regras começam a jornada direto (`TestKit.newSession(prologo = false)`).
+  - As transcrições do `TranscriptDump` foram lidas, com o prefácio seguido da primeira cena nas três campanhas.
+- **Emulador** (API 30, x86_64, sem aceleração):
+  - `A1_CriacaoEJogoTest` passou em 568 s. O teste cria duas fichas pela tela, confere que o prefácio vem antes da primeira cena, toca em "Começar a jornada" e joga até combater e subir de nível.
+  - `A2_ReabrirEBackupTest` passou: reabriu sem perdas, exportou o backup e o restaurou.
+    - Na primeira rodada, o emulador acusou "app não responde" ao trocar de janela. Era o mesmo aviso de foco já visto nas versões 1.4.0 e 1.4.1. A segunda rodada passou inteira.
+    - Nesse momento a reabertura já tinha sido conferida.
+  - Na primeira tentativa, dois scripts de teste rodaram ao mesmo tempo. A reinstalação de um derrubou o processo do outro. Essa rodada foi descartada.
+- **APK de distribuição:** assinado com o certificado de sempre (`DE:28:BB:A0…35:62:88`), conferido com `apksigner`. Versão 11 / 1.6.0.
+- **Não testado:**
+  - B, D, E, F e G (as campanhas completas pela interface) não rodaram nesta versão. Eles também passam pelo prefácio através do mesmo `startJourney`.
+  - O Mestre IA com o modelo real não foi rodado. O prefácio é texto do roteiro, e a IA o recebe como contexto.
 
 # Versão 1.5.2
 
