@@ -267,13 +267,13 @@ object Rules {
         ItemDef("maleta_medica", "Maleta médica", "Estetoscópio, ataduras, morfina. Estabiliza um aliado caído (1 PV) como um kit de curandeiro.", ItemType.FERRAMENTA, valor = 20),
         ItemDef("cantil", "Cantil com cachaça", "Esquenta o peito e cala os pensamentos. Por um tempo.", ItemType.CONSUMIVEL, valor = 1),
         // Itens de missão (terror)
-        ItemDef("carta_celeste", "Carta de Irmã Celeste", "Papel úmido, letra apressada: \"Venham. Ele sabe o nome de vocês.\"", ItemType.MISSAO, missao = true),
+        ItemDef("carta_celeste", "Carta de Irmã Celeste", "Papel úmido, letra apressada: \"Venham ao Breu antes da lua nova. Preciso da ajuda de vocês outra vez. Sei que talvez não se lembrem de mim.\"", ItemType.MISSAO, missao = true),
         ItemDef("registro_1919", "Página do livro de óbitos de 1919", "Arrancada do livro da paróquia. Os nomes de vocês estão nela.", ItemType.MISSAO, missao = true),
         ItemDef("ficha_paciente", "Fichas de pacientes de 1919", "Fotos de vocês mais jovens, de olhos vazios. Tratamento: Sono Profundo.", ItemType.MISSAO, missao = true),
         ItemDef("chave_ala_leste", "Chave da Ala Leste", "Ferro frio, sempre molhado, mesmo guardado no bolso.", ItemType.MISSAO, missao = true),
         ItemDef("desenho_lucio", "Desenho do menino Lúcio", "Uma porta no meio do mar, e vocês de mãos dadas na frente dela.", ItemType.MISSAO, missao = true),
-        ItemDef("diario_ferraz", "Diário clínico do Dr. Ferraz", "Anotações de sete anos sobre o Sono Profundo e o que fala dentro dele.", ItemType.MISSAO, missao = true),
-        ItemDef("badalo", "Badalo do sino afogado", "Bronze verde de séculos no fundo do mar. Ainda vibra quando ninguém toca.", ItemType.MISSAO, missao = true),
+        ItemDef("diario_ferraz", "Diário clínico do Dr. Ferraz", "Ferraz registrou o que os pacientes ouviam durante o tratamento do Sono Profundo.", ItemType.MISSAO, missao = true),
+        ItemDef("badalo", "Badalo do sino da igreja submersa", "Bronze verde de séculos no fundo do mar. Ainda vibra quando ninguém toca.", ItemType.MISSAO, missao = true),
         // Itens de missão
         ItemDef("chave_farol", "Chave do Farol da Vigília", "Abre a porta de ferro do farol e o alçapão da cisterna.", ItemType.MISSAO, missao = true),
         ItemDef("pagina_diario", "Página rasgada de diário", "Fala de um navio chamado Estrela de Ondral e de 'luzes que mentiram'.", ItemType.MISSAO, missao = true),
@@ -712,7 +712,7 @@ object Rules {
 
     val portraits = listOf(
         "retrato_01" to "Marinheira de lenço vermelho",
-        "retrato_02" to "Erudito de óculos redondos",
+        "retrato_02" to "Erudita de óculos redondos",
         "retrato_03" to "Guerreira de trança",
         "retrato_04" to "Batedor encapuzado",
         "retrato_05" to "Sacerdotisa de véu azul",

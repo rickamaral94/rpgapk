@@ -225,7 +225,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 if (feedback && base != null && base.id == snap.id) runCatching { feedback(base, snap, newLevels.isNotEmpty()) }
                 val newActive = snap.activeCharacter
                 if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
-                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { it.text to (it.kind != LogKind.NARRACAO) }
+                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { entry ->
+                    when (entry.kind) {
+                        LogKind.VISAO -> "Só ${entry.speaker ?: "uma pessoa do grupo"} percebe isso. ${entry.text}" to false
+                        else -> entry.text to (entry.kind == LogKind.NPC)
+                    }
+                }
                 if (spoken.isNotEmpty()) narrator.speakParts(spoken)
             }
             streaming = ""

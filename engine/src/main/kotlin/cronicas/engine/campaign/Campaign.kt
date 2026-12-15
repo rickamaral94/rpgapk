@@ -37,7 +37,7 @@ object FarolCampaign {
             classIds = listOf("guardiao", "batedor", "arcanista", "vigia"),
             originIds = listOf("pescador", "erudito", "contrabandista", "novico", "ex_guarda"),
             portraits = listOf(
-                "retrato_01" to "Marinheira de lenço vermelho", "retrato_02" to "Erudito de óculos redondos",
+                "retrato_01" to "Marinheira de lenço vermelho", "retrato_02" to "Erudita de óculos redondos",
                 "retrato_03" to "Guerreira de trança", "retrato_04" to "Batedor encapuzado",
                 "retrato_05" to "Sacerdotisa de véu azul", "retrato_06" to "Velho lobo-do-mar",
                 "retrato_07" to "Jovem de cabelo cacheado", "retrato_08" to "Mercenária de cicatriz",

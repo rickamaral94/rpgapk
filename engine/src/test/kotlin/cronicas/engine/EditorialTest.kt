@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EditorialTest {
+    @Test fun retratosMantemOsIdsDasFichas() {
+        for ((campaign, prefix) in listOf(FarolCampaign.content to "retrato_0", TerrorCampaign.content to "retrato_t0")) {
+            assertEquals((1..8).map { prefix + it }, campaign.portraits.map { it.first })
+        }
+    }
+
     @Test fun narradorRespeitaHorasTitulosEFalas() {
         val line = "Em Sant'Ana, o Dr. Ferraz diz às 3h33. 'Fechem a porta!'"
         val parts = SpeechScript.build(listOf(line to false))
