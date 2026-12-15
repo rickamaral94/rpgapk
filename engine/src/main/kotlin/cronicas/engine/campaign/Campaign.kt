@@ -82,7 +82,7 @@ object FarolCampaign {
 
 /** Todas as aventuras do app. A primeira é a padrão (saves antigos sem id caem nela). */
 object Campaigns {
-    val all: List<CampaignContent> by lazy { listOf(FarolCampaign.content, CoroaCampaign.content, TerrorCampaign.content) }
+    val all: List<CampaignContent> by lazy { listOf(FarolCampaign.content, CoroaCampaign.content, TerrorCampaign.content, Brisa2Campaign.content) }
     fun byId(id: String): CampaignContent? = all.firstOrNull { it.id == id }
     fun get(id: String): CampaignContent = byId(id) ?: error("Aventura desconhecida: $id")
 }

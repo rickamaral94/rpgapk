@@ -99,11 +99,18 @@ class ArtTest {
     }
 
     @Test fun quarentaRetratosJogaveis() {
-        val all = Campaigns.all.flatMap { c -> c.portraits.map { it.first } }
+        // Capítulos de continuação repetem os retratos da aventura que continuam (são os mesmos heróis).
+        val aventuras = Campaigns.all.filter { it.continues == null }
+        for (c in Campaigns.all.filter { it.continues != null }) {
+            val antes = Campaigns.get(c.continues!!)
+            assertEquals(c.id, antes.portraits, c.portraits)
+            assertEquals(c.id, antes.classPortraits, c.classPortraits)
+        }
+        val all = aventuras.flatMap { c -> c.portraits.map { it.first } }
         assertEquals(40, all.size)
         assertEquals(40, all.toSet().size)
-        val porClasse = Campaigns.all.flatMap { c -> c.classPortraits.values.flatMap { listOf(it.female, it.male) } }
-        assertEquals(16, Campaigns.all.sumOf { it.classPortraits.size })
+        val porClasse = aventuras.flatMap { c -> c.classPortraits.values.flatMap { listOf(it.female, it.male) } }
+        assertEquals(16, aventuras.sumOf { it.classPortraits.size })
         assertEquals(32, porClasse.toSet().size)
         assertEquals(8, (all - porClasse.toSet()).size)
         for (c in Campaigns.all) for (p in c.pregens) assertTrue("${p.name}: ${p.portrait}", c.portraits.any { it.first == p.portrait })

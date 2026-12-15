@@ -285,6 +285,9 @@ object Rules {
         ItemDef("diario_primeiro", "Diário do Primeiro Faroleiro", "Confissão de Aurélio Brisa sobre a Noite das Lanternas Falsas.", ItemType.MISSAO, missao = true),
         ItemDef("pedra_aurora", "Pedra-Aurora", "O cristal que alimenta o farol. Pulsa como um coração e tem uma rachadura fina.", ItemType.MISSAO, missao = true),
         ItemDef("ordem_quina", "Ordem assinada por Lázaro Quina", "Instruções para 'reter a faroleira até que cante'.", ItemType.MISSAO, missao = true),
+        // Itens de missão (Brisaleira, capítulo 2)
+        ItemDef("carta_sal", "Carta do Sal", "Pergaminho com o lacre do rei, guardado num cofre de chumbo: dá as salinas da Costa de Ondral ao povo do Recife, para sempre.", ItemType.MISSAO, missao = true),
+        ItemDef("livro_contas", "Livro de contas dos fundadores", "Capa de couro rachada. Na terceira página: três mil moedas da Casa Sal Branco \"pelo serviço das lanternas\".", ItemType.MISSAO, missao = true),
     ).associateBy { it.id }
 
     fun item(id: String): ItemDef = items[id] ?: error("Item desconhecido: $id")

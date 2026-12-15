@@ -13,7 +13,8 @@ class EditorialTest {
 
     @Test fun cadaClasseTemDoisRetratosExclusivos() {
         val seen = mutableSetOf<String>()
-        for (c in Campaigns.all) {
+        // Um capítulo de continuação usa os mesmos retratos da aventura que continua (ArtTest confere).
+        for (c in Campaigns.all.filter { it.continues == null }) {
             val draft = CharacterDraft.blank(c)
             assertEquals(c.classIds.toSet(), c.classPortraits.keys)
             assertEquals(c.classPortraits.getValue(draft.clazz).female, draft.portrait)

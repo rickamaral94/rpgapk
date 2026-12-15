@@ -55,6 +55,42 @@ object Glossarios {
         t("caserna", "Alojamento de soldados. \"Língua de caserna\" é o jeito de falar de quem foi soldado."),
     ) + litoral + taverna + gibao + t("vielas", "Ruas estreitas.", "viela") + regras
 
+    /** Capítulo 2 da Luz de Brisaleira: as palavras do capítulo 1 que voltam e as do mar que recua. */
+    val brisaleira2 = listOf(
+        t("faroleiro", "Quem mora no farol e cuida para que a luz nunca se apague.", "faroleira", "faroleiros", "faroleiras"),
+        brisaleira.first { it.term == "Consórcio" },
+        brisaleira.first { it.term == "passadiço" },
+        brisaleira.first { it.term == "maré grande" },
+        brisaleira.first { it.term == "alcaide" },
+        brisaleira.first { it.term == "penedo" },
+        brisaleira.first { it.term == "falésias" },
+        brisaleira.first { it.term == "casaca" },
+        brisaleira.first { it.term == "magistrados" },
+        t("recife", "Fileira de rochas logo abaixo da superfície do mar, perto da costa. Protege a baía das ondas grandes. Os Filhos do Recife tiram o nome dele."),
+        t("escafandro", "Roupa antiga de mergulho, com capacete de metal e uma mangueira que manda ar de cima, de um barco.", "escafandros"),
+        t("luneta", "Tubo com lentes para ver de longe, usado por marinheiros."),
+        t("grilhões", "Argolas de ferro presas a uma corrente, para prender os pulsos ou os tornozelos de um prisioneiro.", "grilhão"),
+        t("escotilha", "Abertura com tampa no casco ou no piso de um navio.", "escotilhas"),
+        t("convés", "O piso de cima de um navio, a céu aberto."),
+        t("popa", "A parte de trás de um navio."),
+        t("proa", "A parte da frente de um navio."),
+        t("leme", "Peça na parte de trás do barco que muda a direção dele."),
+        t("lacre", "Cera derretida que fecha cartas e documentos, com a marca de quem os mandou."),
+        t("pergaminho", "Couro fino de animal, preparado para escrever, usado antes do papel comum."),
+        t("carta régia", "Documento assinado pelo rei que dá um direito, um cargo ou uma terra a alguém."),
+        t("Superintendente", "Chefe que comanda outros chefes. No Consórcio, manda nos inspetores."),
+        t("vazante", "A maré baixando, quando o mar se afasta da praia. Aqui, também o nome de um canto do Recife: o Canto da Vazante."),
+        t("florete", "Espada fina e leve, feita para estocar com a ponta."),
+        t("contramestre", "Marinheiro que comanda a tripulação logo abaixo do capitão."),
+        t("salgadeiras", "Mulheres que salgam o peixe para ele durar sem estragar.", "salgadeira"),
+        t("gazua", "Ferro torto usado para abrir fechaduras sem a chave.", "gazuas"),
+        t("piche", "Massa preta e grudenta usada para vedar barcos e não deixar a água entrar."),
+        t("virotes", "Flechas curtas e grossas, disparadas por bestas.", "virote"),
+        t("trouxas", "Embrulhos de roupa e objetos amarrados num pano, para carregar nas costas.", "trouxa"),
+        t("lamparinas", "Pequenas lâmpadas a óleo, com pavio.", "lamparina"),
+        regras.first(),
+    ) + litoral.filter { it.term == "craca" } + taverna
+
     val coroa = listOf(
         t("estalagem", "Hospedaria antiga, com comida e cama para viajantes.", "estalagens"),
         t("estalajadeira", "Dona da estalagem.", "estalajadeiro"),

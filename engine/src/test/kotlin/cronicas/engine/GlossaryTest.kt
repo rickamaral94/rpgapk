@@ -1,5 +1,6 @@
 package cronicas.engine
 
+import cronicas.engine.campaign.Brisa2Campaign
 import cronicas.engine.campaign.Campaigns
 import cronicas.engine.campaign.CoroaCampaign
 import cronicas.engine.campaign.FarolCampaign
@@ -17,7 +18,7 @@ class GlossaryTest {
         val dir = src ?: return ""
         val files = dir.listFiles().orEmpty().filter { f ->
             f.name.endsWith(".kt") && f.name != "Glossarios.kt" &&
-                (if (prefix.isEmpty()) !f.name.startsWith("Coroa") && !f.name.startsWith("Terror") else f.name.startsWith(prefix))
+                (if (prefix.isEmpty()) !f.name.startsWith("Coroa") && !f.name.startsWith("Terror") && !f.name.startsWith("Brisa2") else f.name.startsWith(prefix))
         }
         return files.joinToString("\n") { f ->
             val t = f.readText().replace(Regex("palavras = listOf\\([^)]*\\)"), "")
@@ -29,7 +30,7 @@ class GlossaryTest {
 
     @Test fun todoTermoApareceNoTextoDaCampanha() {
         src ?: return
-        for ((c, prefix) in listOf(FarolCampaign.content to "", CoroaCampaign.content to "Coroa", TerrorCampaign.content to "Terror")) {
+        for ((c, prefix) in listOf(FarolCampaign.content to "", CoroaCampaign.content to "Coroa", TerrorCampaign.content to "Terror", Brisa2Campaign.content to "Brisa2")) {
             val text = shownText(prefix)
             val missing = c.glossary.filter { Glossary.find(text, listOf(it)).isEmpty() }.map { it.term }
             // Ladinagem e Arcanismo são perícias: aparecem nas dicas dos testes de todas as campanhas.
