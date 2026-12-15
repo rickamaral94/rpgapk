@@ -1,7 +1,38 @@
-# Relatório das versões 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
+# Relatório das versões 1.5.2, 1.4.1, 1.4.0, 1.3.0, 1.2.1, 1.2.0, 1.1.0 e 1.0.0
 
 Cada versão tem sua seção, da mais nova para a mais antiga. O que uma versão não mudou continua valendo como está
 descrito nas seções anteriores.
+
+# Versão 1.5.2
+
+**Por que esta versão existe.** O dono do projeto pediu uma revisão editorial de todas as campanhas: os textos estavam confusos e atrapalhavam a imersão. A pessoa pediu que narração, falas e interações fizessem sentido dentro de cada campanha.
+
+**O que foi encontrado.** Em paralelo, a mesma branch recebeu as versões 1.5.0 e 1.5.1, com uma revisão frase a frase. Esta versão foi feita por cima delas. Nas partidas completas gravadas pelo motor, os problemas que restavam não estavam numa frase isolada. Estavam na relação entre o texto e o estado da partida:
+- lugares de passagem repetiam a apresentação inteira a cada volta;
+- lugares não mudavam depois dos acontecimentos (as salinas de Quina depois da fuga, o armazém depois do resgate);
+- perguntas a personagens e ações da cena contavam a mesma conversa duas vezes;
+- textos genéricos citavam aliados que não estavam lá;
+- epílogos felizes apareciam em finais sombrios;
+- depois de uma luta dentro de um lugar, a cena recomeçava como se o grupo tivesse acabado de chegar.
+
+## O que mudou
+- Motor:
+  - `Scene.revisit`, `Scene.instead` e `Outcome.variants` (`conforme`);
+  - as condições `Here`, `Asked` e `Ending`;
+  - `CampaignState.askedTopics` e `CampaignState.reentry`, que os saves antigos carregam com valores padrão;
+  - `Engine.entryText` e `Check.whyFor`.
+- Mestre de IA: recebe `entryText`, o mesmo texto que o mestre guiado narraria. A regra de não inventar fatos continua.
+- Conteúdo: veja [release-1.5.2.md](release-1.5.2.md) e [REVISAO-EDITORIAL.md](REVISAO-EDITORIAL.md).
+
+## Testado na 1.5.2
+- Motor: 110 testes, 0 falhas. É a suíte inteira, com os testes da 1.5.x vindos da branch remota (`EditorialTest`), e não só o teste novo.
+  - `StateTextTest` é novo e tem 8 testes.
+  - `TranscriptDump` jogou 6 partidas completas, duas por campanha. Elas terminaram em fim_luz, fim_chamas e fim_internados.
+- APK de distribuição montado com `assembleRelease` e assinado com o certificado de sempre (`DE:28:BB:A0…35:62:88`), conferido com `apksigner`. O pacote é `io.github.rickamaral94.cronicasdamare`, versão 10 / 1.5.2.
+- **Não testado:**
+  - Esta versão não passou pela regressão no emulador. Só o conteúdo e o motor mudaram; o código do app é o mesmo da 1.5.1.
+  - O mestre de IA com o modelo real não foi rodado de novo.
+    Ele recebe os mesmos fatos do mestre guiado, então a revisão vale para os dois. Mas isso não valida a narração da IA.
 
 # Versão 1.4.1
 

@@ -17,3 +17,37 @@ A suíte do motor verifica os caminhos das campanhas e a preparação do texto p
 Para conferir no Android, ouça a oferta de Benedita, o relato de Bento e o horário das cartas no Breu. Compare o áudio com o diário. Verifique em seguida se o resultado aparece e é narrado somente depois da rolagem. Repita com o mestre guiado e com o modelo local. As falas geradas variam por partida.
 
 A versão de teste usa outro identificador de aplicativo. Para atualizar a instalação principal sem perder o acesso aos dados dela, a versão de distribuição precisa da assinatura da 1.4.1. Confira o certificado registrado em [release-1.4.1.md](release-1.4.1.md).
+
+# Revisão editorial 1.5.2
+
+A 1.5.0 deixou cada texto claro por si. A 1.5.2 revisou como os textos se encadeiam numa partida: o que aparece ao voltar a um lugar, depois de uma luta, depois de um resgate e no epílogo.
+
+## Como foi feita
+
+O teste `TranscriptDump` joga partidas inteiras das três campanhas, com sementes fixas e escolhas automáticas, e grava tudo o que o jogador leria. Essa transcrição foi lida como um leitor leria. Cada trecho que contradizia o estado da partida, repetia uma conversa já feita ou reapresentava um lugar conhecido virou uma correção. Para gerar de novo:
+
+```
+RPG_TRANSCRIPT=<pasta> ./gradlew :engine:test --tests 'cronicas.engine.TranscriptDump'
+```
+
+## Recursos novos do roteiro
+
+- `revisit`: frase curta para quando o grupo volta a um lugar. A descrição completa continua disponível pelo pedido "descrever a cena".
+- `instead`: substitui a descrição quando o lugar mudou (por exemplo, as salinas em ruínas).
+- `conforme` em `out(...)`: acrescenta frases ao resultado só quando a condição vale.
+- Condições `aqui(cena)`, `perguntou(npc, assunto)`, `nao(...)` e `final(...)`.
+  - `final(...)` faz um fragmento de epílogo aparecer só em certos finais.
+- O motivo de uma vantagem com várias causas mostra só as que valem agora.
+- Ao reabrir a mesma cena depois de uma luta, o motor narra só o que mudou. Se nada mudou, não narra nada.
+
+## Testes
+
+`StateTextTest` cobre:
+- a volta a um lugar;
+- o motivo da vantagem;
+- escolhas que se excluem;
+- as falas depois do resgate de Ilda;
+- a manhã depois da bruma;
+- os epílogos por final;
+- a cena depois de uma luta;
+- o acordo com o barqueiro.
