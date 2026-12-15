@@ -22,6 +22,7 @@ class J_ContinuacaoTest {
 
     /** Joga a campanha aberta até o fim, pelo ViewModel (as mesmas chamadas dos botões). */
     private fun playToEnd(prefs: Map<String, List<String>>, dice: Int?): CampaignState {
+        rule.idle() // um toque com o app ocupado ("Abrindo…") é ignorado, como na tela de verdade
         rule.startJourney()
         val moves = mutableMapOf<String, Int>()
         var steps = 0
@@ -116,6 +117,7 @@ class J_ContinuacaoTest {
         assertTrue(rule.hasText("Abrir o capítulo 2"))
         rule.clickInScene("continuar_historia")
         rule.waitUntil(120_000) { rule.vm.view?.id == ch2.id }
+        rule.idle()
         assertEquals("nenhum save novo", before, rule.vm.store.list().size)
         assertEquals(ch2.characters.map { it.xp }, rule.vm.view!!.characters.map { it.xp })
 

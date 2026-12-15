@@ -14,7 +14,7 @@ Os velhos dizem que um mar que recua assim volta numa onda só. O Consórcio do 
 
   O epílogo muda conforme quem foi salvo, quem mudou de lado e se a vila foi avisada.
 - **Os mesmos heróis:** no epílogo do capítulo 1, o botão **"Continuar a história: capítulo 2"** leva o grupo.
-  - Os heróis levam nível, XP, equipamento, as amizades e inimizades e as pistas.
+  - Os heróis levam nível, XP, equipamento, as amizades e inimizades e as pistas. Quem estiver abaixo do nível 5 sobe para o 5: passou um ano.
   - Itens de missão ficam no capítulo 1: viram lembrança, não ferramenta.
   - Dá para deixar um herói para trás.
 - **O final do capítulo 1 muda o começo:**

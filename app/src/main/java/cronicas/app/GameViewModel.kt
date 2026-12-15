@@ -277,7 +277,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 val base = shownState ?: prev
                 if (feedback && base != null && base.id == snap.id) runCatching { feedback(base, snap, newLevels.isNotEmpty()) }
                 val newActive = snap.activeCharacter
-                if (snap.passDeviceScreen && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
+                // "passe o aparelho" só quando a vez muda dentro da mesma campanha (não ao abrir outra)
+                if (snap.passDeviceScreen && prev?.id == snap.id && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
                 val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { entry ->
                     when (entry.kind) {
                         LogKind.VISAO -> "Só ${entry.speaker ?: "uma pessoa do grupo"} percebe isso. ${entry.text}" to false
