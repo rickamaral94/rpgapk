@@ -101,8 +101,7 @@ fun Journeys(vm: GameViewModel, expanded: String?, expand: (String?) -> Unit,
                 }, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(88.dp).height(82.dp)) {
                     AssetImage(root.coverImage, Modifier.matchParentSize())
-                    Atmosphere(if (home) Weather.Embers else Weather.Rain, animated, Modifier.matchParentSize())
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.65f to Color.Transparent, 1f to Color(0xFF153B4C))))
+                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.65f to Color.Transparent, 1f to Color(0xFF153B4C))))
                 }
                 Column(Modifier.weight(1f).padding(8.dp)) {
                     Text(root.title, color = gold, fontSize = 19.sp, fontFamily = FontFamily.Serif)
