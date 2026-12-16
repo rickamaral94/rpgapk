@@ -167,11 +167,23 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "Exemplos: \"pergunto ao guarda onde fica o porto\" → conversa com o guarda; \"tento pular o muro\" → teste ATLETISMO media; " +
             "\"procuro marcas no chão\" → teste INVESTIGACAO; \"abraço meu amigo\" → narrar; uma frase igual a uma opção → opcao.\n" +
             "Em \"narracao\", escreva 1 ou 2 frases descrevendo a TENTATIVA, sem dizer se deu certo."
-        val raw = gen(e, user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, 0.2f, null)
-        val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
-            ?: throw IllegalStateException("resposta fora do formato")
-        lastError = null
-        polishPlan(e, s, plan, text)
+        // O modelo pequeno às vezes devolve JSON fora do formato ou narração que a limpeza apaga.
+        // Uma segunda tentativa, mais fria, resolve a maior parte sem afrouxar nenhuma guarda:
+        // o plano continua precisando passar pelo parse e pela limpeza antes de valer.
+        var lastFailure: Throwable? = null
+        for (temp in listOf(0.2f, 0.05f)) {
+            try {
+                val raw = gen(e, user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, temp, null)
+                val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
+                    ?: throw IllegalStateException("resposta fora do formato")
+                val polished = polishPlan(e, s, plan, text)
+                lastError = null
+                return polished
+            } catch (t: Throwable) {
+                lastFailure = t
+            }
+        }
+        throw lastFailure ?: IllegalStateException("resposta fora do formato")
     } catch (t: Throwable) {
         lastError = "interpretação da ação: ${t.message ?: t.javaClass.simpleName}"
         when (val p = fallback.interpretFreeAction(e, s, text)) {
@@ -218,16 +230,27 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s, dialogue = true) + "\n" + who + npc.personalContext(s) + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
-        // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
-        val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
-        // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
-        if (topic != null && !Prompts.conveys(fala, topic.answer)) {
-            lastError = "a fala gerada não transmitia a informação oficial"
-            NpcReply(topic.answer, topic.id, Source.ROTEIRO, lastError)
-        } else {
-            lastError = null
-            NpcReply(SpoilerGuard.check(e, s, fala, topics.joinToString(" ") { it.answer }), topic?.id, Source.IA)
+        // A fala precisa transmitir a informação oficial escolhida e não citar segredo não descoberto.
+        // Se a primeira tentativa falhar numa dessas guardas, tenta de novo mais fria e com o fato
+        // reforçado; só depois disso vale o texto do roteiro. As guardas são as mesmas nas duas.
+        var lastFailure: Throwable? = null
+        for ((temp, reforco) in listOf(0.6f to "", 0.25f to "\nIMPORTANTE: inclua na fala os detalhes principais do fato oficial acima, com as suas palavras.")) {
+            try {
+                // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
+                val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 140, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
+                if (topic != null && !Prompts.conveys(fala, topic.answer))
+                    throw IllegalStateException("a fala gerada não transmitia a informação oficial")
+                val checked = SpoilerGuard.check(e, s, fala, topics.joinToString(" ") { it.answer })
+                lastError = null
+                return NpcReply(checked, topic?.id, Source.IA)
+            } catch (t: Throwable) {
+                lastFailure = t
+            }
         }
+        if (topic != null && lastFailure?.message == "a fala gerada não transmitia a informação oficial") {
+            lastError = lastFailure.message
+            NpcReply(topic.answer, topic.id, Source.ROTEIRO, lastError)
+        } else throw lastFailure ?: IllegalStateException("fala vazia")
     } catch (t: Throwable) {
         lastError = "fala de NPC: ${t.message ?: t.javaClass.simpleName}"
         fallback.npcReply(e, s, npcId, playerText).copy(fallbackReason = lastError)
