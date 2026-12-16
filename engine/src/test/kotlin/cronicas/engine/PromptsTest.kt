@@ -74,6 +74,68 @@ Tarefas:
     }
 }
 
+/** Segunda tentativa do Mestre IA: modelo pequeno falha uma vez, a guarda continua valendo na outra. */
+class AiMasterRetryTest {
+    private class FilaBackend(vararg respostas: String) : LlmBackend {
+        override val modelName = "fila de teste"
+        private val fila = ArrayDeque(respostas.toList())
+        var chamadas = 0
+            private set
+        override fun generate(system: String, user: String, grammar: String?, maxTokens: Int, temperature: Float, onText: ((String) -> Boolean)?): String {
+            chamadas++
+            return fila.removeFirst()
+        }
+    }
+
+    private fun sessaoNaTaverna(): GameSession {
+        val s = TestKit.newSession(2, seed = 7)
+        s.choose("aceitar"); s.choose("ir_taverna")
+        return s
+    }
+
+    @Test fun falaQueNaoTransmiteOFatoTentaDeNovoAntesDoRoteiro() {
+        val backend = FilaBackend(
+            """{"assunto":"forasteiros"}""",
+            "Seus vizinhos são como as almas dos marinheiros mortos. Não sei de forasteiro nenhum.",
+            "Vi sim: uns seis forasteiros de casaco pardo, pagando com moeda nova do Consórcio e rondando o passadiço.",
+        )
+        val s = sessaoNaTaverna()
+        val ai = AiMaster(backend)
+        val reply = ai.npcReply(s.engine, s.state, "joca", "Viu algum forasteiro diferente por aqui?")
+        assertEquals(Source.IA, reply.source)
+        assertEquals("forasteiros", reply.topicId)
+        assertEquals(3, backend.chamadas)
+        assertNull(ai.lastError)
+    }
+
+    @Test fun falaQueNuncaTransmiteOFatoCaiParaORoteiro() {
+        val backend = FilaBackend(
+            """{"assunto":"forasteiros"}""",
+            "Não sei de nada disso, amigo.",
+            "Também não vi ninguém diferente por aqui.",
+        )
+        val s = sessaoNaTaverna()
+        val ai = AiMaster(backend)
+        val reply = ai.npcReply(s.engine, s.state, "joca", "Viu algum forasteiro diferente por aqui?")
+        assertEquals(Source.ROTEIRO, reply.source)
+        assertEquals("forasteiros", reply.topicId)
+        assertEquals(3, backend.chamadas)
+    }
+
+    @Test fun interpretacaoForaDoFormatoTentaDeNovo() {
+        val backend = FilaBackend(
+            "claro! aqui está o plano que você pediu",
+            """{"tipo":"teste","pericia":"ATLETISMO","dificuldade":"media","narracao":"Você procura apoio nas pedras do muro."}""",
+        )
+        val s = sessaoNaTaverna()
+        val ai = AiMaster(backend)
+        val plan = ai.interpretFreeAction(s.engine, s.state, "Tento escalar o muro dos fundos")
+        assertTrue(plan is FreeActionPlan.Test)
+        assertEquals(2, backend.chamadas)
+        assertNull(ai.lastError)
+    }
+}
+
 class SpeakerTest {
     @org.junit.Test fun tiraNomeEAspasDaFala() {
         org.junit.Assert.assertEquals("Sim, vi. São uns seis de casaco pardo.", Prompts.stripSpeaker("Joca Ferrugem: \"Sim, vi. São uns seis de casaco pardo.", "Joca Ferrugem"))
