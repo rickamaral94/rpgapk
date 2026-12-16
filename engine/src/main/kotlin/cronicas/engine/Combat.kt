@@ -84,6 +84,7 @@ class CombatEngine(private val g: GameEngine) {
 
     private fun end(s: CampaignState, cs: CombatState, outcome: CombatOutcome, ev: MutableList<GameEvent>) {
         cs.outcome = outcome
+        s.record(MemoryKind.BATTLE, cs.encounterId, outcome.name)
         say(s, cs, ev, "Fim do combate: ${outcome.nome}.", commentary = outcome.closingLine())
         ev += GameEvent.CombatEnded(outcome)
     }

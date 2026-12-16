@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.6 ]]; then grep -F "versionCode='29' versionName='1.9.6'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.0 ]]; then grep -F "versionCode='30' versionName='2.0.0'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'D20 tridimensional nas quatro aventuras, com cores por campanha, giro, quique e iluminação. Duas rolagens mostram os dois valores com destaque para o escolhido. O dado físico aparece sem giro. Instale sobre a versão 1.9.5.' > notas
+          echo 'Crônicas do Mundo no Grimório das quatro aventuras. Escolhas, pistas, relações, missões e combates ficam no save e no backup. O mestre guiado recorda visitas anteriores e a IA local recebe lembranças relevantes. Instale sobre a versão 1.9.6.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

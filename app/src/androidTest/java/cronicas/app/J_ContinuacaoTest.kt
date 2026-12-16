@@ -121,6 +121,11 @@ class J_ContinuacaoTest {
         assertEquals(saved.logSeq, vm.view!!.logSeq)
         val here = vm.content.scene(saved.sceneId).location
         rule.click("aba_Diário")
+        rule.click("abrir_cronicas")
+        rule.waitTag("cronicas_mundo")
+        rule.click("cronicas_local")
+        assertTrue(rule.hasText("Chegada"))
+        rule.click("diario_Resumo")
         rule.click("diario_Pistas")
         assertTrue(rule.hasText("Pistas encontradas"))
         rule.click("diario_Resumo")

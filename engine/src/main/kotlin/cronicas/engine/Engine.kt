@@ -125,7 +125,10 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.flags["antes_$endingId"] = 1
         for ((k, v) in flags) s.flags["antes_$k"] = v
         for ((k, v) in relations) s.relations[k] = v.coerceIn(-3, 3)
-        if (content.milestones.any { it.id == "antes_$endingId" }) s.milestones += "antes_$endingId"
+        if (content.milestones.any { it.id == "antes_$endingId" }) {
+            s.milestones += "antes_$endingId"
+            s.record(MemoryKind.MILESTONE, "antes_$endingId")
+        }
     }
 
     /** Leva uma ficha até [xp] de uma vez, sem anunciar cada nível (a ficha é nova nesta mesa). Começa descansada. */
@@ -209,11 +212,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.sceneId = id
         s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
         s.phase = Phase.CENA
+        if (first && !sc.ending) s.record(MemoryKind.ARRIVAL, id)
         applyEffects(s, sc.onEnter, "enter:$id", ev)
         ev += GameEvent.SceneEntered(id, first)
         if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {
             s.endingId = id
+            s.record(MemoryKind.ENDING, id)
             s.phase = Phase.FIM
             log(s, LogKind.SISTEMA, "Final alcançado: ${content.ending(id).title}.")
             ev += GameEvent.Ending(id)
@@ -299,6 +304,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val actor = s.activeCharacter
         if (ch.kind != ChoiceKind.MOVER) log(s, LogKind.JOGADOR, "${actor.name}: ${ch.label}", Source.JOGADOR, actor.playerName)
         s.decisions++
+        if (ch.kind == ChoiceKind.DECIDIR && ch.check == null)
+            s.record(MemoryKind.DECISION, ch.id, actor = actor.id)
         when {
             ch.check != null -> {
                 val pc = PendingCheck(
@@ -400,6 +407,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             CheckOrigin.OPCAO -> {
                 val ch = sc.choices.first { it.id == pc.choiceId }
                 markUsed(s, sc, ch)
+                if (ch.kind != ChoiceKind.MOVER && ch.kind != ChoiceKind.DESCANSAR)
+                    s.record(MemoryKind.DECISION, ch.id, if (result.success) "ok" else "fail", roller.id)
                 val out = if (result.success) ch.success else (ch.failure ?: Outcome("Não deu certo."))
                 ev += GameEvent.OutcomeFacts(ch.label, result.success, out.textFor(s))
                 applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev)
@@ -529,13 +538,16 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         fun reward(text: String) { log(s, LogKind.RECOMPENSA, text); ev += GameEvent.Reward(text) }
         when (e) {
             is Effect.AddClue -> if (e.id !in s.clues) {
-                s.clues.add(e.id); reward("Nova pista: ${content.clue(e.id).nome}")
+                s.clues.add(e.id)
+                s.record(MemoryKind.CLUE, e.id)
+                reward("Nova pista: ${content.clue(e.id).nome}")
             }
             is Effect.SetFlag -> s.flags[e.name] = e.value
             is Effect.Relation -> if (once(s, "rel:$key")) {
                 val old = s.relation(e.id)
                 s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
                 val now = s.relations[e.id]!!
+                if (now != old) s.record(MemoryKind.RELATION, e.id, if (now > old) "+" else "-")
                 if (now != old) reward("Relação com ${content.factionName(e.id)} ${if (now > old) "melhorou" else "piorou"}: agora ${relationWord(now)} (${Text.signed(now)})")
             }
             is Effect.Xp -> if (once(s, "xp:$key")) grantXp(s, e.amount, ev)
@@ -579,15 +591,20 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Quest -> {
                 val isNew = e.id !in s.quests
                 val q = s.quests.getOrPut(e.id) { QuestState() }
+                if (isNew) s.record(MemoryKind.QUEST, e.id, QuestStatus.ATIVA.name)
                 if (isNew) reward("Nova missão: ${content.quest(e.id).nome}")
                 if (e.stage > q.stage) q.stage = e.stage
                 if (e.status != QuestStatus.ATIVA && q.status == QuestStatus.ATIVA) {
                     q.status = e.status
+                    s.record(MemoryKind.QUEST, e.id, e.status.name)
                     reward("Missão ${if (e.status == QuestStatus.CONCLUIDA) "concluída" else "falhou"}: ${content.quest(e.id).nome}")
                 }
             }
             is Effect.Reveal -> if (e.locationId !in s.discovered) { s.discovered.add(e.locationId); reward("Mapa: ${content.location(e.locationId).nome}") }
-            is Effect.Milestone -> if (e.id !in s.milestones) s.milestones.add(e.id)
+            is Effect.Milestone -> if (e.id !in s.milestones) {
+                s.milestones.add(e.id)
+                s.record(MemoryKind.MILESTONE, e.id)
+            }
             is Effect.Rest -> {
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")

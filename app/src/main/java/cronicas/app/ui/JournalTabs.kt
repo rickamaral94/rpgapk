@@ -7,6 +7,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -43,16 +45,23 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
     val content = vm.content
     Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(sub, edgePadding = 8.dp, containerColor = MaterialTheme.colorScheme.background) {
-            val pages = listOf("Resumo", "Pistas", "Missões", "Personagens", "Bestiário", "Glossário", "Histórico")
+            val pages = listOf("Resumo", "Pistas", "Missões", "Personagens", "Bestiário", "Glossário", "Histórico", "Crônicas do Mundo")
             pages.forEachIndexed { i, t ->
                 Tab(sub == i, { sub = i }, text = { Text(t) }, modifier = Modifier.testTag("diario_$t"))
             }
+        }
+        if (sub == 7) {
+            WorldChronicle(content, v)
+            return@Column
         }
         val scroll = key(sub) { rememberScrollState() }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(12.dp)) {
             when (sub) {
                 0 -> {
                     Illustration(content.storyImage(v), content.title, v.name)
+                    OutlinedButton({ sub = 7 }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("abrir_cronicas")) {
+                        Text("Crônicas do Mundo")
+                    }
                     SectionTitle("A história até aqui")
                     val ms = v.milestones.map { content.milestone(it).resumo }
                     if (ms.isEmpty()) Text("A aventura está só começando.", color = Mist)
@@ -185,5 +194,42 @@ private fun <T> CollectionPages(entries: List<T>, tag: String, page: @Composable
                 modifier = Modifier.testTag("${tag}_proxima")) { Text("Próxima") }
         }
         key(current) { page(entries[current]) }
+    }
+}
+
+@Composable
+private fun WorldChronicle(content: CampaignContent, state: CampaignState) {
+    var localOnly by rememberSaveable(state.id) { mutableStateOf(false) }
+    val location = content.scene(state.sceneId).location
+    val entries = remember(state, localOnly) {
+        state.chronicle.asReversed().mapNotNull { memory ->
+            val scene = memory.scene.takeIf(content::hasScene)?.let(content::scene)
+            if (localOnly && scene?.location != location) return@mapNotNull null
+            val text = content.describeMemory(state, memory) ?: return@mapNotNull null
+            Triple(memory, scene, text)
+        }
+    }
+    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(!localOnly, { localOnly = false }, label = { Text("Toda a jornada") })
+        FilterChip(localOnly, { localOnly = true }, label = { Text("Neste local") },
+            modifier = Modifier.testTag("cronicas_local"))
+    }
+    key(localOnly) {
+        LazyColumn(Modifier.fillMaxSize().testTag("cronicas_mundo"), contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (entries.isEmpty()) item { Text("Ainda não há acontecimentos registrados.", color = Mist) }
+            items(entries) { (memory, scene, text) ->
+                InfoCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Tag(memory.kind.title, Lamp)
+                        if (scene != null) Text("Ato ${scene.act} · ${scene.title}",
+                            Modifier.weight(1f).padding(start = 8.dp), color = Mist, fontSize = 13.sp)
+                    }
+                    if (memory.kind == MemoryKind.ARRIVAL && scene != null) Illustration(scene.image, scene.title)
+                    GlossText(text, Modifier.padding(vertical = 6.dp), lineHeight = 22.sp)
+                    if (memory.recovered) Text("Save anterior · ordem desconhecida", color = Mist, fontSize = 12.sp)
+                }
+            }
+        }
     }
 }

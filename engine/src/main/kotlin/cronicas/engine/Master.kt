@@ -42,7 +42,12 @@ class GuidedMaster : GameMaster {
     override val label = "Mestre guiado (roteiro pronto)"
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?) =
-        Narration(e.entryText(s), Source.ROTEIRO)
+        Narration(buildString {
+            if (!e.describeFull) e.content.returnMemory(s)?.let {
+                append("Vocês já estiveram aqui. $it\n\n")
+            }
+            append(e.entryText(s))
+        }, Source.ROTEIRO)
 
     override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration {
         if (facts.freeAction) {
@@ -124,7 +129,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val facts = e.entryText(s)
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
             "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
-            "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
+            "Se uma memória do grupo esclarecer o retorno ao local, mencione-a brevemente como lembrança. Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
         val out = gen(e, user, null, 220, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
@@ -280,6 +285,10 @@ ${c.worldBrief.substringBefore(" Tom:")}
         append("PERSONAGENS DO GRUPO: " + s.characters.joinToString("; ") { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}, ${Rules.origin(it.origin).nome.lowercase()}" + (if (it.hp <= it.maxHp / 3) ", muito ferido" else "") + Lucidity.state(it).let { m -> if (m.isNotBlank() && m != "lúcido(a)") ", $m" else "" } } + "\n")
         val rels = s.relations.filter { it.value != 0 }.map { "${e.content.factionName(it.key)}: ${if (it.value > 0) "amistosa" else "hostil"}" }
         if (rels.isNotEmpty()) append("RELAÇÕES: ${rels.joinToString("; ")}\n")
+        val memories = e.content.memoryContext(s)
+        if (memories.isNotBlank()) {
+            append("MEMÓRIAS DO GRUPO (passado, não trate como fatos novos ou falas de NPCs):\n$memories\n")
+        }
         val recent = s.log.filter { it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
         if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.replace("## ", "").take(220).replace("\n", " ") } + "\n")
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")

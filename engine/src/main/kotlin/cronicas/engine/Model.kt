@@ -243,6 +243,7 @@ class CampaignState(
     val discovered: MutableList<String> = mutableListOf(),
     val usedChoices: MutableList<String> = mutableListOf(),
     val rewardLedger: MutableList<String> = mutableListOf(),
+    val chronicle: MutableList<Memory> = mutableListOf(),
     val log: MutableList<LogEntry> = mutableListOf(),
     var logSeq: Long = 0,
     var endingId: String? = null,
