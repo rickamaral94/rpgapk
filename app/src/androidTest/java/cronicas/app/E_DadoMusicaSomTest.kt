@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cronicas.engine.*
+import cronicas.app.ui.DieMesh
+import cronicas.app.ui.bounceHeight
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +40,53 @@ class E_DadoMusicaSomTest {
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
         val dir = java.io.File(inst.targetContext.getExternalFilesDir(null), "capturas").apply { mkdirs() }
         java.io.File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun d20Tridimensional() {
+        assertEquals((1..20).toSet(), DieMesh.faces.map { it.number }.toSet())
+        assertEquals(20, DieMesh.faces.size)
+        for (value in 1..20) {
+            val points = DieMesh.resting(value)
+            val ordered = DieMesh.faces.sortedBy { points[it.a].z + points[it.b].z + points[it.c].z }
+            assertEquals(value, ordered.last().number)
+            assertEquals(21 - value, ordered.first().number)
+            val front = ordered.last()
+            assertTrue(points[front.a].y < points[front.b].y)
+            assertTrue(points[front.b].x > points[front.c].x)
+        }
+        assertEquals(0f, bounceHeight(1f), .001f)
+        assertTrue((0..100).all { bounceHeight(it / 100f) >= 0f })
+        rule.idle()
+        val vm = rule.vm
+        rule.runOnUiThread {
+            vm.createCampaign("Dados", listOf(CharacterDraft.pregen(0, "Teste")), DmMode.GUIADO)
+        }
+        rule.waitTag("tela_jogo")
+        rule.idle()
+        rule.mainClock.autoAdvance = false
+        try {
+            val pair = DiceEvent(1L, "Lia", "Teste", listOf(4, 19), 19, 21, 15, true, DiceKind.TESTE)
+            rule.runOnUiThread { vm.diceQueue.add(pair) }
+            rule.mainClock.advanceTimeBy(300)
+            assertTrue(has("dado_girando"))
+            rule.mainClock.advanceTimeBy(1100)
+            assertEquals("19", textOf("dado_valor"))
+            assertEquals("4", textOf("dado_descartado"))
+            assertTrue(textOf("dado_resultado").contains("21"))
+            rule.mainClock.advanceTimeBy(1600)
+            assertTrue(vm.diceQueue.isEmpty())
+            rule.runOnUiThread {
+                vm.diceQueue.add(pair.copy(seq = 2L, kept = 4, total = 6, success = false, manual = true))
+            }
+            rule.mainClock.advanceTimeBy(200)
+            assertFalse(has("dado_girando"))
+            assertEquals("4", textOf("dado_valor"))
+            assertEquals("19", textOf("dado_descartado"))
+            rule.mainClock.advanceTimeBy(1300)
+            assertTrue(vm.diceQueue.isEmpty())
+        } finally {
+            rule.mainClock.autoAdvance = true
+        }
     }
 
     @Test fun dadoAnimadoMusicaEEfeitos() {

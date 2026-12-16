@@ -530,7 +530,7 @@ private fun RollPanel(vm: GameViewModel, v: CampaignState) {
         Spacer(Modifier.height(8.dp))
         if (!physical) {
             // o app rola o d20 na tela (com som e vibração); o dado físico só aparece se foi ligado nos ajustes
-            TapToRollDice(count, enabled = vm.busy == null, onRoll = { vm.roll(null, rollerId) })
+            TapToRollDice(count, campaign = v.contentId, enabled = vm.busy == null, onRoll = { vm.roll(null, rollerId) })
             Button(onClick = { vm.roll(null, rollerId) }, Modifier.fillMaxWidth().padding(top = 6.dp).testTag("rolar_app")) {
                 Text(if (count > 1) "Rolar 2d20" else "Rolar o d20")
             }

@@ -29,7 +29,7 @@ fun SoundSettingsDialog(a: AudioDirector, onClose: () -> Unit) {
             Slider(a.effectsVolume, { a.updateEffectsVolume(it) }, enabled = a.effectsOn, modifier = Modifier.testTag("som_vol_efeitos"))
             OutlinedButton(onClick = { a.sfx("dado"); a.sfxAt(900, "critico") }, enabled = a.effectsOn, modifier = Modifier.testTag("som_testar")) { Text("Ouvir um exemplo") }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Toggle("Dado animado nas rolagens", a.diceAnimation, "som_dado") { a.updateDiceAnimation(it) }
+            Toggle("Dado 3D nas rolagens", a.diceAnimation, "som_dado") { a.updateDiceAnimation(it) }
             Text("O dado gira e para no valor que o jogo já sorteou. Desligue para jogar mais rápido.", fontSize = 12.sp, color = Mist)
             Toggle("Vibrar ao rolar o dado, em críticos e golpes", a.vibration, "som_vibrar") { a.updateVibration(it) }
             Toggle("Oferecer a opção de dado físico (digitar o valor)", a.physicalDice, "som_dado_fisico") { a.updatePhysicalDice(it) }
