@@ -357,12 +357,20 @@ private fun LogItem(e: LogEntry, roll: CheckResult?, portrait: String? = null) {
             Row { SourceTag(e.source) }
             GlossText(e.text, Modifier.padding(top = 2.dp), lineHeight = 22.sp, fontSize = 16.sp)
         }
-        LogKind.NPC -> Row(pad.clip(RoundedCornerShape(8.dp)).background(Sea.copy(alpha = 0.14f)).padding(8.dp)) {
-            if (portrait != null) { Portrait(portrait, 44.dp, Modifier.testTag("fala_retrato")); Spacer(Modifier.width(8.dp)) }
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { Text(e.speaker ?: "", fontWeight = FontWeight.Bold, color = Lamp); Spacer(Modifier.width(6.dp)); SourceTag(e.source) }
-                GlossText("“${e.text}”", fontStyle = FontStyle.Italic, lineHeight = 21.sp)
+        LogKind.NPC -> Column(pad.clip(RoundedCornerShape(12.dp)).background(SeaDark)) {
+            val gesture = e.expression()?.gesture
+            Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Sea, SeaDark))),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (portrait != null) {
+                    AssetImage(portrait, Modifier.size(112.dp).testTag("fala_retrato"), description = e.speaker)
+                }
+                Column(Modifier.weight(1f).padding(12.dp)) {
+                    Text(e.speaker.orEmpty(), fontWeight = FontWeight.Bold, color = Lamp, fontSize = 18.sp)
+                    if (gesture != null) Text(gesture, color = Mist, fontSize = 13.sp, fontStyle = FontStyle.Italic)
+                    SourceTag(e.source)
+                }
             }
+            GlossText("“${e.text}”", Modifier.padding(14.dp), fontStyle = FontStyle.Italic, lineHeight = 23.sp)
         }
         // alucinação: só quem está abalado ou delirante percebe (texto do roteiro, nunca da IA)
         LogKind.VISAO -> Column(pad.clip(RoundedCornerShape(8.dp)).background(Kelp.copy(alpha = 0.16f)).padding(8.dp).testTag("visao")) {
@@ -469,7 +477,7 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
     var text by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = onClose, title = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Portrait(n.portrait, 48.dp); Spacer(Modifier.width(8.dp))
+            Portrait(n.portraitFor(n.reaction(v)), 72.dp); Spacer(Modifier.width(8.dp))
             Column { Text(n.name); Text(n.role, fontSize = 12.sp, color = Mist) }
         }
     }, text = {
@@ -477,7 +485,7 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
             Text(n.description, fontSize = 13.sp)
             SectionTitle("Perguntar sobre")
             topics.forEach { t ->
-                val asked = v.rewardLedger.any { it.endsWith("topic:${n.id}/${t.id}") || it.contains("topic:${n.id}/${t.id}/") }
+                val asked = "${n.id}/${t.id}" in v.askedTopics || v.rewardLedger.any { it.startsWith("topic:${n.id}/${t.id}/") }
                 TextButton(onClick = { vm.talkTopic(n.id, t.id); onClose() }, Modifier.testTag("topico_${t.id}")) {
                     Text((if (asked) "✓ " else "• ") + t.question, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                 }

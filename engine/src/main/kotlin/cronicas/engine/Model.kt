@@ -78,6 +78,7 @@ data class LogEntry(
     val sceneId: String = "",
     val manual: Boolean = false,
     val illustration: String? = null,
+    val reaction: String? = null,
 )
 
 @Serializable

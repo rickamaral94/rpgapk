@@ -174,9 +174,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val isSolo: (CampaignState) -> Boolean = { it.characters.size == 1 }
 
     // ------------------------------------------------------------------ log
-    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null) {
+    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null, reaction: Expression? = null) {
         s.logSeq += 1
-        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration))
+        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration, reaction?.name))
         while (s.log.size > 600) s.log.removeAt(0)
     }
 
@@ -443,7 +443,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     // ------------------------------------------------------------------ conversa com NPCs
     /** Retrato de quem fala numa entrada do diário (falas de personagens), ou null. */
     fun speakerPortrait(e: LogEntry): String? =
-        if (e.kind == LogKind.NPC) content.npcs.firstOrNull { it.name == e.speaker }?.portrait else null
+        if (e.kind == LogKind.NPC) content.npcs.firstOrNull { it.name == e.speaker }?.portraitFor(e.expression()) else null
 
     /**
      * Adversários já enfrentados, para o diário. Saves anteriores à 1.6.3 não guardavam a lista.
@@ -482,7 +482,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         if ("$npcId/$topicId" !in s.askedTopics) s.askedTopics.add("$npcId/$topicId")
         if (!narratedByAi) {
             log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
-            log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name)
+            log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name, reaction = npc.reaction(s, topicId))
         }
         ev += GameEvent.NpcAnswer(npcId, topicId, t.answer)
         val fx = buildList {

@@ -86,7 +86,7 @@ class GameSession(
         val r = master.npcReply(engine, state, npcId, text, onPartial)
         lastFallback = r.fallbackReason
         if (r.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${r.fallbackReason}). Usando o roteiro guiado.")
-        engine.log(state, LogKind.NPC, r.text, r.source, npc.name)
+        engine.log(state, LogKind.NPC, r.text, r.source, npc.name, reaction = npc.reaction(state, r.topicId))
         val ev = if (r.topicId != null) engine.talk(state, npcId, r.topicId, narratedByAi = true) else emptyList()
         process(ev)
     }
