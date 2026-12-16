@@ -5,7 +5,7 @@ import org.junit.Test
 
 class PoliticsTest {
     private fun GameSession.visit(r: Region) {
-        state.sceneId = engine.content.scenes.first { !it.ending && it.location in r.locations }.id
+        state.sceneId = engine.content.scenes.first { !it.ending && it.location in r.locations && (it.id in civicHubs || it.id == "b2_garca") }.id
     }
 
     @Test fun rumorsAndBackupsAcrossAllCampaigns() {

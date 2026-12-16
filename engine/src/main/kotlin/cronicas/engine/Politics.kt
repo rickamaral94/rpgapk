@@ -58,7 +58,20 @@ fun CampaignContent.region(s: CampaignState): Region? {
 }
 fun rankName(score: Int) = listOf("Inimigo declarado","Hostil","Desconfiado","Neutro","Respeitado","Aliado","Lendário")[score.coerceIn(-3,3)+3]
 fun CampaignState.localRank(id: String) = politics.regional[id] ?: 0
-fun CampaignState.factionRank(id: String) = (relation(id) + (politics.standing[id] ?: 0)).coerceIn(-3,3)
+fun CampaignState.factionRank(id: String): Int {
+    val story = relation(id)
+    val rank = (story + (politics.standing[id] ?: 0)).coerceIn(-3,3)
+    return when {
+        id == "recife" && (flag("recife_inimigo") > 0 || (flag("antes_recife_inimigo") > 0 && flag("tregua_taren") == 0 && flag("aina_livre") == 0)) -> minOf(-1,rank)
+        id == "goblins" && flag("pacto_goblin") > 0 -> maxOf(1,rank)
+        id == "orcs" && flag("orcs_aliados") > 0 -> maxOf(1,rank)
+        id == "castelo" && flag("castelo_aliado") > 0 -> maxOf(1,rank)
+        id == "consorcio" && flag("acordo_consorcio") > 0 && flag("quina_derrotado") == 0 -> maxOf(1,rank)
+        story >= 2 -> maxOf(1,rank)
+        story <= -2 -> minOf(-1,rank)
+        else -> rank
+    }
+}
 fun CampaignState.power(id: String) = politics.strength[id] ?: 50
 fun CampaignState.ruler(id: String) = politics.rulers[id] ?: id
 private fun pact(a: String,b: String) = listOf(a,b).sorted().joinToString("/")
@@ -169,6 +182,16 @@ fun CampaignContent.politicalContext(s: CampaignState): String {
         s.politics.gossip[r.id].orEmpty()
 }
 
+// Exploration hubs, grouped by journey. The initiating location must still have a route out.
+internal val civicHubs = setOf(
+    "a1_vila","a1_docas","a1_taverna","a2_encruzilhada","a2_salinas","a2_gruta","a2_benedita","a2_arquivo",
+    "b1_vila","b1_taverna","b1_gruta","b1_leito","b2_amanhecer","b2_conselho","b2_arquivo","b2_recife","b2_estrela",
+    "c1_javali","c1_praca","c1_moinho","c1_toca_salao","c2_encruzilhada","c2_castelo","c2_orcs","c2_bosque",
+    "c1_largo","c1_pensao","c1_igreja","c1_cais","c2_patio","c2_enfermaria","c2_capela","c2_ala_leste"
+)
+private val deliveryOnly = setOf("b2_garca","c1_toca_entrada","c2_portao","b3_vespera","a2_revelacao","c2_conselho")
+fun CampaignState.inCivicHub() = sceneId in civicHubs || sceneId in deliveryOnly
+
 enum class CivicAction { HELP, OPPOSE, CONTRACT, DELIVER, HONOR, EVADE }
 data class CivicOption(val action: CivicAction, val label: String)
 fun CampaignContent.civicOptions(s: CampaignState): List<CivicOption> {
@@ -182,14 +205,17 @@ fun CampaignContent.civicOptions(s: CampaignState): List<CivicOption> {
     return buildList {
         if (pursued(s) && "escape/${r.id}/$act" !in s.rewardLedger)
             add(CivicOption(CivicAction.EVADE,"Despistar a perseguição · 20 min"))
+        if (!s.inCivicHub()) return@buildList
+        if (p.mission != null && p.destination != r.id)
+            add(CivicOption(CivicAction.DELIVER,"Concluir missão de ${factionName(p.mission!!)} · +4 ${currency} · 10 min"))
+        if (s.sceneId in deliveryOnly) return@buildList
         if ("civic/${r.id}/$act" !in s.rewardLedger) {
             add(CivicOption(CivicAction.HELP, "${group.service} · +1 · 30 min"))
             add(CivicOption(CivicAction.OPPOSE,"Contestar a influência de ${factionName(id)} · −1 · 15 min"))
         }
-        if (rank >= 2 && p.mission == null && "contract/$id" !in s.rewardLedger)
+        val canSend = s.sceneId !in setOf("c2_ala_leste","c2_patio","c2_enfermaria","c2_capela") || r.id == "irmandade" || s.characters.any { it.itemCount("chave_ala_leste") > 0 }
+        if (canSend && rank >= 2 && p.mission == null && "contract/$id" !in s.rewardLedger)
             add(CivicOption(CivicAction.CONTRACT,"Missão de aliado · ${group.mission} a outra região"))
-        if (p.mission != null && p.destination != r.id)
-            add(CivicOption(CivicAction.DELIVER,"Concluir missão de ${factionName(p.mission!!)} · +4 ${currency} · 10 min"))
         if (rank == 3 && "honor/$id" !in s.rewardLedger)
             add(CivicOption(CivicAction.HONOR,"Receber a insígnia de ${factionName(id)} e uma poção de cura"))
     }
@@ -243,12 +269,14 @@ fun GameSession.civic(action: CivicAction, expectedScene: String) {
 }
 
 fun CampaignContent.pursued(s: CampaignState): Boolean {
+    if (!s.inCivicHub()) return false
     val r = region(s) ?: return false
     return localScore(s) <= -3 && "escape/${r.id}/${scene(s.sceneId).act}" !in s.rewardLedger
 }
 
 internal fun GameEngine.politicalArrival(s: CampaignState) {
     val r = content.region(s) ?: return
+    if (!s.inCivicHub()) return
     val owner = content.factionName(s.ruler(r.id))
     val rumor = s.politics.gossip[r.id]
     if (rumor != null && s.rewardLedger.none { it == "heard/${r.id}/$rumor" }) {

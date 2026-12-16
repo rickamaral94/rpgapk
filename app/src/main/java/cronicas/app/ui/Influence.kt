@@ -89,6 +89,7 @@ internal fun FactionJournal(content: CampaignContent, v: CampaignState) {
 
 @Composable
 internal fun LocalInfluence(vm: GameViewModel, v: CampaignState) {
+    if (!v.inCivicHub()) return
     val content = vm.content
     val region = content.region(v) ?: return
     var expanded by rememberSaveable(v.sceneId) { mutableStateOf(false) }

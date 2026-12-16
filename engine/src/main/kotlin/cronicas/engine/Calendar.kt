@@ -112,14 +112,23 @@ internal fun GameEngine.alignClock(s: CampaignState, first: Boolean) {
     if (!first) return
     val anchor = (if (s.sceneId == "b3_vespera") s.tideAt?.minus(360) else null) ?: anchors[s.sceneId] ?: return
     val now = s.storyTime
-    // If the party missed a scheduled hour, use the next occurrence, never rewind.
-    val next = if (now <= anchor) anchor else now + (anchor % DAY - now % DAY + DAY) % DAY
+    // A small delay must not skip a day. Fixed bells repeat at the same time
+    // if a party deliberately waited through more than one night in town.
+    val late = now - anchor
+    val bell = s.sceneId == "c1_madrugada"
+    val next = when {
+        late <= 0 -> anchor
+        s.sceneId == "b3_vespera" && s.tideAt != null -> now
+        bell -> now + (DAY - late % DAY) % DAY
+        late % DAY <= 180 -> now
+        else -> now + DAY - late % DAY
+    }
     advanceClock(s, next - now)
     if (s.sceneId == "b2_amanhecer") s.tideAt = s.storyTime + 42 * 60
-    if (s.sceneId == "b3_vespera") s.tideAt = s.storyTime + 360
+    if (s.sceneId == "b3_vespera" && s.tideAt == null) s.tideAt = s.storyTime + 360
     if (s.sceneId == "c1_madrugada") {
         s.record(MemoryKind.CALENDAR, "bell")
-        log(s, LogKind.VISAO, "03:33 · No vidro, seu reflexo caminha com os sonâmbulos. Você continua no quarto.")
+        log(s, LogKind.VISAO, "${s.clockLabel} · No vidro, seu reflexo caminha com os sonâmbulos. Você continua no quarto.")
     }
 }
 

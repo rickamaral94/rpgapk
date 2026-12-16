@@ -673,7 +673,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Rest -> {
                 // In these two scenes the scripted jump already accounts for the sleep.
                 if (!(e.long && key.startsWith("enter:") && s.sceneId in setOf("c1_sonho", "b3_vespera")))
-                    advanceClock(s, if (e.long) 480 else 60)
+                    advanceClock(s, when {
+                        !e.long -> 60
+                        s.sceneId == "a1_conselho" -> (720 - s.storyTime % 1440).coerceIn(0,480)
+                        else -> 480
+                    })
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
                 if (once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {
