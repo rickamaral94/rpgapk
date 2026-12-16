@@ -34,10 +34,10 @@ class GameSession(
 
     fun save() = persist(state)
 
-    private fun narrate(n: Narration, speaker: String? = null, kind: LogKind = LogKind.NARRACAO) {
+    private fun narrate(n: Narration, speaker: String? = null, kind: LogKind = LogKind.NARRACAO, illustration: String? = null) {
         lastFallback = n.fallbackReason
         if (n.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${n.fallbackReason}). Usando o texto do roteiro guiado.")
-        engine.log(state, kind, n.text, n.source, speaker)
+        engine.log(state, kind, n.text, n.source, speaker, illustration = illustration)
     }
 
     /** Converte eventos do motor em narração (IA ou roteiro) e salva. */
@@ -47,14 +47,17 @@ class GameSession(
         fun ready() { if (!announced) { announced = true; beforeNarration?.invoke() } }
         for (e in events) when (e) {
             is GameEvent.Rolled -> lastRoll = e.result
-            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) { ready(); narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial)) }
+            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) { ready(); narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial), illustration = e.illustration) }
             is GameEvent.SceneEntered -> {
                 val sc = engine.content.scene(e.sceneId)
                 if (sc.ending) {
-                    engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO)
+                    engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO, illustration = engine.content.storyImage(state))
                 } else if (state.reentry && engine.entryText(state).isBlank()) {
                     // Voltou ao mesmo lugar depois de uma luta ali e nada mudou: não reapresenta a cena.
-                } else { ready(); narrate(master.sceneNarration(engine, state, onPartial)) }
+                } else {
+                    ready()
+                    narrate(master.sceneNarration(engine, state, onPartial), illustration = engine.content.storyImage(state))
+                }
             }
             is GameEvent.Vision -> engine.log(state, LogKind.VISAO, e.text, Source.ROTEIRO, e.characterName)
             is GameEvent.LevelUp -> pendingLevelUps += e.report

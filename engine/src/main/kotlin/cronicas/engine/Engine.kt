@@ -6,7 +6,7 @@ import java.util.UUID
 sealed class GameEvent {
     data class SceneEntered(val sceneId: String, val firstVisit: Boolean) : GameEvent()
     /** Fatos oficiais de um resultado (texto do roteiro), que o mestre pode narrar com suas palavras. */
-    data class OutcomeFacts(val actionLabel: String, val success: Boolean?, val text: String, val freeAction: Boolean = false, val playerText: String = "") : GameEvent()
+    data class OutcomeFacts(val actionLabel: String, val success: Boolean?, val text: String, val freeAction: Boolean = false, val playerText: String = "", val illustration: String? = null) : GameEvent()
     data class CheckRequested(val check: PendingCheck) : GameEvent()
     data class Rolled(val result: CheckResult) : GameEvent()
     data class Reward(val text: String) : GameEvent()
@@ -174,9 +174,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val isSolo: (CampaignState) -> Boolean = { it.characters.size == 1 }
 
     // ------------------------------------------------------------------ log
-    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false) {
+    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null) {
         s.logSeq += 1
-        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual))
+        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration))
         while (s.log.size > 600) s.log.removeAt(0)
     }
 
@@ -511,7 +511,15 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     }
 
     fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>) {
+        val resultIndex = ev.lastIndex
+        val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
+        val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
         effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev) }
+        // Capture the consequence before applyOutcome moves the group to its next scene.
+        if (result != null && before != null) {
+            val after = content.storyImage(s)
+            if (after != before) ev[resultIndex] = result.copy(illustration = after)
+        }
     }
 
     private fun targets(s: CampaignState, t: Alvo): List<Character> =

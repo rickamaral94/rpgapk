@@ -129,7 +129,15 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     }
                 }
                 5 -> {
+                    var expanded by remember(v.id) { mutableStateOf<Long?>(null) }
                     v.log.forEach { e ->
+                        content.eventImage(v, e)?.let { image ->
+                            val open = expanded == e.id
+                            TextButton(onClick = { expanded = if (open) null else e.id }) {
+                                Text(if (open) "Recolher ilustração" else "Ver ilustração")
+                            }
+                            if (open) Illustration(image, e.text.take(120))
+                        }
                         val prefix = when (e.source) { Source.IA -> "[IA] "; Source.ROTEIRO -> "[Roteiro] "; Source.MOTOR -> "[Regras] "; Source.JOGADOR -> "" }
                         Text(prefix + (if (e.kind == LogKind.VISAO) "(só ${e.speaker} percebe) " else e.speaker?.let { "$it: " } ?: "") + e.text.replace("## ", "") + if (e.manual) " [dado físico]" else "", fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp))
                     }

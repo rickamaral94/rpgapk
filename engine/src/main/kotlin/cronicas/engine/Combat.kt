@@ -52,7 +52,7 @@ class CombatEngine(private val g: GameEngine) {
         cs.order += init.sortedWith(compareByDescending<Combatant> { it.initiative }.thenByDescending { it.isPlayer })
         s.combat = cs
         s.phase = Phase.COMBATE
-        g.log(s, LogKind.COMBATE, "Combate: ${enc.title}. ${enc.intro}")
+        g.log(s, LogKind.COMBATE, "Combate: ${enc.title}. ${enc.intro}", illustration = enc.image)
         say(s, cs, ev, "Iniciativa — " + lines.joinToString("; "))
         ev += GameEvent.CombatStarted(encounterId)
         beginTurnLoop(s, ev, firstTurn = true)

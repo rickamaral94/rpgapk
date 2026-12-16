@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.1 ]]; then grep -F "versionCode='23' versionName='1.9.1'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.2 ]]; then grep -F "versionCode='24' versionName='1.9.2'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Depois de uma pausa de 30 minutos, Continuar jornada mostra a cena salva, a última ação registrada e o que ficou pendente. O resumo funciona offline. Instale sobre a versão 1.9.0.' > notas
+          echo 'A história guarda as ilustrações de cenas, escolhas com variações visuais, pistas ilustradas e encontros. Abra o histórico do diário para rever e ampliar cada pintura. Funciona offline. Instale sobre a versão 1.9.1.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

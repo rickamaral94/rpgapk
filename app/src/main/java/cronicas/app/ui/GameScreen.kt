@@ -245,8 +245,16 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     val entries = remember(v.id, v.logSeq) { v.log.takeLast(60) }
     val image = vm.content.storyImage(v)
     val combatArt = v.combat?.let { it.encounterId in vm.content.roundImages } == true && v.phase == Phase.COMBATE
-    val artAt = if (!combatArt && vm.content.sceneVariants.isNotEmpty())
-        entries.lastOrNull { it.sceneId == sc.id && it.kind == LogKind.NARRACAO }?.id else null
+    val eventArt = remember(v.id, v.logSeq) {
+        entries.mapNotNull { entry -> vm.content.eventImage(v, entry)?.let { entry.id to it } }.toMap()
+    }
+    val currentNarrations = entries.takeLastWhile { it.sceneId == sc.id }
+        .filter { it.kind == LogKind.NARRACAO && it.speaker != PROLOGUE_SPEAKER }
+    val artAt = if (v.combat != null) null else
+        (currentNarrations.lastOrNull { eventArt[it.id] == image } ?: currentNarrations.lastOrNull())?.id
+    val encounterAt = if (v.combat == null) null else entries.lastOrNull {
+        it.kind == LogKind.COMBATE && it.id in eventArt
+    }?.id
     val listState = rememberLazyListState()
     val lastRollId = remember(v.logSeq) { v.log.lastOrNull { it.kind == LogKind.ROLAGEM }?.id }
     // Rola até o primeiro texto novo (para ler a narração desde o começo); ao abrir, até a última narração.
@@ -262,11 +270,15 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         // Preserva o índice do histórico. A arte do capítulo acompanha a narração visível.
         item {
-            if (artAt == null && !combatArt) StoryPanel(vm, v, sc, image)
+            if (artAt == null && !combatArt && encounterAt == null) StoryPanel(vm, v, sc, image)
         }
         items(entries, key = { it.id }) { e ->
-            if (e.id == artAt) StoryPanel(vm, v, sc, image)
-            vm.content.discoveryImage(v, e)?.let { Illustration(it, e.text) }
+            if (e.id == artAt) {
+                StoryPanel(vm, v, sc, image)
+            } else if (!combatArt || e.id != encounterAt) eventArt[e.id]?.let { painting ->
+                val title = if (e.kind == LogKind.NARRACAO) vm.content.scene(e.sceneId).title else e.text
+                Illustration(painting, title)
+            }
             LogItem(e, if (e.id == lastRollId) v.lastCheck else null, vm.engine.speakerPortrait(e))
         }
         item {

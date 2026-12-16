@@ -10,6 +10,23 @@ class StoryArtTest {
     private val c = Brisa2Campaign.content
     private val s = CampaignState("teste", "Teste", 0, 0, c.id, c.version, sceneId = c.startScene)
 
+    @Test fun historicoPreservaAArteDeCadaMomento() {
+        val game = TestKit.newSession(content = c)
+        val state = game.state
+        val first = state.log.last { it.kind == LogKind.NARRACAO }
+        val initial = c.storyImage(state)
+        state.sceneId = "b2_porao"
+        val events = mutableListOf<GameEvent>(GameEvent.OutcomeFacts("Libertar", true, "Ainá está livre."))
+        game.engine.applyEffects(state, listOf(Effect.SetFlag("aina_livre")), "teste", events)
+        game.start(events)
+        state.flags.clear()
+        val copy = state.deepCopy()
+        assertEquals(initial, c.eventImage(copy, first))
+        assertEquals("cena_evento_aina_livre", c.eventImage(copy, copy.log.last()))
+        assertNull(c.eventImage(copy, first.copy(illustration = "../arquivo")))
+        assertNull(c.eventImage(copy, first.copy(illustration = null)))
+    }
+
     @Test fun acervoDoCapitulo() {
         val images = listOf(c.coverImage) + c.scenes.map { it.image } + c.encounters.map { it.image } +
             c.roundImages.values + c.clueImages.values + c.sceneVariants.map { it.image }

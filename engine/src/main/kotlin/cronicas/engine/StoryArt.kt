@@ -19,3 +19,19 @@ fun CampaignContent.discoveryImage(state: CampaignState, entry: LogEntry): Strin
     val found = clues.firstOrNull { it.id in state.clues && entry.text == "Nova pista: ${it.nome}" }
     return found?.let { clueImages[it.id] }
 }
+
+/** Only display paintings from this adventure, including when importing a backup. */
+fun CampaignContent.eventImage(state: CampaignState, entry: LogEntry): String? {
+    discoveryImage(state, entry)?.let { return it }
+    if (entry.kind == LogKind.COMBATE) {
+        return encounters.firstOrNull {
+            entry.illustration == it.image || (entry.illustration == null && entry.text == "Combate: ${it.title}. ${it.intro}")
+        }?.image
+    }
+    if (entry.kind != LogKind.NARRACAO || !hasScene(entry.sceneId)) return null
+    val image = entry.illustration ?: return null
+    return image.takeIf {
+        scene(entry.sceneId).image == it || sceneVariants.any { variant -> variant.image == it } ||
+            endings.any { ending -> ending.id == entry.sceneId && ending.image == it }
+    }
+}
