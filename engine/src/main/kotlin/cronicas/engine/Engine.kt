@@ -552,7 +552,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                     content.npcs.any { it.id == event.first }) {
                     s.deed(event.first, actorId, event.second, 1)
                 }
+                val newFact = e.value > 0 && s.flag(e.name) == 0
                 s.flags[e.name] = e.value
+                if (newFact) s.resolvePromises(content, e.name, ::reward)
             }
             is Effect.Relation -> if (once(s, "rel:$key")) {
                 if (actorId != null && e.delta != 0) {
@@ -617,6 +619,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 if (e.stage > q.stage) q.stage = e.stage
                 if (e.status != QuestStatus.ATIVA && q.status == QuestStatus.ATIVA) {
                     q.status = e.status
+                    s.resolvePromises(content, e.id, ::reward)
                     s.record(MemoryKind.QUEST, e.id, e.status.name)
                     reward("Missão ${if (e.status == QuestStatus.CONCLUIDA) "concluída" else "falhou"}: ${content.quest(e.id).nome}")
                 }

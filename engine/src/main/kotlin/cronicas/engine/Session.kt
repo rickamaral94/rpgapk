@@ -83,13 +83,17 @@ class GameSession(
         if (state.phase != Phase.CENA) throw RuleViolation("Agora não é hora de conversar.")
         val npc = engine.content.npc(npcId)
         if (engine.npcsHere(state).none { it.id == npcId }) throw RuleViolation("${npc.name} não está aqui.")
-        engine.log(state, LogKind.JOGADOR, "${state.activeCharacter.name} → ${npc.name}: $text", Source.JOGADOR, state.activeCharacter.playerName)
         val line = text.trim().replace(Regex("\\s+"), " ")
-        if (line.startsWith("Prometo ", ignoreCase = true) && !line.endsWith("?")) {
-            state.contact(npcId, promise = line.take(180))
+        val promising = (line.startsWith("Prometo ", ignoreCase = true) && !line.endsWith("?"))
+        if (promising && line.length > 180) throw RuleViolation("Escreva sua promessa em até 180 caracteres.")
+        val tracked = promising && state.registerPromise(engine.content, npcId, line)
+        engine.log(state, LogKind.JOGADOR, "${state.activeCharacter.name} → ${npc.name}: $text", Source.JOGADOR, state.activeCharacter.playerName)
+        if (promising) {
             lastFallback = null
             engine.log(state, LogKind.NPC, "Vou guardar sua palavra, ${state.activeCharacter.name}.",
                 Source.ROTEIRO, npc.name, reaction = npc.reaction(state))
+            engine.log(state, LogKind.SISTEMA, if (tracked) "O desfecho do grupo decide esta promessa. A confiança muda para quem deu a palavra."
+                else "Promessa livre registrada no Grimório, sem verificação automática.")
             save()
             return
         }

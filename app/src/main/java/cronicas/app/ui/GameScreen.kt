@@ -496,7 +496,14 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
                 }
             }
             SectionTitle("Ou diga com suas palavras")
-            Text("Comece com “Prometo …” para registrar sua palavra. Ficam guardadas as 5 últimas promessas de até 180 caracteres por herói.", fontSize = 12.sp, color = Mist)
+            val options = v.promiseOptions(n.id)
+            if (options.isNotEmpty()) {
+                Text("Escolha uma promessa e toque em Dizer. O resultado do grupo afeta a confiança em ${v.activeCharacter.name}.", fontSize = 12.sp, color = Mist)
+                options.forEach { line ->
+                    TextButton(onClick = { text = line }) { Text(line) }
+                }
+            }
+            Text("Ou comece com “Prometo …”. O Grimório guarda as 5 últimas promessas livres por vínculo, com até 180 caracteres cada.", fontSize = 12.sp, color = Mist)
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().testTag("fala_livre"), maxLines = 3)
         }
     }, confirmButton = {
