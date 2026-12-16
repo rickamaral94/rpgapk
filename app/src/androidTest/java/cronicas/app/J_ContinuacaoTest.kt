@@ -93,6 +93,25 @@ class J_ContinuacaoTest {
         assertEquals(saved.id, vm.view!!.id)
         assertEquals(saved.sceneId, vm.view!!.sceneId)
         assertEquals(saved.logSeq, vm.view!!.logSeq)
+        val here = vm.content.scene(saved.sceneId).location
+        rule.click("aba_Diário")
+        rule.click("diario_Pistas")
+        assertTrue(rule.hasText("Pistas encontradas"))
+        rule.click("diario_Resumo")
+        rule.click("abrir_bestiario")
+        assertTrue(rule.hasText("Bestiário ·"))
+        rule.click("aba_Mapa")
+        rule.click("ampliar_mapa")
+        rule.click("local_$here")
+        rule.waitTag("detalhe_$here")
+        rule.click("fechar_local")
+        rule.click("reduzir_mapa")
+        rule.click("ponto_$here")
+        rule.waitTag("detalhe_$here")
+        rule.click("fechar_local")
+        rule.click("aba_Cena")
+        assertEquals(saved.sceneId, vm.view!!.sceneId)
+        assertEquals(saved.logSeq, vm.view!!.logSeq)
     }
 
     @Test fun jornadas() = rule.withoutMusic {

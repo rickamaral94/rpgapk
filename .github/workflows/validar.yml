@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.3.1 ]]; then grep -F "versionCode='26' versionName='1.9.3.1'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v1.9.4 ]]; then grep -F "versionCode='27' versionName='1.9.4'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Todos os NPCs com diálogo nas quatro aventuras têm retratos de medo, alegria, desconfiança e raiva. São 96 novas imagens offline. As reações acompanham o assunto e a relação com o grupo. Instale sobre a 1.9.3.' > notas
+          echo 'Grimório ilustrado com pistas e bestiário nas quatro aventuras. Toque nos pontos do mapa para rever locais, cenas e pistas. Amplie até 3× e explore as ligações descobertas. Instale sobre a versão 1.9.3.1.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

@@ -78,7 +78,7 @@ fun GameScreen(vm: GameViewModel) {
         }
         TabRow(tab, containerColor = MaterialTheme.colorScheme.surface) {
             listOf("Cena", "Fichas", "Diário", "Mapa").forEachIndexed { i, t ->
-                Tab(tab == i, { tab = i }, text = { Text(t) }, modifier = Modifier.testTag("aba_$t"))
+                Tab(tab == i, { tab = i }, text = { Text(if (i == 2) "Grimório" else t, fontSize = 13.sp) }, modifier = Modifier.testTag("aba_$t"))
             }
         }
         Box(Modifier.weight(1f)) {
