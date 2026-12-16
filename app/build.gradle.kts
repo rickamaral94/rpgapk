@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.rickamaral94.cronicasdamare"
         minSdk = 26
         targetSdk = 35
-        versionCode = 40
-        versionName = "2.0.8.2"
+        versionCode = 41
+        versionName = "2.0.8.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {

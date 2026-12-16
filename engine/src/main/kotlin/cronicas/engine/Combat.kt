@@ -55,7 +55,7 @@ class CombatEngine(private val g: GameEngine) {
         g.log(s, LogKind.COMBATE, "Combate: ${enc.title}. ${enc.intro}", illustration = enc.image, commentary = enc.intro)
         say(s, cs, ev, "Iniciativa — " + lines.joinToString("; "))
         val region = content.region(s)
-        if (region != null && s.factionRank(s.ruler(region.id)) >= 2 && content.localScore(s) >= 0) {
+        if (region != null && supportsEncounter(encounterId, s.ruler(region.id)) && s.factionRank(s.ruler(region.id)) >= 2 && content.localScore(s) >= 0) {
             val hero = s.characters.firstOrNull { !it.isDown && !it.has(Condition.AJUDADO) }
             if (hero != null) {
                 hero.add(Condition.AJUDADO)

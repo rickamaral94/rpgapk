@@ -88,6 +88,8 @@ class SaveStore(private val dir: File, private val contents: List<CampaignConten
         val content = contentOf(s)
         if (!content.hasScene(s.sceneId)) throw BackupException("Save inválido: cena desconhecida ${s.sceneId}.")
         if (s.characters.isEmpty()) throw BackupException("Save inválido: sem personagens.")
+        s.closeDispatch()
+        s.retireStoryItems()
         content.restoreChronicle(s)
         content.settleObjectives(s, s.phase == Phase.FIM) {}
     }

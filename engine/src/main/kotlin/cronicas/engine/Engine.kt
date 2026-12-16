@@ -108,11 +108,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         prev.clues.forEach { carried["pista_$it"] = 1 }
         missionItems.forEach { carried["item_$it"] = 1 }
         applyPriorEnding(s, ending, carried, prev.relations)
-        s.politics.regional.putAll(prev.politics.regional)
-        s.politics.standing.putAll(prev.politics.standing)
-        s.politics.strength.putAll(prev.politics.strength)
-        s.politics.rulers.putAll(prev.politics.rulers)
-        s.politics.treaties.putAll(prev.politics.treaties)
+        s.inheritPolitics(prev)
         s.metNpcs.addAll(prev.metNpcs.filter { n -> content.npcs.any { it.id == n } })
         s.npcMemories.addAll(prev.npcMemories.filter { m ->
             veterans.any { it.id == m.hero } && content.npcs.any { it.id == m.npc }
@@ -236,6 +232,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             s.endingId = id
             s.record(MemoryKind.ENDING, id)
             s.phase = Phase.FIM
+            s.closeDispatch()
             log(s, LogKind.SISTEMA, "Final alcançado: ${content.ending(id).title}.")
             ev += GameEvent.Ending(id)
         }
@@ -492,7 +489,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         return ids.mapNotNull { id -> content.enemies.firstOrNull { it.id == id } }
     }
 
-    fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
+    fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending || s.emptyReef()) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
         if (n.presentIf != null) return@filter n.presentIf.eval(s)
         // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada
         when (n.id) {
@@ -551,6 +548,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
         val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
         effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
+        s.retireStoryItems()
         content.settleObjectives(s, sourceKey == "enter:${s.sceneId}" && content.scene(s.sceneId).ending) {
             log(s, LogKind.RECOMPENSA, it)
             ev += GameEvent.Reward(it)

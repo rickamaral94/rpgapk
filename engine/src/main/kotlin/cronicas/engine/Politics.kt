@@ -190,7 +190,7 @@ internal val civicHubs = setOf(
     "c1_largo","c1_pensao","c1_igreja","c1_cais","c2_patio","c2_enfermaria","c2_capela","c2_ala_leste"
 )
 private val deliveryOnly = setOf("b2_garca","c1_toca_entrada","c2_portao","b3_vespera","a2_revelacao","c2_conselho")
-fun CampaignState.inCivicHub() = sceneId in civicHubs || sceneId in deliveryOnly
+fun CampaignState.inCivicHub() = !emptyReef() && (sceneId in civicHubs || sceneId in deliveryOnly)
 
 enum class CivicAction { HELP, OPPOSE, CONTRACT, DELIVER, HONOR, EVADE }
 data class CivicOption(val action: CivicAction, val label: String)
