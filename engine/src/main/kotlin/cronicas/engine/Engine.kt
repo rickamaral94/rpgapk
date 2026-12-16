@@ -211,12 +211,14 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
         val sc = content.scene(id)
         val first = (s.sceneVisits[id] ?: 0) == 0
+        if (s.sceneId != id) s.leaveRoad()
         s.reentry = !first && s.sceneId == id
         s.sceneId = id
         s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
         s.phase = Phase.CENA
         if (first && !sc.ending) s.record(MemoryKind.ARRIVAL, id)
         applyEffects(s, sc.onEnter, "enter:$id", ev)
+        if (first) s.openRoadEvent(sc)
         ev += GameEvent.SceneEntered(id, first)
         if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {

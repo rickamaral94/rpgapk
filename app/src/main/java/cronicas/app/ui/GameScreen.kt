@@ -435,6 +435,20 @@ private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
     var talkTo by remember { mutableStateOf<Npc?>(null) }
     var free by rememberSaveable { mutableStateOf("") }
 
+    v.roadEvent()?.let { event ->
+        InfoCard(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("encontro_opcional")) {
+            Tag("Encontro opcional", Lamp)
+            Text(event.title, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(vertical = 6.dp))
+            Text(event.intro, lineHeight = 21.sp)
+            Text("${v.activeCharacter.name} · ${event.benefit(v, vm.engine.content.currency)}",
+                color = Lamp, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
+            Button(onClick = { vm.respondRoad(event.id, true) }, enabled = !v.activeCharacter.isDown,
+                modifier = Modifier.fillMaxWidth().testTag("aceitar_encontro")) { Text(event.action) }
+            TextButton(onClick = { vm.respondRoad(event.id, false) },
+                modifier = Modifier.fillMaxWidth().testTag("recusar_encontro")) { Text("Deixar passar") }
+            Text("Disponível até sair desta cena.", fontSize = 12.sp, color = Mist)
+        }
+    }
     SectionTitle("O que ${v.activeCharacter.name} faz?")
     views.forEach { cv ->
         val ch = cv.choice

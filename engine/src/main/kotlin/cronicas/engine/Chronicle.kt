@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class MemoryKind(val title: String) {
     ARRIVAL("Chegada"), DECISION("Escolha"), CLUE("Pista"), MILESTONE("Marco"),
-    QUEST("Missão"), RELATION("Relação"), BATTLE("Combate"), ENDING("Desfecho")
+    QUEST("Missão"), RELATION("Relação"), BATTLE("Combate"), ENDING("Desfecho"), ROAD("Encontro")
 }
 
 @Serializable
@@ -29,6 +29,7 @@ fun CampaignContent.describeMemory(state: CampaignState, memory: Memory): String
     val id = memory.subject
     val scene = scenes.firstOrNull { it.id == memory.scene }
     return when (memory.kind) {
+        MemoryKind.ROAD -> state.describeRoad(memory)
         MemoryKind.ARRIVAL -> scene?.let { "O grupo chegou a “${it.title}”." }
         MemoryKind.MILESTONE -> milestones.firstOrNull { it.id == id && id in state.milestones }?.resumo
         MemoryKind.CLUE -> clues.firstOrNull { it.id == id && id in state.clues }?.let { "Vocês descobriram a pista “${it.nome}”." }
@@ -93,7 +94,7 @@ internal fun CampaignContent.returnMemory(state: CampaignState): String? {
     if (visits < 2 || state.reentry || state.phase != Phase.CENA || state.prologuePending) return null
     return state.chronicle.asReversed().firstNotNullOfOrNull { memory ->
         if (memory.scene == state.sceneId && memory.visit < visits &&
-            memory.kind in setOf(MemoryKind.CLUE, MemoryKind.MILESTONE, MemoryKind.BATTLE, MemoryKind.DECISION))
+            memory.kind in setOf(MemoryKind.CLUE, MemoryKind.MILESTONE, MemoryKind.BATTLE, MemoryKind.ROAD, MemoryKind.DECISION))
             describeMemory(state, memory) else null
     }
 }
@@ -106,7 +107,7 @@ internal fun CampaignContent.memoryContext(state: CampaignState): String {
         when {
             it.scene == state.sceneId -> 3
             hasScene(it.scene) && scene(it.scene).location == location -> 2
-            it.kind == MemoryKind.DECISION || it.kind == MemoryKind.BATTLE -> 1
+            it.kind == MemoryKind.DECISION || it.kind == MemoryKind.BATTLE || it.kind == MemoryKind.ROAD -> 1
             else -> 0
         }
     }

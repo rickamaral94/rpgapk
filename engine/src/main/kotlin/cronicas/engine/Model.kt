@@ -230,6 +230,7 @@ class CampaignState(
     val characters: MutableList<Character> = mutableListOf(),
     var activeIndex: Int = 0,
     var sceneId: String = "",
+    var pendingRoad: String? = null,
     var phase: Phase = Phase.CENA,
     var pendingCheck: PendingCheck? = null,
     var lastCheck: CheckResult? = null,
