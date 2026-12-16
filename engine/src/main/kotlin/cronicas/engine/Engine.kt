@@ -546,7 +546,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>, actorId: String? = null) {
         val resultIndex = ev.lastIndex
         val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
-        val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
+        val before = if (result != null && content.hasScene(s.sceneId)) content.storyImage(s) else null
         effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
         s.retireStoryItems()
         content.settleObjectives(s, sourceKey == "enter:${s.sceneId}" && content.scene(s.sceneId).ending) {

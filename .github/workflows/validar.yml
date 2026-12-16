@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.8.3 ]]; then grep -F "versionCode='41' versionName='2.0.8.3'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.8.4 ]]; then grep -F "versionCode='42' versionName='2.0.8.4'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Correções em encontros, presença de personagens e inventário. O histórico e as insígnias seguem para o capítulo II. Entregas pendentes são encerradas na passagem do ano.' > notas
+          echo 'Correções acumuladas de pagamentos, missões, finais, calendário, facções, inventário e continuidade. Imagens e contexto do mestre acompanham a presença dos personagens. Atualização direta sobre o APK anterior.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

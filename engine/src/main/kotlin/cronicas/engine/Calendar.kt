@@ -95,7 +95,9 @@ fun CampaignState.errandStatus(): String? = when (errandResult) {
 internal fun GameEngine.advanceClock(s: CampaignState, minutes: Int) {
     require(minutes >= 0)
     val old = s.storyTime
-    s.storyMinutes = old + minutes
+    // Optional dream actions share the same 33 minutes until the bell.
+    val remaining = 213 - old % DAY
+    s.storyMinutes = old + if (s.sceneId == "c1_sonho" && remaining in 0..33) minOf(minutes, remaining) else minutes
     worldTick(s, old)
     if (s.errandResult == null && s.errandDue?.let { s.storyTime >= it } == true) {
         s.errandResult = "expired"
@@ -120,6 +122,7 @@ internal fun GameEngine.alignClock(s: CampaignState, first: Boolean) {
         late <= 0 -> anchor
         s.sceneId == "b3_vespera" && s.tideAt != null -> now
         bell -> now + (DAY - late % DAY) % DAY
+        s.sceneId == "c1_sonho" && late % DAY > 33 -> now + DAY - late % DAY
         late % DAY <= 180 -> now
         else -> now + DAY - late % DAY
     }

@@ -296,6 +296,9 @@ ${c.worldBrief.substringBefore(" Tom:")}
         s.travelAlly()?.let { ally ->
             append("ACOMPANHA O GRUPO: ${e.content.npc(ally.npc).name}. Não invente ações ou decisões para este aliado.\n")
         }
+        val present = e.npcsHere(s).joinToString { it.name }
+        append("Disponíveis para conversar agora: ${present.ifEmpty { "ninguém" }}. Respeite as ausências mesmo quando alguém aparecer nas memórias.\n")
+        if (s.emptyReef()) append("A gruta está vazia. Não há ninguém para ensinar o canto.\n")
         append("INFLUÊNCIA REGIONAL: ${e.content.politicalContext(s)}\n")
         append("TEMPO DA HISTÓRIA: ${s.clockLabel}. ${s.timeFlavor()} Não avance as horas por conta própria.\n")
         s.errandStatus()?.let { append("TAREFA OPCIONAL: ${s.errand()?.name} · $it\n") }

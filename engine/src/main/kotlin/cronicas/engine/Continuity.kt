@@ -14,7 +14,8 @@ internal fun supportsEncounter(id: String, faction: String): Boolean = when (id)
     else -> true
 }
 
-internal fun CampaignState.emptyReef() = contentId == Brisa2Campaign.ID && sceneId == "b2_recife" &&
+internal fun CampaignState.emptyReef() = (sceneId == "a2_gruta" && flag("recife_inimigo") > 0) ||
+    contentId == Brisa2Campaign.ID && sceneId == "b2_recife" &&
     flag("antes_recife_inimigo") > 0 && flag("tregua_taren") == 0 && flag("aina_livre") == 0
 
 internal fun CampaignState.inheritPolitics(prev: CampaignState) {

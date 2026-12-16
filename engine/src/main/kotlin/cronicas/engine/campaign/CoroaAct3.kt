@@ -9,7 +9,8 @@ object CoroaAct3 {
 
     private fun fim(id: String, titulo: String, narracao: String, brief: String) = Scene(
         id, 3, titulo, "covil", CoroaWorld.endings.first { it.id == id }.image, narracao.trimIndent(), aiBrief = brief,
-        onEnter = listOf(marco("final"), xp(150), missao("q_coroa", 2, QuestStatus.CONCLUIDA)),
+        onEnter = listOf(marco("final"), xp(150), missao("q_coroa", 2,
+            if (id == "fim_sombrio" || id == "fim_chamas") QuestStatus.FALHOU else QuestStatus.CONCLUIDA)),
         choices = emptyList(), ending = true,
     )
 
