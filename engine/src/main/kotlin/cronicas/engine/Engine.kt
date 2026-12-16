@@ -174,9 +174,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val isSolo: (CampaignState) -> Boolean = { it.characters.size == 1 }
 
     // ------------------------------------------------------------------ log
-    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null, reaction: Expression? = null) {
+    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null, reaction: Expression? = null, commentary: String? = null) {
         s.logSeq += 1
-        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration, reaction?.name))
+        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration, reaction?.name, commentary))
         while (s.log.size > 600) s.log.removeAt(0)
     }
 

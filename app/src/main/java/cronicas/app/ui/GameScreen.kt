@@ -241,20 +241,24 @@ private fun StoryPanel(vm: GameViewModel, v: CampaignState, sc: Scene, image: St
 // ======================================================================================= Cena
 @Composable
 private fun SceneTab(vm: GameViewModel, v: CampaignState) {
+    if (v.phase == Phase.COMBATE && v.combat != null) {
+        val battleList = rememberLazyListState()
+        LaunchedEffect(v.logSeq) { battleList.scrollToItem(0) }
+        LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = battleList,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
+            item { Column { CombatPanel(vm, v) } }
+        }
+        return
+    }
     val sc = vm.content.scene(v.sceneId)
     val entries = remember(v.id, v.logSeq) { v.log.takeLast(60) }
     val image = vm.content.storyImage(v)
-    val combatArt = v.combat?.let { it.encounterId in vm.content.roundImages } == true && v.phase == Phase.COMBATE
     val eventArt = remember(v.id, v.logSeq) {
         entries.mapNotNull { entry -> vm.content.eventImage(v, entry)?.let { entry.id to it } }.toMap()
     }
     val currentNarrations = entries.takeLastWhile { it.sceneId == sc.id }
         .filter { it.kind == LogKind.NARRACAO && it.speaker != PROLOGUE_SPEAKER }
-    val artAt = if (v.combat != null) null else
-        (currentNarrations.lastOrNull { eventArt[it.id] == image } ?: currentNarrations.lastOrNull())?.id
-    val encounterAt = if (v.combat == null) null else entries.lastOrNull {
-        it.kind == LogKind.COMBATE && it.id in eventArt
-    }?.id
+    val artAt = (currentNarrations.lastOrNull { eventArt[it.id] == image } ?: currentNarrations.lastOrNull())?.id
     val listState = rememberLazyListState()
     val lastRollId = remember(v.logSeq) { v.log.lastOrNull { it.kind == LogKind.ROLAGEM }?.id }
     // Rola até o primeiro texto novo (para ler a narração desde o começo); ao abrir, até a última narração.
@@ -270,12 +274,12 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
     LazyColumn(Modifier.fillMaxSize().testTag("lista_cena"), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         // Preserva o índice do histórico. A arte do capítulo acompanha a narração visível.
         item {
-            if (artAt == null && !combatArt && encounterAt == null) StoryPanel(vm, v, sc, image)
+            if (artAt == null) StoryPanel(vm, v, sc, image)
         }
         items(entries, key = { it.id }) { e ->
             if (e.id == artAt) {
                 StoryPanel(vm, v, sc, image)
-            } else if (!combatArt || e.id != encounterAt) eventArt[e.id]?.let { painting ->
+            } else eventArt[e.id]?.let { painting ->
                 val title = if (e.kind == LogKind.NARRACAO) vm.content.scene(e.sceneId).title else e.text
                 Illustration(painting, title)
             }
@@ -301,10 +305,6 @@ private fun SceneTab(vm: GameViewModel, v: CampaignState) {
                 if (vm.busy.isNullOrEmpty()) when {
                     v.phase == Phase.FIM || v.endingId != null -> EpilogueActions(vm, v)
                     v.phase == Phase.TESTE_PENDENTE -> RollPanel(vm, v)
-                    v.phase == Phase.COMBATE -> {
-                        if (combatArt) Illustration(image, vm.content.encounter(v.combat!!.encounterId).title)
-                        CombatPanel(vm, v)
-                    }
                     v.prologuePending -> ProloguePanel(vm)
                     else -> ScenePanel(vm, v)
                 }
@@ -387,7 +387,8 @@ private fun LogItem(e: LogEntry, roll: CheckResult?, portrait: String? = null) {
         }
         LogKind.RECOMPENSA -> Text("★ ${e.text}", pad, color = Lamp, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         LogKind.SISTEMA -> Text(e.text, pad, color = Mist, fontStyle = FontStyle.Italic, fontSize = 13.sp)
-        LogKind.COMBATE -> Row(pad) {
+        LogKind.COMBATE -> Column(pad) {
+            e.commentary?.let { Text(it, fontStyle = FontStyle.Italic, color = Foam) }
             if (e.manual) { Tag("dado físico", Coral); Spacer(Modifier.width(4.dp)) }
             Text(e.text, fontSize = 13.sp, color = Color(0xFFCFD9E0))
         }

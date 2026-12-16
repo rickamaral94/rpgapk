@@ -118,7 +118,12 @@ class GameSession(
         }
     }
 
-    fun combatAct(action: CombatAction, manual: List<Int>? = null) = process(engine.combat.act(state, action, manual))
+    fun combatAct(action: CombatAction, manual: List<Int>? = null) {
+        val previous = state.logSeq
+        val events = engine.combat.act(state, action, manual)
+        state.combat?.actionStart = previous
+        process(events)
+    }
 
     fun finishCombat() = process(engine.combat.finish(state))
 

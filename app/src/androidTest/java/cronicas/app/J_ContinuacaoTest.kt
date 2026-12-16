@@ -72,6 +72,32 @@ class J_ContinuacaoTest {
         return end
     }
 
+    @Test fun combateVisual() = rule.withoutDiceAnimation {
+        val vm = rule.vm
+        rule.idle()
+        rule.runOnUiThread {
+            vm.selectAdventure(FarolCampaign.ID)
+            vm.createCampaign("Combate", listOf(CharacterDraft.pregen(0, "Teste")), DmMode.GUIADO)
+        }
+        rule.waitTag("tela_jogo"); rule.idle()
+        rule.startJourney(); rule.idle()
+        for (choice in listOf("aceitar", "ir_taverna", "briga")) {
+            rule.runOnUiThread { vm.choose(choice) }
+            rule.idle()
+        }
+        rule.waitInScene("cena_combate")
+        val seq = vm.view!!.logSeq
+        rule.clickInScene("alternar_mesa")
+        rule.waitInScene("mesa_tatica")
+        assertEquals(seq, vm.view!!.logSeq)
+        rule.clickInScene("alternar_mesa")
+        rule.waitInScene("cena_combate")
+        rule.runOnUiThread { vm.combat(CombatAction.Dodge) }
+        rule.idle()
+        rule.waitInScene("narracao_combate")
+        assertTrue(rule.hasText("observa o próximo golpe"))
+    }
+
     @Test fun retomada() = rule.withoutMusic {
         val vm = rule.vm
         rule.idle()

@@ -79,6 +79,7 @@ data class LogEntry(
     val manual: Boolean = false,
     val illustration: String? = null,
     val reaction: String? = null,
+    val commentary: String? = null,
 )
 
 @Serializable
@@ -212,6 +213,7 @@ class CombatState(
     val log: MutableList<String> = mutableListOf(),
     var outcome: CombatOutcome? = null,
     var outcomeApplied: Boolean = false,
+    var actionStart: Long = 0,
 )
 
 @Serializable
