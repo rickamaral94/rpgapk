@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.2 ]]; then grep -F "versionCode='32' versionName='2.0.2'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.3 ]]; then grep -F "versionCode='33' versionName='2.0.3'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Promessas nas quatro aventuras. Escolha uma fala sugerida e toque em Dizer. O desfecho do grupo altera a confiança em quem deu a palavra. O Grimório registra o resultado. Promessas livres continuam como lembranças. Instale sobre a versão 2.0.1.' > notas
+          echo 'Reputação individual nas quatro aventuras. Abra Favores no diálogo. Joca, Berta e Padre Elias oferecem confidências. Joca, Berta e Dona Iracema negociam kits de curandeiro. Aliados podem dar conselhos. Instale sobre a versão 2.0.2.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

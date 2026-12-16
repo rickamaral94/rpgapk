@@ -10,14 +10,12 @@ data class NpcMemory(
     val promises: List<String> = emptyList(),
     val deeds: List<String> = emptyList(),
     val trust: Int = 0,
-    val results: List<PromiseResult> = emptyList()
+    val results: List<PromiseResult> = emptyList(),
+    val confidences: List<String> = emptyList()
 ) {
     fun summary(): String = buildList {
-        add(when {
-            trust > 0 -> "Confiança"
-            trust < 0 -> "Desconfiança"
-            else -> "Contato"
-        })
+        add(this@NpcMemory.standing())
+        confidences.forEach { add("Em particular · «$it»") }
         if (topics.isNotEmpty()) add("Assuntos em comum · ${topics.size}")
         addAll(deeds)
         promises.forEach { add("Em aberto · «$it»") }

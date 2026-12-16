@@ -495,6 +495,20 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
                     Text((if (asked) "✓ " else "• ") + t.question, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                 }
             }
+            val offers = vm.engine.offers(v, n.id)
+            if (offers.isNotEmpty()) {
+                SectionTitle("Favores para ${v.activeCharacter.name}")
+                offers.forEach { offer ->
+                    if (offer.enabled) {
+                        TextButton(onClick = { vm.askFavor(n.id, offer.favor); onClose() },
+                            modifier = Modifier.testTag("favor_${offer.favor.name}")) {
+                            Text(offer.label, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Text(offer.label, color = Mist, fontSize = 13.sp, modifier = Modifier.padding(vertical = 5.dp))
+                    }
+                }
+            }
             SectionTitle("Ou diga com suas palavras")
             val options = v.promiseOptions(n.id)
             if (options.isNotEmpty()) {

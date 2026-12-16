@@ -59,6 +59,7 @@ object Brisa2World {
             "Fofoqueiro simpático, com gírias de marinheiro. Se for alcaide, finge que não gosta do cargo.",
             listOf(
                 Topic("mergulhadores", "Quem são os forasteiros de roupa de lona?", "Mergulhadores do Consórcio. Usam um tal de escafandro: um capacete de latão com janelinha de vidro e uma mangueira que manda ar lá de cima. Bebem calados e pagam bem. Um deles, de porre, falou em \"cofre de chumbo\".", clue = "mergulhadores"),
+                Topic("conta", "Os mergulhadores pagam a própria conta?", "Nem uma moeda sai do bolso deles. No fim da noite, um sujeito do Consórcio confere os riscos no balcão e paga até a última caneca."),
                 Topic("alcaide", "Como você virou alcaide?", "A Benedita renunciou e ninguém mais quis. Agora eu governo a vila de manhã e sirvo vinho de algas à noite. É o mesmo trabalho: ouvir reclamação.", requires = jocaAlcaide),
             )),
         Npc("benedita", "Benedita Coralina", "Antiga líder de Brisaleira",
