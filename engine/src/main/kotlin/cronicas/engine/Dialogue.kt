@@ -7,21 +7,32 @@ enum class Expression(val gesture: String) {
     RAIVA("O rosto se fecha.")
 }
 
-private val expressivePortraits = setOf("npc_joca", "npc_ilda", "npc_rosa", "npc_tome")
-
-fun Npc.portraitFor(expression: Expression?): String =
-    if (expression == null || portrait !in expressivePortraits) portrait
-    else "${portrait}_${expression.name.lowercase()}"
+fun Npc.portraitFor(expression: Expression?): String {
+    if (expression == null) return portrait
+    val base = if (id == "aina") "npc_aina" else portrait
+    return "${base}_${expression.name.lowercase()}"
+}
 
 fun Npc.reaction(state: CampaignState, topic: String? = null): Expression? {
     val trust = state.relation(faction ?: id)
     if (trust <= -2) return Expression.RAIVA
-    return when ("$portrait/$topic") {
-        "npc_tome/noite", "npc_tome/sino", "npc_ilda/onda", "npc_ilda/tome" -> Expression.MEDO
-        "npc_rosa/duvidas", "npc_ilda/quina" -> Expression.RAIVA
-        "npc_joca/rosa", "npc_joca/forasteiros", "npc_rosa/quem", "npc_rosa/otilia",
-        "npc_tome/garca", "npc_joca/mergulhadores" -> Expression.DESCONFIANCA
-        "npc_joca/alcaide" -> Expression.ALEGRIA
+    return when ("$id/$topic") {
+        "tome/noite", "tome/sino", "ilda/onda", "ilda/tome", "nilo/naufragio",
+        "salua/aina", "aina/porque", "salua/rachadura", "benedita/lanternas", "anselmo/estrela",
+        "iracema/tiao", "elias/confissao", "arrais/mar", "celeste/onde", "lucio/nome",
+        "berta/monte", "hugo/elinor", "gorgolho/ossudos", "aldemar/plano" -> Expression.MEDO
+
+        "rosa/duvidas", "ilda/quina", "taren/raiva", "taren/irma", "quina/posto",
+        "bento/ataques", "brunilda/rodrigo", "ugra/norte", "vharzul/brasa" -> Expression.RAIVA
+
+        "joca/rosa", "joca/forasteiros", "rosa/quem", "rosa/otilia", "tome/garca",
+        "joca/mergulhadores", "benedita/consorcio", "quina/direito", "otilia/carta",
+        "benedita/salinas", "anselmo/contas", "anselmo/arquivo", "salua/ilda", "ferraz/celeste", "arrais/reconhece",
+        "iracema/ilha", "isolda/pai", "rodrigo/cripta", "aldemar/morvan" -> Expression.DESCONFIANCA
+
+        "joca/alcaide", "berta/boatos", "gorgolho/tuneis", "morvan/porque",
+        "ferraz/boasvindas" -> Expression.ALEGRIA
+
         else -> when {
             trust < 0 -> Expression.DESCONFIANCA
             trust >= 2 -> Expression.ALEGRIA

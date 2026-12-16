@@ -62,14 +62,14 @@ class ArtTest {
         File(target).writeText(sb.toString())
     }
 
-    @Test fun todaImagemDistribuidaEUsadaEToda275Existem() {
+    @Test fun todaImagemDistribuidaEUsadaEToda371Existem() {
         val d = dir ?: return
         val have = d.list().orEmpty().filter { it.endsWith(".jpg") }.map { it.removeSuffix(".jpg") }.toSet()
         val refs = referenced()
         assertEquals("só JPG em assets/img", have.size, d.list().orEmpty().size)
         assertEquals("imagens citadas sem arquivo", emptySet<String>(), refs.keys - have)
         assertEquals("imagens no APK que o jogo nunca mostra", emptySet<String>(), have - refs.keys)
-        assertEquals(275, have.size)
+        assertEquals(371, have.size)
     }
 
     @Test fun formatosDasPinturas() {
@@ -154,6 +154,25 @@ class ArtTest {
         val line = state.deepCopy().log.last()
         assertEquals("npc_joca_alegria", game.engine.speakerPortrait(line))
         assertEquals("npc_joca", game.engine.speakerPortrait(line.copy(reaction = null)))
+    }
+
+    @Test fun expressoesDeTodosOsPersonagensDeTodasAsAventuras() {
+        for (campaign in Campaigns.all) {
+            val game = TestKit.newSession(content = campaign)
+            for (npc in campaign.npcs) {
+                val label = "${campaign.id}/${npc.id}"
+                val portraits = Expression.entries.map { expression ->
+                    val line = LogEntry(1, LogKind.NPC, "Olá", Source.ROTEIRO, npc.name, reaction = expression.name)
+                    val image = game.engine.speakerPortrait(line)
+                    assertEquals(label, npc.portraitFor(expression), image)
+                    assertNotEquals(label, npc.portrait, image)
+                    image
+                }
+                assertEquals(label, 4, portraits.distinct().size)
+                game.state.relations.clear()
+                assertTrue(label, npc.topics.any { npc.reaction(game.state, it.id) != null })
+            }
+        }
     }
 
     @Test fun falaDePersonagemTrazORetrato() {
