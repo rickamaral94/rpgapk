@@ -288,7 +288,7 @@ object Rules {
         // Itens de missão (Brisaleira, capítulo 2)
         ItemDef("carta_sal", "Carta do Sal", "Pergaminho com o lacre do rei, guardado num cofre de chumbo: dá as salinas da Costa de Ondral ao povo do Recife, para sempre.", ItemType.MISSAO, missao = true),
         ItemDef("livro_contas", "Livro de contas dos fundadores", "Capa de couro rachada. Na terceira página: três mil moedas da Casa Sal Branco \"pelo serviço das lanternas\".", ItemType.MISSAO, missao = true),
-    ).associateBy { it.id }
+    ).associateBy { it.id } + relics.mapValues { it.value.item() }
 
     fun item(id: String): ItemDef = items[id] ?: error("Item desconhecido: $id")
 

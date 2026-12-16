@@ -15,10 +15,11 @@ object Calc {
         if (c.shield) d += 2
         if (c.has(Condition.PROTEGIDO)) d += 2
         if (c.has(Condition.ESCUDO_ARCANO)) d += 5
+        if (c.completeSet()?.bonus == PairBonus.GUARD) d++
         return d
     }
 
-    fun skillBonus(c: Character, s: Skill): Int = mod(c, s.attr) + if (s in c.skills) prof(c) else 0
+    fun skillBonus(c: Character, s: Skill): Int = mod(c, s.attr) + (if (s in c.skills) prof(c) else 0) + c.relicBonus(s)
 
     fun weapon(c: Character): ItemDef = Rules.item(c.weapon)
 

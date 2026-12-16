@@ -40,9 +40,9 @@ class CombatEngine(private val g: GameEngine) {
         val init = mutableListOf<Combatant>()
         val lines = mutableListOf<String>()
         for (c in s.characters.filter { !it.isDown }) {
-            val r = rng.roll(20); val m = Calc.mod(c, Attr.DES)
+            val r = rng.roll(20); val m = Calc.mod(c, Attr.DES) + (if (c.completeSet()?.bonus == PairBonus.SWIFT) 2 else 0)
             init += Combatant(c.id, true, r + m)
-            lines += "${c.name}: d20 $r ${Text.signed(m)} = ${r + m}"
+            lines += "${c.name}: d20 $r ${Text.signed(m)} = ${r + m}" + if (c.completeSet()?.bonus == PairBonus.SWIFT) " (inclui +2 do conjunto)" else ""
         }
         for (e in cs.enemies) {
             val d = content.enemy(e.defId); val r = rng.roll(20)

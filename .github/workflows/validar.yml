@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.5 ]]; then grep -F "versionCode='35' versionName='2.0.5'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.6 ]]; then grep -F "versionCode='36' versionName='2.0.6'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Companheiros nas quatro aventuras. Convide Joca, Saluá, Berta ou Padre Elias no diálogo. Eles comentam decisões, apoiam o grupo uma vez por combate e podem partir. O Grimório guarda a história da parceria. Instale sobre a versão 2.0.4.' > notas
+          echo '16 relíquias em oito conjuntos nas quatro aventuras. Procure broches com Joca, Berta e Dona Iracema. Siga as dicas nas fichas para descobrir amuletos. Equipe ou transfira peças e confira os bônus nas rolagens. Instale sobre a versão 2.0.5.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

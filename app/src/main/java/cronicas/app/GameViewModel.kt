@@ -308,6 +308,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun roll(manual: List<Int>?, rollerId: String?) = act("Rolando…") { it.roll(manual, rollerId) }
     fun freeAction(text: String) = act("O mestre está pensando…") { s -> s.freeAction(text)?.let { message = it } }
     fun respondRoad(id: String, accept: Boolean) = act("Resolvendo o encontro…") { it.respondRoad(id, accept) }
+    fun acquireRelic(id: String) = act("Obtendo relíquia…") { it.acquireRelic(id) }
+    fun changeRelic(hero: String, id: String, recipient: String? = null) = act("Atualizando ficha…") { it.changeRelic(hero, id, recipient) }
     fun inviteAlly(npc: String) = act("Convidando…") { it.inviteAlly(npc) }
     fun dismissAlly() = act("Despedindo-se…") { it.dismissAlly() }
     fun askFavor(npc: String, favor: Favor) = act("Conversando…") { it.askFavor(npc, favor) }

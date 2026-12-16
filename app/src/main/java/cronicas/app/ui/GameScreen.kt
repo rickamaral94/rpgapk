@@ -456,6 +456,15 @@ private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
             confirmButton = { TextButton(onClick = { confirm = false; vm.dismissAlly() }) { Text("Confirmar despedida") } },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } })
     }
+    v.cacheHere()?.let { piece ->
+        InfoCard(Modifier.fillMaxWidth().testTag("tesouro")) {
+            Tag("Pista · ${vm.content.clue(piece.family.clue).nome}", Lamp)
+            Text("Algo passou despercebido.", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { vm.acquireRelic(piece.id) }, modifier = Modifier.testTag("buscar_tesouro")) {
+                Text(piece.family.search, textAlign = TextAlign.Start)
+            }
+        }
+    }
     v.roadEvent()?.let { event ->
         InfoCard(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("encontro_opcional")) {
             Tag("Encontro opcional", Lamp)
@@ -541,6 +550,22 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
                     Text((if (asked) "✓ " else "• ") + t.question, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                 }
             }
+            val stock = vm.engine.relicOffers(v, n.id)
+            if (stock.isNotEmpty()) {
+                SectionTitle("Relíquias à venda")
+                Text("${v.activeCharacter.name} · ${v.activeCharacter.gold} ${vm.content.currency}", color = Lamp)
+                stock.forEach { offer ->
+                    val piece = offer.relic
+                    Text(piece.name, fontWeight = FontWeight.Bold)
+                    Text(piece.description, fontSize = 13.sp, color = Mist)
+                    val enough = v.activeCharacter.gold >= offer.price
+                    TextButton(onClick = { vm.acquireRelic(piece.id); onClose() }, enabled = enough,
+                        modifier = Modifier.testTag("comprar_${piece.id}")) {
+                        Text((if (enough) "Comprar" else "Saldo insuficiente") + " · ${offer.price} ${vm.content.currency}" +
+                            if (offer.price < piece.basePrice) " (antes ${piece.basePrice})" else "")
+                    }
+                }
+            }
             val offers = vm.engine.offers(v, n.id)
             if (offers.isNotEmpty()) {
                 SectionTitle("Favores para ${v.activeCharacter.name}")
@@ -581,6 +606,7 @@ private fun RollPanel(vm: GameViewModel, v: CampaignState) {
     val (adv, dis) = remember(pc.id, rollerId) { vm.engine.checkModifiers(v, pc, roller) }
     val count = remember(pc.id, rollerId) { vm.engine.pendingD20Count(v, rollerId) }
     val mod = Rules.mod(roller.attrs[pc.attr] ?: 10)
+    val gear = roller.relicBonus(pc.skill)
     val prof = if (pc.skill != null && pc.skill in roller.skills) Calc.prof(roller) else 0
 
     InfoCard(Modifier.padding(top = 8.dp).testTag("painel_teste")) {
@@ -592,11 +618,11 @@ private fun RollPanel(vm: GameViewModel, v: CampaignState) {
             Text("Quem rola:", Modifier.padding(top = 6.dp), fontSize = 13.sp)
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 v.characters.filter { !it.isDown }.forEach { c ->
-                    FilterChip(rollerId == c.id, { rollerId = c.id }, label = { Text("${c.name} (${Text.signed(Calc.mod(c, pc.attr) + if (pc.skill != null && pc.skill in c.skills) Calc.prof(c) else 0)})") }, modifier = Modifier.padding(end = 4.dp))
+                    FilterChip(rollerId == c.id, { rollerId = c.id }, label = { Text("${c.name} (${Text.signed(Calc.mod(c, pc.attr) + c.relicBonus(pc.skill) + if (pc.skill != null && pc.skill in c.skills) Calc.prof(c) else 0)})") }, modifier = Modifier.padding(end = 4.dp))
                 }
             }
         }
-        Text("Bônus de ${roller.name}: ${pc.attr.sigla} ${Text.signed(mod)}" + (if (prof > 0) " + proficiência ${Text.signed(prof)}" else " (sem treino nesta perícia)") + " = ${Text.signed(mod + prof)}", fontSize = 13.sp)
+        Text("Bônus de ${roller.name}: ${pc.attr.sigla} ${Text.signed(mod)}" + (if (prof > 0) " + proficiência ${Text.signed(prof)}" else " (sem treino nesta perícia)") + (if (gear > 0) " + relíquias +$gear" else "") + " = ${Text.signed(mod + prof + gear)}", fontSize = 13.sp)
         if (adv.isNotEmpty()) Text("Vantagem (rola 2d20, fica o maior): ${adv.joinToString()}", fontSize = 13.sp, color = Kelp)
         if (dis.isNotEmpty()) Text("Desvantagem (rola 2d20, fica o menor): ${dis.joinToString()}", fontSize = 13.sp, color = Coral)
         Spacer(Modifier.height(8.dp))

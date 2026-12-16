@@ -34,7 +34,8 @@ fun SheetsTab(vm: GameViewModel, v: CampaignState) {
             }
         }
         val c = v.characters[idx]
-        CharacterSheet(c, v.characters.size == 1, onSpend = { a -> vm.spendPoint(c.id, a) }, maxLevel = vm.content.maxLevel)
+        RelicPanel(vm, v, c)
+        CharacterSheet(c, v.characters.size == 1, onSpend = { a -> vm.spendPoint(c.id, a) }, maxLevel = vm.content.maxLevel, currency = vm.content.currency)
     }
 }
 
@@ -245,5 +246,75 @@ private fun WorldChronicle(content: CampaignContent, state: CampaignState) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RelicPanel(vm: GameViewModel, v: CampaignState, hero: Character) {
+    var expanded by rememberSaveable(v.id, hero.id) { mutableStateOf(false) }
+    var giving by remember(hero.id) { mutableStateOf<Relic?>(null) }
+    val bag = hero.inventory.mapNotNull { relics[it.itemId] }
+    val pair = hero.completeSet()
+    InfoCard(Modifier.fillMaxWidth().testTag("reliquias")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Relíquias", fontWeight = FontWeight.Bold, color = Lamp, modifier = Modifier.weight(1f))
+            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("abrir_reliquias")) {
+                Text(if (expanded) "Recolher" else "Gerenciar e ver dicas")
+            }
+        }
+        JewelSlot.entries.forEach { slot ->
+            val current = hero.worn(slot)
+            Text("${slot.label} · ${current?.name ?: "Vazio"}", fontSize = 14.sp)
+        }
+        if (pair != null) Text("${pair.name} · 2/2 · ${pair.bonus.label}", color = Kelp, fontWeight = FontWeight.Bold)
+        if (expanded) {
+            Text("O primeiro acessório de cada tipo é equipado ao encontrar ou comprar. Combine as duas peças de um conjunto para ativar o bônus.", fontSize = 13.sp, color = Mist)
+            if (!v.canDress()) Text("Trocas disponíveis durante a exploração.", fontSize = 13.sp, color = Lamp)
+            bag.forEach { r ->
+                val equipped = hero.worn(r.slot) == r
+                Text(r.name, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                Text(r.info, fontSize = 13.sp, color = when (r.grade) {
+                    RelicGrade.LEGENDARY -> Lamp
+                    RelicGrade.RARE -> Kelp
+                    RelicGrade.UNCOMMON -> Foam
+                })
+                Text("${r.family.name} · 2 peças · ${r.family.bonus.label}", fontSize = 13.sp, color = Mist)
+                if (v.canDress()) Row {
+                    TextButton(onClick = { vm.changeRelic(hero.id, r.id) }, modifier = Modifier.testTag("equipar_${r.id}")) {
+                        Text(if (equipped) "Guardar" else if (hero.worn(r.slot) != null) "Substituir" else "Equipar")
+                    }
+                    if (v.characters.size > 1) TextButton(onClick = { giving = r }) { Text("Entregar") }
+                }
+            }
+            SectionTitle("Conjuntos da aventura")
+            relicSets.filter { it.campaign == v.contentId }.forEach { family ->
+                val parts = relics.values.filter { it.family == family }
+                val count = parts.count { r -> v.characters.any { it.itemCount(r.id) > 0 } }
+                Text("${family.name} · grupo $count/2", color = Lamp, fontWeight = FontWeight.Bold)
+                parts.forEach { r ->
+                    val owner = v.characters.find { it.itemCount(r.id) > 0 }
+                    val hint = when {
+                        owner != null -> "${r.name} · ${owner.name}"
+                        r.brooch -> "Broche à venda com ${vm.content.npc(family.merchant).name}."
+                        else -> family.hint
+                    }
+                    Text(hint, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+                }
+            }
+        }
+    }
+    giving?.let { r ->
+        AlertDialog(onDismissRequest = { giving = null }, title = { Text("Entregar ${r.name}") },
+            text = {
+                Column {
+                    Text("A peça vai para a mochila de quem a receber.")
+                    v.characters.filter { it.id != hero.id }.forEach { target ->
+                        TextButton(onClick = { giving = null; vm.changeRelic(hero.id, r.id, target.id) }) {
+                            Text("${target.name} · ${target.playerName}")
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { giving = null }) { Text("Cancelar") } })
     }
 }

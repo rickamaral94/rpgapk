@@ -397,6 +397,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         var bonus = Rules.mod(roller.attrs[pc.attr] ?: 10)
         parts += "${pc.attr.sigla} ${Text.signed(bonus)}"
         if (pc.skill != null && pc.skill in roller.skills) { bonus += Calc.prof(roller); parts += "proficiência ${Text.signed(Calc.prof(roller))}" }
+        val gear = roller.relicBonus(pc.skill)
+        if (gear > 0) { bonus += gear; parts += "relíquias +$gear" }
         if (roller.has(Condition.ABENCOADO)) { val b = rng.roll(4); bonus += b; parts += "bênção +$b" }
         roller.remove(Condition.AJUDADO)
         val total = kept + bonus

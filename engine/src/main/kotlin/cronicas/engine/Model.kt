@@ -42,6 +42,7 @@ class Character(
     var maxLucidez: Int = 0,
     /** Vezes em que a mente quebrou fora de combate (cada uma tira 1 de Lucidez máxima para sempre). */
     var scars: Int = 0,
+    val wornRelics: MutableMap<JewelSlot, String> = mutableMapOf(),
 ) {
     fun has(c: Condition) = conditions.any { it.condition == c }
     fun remove(c: Condition) { conditions.removeAll { it.condition == c } }
