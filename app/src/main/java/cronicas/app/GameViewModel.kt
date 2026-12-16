@@ -316,6 +316,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun respondRoad(id: String, accept: Boolean) = act("Resolvendo o encontro…") { it.respondRoad(id, accept) }
     fun observeWatch(scene: String) = act("Observando…") { it.observeWatch(scene) }
     fun waitHalfHour() = act("Esperando…") { it.waitHalfHour() }
+    fun civic(action: CivicAction, scene: String) = act("Atualizando a região…") { it.civic(action, scene) }
     fun timedTask() = act("Resolvendo entrega…") { it.timedTask() }
     fun acquireRelic(id: String) = act("Obtendo relíquia…") { it.acquireRelic(id) }
     fun changeRelic(hero: String, id: String, recipient: String? = null) = act("Atualizando ficha…") { it.changeRelic(hero, id, recipient) }

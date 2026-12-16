@@ -80,7 +80,7 @@ fun GameEngine.relicOffers(s: CampaignState, seller: String): List<RelicOffer> {
     val trust = s.bond(seller)?.trust ?: 0
     if (trust < 0) return emptyList()
     return relics.values.filter { it.brooch && it.family.merchant == seller && s.obtainable(it) }
-        .map { RelicOffer(it, it.basePrice - trust.coerceAtMost(2)) }
+        .map { RelicOffer(it, it.basePrice - trust.coerceAtMost(2) + content.marketShift(s)) }
 }
 
 fun GameSession.acquireRelic(id: String) {

@@ -46,7 +46,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
     val content = vm.content
     Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(sub, edgePadding = 8.dp, containerColor = MaterialTheme.colorScheme.background) {
-            val pages = listOf("Resumo", "Pistas", "Missões", "Personagens", "Bestiário", "Glossário", "Histórico", "Crônicas do Mundo")
+            val pages = listOf("Resumo", "Pistas", "Missões", "Personagens", "Bestiário", "Glossário", "Histórico", "Crônicas do Mundo", "Influências e Facções")
             pages.forEachIndexed { i, t ->
                 Tab(sub == i, { sub = i }, text = { Text(t) }, modifier = Modifier.testTag("diario_$t"))
             }
@@ -58,6 +58,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
         val scroll = key(sub) { rememberScrollState() }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(12.dp)) {
             when (sub) {
+                8 -> FactionJournal(content, v)
                 0 -> {
                     Illustration(content.storyImage(v), content.title, v.name)
                     OutlinedButton({ sub = 7 }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("abrir_cronicas")) {
@@ -74,7 +75,10 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     SectionTitle("Onde vocês estão")
                     val sc = content.scene(v.sceneId)
                     Text("Ato ${sc.act} — ${content.actTitles[sc.act] ?: ""}: ${sc.title}")
-                    SectionTitle("Relações")
+                    OutlinedButton({ sub = 8 }, Modifier.fillMaxWidth().testTag("abrir_influencias")) {
+                        Text("Influências e Facções")
+                    }
+                    SectionTitle("Relações do roteiro")
                     content.factions.forEach { f ->
                         val r = v.relation(f.id)
                         LabeledRow(f.nome, when { r >= 2 -> "aliados ($r)"; r == 1 -> "simpáticos (+1)"; r == 0 -> "neutros"; r == -1 -> "desconfiados (−1)"; else -> "hostis ($r)" })
@@ -101,6 +105,9 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     }
                 }
                 2 -> {
+                    v.politics.mission?.let { id ->
+                        Text("Missão de ${content.factionName(id)} · conclua em outra região pelo painel de influência.", color = Lamp)
+                    }
                     v.errand()?.let { task ->
                         if (v.errandDue != null || v.canWait()) InfoCard(Modifier.padding(vertical = 4.dp)) {
                             Text("Opcional · ${task.name}", color = Lamp, fontWeight = FontWeight.Bold)
@@ -108,7 +115,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                             if (v.errandResult == null) Text(task.request, fontSize = 13.sp)
                         }
                     }
-                    if (v.quests.isEmpty() && v.errandDue == null && !v.canWait()) Text("Nenhuma missão ainda.", color = Mist)
+                    if (v.quests.isEmpty() && v.errandDue == null && !v.canWait() && v.politics.mission == null) Text("Nenhuma missão ainda.", color = Mist)
                     v.quests.forEach { (id, q) ->
                         val def = content.quest(id)
                         InfoCard(Modifier.padding(vertical = 4.dp)) {

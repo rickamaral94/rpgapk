@@ -96,6 +96,7 @@ internal fun GameEngine.advanceClock(s: CampaignState, minutes: Int) {
     require(minutes >= 0)
     val old = s.storyTime
     s.storyMinutes = old + minutes
+    worldTick(s, old)
     if (s.errandResult == null && s.errandDue?.let { s.storyTime >= it } == true) {
         s.errandResult = "expired"
         s.record(MemoryKind.CALENDAR, "expired")

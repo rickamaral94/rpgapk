@@ -54,6 +54,14 @@ class CombatEngine(private val g: GameEngine) {
         s.phase = Phase.COMBATE
         g.log(s, LogKind.COMBATE, "Combate: ${enc.title}. ${enc.intro}", illustration = enc.image, commentary = enc.intro)
         say(s, cs, ev, "Iniciativa — " + lines.joinToString("; "))
+        val region = content.region(s)
+        if (region != null && s.factionRank(s.ruler(region.id)) >= 2 && content.localScore(s) >= 0) {
+            val hero = s.characters.firstOrNull { !it.isDown && !it.has(Condition.AJUDADO) }
+            if (hero != null) {
+                hero.add(Condition.AJUDADO)
+                say(s, cs, ev, "Reforços de ${content.factionName(s.ruler(region.id))} ajudam ${hero.name}. Vantagem no próximo ataque.")
+            }
+        }
         ev += GameEvent.CombatStarted(encounterId)
         beginTurnLoop(s, ev, firstTurn = true)
     }

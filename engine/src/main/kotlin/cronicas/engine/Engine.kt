@@ -108,6 +108,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         prev.clues.forEach { carried["pista_$it"] = 1 }
         missionItems.forEach { carried["item_$it"] = 1 }
         applyPriorEnding(s, ending, carried, prev.relations)
+        s.politics.regional.putAll(prev.politics.regional)
+        s.politics.standing.putAll(prev.politics.standing)
+        s.politics.strength.putAll(prev.politics.strength)
+        s.politics.rulers.putAll(prev.politics.rulers)
+        s.politics.treaties.putAll(prev.politics.treaties)
         s.metNpcs.addAll(prev.metNpcs.filter { n -> content.npcs.any { it.id == n } })
         s.npcMemories.addAll(prev.npcMemories.filter { m ->
             veterans.any { it.id == m.hero } && content.npcs.any { it.id == m.npc }
@@ -203,7 +208,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
 
     /** Nome da relação com um grupo, de −3 a +3. */
     fun relationWord(v: Int) = when {
-        v <= -3 -> "hostil"; v == -2 -> "inimiga"; v == -1 -> "desconfiada"; v == 0 -> "neutra"
+        v <= -3 -> "inimiga"; v == -2 -> "hostil"; v == -1 -> "desconfiada"; v == 0 -> "neutra"
         v == 1 -> "simpática"; v == 2 -> "amiga"; else -> "aliada"
     }
 
@@ -224,6 +229,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             s.openRoadEvent(sc)
             allyArrival(s)
         }
+        if (!sc.ending && !s.reentry) politicalArrival(s)
         ev += GameEvent.SceneEntered(id, first)
         if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {
@@ -372,6 +378,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             val helper = s.characters.firstOrNull { it.id != c.id && !it.isDown && pc.skill in it.skills }
             if (helper != null) adv += "ajuda de ${helper.name}"
         }
+        if (content.pursued(s) && pc.skill in listOf(Skill.FURTIVIDADE, Skill.PERSUASAO)) dis += "perseguição regional"
         if (c.has(Condition.AJUDADO)) adv += "ajudado"
         if (c.has(Condition.ENVENENADO)) dis += "envenenado"
         if (c.has(Condition.EXAUSTO)) dis += "exausto"
@@ -571,6 +578,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 if (newFact) {
                     s.resolvePromises(content, e.name, ::reward)
                     allyReaction(s, e.name)
+                    politicalFlag(s, e.name)
                 }
             }
             is Effect.Relation -> if (once(s, "rel:$key")) {
@@ -587,6 +595,15 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 val old = s.relation(e.id)
                 s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
                 val now = s.relations[e.id]!!
+                if (now != old) {
+                    val choice = scene(s).choices.find { key.startsWith("${s.sceneId}/${it.id}/") }
+                    val cause = choice?.label ?: when {
+                        key.startsWith("topic:") -> "Conversa em ${scene(s).title}"
+                        key.startsWith("enc:") -> "Confronto em ${scene(s).title}"
+                        else -> scene(s).title
+                    }
+                    politicalChange(s, e.id, now - old, cause, scripted = true)
+                }
                 if (now != old) s.record(MemoryKind.RELATION, e.id, if (now > old) "+" else "-")
                 if (now != old) reward("Relação com ${content.factionName(e.id)} ${if (now > old) "melhorou" else "piorou"}: agora ${relationWord(now)} (${Text.signed(now)})")
             }

@@ -246,6 +246,7 @@ class CampaignState(
     val flags: MutableMap<String, Int> = mutableMapOf(),
     val clues: MutableList<String> = mutableListOf(),
     val quests: MutableMap<String, QuestState> = mutableMapOf(),
+    val politics: Politics = Politics(),
     val relations: MutableMap<String, Int> = mutableMapOf(),
     val metNpcs: MutableList<String> = mutableListOf(),
     val npcMemories: MutableList<NpcMemory> = mutableListOf(),

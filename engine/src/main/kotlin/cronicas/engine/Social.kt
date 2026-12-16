@@ -33,25 +33,27 @@ fun GameEngine.offers(s: CampaignState, npc: String): List<Offer> {
     val hero = s.activeCharacter
     val bond = s.bond(npc)
     val trust = bond?.trust ?: 0
-    val familiar = trust > 0 || (trust == 0 && (bond?.topics?.size ?: 0) >= 2)
+    val local = content.localScore(s)
+    val familiar = local >= 0 && (trust > 0 || (trust == 0 && (local >= 1 || (bond?.topics?.size ?: 0) >= 2)))
     val secret = confidences[s.sceneId]?.takeIf { it.npc == npc }
     return buildList {
         if (secret != null && choiceViews(s).any { it.available && it.choice.id == secret.choice }) {
             add(Offer(Favor.SEGREDO, when {
+                local < 0 -> "A reputação na região impede confidências."
                 trust < 0 -> "Recusa conversar em particular por desconfiança."
                 !familiar -> "Conversa particular · requer confiança ou dois assuntos diferentes."
                 else -> secret.request + " · sem teste da opção e sem XP"
             }, enabled = familiar))
         }
-        if (trust > 0 && s.advice(npc) !in s.rewardLedger && !hero.has(Condition.AJUDADO)) {
+        if (trust > 0 && local > -2 && s.advice(npc) !in s.rewardLedger && !hero.has(Condition.AJUDADO)) {
             add(Offer(Favor.APOIO, "Pedir conselho · vantagem no próximo teste ou ataque · uma vez por herói"))
         }
         if (npc in setOf("joca", "berta", "iracema") && s.stock(npc) !in s.rewardLedger) {
-            val price = when { trust >= 2 -> 3; familiar -> 4; else -> 5 }
+            val price = ((when { trust >= 2 -> 3; trust > 0 || (bond?.topics?.size ?: 0) >= 2 -> 4; else -> 5 }) + content.marketShift(s)).coerceAtLeast(2)
             val kit = Calc.kitItem(hero)
             val full = kit != null && (hero.resources[Resource.KIT] ?: 0) >= 3
             val title = if (kit == null) "Kit de curandeiro" else "Repor o kit"
-            val cost = if (price < 5) "$price em vez de 5" else "5"
+            val cost = if (price != 5) "$price em vez de 5" else "5"
             val label = when {
                 trust < 0 -> "Recusa vender suprimentos por desconfiança."
                 full -> "Kit completo · 3 usos"
@@ -94,7 +96,7 @@ fun GameSession.askFavor(npcId: String, favor: Favor) {
             hero.gold -= offer.price
             if (Calc.kitItem(hero) == null) hero.inventory.add(ItemStack("kit_curandeiro", 1))
             hero.resources[Resource.KIT] = 3
-            say(if (offer.price < 5) "Pra você faço por ${offer.price}. Guarde as ataduras num lugar seco." else "Aqui estão as ataduras e as ervas. Cuide bem dos seus.")
+            say(if (offer.price < 5) "Pra você faço por ${offer.price}. Guarde as ataduras num lugar seco." else if (offer.price > 5) "Por aqui, o grupo de vocês paga mais." else "Aqui estão as ataduras e as ervas. Cuide bem dos seus.")
             engine.log(s, LogKind.RECOMPENSA, "${hero.name} pagou ${offer.price} ${engine.content.currency}. Kit com 3 usos.")
         }
     }

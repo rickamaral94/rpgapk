@@ -445,6 +445,7 @@ private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
     var talkTo by remember { mutableStateOf<Npc?>(null) }
     var free by rememberSaveable { mutableStateOf("") }
 
+    LocalInfluence(vm, v)
     v.tideNotice()?.let { Text(it, color = Lamp, fontWeight = FontWeight.Bold) }
     v.errand()?.let { job ->
         if (v.canWait() || (v.errandDue != null && v.errandResult == null)) {
