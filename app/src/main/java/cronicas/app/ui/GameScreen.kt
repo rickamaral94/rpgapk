@@ -56,6 +56,7 @@ fun GameScreen(vm: GameViewModel) {
             Column(Modifier.weight(1f)) {
                 Text(v.name, fontWeight = FontWeight.Bold, maxLines = 1)
                 ModeTag(vm)
+                if (!v.prologuePending) Text(v.clockLabel, color = Lamp, fontSize = 12.sp, modifier = Modifier.testTag("hora_mundo"))
             }
             TextButton(onClick = { settings = true }, Modifier.testTag("ajustes")) { Text("Ajustes") }
         }
@@ -207,11 +208,12 @@ private fun SettingsDialog(vm: GameViewModel, v: CampaignState, onClose: () -> U
 }
 
 @Composable
-internal fun Illustration(image: String, description: String, caption: String? = null, weather: Weather? = null) {
+internal fun Illustration(image: String, description: String, caption: String? = null, weather: Weather? = null, tint: Color = Color.Transparent) {
     var enlarged by remember(image) { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).testTag("arte_$image")
         .clickable(onClickLabel = "Ampliar ilustração") { enlarged = true }) {
         AssetImage(image, Modifier.fillMaxSize(), description = description)
+        Box(Modifier.matchParentSize().background(tint))
         Atmosphere(weather, !enlarged, Modifier.matchParentSize())
         if (caption != null) Text(caption, Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .background(SeaDark.copy(alpha = 0.72f)).padding(8.dp), fontWeight = FontWeight.Bold)
@@ -235,7 +237,15 @@ private fun StoryPanel(vm: GameViewModel, v: CampaignState, sc: Scene, image: St
         sc.ending -> sc.title
         else -> "${vm.content.actTitles[sc.act] ?: "Ato ${sc.act}"}\n${sc.title}"
     }
-    Illustration(image, sc.title, title, if (vm.audio.animatedScenes && !v.prologuePending) sceneWeather(sc.location, image) else null)
+    val tint = if (v.prologuePending || sc.ending) Color.Transparent else when (v.period) {
+        DayPart.LATE -> Color(0x33141B4E)
+        DayPart.DAWN -> Color(0x20FFB799)
+        DayPart.MORNING -> Color(0x0BFFF7D4)
+        DayPart.AFTERNOON -> Color(0x10FFCD70)
+        DayPart.DUSK -> Color(0x29FF7733)
+        DayPart.NIGHT -> Color(0x28142E59)
+    }
+    Illustration(image, sc.title, title, if (vm.audio.animatedScenes && !v.prologuePending) sceneWeather(sc.location, image) else null, tint)
 }
 
 // ======================================================================================= Cena
@@ -435,6 +445,42 @@ private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
     var talkTo by remember { mutableStateOf<Npc?>(null) }
     var free by rememberSaveable { mutableStateOf("") }
 
+    v.tideNotice()?.let { Text(it, color = Lamp, fontWeight = FontWeight.Bold) }
+    v.errand()?.let { job ->
+        if (v.canWait() || (v.errandDue != null && v.errandResult == null)) {
+            InfoCard(Modifier.fillMaxWidth().testTag("tempo_local")) {
+                Text(v.timeFlavor(), color = Mist, fontSize = 13.sp)
+                if (v.errandResult == null) {
+                    Text(job.name, fontWeight = FontWeight.Bold, color = Lamp)
+                    if (v.errandDue == null) {
+                        Text("${job.person} · ${job.shift}", fontSize = 13.sp)
+                        if (v.onShift()) {
+                            Text(job.request)
+                            TextButton(onClick = { vm.timedTask() }, enabled = !v.activeCharacter.isDown,
+                                modifier = Modifier.testTag("aceitar_prazo")) { Text("Aceitar entrega · 2 h · opcional") }
+                        } else Text("Fora do horário de atendimento.", color = Mist)
+                    } else {
+                        Text("Destino · ${vm.content.scene(job.destination).title}")
+                        Text(v.errandStatus().orEmpty(), fontSize = 13.sp, color = Lamp)
+                        if (job.destination == v.sceneId)
+                            Button(onClick = { vm.timedTask() }, enabled = !v.activeCharacter.isDown,
+                                modifier = Modifier.testTag("entregar_prazo")) { Text("Concluir entrega · +2 ${vm.content.currency}") }
+                    }
+                }
+                if (v.canWait()) TextButton(onClick = { vm.waitHalfHour() },
+                    modifier = Modifier.testTag("esperar_meia_hora")) { Text("Esperar 30 minutos") }
+            }
+        }
+    }
+    v.watch()?.let { watch ->
+        InfoCard(Modifier.fillMaxWidth().testTag("evento_horario")) {
+            Text(watch.title, color = Lamp, fontWeight = FontWeight.Bold)
+            Text(watch.story)
+            TextButton(onClick = { vm.observeWatch(v.sceneId) }, enabled = !v.activeCharacter.isDown) {
+                Text(watch.action + " · 10 min · vantagem sem acumular")
+            }
+        }
+    }
     v.travelAlly()?.let { ally ->
         val npc = vm.content.npc(ally.npc)
         var confirm by remember { mutableStateOf(false) }

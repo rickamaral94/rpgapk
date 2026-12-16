@@ -144,6 +144,7 @@ fun GameSession.respondRoad(id: String, accept: Boolean) {
     if (!accept && event.id in setOf("rede", "granizo", "corrimao", "bacia", "varal", "poeira"))
         engine.allyReaction(s, "road/$id", objection = true)
     if (accept) {
+        engine.advanceClock(s, 10)
         engine.log(s, LogKind.NARRACAO, event.outcome, Source.ROTEIRO)
         val benefit = event.benefit(s, engine.content.currency)
         val result = when (event.reward) {

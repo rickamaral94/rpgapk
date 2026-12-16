@@ -63,6 +63,10 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     OutlinedButton({ sub = 7 }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("abrir_cronicas")) {
                         Text("Crônicas do Mundo")
                     }
+                    SectionTitle("Calendário da jornada")
+                    Text(v.clockLabel, color = Lamp, fontWeight = FontWeight.Bold)
+                    v.tideNotice()?.let { Text(it, color = Lamp) }
+                    Text("Conversar leva 5 min, investigar 10 min e viajar 15 min. Descansos duram 1 h ou 8 h, salvo saltos previstos no roteiro. O tempo para ao fechar o jogo.", fontSize = 13.sp, color = Mist)
                     SectionTitle("A história até aqui")
                     val ms = v.milestones.map { content.milestone(it).resumo }
                     if (ms.isEmpty()) Text("A aventura está só começando.", color = Mist)
@@ -97,7 +101,14 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     }
                 }
                 2 -> {
-                    if (v.quests.isEmpty()) Text("Nenhuma missão ainda.", color = Mist)
+                    v.errand()?.let { task ->
+                        if (v.errandDue != null || v.canWait()) InfoCard(Modifier.padding(vertical = 4.dp)) {
+                            Text("Opcional · ${task.name}", color = Lamp, fontWeight = FontWeight.Bold)
+                            Text(v.errandStatus() ?: "${task.person} · ${task.shift}")
+                            if (v.errandResult == null) Text(task.request, fontSize = 13.sp)
+                        }
+                    }
+                    if (v.quests.isEmpty() && v.errandDue == null && !v.canWait()) Text("Nenhuma missão ainda.", color = Mist)
                     v.quests.forEach { (id, q) ->
                         val def = content.quest(id)
                         InfoCard(Modifier.padding(vertical = 4.dp)) {

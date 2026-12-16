@@ -69,6 +69,7 @@ fun GameSession.askFavor(npcId: String, favor: Favor) {
     val hero = s.activeCharacter
     val npc = engine.content.npc(npcId)
     val events = mutableListOf<GameEvent>()
+    engine.advanceClock(s, 5)
     s.contact(npcId)
     fun say(line: String) = engine.log(s, LogKind.NPC, line, Source.ROTEIRO, npc.name, reaction = npc.reaction(s))
     when (favor) {

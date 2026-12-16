@@ -46,7 +46,9 @@ class GuidedMaster : GameMaster {
             if (!e.describeFull) e.content.returnMemory(s)?.let {
                 append("Vocês já estiveram aqui. $it\n\n")
             }
-            append(e.entryText(s))
+            val entry = e.entryText(s)
+            if (entry.isNotBlank() && !e.describeFull) append("${s.clockLabel}\n\n")
+            append(entry)
         }, Source.ROTEIRO)
 
     override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration {
@@ -294,6 +296,8 @@ ${c.worldBrief.substringBefore(" Tom:")}
         s.travelAlly()?.let { ally ->
             append("ACOMPANHA O GRUPO: ${e.content.npc(ally.npc).name}. Não invente ações ou decisões para este aliado.\n")
         }
+        append("TEMPO DA HISTÓRIA: ${s.clockLabel}. ${s.timeFlavor()} Não avance as horas por conta própria.\n")
+        s.errandStatus()?.let { append("TAREFA OPCIONAL: ${s.errand()?.name} · $it\n") }
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
 

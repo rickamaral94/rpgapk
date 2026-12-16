@@ -691,6 +691,7 @@ class CombatEngine(private val g: GameEngine) {
         }
         s.phase = Phase.CENA
         cs.outcomeApplied = true
+        g.advanceClock(s, cs.round.coerceAtLeast(1))
         val out = enc.outcomes[outcome] ?: Outcome("O confronto termina.")
         ev += GameEvent.OutcomeFacts(enc.title + " — " + outcome.nome, outcome == CombatOutcome.VITORIA || outcome == CombatOutcome.NEGOCIACAO, out.textFor(s))
         if (outcome == CombatOutcome.VITORIA || outcome == CombatOutcome.NEGOCIACAO) {

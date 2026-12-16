@@ -211,11 +211,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
         val sc = content.scene(id)
         val first = (s.sceneVisits[id] ?: 0) == 0
+        if (s.storyMinutes == null && s.sceneId.isNotBlank()) s.storyMinutes = s.storyTime
         if (s.sceneId != id) s.leaveRoad()
         s.reentry = !first && s.sceneId == id
         s.sceneId = id
         s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
         s.phase = Phase.CENA
+        alignClock(s, first)
         if (first && !sc.ending) s.record(MemoryKind.ARRIVAL, id)
         applyEffects(s, sc.onEnter, "enter:$id", ev)
         if (first) {
@@ -310,6 +312,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val ch = view.choice
         val ev = mutableListOf<GameEvent>()
         val actor = s.activeCharacter
+        if (ch.check == null) advanceClock(s, ch.costMinutes())
         if (ch.kind != ChoiceKind.MOVER) log(s, LogKind.JOGADOR, "${actor.name}: ${ch.label}", Source.JOGADOR, actor.playerName)
         s.decisions++
         if (ch.kind == ChoiceKind.DECIDIR && ch.check == null)
@@ -416,6 +419,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         when (pc.origin) {
             CheckOrigin.OPCAO -> {
                 val ch = sc.choices.first { it.id == pc.choiceId }
+                advanceClock(s, ch.costMinutes())
                 markUsed(s, sc, ch)
                 if (ch.kind != ChoiceKind.MOVER && ch.kind != ChoiceKind.DESCANSAR)
                     s.record(MemoryKind.DECISION, ch.id, if (result.success) "ok" else "fail", roller.id)
@@ -424,6 +428,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev, roller.id)
             }
             CheckOrigin.ACAO_LIVRE -> {
+                advanceClock(s, 10)
                 s.resolvedActions.add(pc.id)
                 val fx = if (result.success) sc.improv.successEffects else sc.improv.failureEffects
                 ev += GameEvent.OutcomeFacts(pc.reason, result.success, if (result.success) "A ação funciona." else "A ação não funciona.", freeAction = true, playerText = pc.playerText)
@@ -503,6 +508,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
             log(s, LogKind.NPC, npc.recall(s, topicId, t.answer), Source.ROTEIRO, npc.name, reaction = npc.reaction(s, topicId))
         }
+        advanceClock(s, 5)
         s.contact(npcId, topicId)
         ev += GameEvent.NpcAnswer(npcId, topicId, t.answer)
         val fx = buildList {
@@ -641,6 +647,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 s.record(MemoryKind.MILESTONE, e.id)
             }
             is Effect.Rest -> {
+                // In these two scenes the scripted jump already accounts for the sleep.
+                if (!(e.long && key.startsWith("enter:") && s.sceneId in setOf("c1_sonho", "b3_vespera")))
+                    advanceClock(s, if (e.long) 480 else 60)
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
                 if (once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {

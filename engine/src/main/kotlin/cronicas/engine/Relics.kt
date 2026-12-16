@@ -96,6 +96,7 @@ fun GameSession.acquireRelic(id: String) {
         if (s.cacheHere()?.id != id) throw RuleViolation("Este tesouro não está disponível.")
         0
     }
+    engine.advanceClock(s, if (r.brooch) 5 else 10)
     hero.gold -= cost
     hero.inventory.add(ItemStack(id, 1))
     s.rewardLedger.add("treasure/$id")

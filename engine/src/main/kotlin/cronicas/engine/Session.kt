@@ -89,6 +89,7 @@ class GameSession(
         val tracked = promising && state.registerPromise(engine.content, npcId, line)
         engine.log(state, LogKind.JOGADOR, "${state.activeCharacter.name} → ${npc.name}: $text", Source.JOGADOR, state.activeCharacter.playerName)
         if (promising) {
+            engine.advanceClock(state, 5)
             lastFallback = null
             engine.log(state, LogKind.NPC, "Vou guardar sua palavra, ${state.activeCharacter.name}.",
                 Source.ROTEIRO, npc.name, reaction = npc.reaction(state))
@@ -101,7 +102,7 @@ class GameSession(
         lastFallback = r.fallbackReason
         if (r.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${r.fallbackReason}). Usando o roteiro guiado.")
         val answer = if (r.source == Source.IA) r.text else npc.recall(state, r.topicId, r.text)
-        if (r.topicId == null) state.contact(npcId)
+        if (r.topicId == null) { state.contact(npcId); engine.advanceClock(state, 5) }
         engine.log(state, LogKind.NPC, answer, r.source, npc.name, reaction = npc.reaction(state, r.topicId))
         val ev = if (r.topicId != null) engine.talk(state, npcId, r.topicId, narratedByAi = true) else emptyList()
         process(ev)
@@ -126,6 +127,7 @@ class GameSession(
                 talkFree(plan.npcId, text); null
             }
             is FreeActionPlan.Narrate -> {
+                engine.advanceClock(state, 5)
                 engine.logFreeAction(state, text)
                 narrate(plan.narration)
                 save(); null

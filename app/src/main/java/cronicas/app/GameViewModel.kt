@@ -163,12 +163,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 scene.location in setOf("toca_funda", "monte", "gruta_eco") -> listOf("gotejar", "rangido")
                 else -> emptyList()
             }
-            val candidates = (content.sceneAmbience[v.sceneId].orEmpty() + local).distinct().ifEmpty { content.ambientSfx }
+            val cycle = when {
+                content.lucidez && v.dark -> listOf("sussurro", "respiracao")
+                scene.location in setOf("vila", "praia", "cais", "passadico", "leito") -> if (v.dark) listOf("rangido", "ondas") else listOf("ondas")
+                scene.location in setOf("pedravau", "estrada", "encruzilhada", "bosque") -> if (v.dark) listOf("rangido") else listOf("chuva")
+                else -> emptyList()
+            }
+            val candidates = ((content.sceneAmbience[v.sceneId].orEmpty() + local).ifEmpty { content.ambientSfx.toList() } + cycle).distinct()
             val pool = candidates.filter { it != last }.ifEmpty { candidates }
             if (pool.isEmpty() || v.phase != Phase.CENA || busy != null || !audio.isForeground) continue
             val name = pool[rnd.nextInt(pool.size)]
             last = name
-            audio.sfx(name, rnd.nextDouble(0.3, 0.55).toFloat(), pan = (if (rnd.nextBoolean()) 1 else -1) * rnd.nextDouble(0.5, 1.0).toFloat())
+            audio.sfx(name, (if (v.dark) rnd.nextDouble(0.21, 0.40) else rnd.nextDouble(0.3, 0.55)).toFloat(), pan = (if (rnd.nextBoolean()) 1 else -1) * rnd.nextDouble(0.5, 1.0).toFloat())
         }
     }
 
@@ -308,6 +314,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun roll(manual: List<Int>?, rollerId: String?) = act("Rolando…") { it.roll(manual, rollerId) }
     fun freeAction(text: String) = act("O mestre está pensando…") { s -> s.freeAction(text)?.let { message = it } }
     fun respondRoad(id: String, accept: Boolean) = act("Resolvendo o encontro…") { it.respondRoad(id, accept) }
+    fun observeWatch(scene: String) = act("Observando…") { it.observeWatch(scene) }
+    fun waitHalfHour() = act("Esperando…") { it.waitHalfHour() }
+    fun timedTask() = act("Resolvendo entrega…") { it.timedTask() }
     fun acquireRelic(id: String) = act("Obtendo relíquia…") { it.acquireRelic(id) }
     fun changeRelic(hero: String, id: String, recipient: String? = null) = act("Atualizando ficha…") { it.changeRelic(hero, id, recipient) }
     fun inviteAlly(npc: String) = act("Convidando…") { it.inviteAlly(npc) }
