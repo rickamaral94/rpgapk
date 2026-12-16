@@ -75,7 +75,7 @@ object CoroaAct3 {
                     sucesso = out("\"Quanto mais se tira, maior fica. O que é?\" Grumbo pensa um pouco e desiste. Quando vocês respondem \"um buraco\", ele ri tanto que cai sentado no riacho. O caminho está livre.", xp(30), next = "c3_ossario"),
                     falha = out("\"Uma pedra!\", grita Grumbo, errado, mas convencido de que acertou. \"Grumbo ganhou! Agora Grumbo come!\"", combate = "e_troll"),
                     palavras = listOf("charada", "enigma", "adivinha", "propor")),
-                opcao("pagar", "Pagar o pedágio", CONVERSAR, "Custa 20 coroas (ou o que vocês tiverem).",
+                opcao("pagar", "Pagar o pedágio", CONVERSAR, "Até 20 coroas. Grumbo aceita uma ou mais.", parcial = true,
                     sucesso = out("Grumbo morde cada moeda para ver se é de verdade e sai da frente, satisfeito. \"Volta sempre! Paga sempre!\"", ouro(-20), next = "c3_ossario"),
                     palavras = listOf("pagar", "pedágio", "moedas", "dinheiro")),
                 opcao("lutar", "Abrir caminho à força", LUTAR, "Combate contra o troll.",

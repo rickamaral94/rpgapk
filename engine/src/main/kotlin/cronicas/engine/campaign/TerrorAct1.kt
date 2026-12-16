@@ -235,7 +235,7 @@ object TerrorAct1 {
             npcs = listOf("arrais"),
             onEnter = listOf(revela("cais"), conhece("arrais")),
             choices = listOf(
-                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis, o dinheiro da época.", requer = noFlag("arrais_pago"),
+                opcao("pagar", "Pagar adiantado a viagem de volta, como ele pede", DECIDIR, "Custa 10 mil-réis, o dinheiro da época.", requer = noFlag("arrais_aceita"),
                     sucesso = out("""
                         Arrais guarda o dinheiro. "Está combinado. Levo vocês de madrugada, na maré cheia. Em 1919, ninguém pagou a volta. Nenhum daqueles passageiros voltou comigo."
                         """, ouro(-10), marca("arrais_pago"), marca("arrais_aceita"), relacao("vila", 1)),

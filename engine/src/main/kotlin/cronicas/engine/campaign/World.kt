@@ -311,7 +311,7 @@ object World {
     )
 
     val quests = listOf(
-        QuestDef("q_farol", "Reacender o Farol da Vigília", listOf("Descobrir por que o farol apagou", "Encontrar a Pedra-Aurora", "Decidir o destino do farol")),
+        QuestDef("q_farol", "O destino do Farol da Vigília", listOf("Descobrir por que o farol apagou", "Encontrar a Pedra-Aurora", "Decidir o destino do farol")),
         QuestDef("q_ilda", "Encontrar Ilda Maresia", listOf("Procurar pistas da faroleira", "Descobrir onde ela está", "Resgatá-la")),
         QuestDef("q_faccoes", "Duas Marés", listOf("Ouvir o Consórcio e os Filhos do Recife", "Conquistar a confiança de um dos lados")),
         QuestDef("q_verdade", "Os segredos de Brisaleira", listOf("Investigar o passado da vila", "Decidir o que fazer com a verdade")),

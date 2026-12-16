@@ -298,6 +298,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             if (ch.once && "${sc.id}/${ch.id}" in s.usedChoices) return@mapNotNull null
             val ok = ch.requires?.eval(s) ?: true
             if (!ok && !ch.showLocked) return@mapNotNull null
+            val required = ch.requiredFunds()
+            if (ok && required > 0 && s.characters.sumOf { it.gold } < required)
+                return@mapNotNull ChoiceView(ch, false, "Saldo insuficiente. O grupo precisa de $required ${content.currency}.", null)
             ChoiceView(ch, ok, if (ok) null else "Requer: " + ch.requires!!.describe(content), ch.check?.let { checkLabel(s, it) })
         }
     }
@@ -548,6 +551,10 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
         val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
         effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
+        content.settleObjectives(s, sourceKey == "enter:${s.sceneId}" && content.scene(s.sceneId).ending) {
+            log(s, LogKind.RECOMPENSA, it)
+            ev += GameEvent.Reward(it)
+        }
         if (s.companionBond != null) allyReaction(s, "trust")
         // Capture the consequence before applyOutcome moves the group to its next scene.
         if (result != null && before != null) {

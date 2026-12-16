@@ -92,7 +92,7 @@ object Brisa2Act1 {
                         """, pista("mergulhadores"), marca("ouviu_moca"), xp(15)),
                     falha = out("Os forasteiros percebem que estão sendo ouvidos. Pagam a conta, pegam o capacete de latão e saem sem uma palavra."),
                     palavras = listOf("ouvir", "forasteiros", "mergulhadores", "conversa", "espionar")),
-                opcao("rodada", "Pagar uma rodada para os forasteiros", CONVERSAR, "Teste de Persuasão. Custa algumas moedas.",
+                opcao("rodada", "Pagar uma rodada para os forasteiros", CONVERSAR, "Teste de Persuasão. Custa 3 moedas.",
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = origem("pescador"), porque = "Gente do mar conversa com gente do mar"),
                     sucesso = out("""
                         Depois da segunda caneca, o mais novo se solta. "O serviço é bom, mas o casco é assombrado. Já perdemos dois homens. Amanhã a chefe contrata mais gente nas docas, quem souber nadar e não tiver medo de defunto."

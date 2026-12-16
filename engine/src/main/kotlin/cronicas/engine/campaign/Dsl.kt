@@ -36,7 +36,8 @@ fun opcao(
     requer: Cond? = null, mostrarBloqueada: Boolean = false,
     teste: Check? = null, combate: String? = null,
     sucesso: Outcome, falha: Outcome? = null, umaVez: Boolean = true, palavras: List<String> = emptyList(),
-) = Choice(id, rotulo, tipo, dica, requer, mostrarBloqueada, teste, combate, sucesso, falha, umaVez, palavras)
+    parcial: Boolean = false,
+) = Choice(id, rotulo, tipo, dica, requer, mostrarBloqueada, teste, combate, sucesso, falha, umaVez, palavras, parcial)
 
 fun ir(id: String, rotulo: String, destino: String, requer: Cond? = null, dica: String = "", palavras: List<String> = emptyList()) =
     Choice(id, rotulo, ChoiceKind.MOVER, dica, requer, false, null, null, Outcome("", emptyList(), destino), null, false, palavras)

@@ -25,7 +25,7 @@ jobs:
           python3 tools/art/check-apk.py unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
           grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
-          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.8 ]]; then grep -F "versionCode='38' versionName='2.0.8'" info; fi
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.8.1 ]]; then grep -F "versionCode='39' versionName='2.0.8.1'" info; fi
           version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
           test "$GITHUB_REF_NAME" = "publicacao/v$version"
           grep -F "application-label:'Crônicas da Maré'" info
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Influências e Facções nas quatro aventuras. Use o painel da região na cena para apoiar ou contestar a liderança, entregar missões e despistar perseguições. O Grimório registra rumores, acordos e territórios. A simulação avança pelo tempo do jogo. Instale sobre a versão 2.0.7.' > notas
+          echo 'Correções nas quatro aventuras. Pagamentos de Brisaleira, saldo para escolhas pagas, missões do Grimório e desfechos da evacuação. A abertura de partidas antigas atualiza objetivos sem alterar moedas. Instale sobre a versão 2.0.8.' > notas
           echo >> notas
           sha256sum CronicasDaMare.apk >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

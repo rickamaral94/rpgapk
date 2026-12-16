@@ -15,9 +15,9 @@ private class Pledge(
     fun result(state: CampaignState): Boolean? = when {
         state.flag(event) > 0 -> true
         opposite != null && state.flag(opposite) > 0 -> false
+        state.quests[quest]?.status == QuestStatus.FALHOU -> false
         event != quest -> null
         state.quests[quest]?.status == QuestStatus.CONCLUIDA -> true
-        state.quests[quest]?.status == QuestStatus.FALHOU -> false
         else -> null
     }
 }
@@ -64,12 +64,12 @@ internal fun CampaignState.registerPromise(content: CampaignContent, npc: String
 }
 
 internal fun CampaignState.resolvePromises(content: CampaignContent, event: String, notify: (String) -> Unit) {
-    if (pledges.none { it.event == event || it.opposite == event }) return
+    if (pledges.none { it.event == event || it.opposite == event || it.quest == event }) return
     for (i in npcMemories.indices) {
         val m = npcMemories[i]
         val done = m.promises.mapNotNull { line ->
             val rule = pledge(content, line) ?: return@mapNotNull null
-            if (event != rule.event && event != rule.opposite) return@mapNotNull null
+            if (event != rule.event && event != rule.opposite && event != rule.quest) return@mapNotNull null
             rule.result(this)?.let { PromiseResult(line, it) }
         }
         if (done.isEmpty()) continue

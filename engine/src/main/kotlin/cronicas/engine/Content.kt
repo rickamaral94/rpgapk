@@ -190,6 +190,7 @@ data class Choice(
     val failure: Outcome? = null,
     val once: Boolean = true,
     val keywords: List<String> = emptyList(),
+    val partialPayment: Boolean = false,
 )
 
 /** O que uma ação livre (fora das opções) pode render nesta cena. A IA nunca inventa recompensas além disso. */
