@@ -141,6 +141,8 @@ fun GameSession.respondRoad(id: String, accept: Boolean) {
     s.record(MemoryKind.ROAD, id, if (accept) "accepted" else "declined", hero.id)
     engine.log(s, LogKind.NARRACAO, "${event.title} · ${event.intro}", Source.ROTEIRO)
     engine.log(s, LogKind.JOGADOR, "${hero.name} · ${if (accept) event.action else "Seguir adiante"}", Source.JOGADOR, hero.playerName)
+    if (!accept && event.id in setOf("rede", "granizo", "corrimao", "bacia", "varal", "poeira"))
+        engine.allyReaction(s, "road/$id", objection = true)
     if (accept) {
         engine.log(s, LogKind.NARRACAO, event.outcome, Source.ROTEIRO)
         val benefit = event.benefit(s, engine.content.currency)

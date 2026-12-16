@@ -291,6 +291,9 @@ ${c.worldBrief.substringBefore(" Tom:")}
         }
         val recent = s.log.filter { (!dialogue || it.kind == LogKind.NARRACAO || it.kind == LogKind.ROLAGEM) && it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
         if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.replace("## ", "").take(220).replace("\n", " ") } + "\n")
+        s.travelAlly()?.let { ally ->
+            append("ACOMPANHA O GRUPO: ${e.content.npc(ally.npc).name}. Não invente ações ou decisões para este aliado.\n")
+        }
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
 

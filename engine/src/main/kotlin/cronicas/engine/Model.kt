@@ -214,6 +214,7 @@ class CombatState(
     var outcome: CombatOutcome? = null,
     var outcomeApplied: Boolean = false,
     var actionStart: Long = 0,
+    var allyActed: Boolean = false,
 )
 
 @Serializable
@@ -230,6 +231,8 @@ class CampaignState(
     val characters: MutableList<Character> = mutableListOf(),
     var activeIndex: Int = 0,
     var sceneId: String = "",
+    var companionBond: CompanionBond? = null,
+    var companionLeft: Boolean = false,
     var pendingRoad: String? = null,
     var phase: Phase = Phase.CENA,
     var pendingCheck: PendingCheck? = null,

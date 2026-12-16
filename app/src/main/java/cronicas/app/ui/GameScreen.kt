@@ -435,6 +435,27 @@ private fun ScenePanel(vm: GameViewModel, v: CampaignState) {
     var talkTo by remember { mutableStateOf<Npc?>(null) }
     var free by rememberSaveable { mutableStateOf("") }
 
+    v.travelAlly()?.let { ally ->
+        val npc = vm.content.npc(ally.npc)
+        var confirm by remember { mutableStateOf(false) }
+        InfoCard(Modifier.fillMaxWidth().testTag("companhia")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Portrait(npc.portrait, 52.dp)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text(npc.name, color = Lamp, fontWeight = FontWeight.Bold)
+                    Text(ally.support, fontSize = 13.sp)
+                }
+            }
+            if ((v.companionBond?.objections ?: 0) > 0)
+                Text("Outra discordância pode encerrar a parceria.", color = Coral, fontSize = 13.sp)
+            TextButton(onClick = { confirm = true }) { Text("Despedir-se") }
+        }
+        if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+            title = { Text("Despedir-se de ${npc.name}?") },
+            text = { Text("A despedida vale até o fim desta aventura.") },
+            confirmButton = { TextButton(onClick = { confirm = false; vm.dismissAlly() }) { Text("Confirmar despedida") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } })
+    }
     v.roadEvent()?.let { event ->
         InfoCard(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("encontro_opcional")) {
             Tag("Encontro opcional", Lamp)
@@ -501,6 +522,17 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
             v.bond(n.id)?.let { memory ->
                 SectionTitle("O que lembra de ${v.activeCharacter.name}")
                 Text(memory.summary(), fontSize = 13.sp, color = Mist)
+            }
+            v.allyProfile()?.takeIf { it.npc == n.id && v.companionBond == null }?.let { ally ->
+                SectionTitle("Companhia de jornada")
+                val reason = v.inviteBlocked(n.id)
+                if (reason != null) Text(reason, fontSize = 13.sp, color = Mist)
+                else {
+                    Text(ally.support + " Uma vez por combate.", fontSize = 13.sp)
+                    Button(onClick = { vm.inviteAlly(n.id); onClose() }, modifier = Modifier.testTag("convidar_aliado")) {
+                        Text("Convidar para a jornada")
+                    }
+                }
             }
             SectionTitle("Perguntar sobre")
             topics.forEach { t ->

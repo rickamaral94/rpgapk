@@ -119,6 +119,14 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                                 }
                             }
                             GlossText(n.description, fontSize = 13.sp)
+                            v.allyProfile()?.takeIf { it.npc == n.id }?.let { ally ->
+                                Text(when {
+                                    v.companionLeft -> "Parceria encerrada"
+                                    v.travelAlly() != null -> "Acompanha o grupo"
+                                    else -> "Pode acompanhar o grupo · converse para convidar"
+                                }, fontWeight = FontWeight.Bold, color = Lamp)
+                                Text(ally.support, fontSize = 13.sp, color = Mist)
+                            }
                             v.characters.forEach { hero ->
                                 v.bond(n.id, hero.id)?.let { memory ->
                                     Text("Vínculo com ${hero.name}", fontWeight = FontWeight.Bold)

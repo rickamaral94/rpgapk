@@ -218,7 +218,10 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.phase = Phase.CENA
         if (first && !sc.ending) s.record(MemoryKind.ARRIVAL, id)
         applyEffects(s, sc.onEnter, "enter:$id", ev)
-        if (first) s.openRoadEvent(sc)
+        if (first) {
+            s.openRoadEvent(sc)
+            allyArrival(s)
+        }
         ev += GameEvent.SceneEntered(id, first)
         if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {
@@ -530,6 +533,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
         val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
         effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
+        if (s.companionBond != null) allyReaction(s, "trust")
         // Capture the consequence before applyOutcome moves the group to its next scene.
         if (result != null && before != null) {
             val after = content.storyImage(s)
@@ -556,7 +560,10 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 }
                 val newFact = e.value > 0 && s.flag(e.name) == 0
                 s.flags[e.name] = e.value
-                if (newFact) s.resolvePromises(content, e.name, ::reward)
+                if (newFact) {
+                    s.resolvePromises(content, e.name, ::reward)
+                    allyReaction(s, e.name)
+                }
             }
             is Effect.Relation -> if (once(s, "rel:$key")) {
                 if (actorId != null && e.delta != 0) {

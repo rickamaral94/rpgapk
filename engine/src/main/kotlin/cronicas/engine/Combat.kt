@@ -119,6 +119,7 @@ class CombatEngine(private val g: GameEngine) {
                 tick(c.conditions)
                 cs.moved = false; cs.acted = false; cs.bonusUsed = false; cs.sneakUsed = false
                 s.activeIndex = s.characters.indexOf(c)
+                if (!cs.allyActed) g.allySupport(s)?.let { say(s, cs, ev, it, commentary = it) }
                 say(s, cs, ev, "Rodada ${cs.round} — vez de ${c.name} (${c.playerName}).")
                 return
             } else {

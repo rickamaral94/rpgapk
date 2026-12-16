@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class MemoryKind(val title: String) {
     ARRIVAL("Chegada"), DECISION("Escolha"), CLUE("Pista"), MILESTONE("Marco"),
-    QUEST("Missão"), RELATION("Relação"), BATTLE("Combate"), ENDING("Desfecho"), ROAD("Encontro")
+    QUEST("Missão"), RELATION("Relação"), BATTLE("Combate"), ENDING("Desfecho"), ROAD("Encontro"), ALLY("Companhia")
 }
 
 @Serializable
@@ -29,6 +29,17 @@ fun CampaignContent.describeMemory(state: CampaignState, memory: Memory): String
     val id = memory.subject
     val scene = scenes.firstOrNull { it.id == memory.scene }
     return when (memory.kind) {
+        MemoryKind.ALLY -> {
+            val name = npcs.firstOrNull { it.id == id }?.name ?: return null
+            val who = state.characters.firstOrNull { it.id == memory.actor }?.name ?: "O grupo"
+            when (memory.result) {
+                "join" -> "$who convidou $name para a jornada."
+                "warning" -> "$name discordou de uma decisão do grupo."
+                "left" -> "$name decidiu abandonar a jornada."
+                "dismiss" -> "O grupo se despediu de $name."
+                else -> null
+            }
+        }
         MemoryKind.ROAD -> state.describeRoad(memory)
         MemoryKind.ARRIVAL -> scene?.let { "O grupo chegou a “${it.title}”." }
         MemoryKind.MILESTONE -> milestones.firstOrNull { it.id == id && id in state.milestones }?.resumo
