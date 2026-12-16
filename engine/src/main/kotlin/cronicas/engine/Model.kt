@@ -239,6 +239,7 @@ class CampaignState(
     val quests: MutableMap<String, QuestState> = mutableMapOf(),
     val relations: MutableMap<String, Int> = mutableMapOf(),
     val metNpcs: MutableList<String> = mutableListOf(),
+    val npcMemories: MutableList<NpcMemory> = mutableListOf(),
     val milestones: MutableList<String> = mutableListOf(),
     val discovered: MutableList<String> = mutableListOf(),
     val usedChoices: MutableList<String> = mutableListOf(),

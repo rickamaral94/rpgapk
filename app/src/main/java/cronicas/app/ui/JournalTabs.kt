@@ -119,6 +119,12 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                                 }
                             }
                             GlossText(n.description, fontSize = 13.sp)
+                            v.characters.forEach { hero ->
+                                v.bond(n.id, hero.id)?.let { memory ->
+                                    Text("Vínculo com ${hero.name}", fontWeight = FontWeight.Bold)
+                                    Text(memory.summary(), fontSize = 13.sp, color = Mist)
+                                }
+                            }
                         }
                     }
                 }

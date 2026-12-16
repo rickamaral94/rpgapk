@@ -484,6 +484,10 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
     }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(n.description, fontSize = 13.sp)
+            v.bond(n.id)?.let { memory ->
+                SectionTitle("O que lembra de ${v.activeCharacter.name}")
+                Text(memory.summary(), fontSize = 13.sp, color = Mist)
+            }
             SectionTitle("Perguntar sobre")
             topics.forEach { t ->
                 val asked = "${n.id}/${t.id}" in v.askedTopics || v.rewardLedger.any { it.startsWith("topic:${n.id}/${t.id}/") }
@@ -492,6 +496,7 @@ private fun TalkDialog(vm: GameViewModel, v: CampaignState, n: Npc, onClose: () 
                 }
             }
             SectionTitle("Ou diga com suas palavras")
+            Text("Comece com “Prometo …” para registrar sua palavra. Ficam guardadas as 5 últimas promessas de até 180 caracteres por herói.", fontSize = 12.sp, color = Mist)
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().testTag("fala_livre"), maxLines = 3)
         }
     }, confirmButton = {

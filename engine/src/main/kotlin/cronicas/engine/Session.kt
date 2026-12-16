@@ -80,13 +80,25 @@ class GameSession(
 
     /** Fala livre com um NPC. O mestre responde; se usar uma informação oficial, o motor a registra. */
     fun talkFree(npcId: String, text: String) {
+        if (state.phase != Phase.CENA) throw RuleViolation("Agora não é hora de conversar.")
         val npc = engine.content.npc(npcId)
         if (engine.npcsHere(state).none { it.id == npcId }) throw RuleViolation("${npc.name} não está aqui.")
         engine.log(state, LogKind.JOGADOR, "${state.activeCharacter.name} → ${npc.name}: $text", Source.JOGADOR, state.activeCharacter.playerName)
+        val line = text.trim().replace(Regex("\\s+"), " ")
+        if (line.startsWith("Prometo ", ignoreCase = true) && !line.endsWith("?")) {
+            state.contact(npcId, promise = line.take(180))
+            lastFallback = null
+            engine.log(state, LogKind.NPC, "Vou guardar sua palavra, ${state.activeCharacter.name}.",
+                Source.ROTEIRO, npc.name, reaction = npc.reaction(state))
+            save()
+            return
+        }
         val r = master.npcReply(engine, state, npcId, text, onPartial)
         lastFallback = r.fallbackReason
         if (r.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${r.fallbackReason}). Usando o roteiro guiado.")
-        engine.log(state, LogKind.NPC, r.text, r.source, npc.name, reaction = npc.reaction(state, r.topicId))
+        val answer = if (r.source == Source.IA) r.text else npc.recall(state, r.topicId, r.text)
+        if (r.topicId == null) state.contact(npcId)
+        engine.log(state, LogKind.NPC, answer, r.source, npc.name, reaction = npc.reaction(state, r.topicId))
         val ev = if (r.topicId != null) engine.talk(state, npcId, r.topicId, narratedByAi = true) else emptyList()
         process(ev)
     }

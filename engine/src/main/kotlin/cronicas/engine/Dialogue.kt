@@ -14,6 +14,9 @@ fun Npc.portraitFor(expression: Expression?): String {
 }
 
 fun Npc.reaction(state: CampaignState, topic: String? = null): Expression? {
+    val personal = state.bond(id)?.trust ?: 0
+    if (personal < 0) return if (personal <= -2) Expression.RAIVA else Expression.DESCONFIANCA
+    if (personal > 0 && topic == null) return Expression.ALEGRIA
     val trust = state.relation(faction ?: id)
     if (trust <= -2) return Expression.RAIVA
     return when ("$id/$topic") {

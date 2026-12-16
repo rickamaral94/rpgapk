@@ -109,6 +109,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         missionItems.forEach { carried["item_$it"] = 1 }
         applyPriorEnding(s, ending, carried, prev.relations)
         s.metNpcs.addAll(prev.metNpcs.filter { n -> content.npcs.any { it.id == n } })
+        s.npcMemories.addAll(prev.npcMemories.filter { m ->
+            veterans.any { it.id == m.hero } && content.npcs.any { it.id == m.npc }
+        }.map { it.copy(topics = emptyList()) })
         s.passDeviceScreen = all.map { it.playerName.trim().lowercase() }.distinct().size > 1
         prev.sequelId = s.id
         val ev = mutableListOf<GameEvent>()
@@ -320,13 +323,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             ch.combat != null -> {
                 markUsed(s, sc, ch)
                 ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
-                applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev)
+                applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev, actor.id)
                 combat.start(s, ch.combat, ev)
             }
             else -> {
                 markUsed(s, sc, ch)
                 ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
-                applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev)
+                applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev, actor.id)
                 if (ch.kind != ChoiceKind.MOVER && s.autoRotate) rotateActive(s)
             }
         }
@@ -411,13 +414,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                     s.record(MemoryKind.DECISION, ch.id, if (result.success) "ok" else "fail", roller.id)
                 val out = if (result.success) ch.success else (ch.failure ?: Outcome("Não deu certo."))
                 ev += GameEvent.OutcomeFacts(ch.label, result.success, out.textFor(s))
-                applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev)
+                applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev, roller.id)
             }
             CheckOrigin.ACAO_LIVRE -> {
                 s.resolvedActions.add(pc.id)
                 val fx = if (result.success) sc.improv.successEffects else sc.improv.failureEffects
                 ev += GameEvent.OutcomeFacts(pc.reason, result.success, if (result.success) "A ação funciona." else "A ação não funciona.", freeAction = true, playerText = pc.playerText)
-                applyEffects(s, fx, "improv:${sc.id}:${if (result.success) "ok" else "falha"}", ev)
+                applyEffects(s, fx, "improv:${sc.id}:${if (result.success) "ok" else "falha"}", ev, roller.id)
             }
         }
         if (s.phase == Phase.CENA && s.autoRotate) rotateActive(s)
@@ -487,25 +490,26 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val npc = npcsHere(s).firstOrNull { it.id == npcId } ?: throw RuleViolation("Este personagem não está aqui.")
         val t = availableTopics(s, npc).firstOrNull { it.id == topicId } ?: throw RuleViolation("Assunto indisponível.")
         val ev = mutableListOf<GameEvent>()
-        if (npcId !in s.metNpcs) s.metNpcs.add(npcId)
+
         if ("$npcId/$topicId" !in s.askedTopics) s.askedTopics.add("$npcId/$topicId")
         if (!narratedByAi) {
             log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
-            log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name, reaction = npc.reaction(s, topicId))
+            log(s, LogKind.NPC, npc.recall(s, topicId, t.answer), Source.ROTEIRO, npc.name, reaction = npc.reaction(s, topicId))
         }
+        s.contact(npcId, topicId)
         ev += GameEvent.NpcAnswer(npcId, topicId, t.answer)
         val fx = buildList {
             t.clue?.let { add(Effect.AddClue(it)) }
             if (t.relationDelta != 0) add(Effect.Relation(npc.faction ?: npc.id, t.relationDelta))
             addAll(t.effects)
         }
-        applyEffects(s, fx, "topic:$npcId/$topicId", ev)
+        applyEffects(s, fx, "topic:$npcId/$topicId", ev, s.activeCharacter.id)
         return ev
     }
 
     // ------------------------------------------------------------------ efeitos (único lugar que altera o estado oficial)
-    fun applyOutcome(s: CampaignState, out: Outcome, sourceKey: String, ev: MutableList<GameEvent>) {
-        applyEffects(s, out.effects, sourceKey, ev)
+    fun applyOutcome(s: CampaignState, out: Outcome, sourceKey: String, ev: MutableList<GameEvent>, actorId: String? = null) {
+        applyEffects(s, out.effects, sourceKey, ev, actorId)
         when {
             out.combat != null -> combat.start(s, out.combat, ev)
             out.next != null -> enterScene(s, out.next, ev)
@@ -519,11 +523,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         return true
     }
 
-    fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>) {
+    fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>, actorId: String? = null) {
         val resultIndex = ev.lastIndex
         val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
         val before = if (result != null && content.sceneVariants.isNotEmpty()) content.storyImage(s) else null
-        effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev) }
+        effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
         // Capture the consequence before applyOutcome moves the group to its next scene.
         if (result != null && before != null) {
             val after = content.storyImage(s)
@@ -534,7 +538,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     private fun targets(s: CampaignState, t: Alvo): List<Character> =
         if (t == Alvo.TODOS) s.characters else listOf(s.activeCharacter)
 
-    private fun applyEffect(s: CampaignState, e: Effect, key: String, ev: MutableList<GameEvent>) {
+    private fun applyEffect(s: CampaignState, e: Effect, key: String, ev: MutableList<GameEvent>, actorId: String? = null) {
         fun reward(text: String) { log(s, LogKind.RECOMPENSA, text); ev += GameEvent.Reward(text) }
         when (e) {
             is Effect.AddClue -> if (e.id !in s.clues) {
@@ -542,8 +546,25 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 s.record(MemoryKind.CLUE, e.id)
                 reward("Nova pista: ${content.clue(e.id).nome}")
             }
-            is Effect.SetFlag -> s.flags[e.name] = e.value
+            is Effect.SetFlag -> {
+                val event = personalEvents[e.name]
+                if (actorId != null && event != null && e.value > 0 && s.flag(e.name) == 0 &&
+                    content.npcs.any { it.id == event.first }) {
+                    s.deed(event.first, actorId, event.second, 1)
+                }
+                s.flags[e.name] = e.value
+            }
             is Effect.Relation -> if (once(s, "rel:$key")) {
+                if (actorId != null && e.delta != 0) {
+                    val target = if (key.startsWith("topic:")) key.substringAfter(':').substringBefore('/') else null
+                    val witnesses = npcsHere(s).map { it.id }
+                    for (npc in content.npcs) {
+                        if (target != null && npc.id != target) continue
+                        if (npc.id != e.id && !(npc.faction == e.id && npc.id in witnesses)) continue
+                        val action = if (e.delta > 0) "Ajudou" else "Prejudicou"
+                        s.deed(npc.id, actorId, "$action · ${content.factionName(e.id)} · ${scene(s).title}", e.delta)
+                    }
+                }
                 val old = s.relation(e.id)
                 s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
                 val now = s.relations[e.id]!!
@@ -641,7 +662,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Meet -> if (e.npcId !in s.metNpcs) s.metNpcs.add(e.npcId)
             is Effect.If -> {
                 val branch = if (e.cond.eval(s)) e.then else e.otherwise
-                branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev) }
+                branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev, actorId) }
             }
         }
     }

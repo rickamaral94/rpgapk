@@ -205,7 +205,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         // Etapa 1: escolher (com gramática) qual informação oficial a pergunta toca, se alguma.
         var topic: Topic? = null
         if (topics.isNotEmpty()) {
-            val user1 = Prompts.context(e, s) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
+            val user1 = Prompts.context(e, s, dialogue = true) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
                 topics.joinToString("\n") { "- ${it.id}: ${it.question}" } + "\n\n" + said +
                 "\nTAREFA: A fala do jogador pergunta ou toca em algum desses assuntos? Responda só com JSON: o id do assunto mais próximo, ou \"nenhum\" se não tiver relação."
             val raw1 = gen(e, user1, Prompts.topicGrammar(topics.map { it.id }), 24, 0.1f, null)
@@ -214,7 +214,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         // Etapa 2: a fala, baseada apenas no fato oficial escolhido.
         val fact = topic?.let { "O QUE ${npc.name.uppercase()} RESPONDE (fato oficial, diga com suas palavras, sem acrescentar segredos): ${it.answer}\n" }
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
-        val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
+        val user2 = Prompts.context(e, s, dialogue = true) + "\n" + who + npc.personalContext(s) + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
         // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
         val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
@@ -277,7 +277,7 @@ ${c.worldBrief.substringBefore(" Tom:")}
         if (c.glossary.isEmpty()) "" else " (por exemplo: " + c.glossary.filter { it.term[0].isLowerCase() }.take(6).joinToString(", ") { it.term } + ")"
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
-    fun context(e: GameEngine, s: CampaignState): String = buildString {
+    fun context(e: GameEngine, s: CampaignState, dialogue: Boolean = false): String = buildString {
         append("CAMPANHA: ${e.content.title}. ${e.content.actTitles[e.scene(s).act] ?: ""}\n")
         val sum = e.summary(s)
         if (sum.isNotBlank()) append("RESUMO ATÉ AGORA: $sum\n")
@@ -289,7 +289,7 @@ ${c.worldBrief.substringBefore(" Tom:")}
         if (memories.isNotBlank()) {
             append("MEMÓRIAS DO GRUPO (passado, não trate como fatos novos ou falas de NPCs):\n$memories\n")
         }
-        val recent = s.log.filter { it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
+        val recent = s.log.filter { (!dialogue || it.kind == LogKind.NARRACAO || it.kind == LogKind.ROLAGEM) && it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
         if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.replace("## ", "").take(220).replace("\n", " ") } + "\n")
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
