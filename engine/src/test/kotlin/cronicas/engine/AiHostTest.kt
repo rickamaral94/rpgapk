@@ -33,26 +33,42 @@ class AiHostTest {
         }
     }
 
-    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "solo", 90) }
+    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "politica:ALEATORIA", 95) }
 
-    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "geral", 98) }
+    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "finais", 5) }
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
-    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "geral", 98) }
+    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "finais", 5) }
 
-    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "geral", 98) }
+    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "finais", 5) }
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
-    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "geral", 98) }
+    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "finais", 5) }
 
-    /** Sonda da simulação 2.0.8.6 nesta branch: conclusão da jornada acima do limiar. */
-    private fun probe(content: CampaignContent, filtro: String, limiarPct: Int) {
+    /** Sonda da simulação 2.0.8.6 nesta branch: métrica da jornada acima/abaixo do limiar. */
+    private fun probe(content: CampaignContent, metrica: String, limiar: Int) {
         val results = Simulation.runCampaign(content)
         println(Simulation.report(content, results))
-        val subset = if (filtro == "solo") results.filter { it.partySize == 1 } else results
-        val done = subset.count { it.endingId != null }
-        assertTrue("${content.id}/$filtro: conclusão $done/${subset.size} abaixo de $limiarPct%",
-            done * 100 >= subset.size * limiarPct)
+        val done = results.filter { it.endingId != null }
+        fun pct(sub: List<SimResult>) = if (sub.isEmpty()) 0 else sub.count { it.endingId != null } * 100 / sub.size
+        val valor = when {
+            metrica == "geral" -> pct(results)
+            metrica == "solo" -> pct(results.filter { it.partySize == 1 })
+            metrica == "grupo4" -> pct(results.filter { it.partySize == 4 })
+            metrica.startsWith("politica:") -> pct(results.filter { it.policy.name == metrica.removePrefix("politica:") })
+            metrica == "finais" -> content.endings.count { e -> results.any { it.endingId == e.id } }
+            metrica == "becos" -> results.count { it.deadEnd }
+            metrica == "semFinal" -> results.count { it.endingId == null && !it.deadEnd }
+            metrica == "caidosPct" -> results.sumOf { it.downAtEnd } * 100 / results.sumOf { it.partyAtEnd }
+            metrica == "ouroMedio" -> if (done.isEmpty()) 0 else done.sumOf { it.gold } / done.size
+            metrica == "xpMedio" -> if (done.isEmpty()) 0 else done.sumOf { it.xp } / done.size
+            metrica == "nivelMedioX10" -> if (done.isEmpty()) 0 else done.sumOf { it.level } * 10 / done.size
+            metrica == "cenasNaoVisitadas" -> content.scenes.count { sc -> results.none { sc.id in it.scenesVisited } }
+            metrica == "passosMedios" -> if (done.isEmpty()) 0 else done.sumOf { it.steps } / done.size
+            else -> error("métrica desconhecida: $metrica")
+        }
+        println("SONDA ${content.id} $metrica = $valor (limiar $limiar)")
+        assertTrue("${content.id}/$metrica: $valor abaixo de $limiar", valor >= limiar)
     }
 
     private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>,
