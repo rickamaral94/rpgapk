@@ -297,7 +297,7 @@ object CoroaAct2 {
                     requer = noFlag("orcs_aliados"),
                     combate = "e_ugra", sucesso = out("\"Assim que se fala!\" Os orcs formam um círculo de escudos em volta de vocês."),
                     palavras = listOf("duelo", "desafio", "lutar", "aço", "honra")),
-                opcao("alianca", "Pedir ajuda aos orcs para enfrentar Morvan", CONVERSAR, "Teste de Persuasão. Os orcs respeitam quem ajuda o seu povo.",
+                opcao("alianca", "Pedir ajuda aos orcs para enfrentar o necromante", CONVERSAR, "Teste de Persuasão. Os orcs respeitam quem ajuda o seu povo.",
                     requer = noFlag("orcs_aliados"),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(flag("batedor_salvo"), flag("salvos_pelos_orcs"), clue("orcs_inocentes")), porque = "Vocês já mostraram que não são inimigos dos orcs"),
                     sucesso = out("""

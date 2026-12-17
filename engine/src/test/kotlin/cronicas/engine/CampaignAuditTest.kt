@@ -129,4 +129,28 @@ class CampaignAuditTest {
         }
         assertEquals(20,count)
     }
+
+    @Test fun tarenRevelaLanternasFalsasComAPista() {
+        val taren = FarolCampaign.content.npc("taren")
+        assertEquals("lanternas_falsas", taren.topics.first { it.id == "raiva" }.clue)
+    }
+
+    @Test fun beneditaPodeSerRevisitadaParaDecidirAVerdade() {
+        val g = TestKit.newSession()
+        val s = g.state
+        s.sceneId = "a2_encruzilhada"
+        s.clues += "benedita_acordo"
+        s.sceneVisits["a2_benedita"] = 1
+        assertFalse(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+        s.clues += "lanternas_falsas"
+        assertTrue(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+        s.flags["verdade_revelada"] = 1
+        assertFalse(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+    }
+
+    @Test fun rotuloDosOrcsNaoEntregaONomeDoVilao() {
+        val c = CoroaCampaign.content
+        val rotulos = c.scenes.flatMap { it.choices }.map { it.label }
+        assertTrue(rotulos.none { it.contains("Morvan") && it.contains("orcs", ignoreCase = true) })
+    }
 }

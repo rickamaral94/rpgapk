@@ -215,7 +215,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
     override fun npcReply(e: GameEngine, s: CampaignState, npcId: String, playerText: String, onPartial: ((String) -> Unit)?): NpcReply = try {
         val npc = e.content.npc(npcId)
         val topics = e.availableTopics(s, npc)
-        val who = "VOCÊ INTERPRETA: ${npc.name}, ${npc.role}. ${npc.description}\nPERSONALIDADE: ${npc.persona}\nO QUE ${npc.name.uppercase()} QUER: ${npc.motivation}\n"
+        val who = "VOCÊ INTERPRETA: ${npc.name}, ${npc.role}. ${npc.description}\nPERSONALIDADE: ${npc.persona}\n" + Prompts.publicMotivation(e, s, npc)
         val said = "${s.activeCharacter.name} DIZ A ${npc.name.uppercase()}: \"${playerText.take(300)}\"\n"
         // Etapa 1: escolher qual informação oficial a pergunta toca, se alguma. Pergunta que
         // repete as palavras do assunto ("algum forasteiro diferente?") casa direto, sem gastar
@@ -422,6 +422,17 @@ ${c.worldBrief.substringBefore(" Tom:")}
      * que o modelo pequeno escolha "nenhum" (ou o assunto errado) numa pergunta direta e a
      * fala caia para o roteiro mesmo com o fato oficial disponível.
      */
+    /**
+     * Motivação do NPC só entra no prompt se não citar termo de segredo ainda não descoberto:
+     * várias motivações resumem o plano secreto do personagem, e o modelo parafrasearia o
+     * conteúdo mesmo sem repetir o termo exato que o SpoilerGuard barra.
+     */
+    fun publicMotivation(e: GameEngine, s: CampaignState, npc: Npc): String {
+        val m = Text.fold(npc.motivation)
+        val secret = e.content.secretTerms.any { (clue, terms) -> clue !in s.clues && terms.any { m.contains(Text.fold(it)) } }
+        return if (secret) "" else "O QUE ${npc.name.uppercase()} QUER: ${npc.motivation}\n"
+    }
+
     fun matchTopic(topics: List<Topic>, playerText: String): Topic? {
         fun content(text: String) = Text.fold(text).split(Regex("[^a-z0-9]+")).filter { it.length >= 5 }.map { it.take(5) }.toSet()
         val said = content(playerText)
