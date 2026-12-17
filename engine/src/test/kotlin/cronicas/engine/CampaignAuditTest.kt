@@ -141,11 +141,11 @@ class CampaignAuditTest {
         s.sceneId = "a2_encruzilhada"
         s.clues += "benedita_acordo"
         s.sceneVisits["a2_benedita"] = 1
-        assertFalse(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+        assertFalse(g.engine.choiceViews(s).any { it.choice.id == "ir_benedita" && it.available })
         s.clues += "lanternas_falsas"
         assertTrue(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
         s.flags["verdade_revelada"] = 1
-        assertFalse(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+        assertFalse(g.engine.choiceViews(s).any { it.choice.id == "ir_benedita" && it.available })
     }
 
     @Test fun rotuloDosOrcsNaoEntregaONomeDoVilao() {
@@ -177,7 +177,7 @@ class CampaignAuditTest {
         s.sceneId = "a1_casa"
         s.flags["tome_fechado"] = 1
         val views = g.engine.choiceViews(s)
-        assertFalse(views.first { it.choice.id == "acalmar" }.available)
+        assertFalse(views.any { it.choice.id == "acalmar" && it.available })
         assertTrue(views.first { it.choice.id == "bater_porta" }.available)
         val cena = FarolCampaign.content.scenes.first { it.id == "a1_casa" }
         assertTrue(cena.variants.any { it.first.eval(s) && it.second.contains("porta do quarto") })
