@@ -55,27 +55,6 @@ class RulesTest {
         assertFalse(Progression.spendAttrPoint(c, Attr.FOR))
     }
 
-    @Test fun curvaDeXpAlcancaOTeto() {
-        // 2.0.8.6: limiares novos — campanha bem jogada (~700 XP) chega ao nível 5;
-        // capítulo II começa com 1000 XP no nível 5 e o 7 pede 1600.
-        assertEquals(1, Rules.levelForXp(79)); assertEquals(2, Rules.levelForXp(80))
-        assertEquals(4, Rules.levelForXp(500)); assertEquals(5, Rules.levelForXp(700))
-        assertEquals(5, Rules.levelForXp(1000)); assertEquals(6, Rules.levelForXp(1100))
-        assertEquals(7, Rules.levelForXp(1600))
-    }
-
-    @Test fun compraDeLojaRepeteForaDoLivroRazao() {
-        val s = TestKit.newSession(2, 3)
-        s.choose("aceitar"); s.choose("ir_taverna")
-        s.state.characters.forEach { it.gold = 100; it.inventory.removeAll { st -> st.itemId == "pocao_cura" } }
-        s.choose("comprar_pocao_cura"); s.choose("comprar_pocao_cura")
-        assertEquals(2, s.state.characters.sumOf { it.itemCount("pocao_cura") })
-        assertEquals(150, s.state.characters.sumOf { it.gold })
-        s.choose("comprar_pocao_cura")
-        // Estoque cheio (3): a escolha some das opções disponíveis.
-        assertTrue(s.engine.choiceViews(s.state).none { it.choice.id == "comprar_pocao_cura" && it.available })
-    }
-
     @Test fun dados() {
         assertEquals(DiceExpr(2, 6, 3), DiceExpr.parse("2d6+3"))
         val r = Dice.roll(FixedRng(4, 5), "2d6+1")

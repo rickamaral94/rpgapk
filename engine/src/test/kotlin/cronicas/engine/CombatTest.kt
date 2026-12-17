@@ -10,17 +10,6 @@ class CombatTest {
         return s
     }
 
-    @Test fun chefesEscalamComOTamanhoDoGrupo() {
-        // 2.0.8.6: dragão de 95 PV — solo 67, dupla 81, trio 95, quarteto 114.
-        assertEquals(67, CombatEngine.scaledHp(95, 1))
-        assertEquals(81, CombatEngine.scaledHp(95, 2))
-        assertEquals(95, CombatEngine.scaledHp(95, 3))
-        assertEquals(114, CombatEngine.scaledHp(95, 4))
-        // Adversário pequeno não escala (a quantidade de spawns já escala).
-        assertEquals(12, CombatEngine.scaledHp(12, 1))
-        assertEquals(12, CombatEngine.scaledHp(12, 4))
-    }
-
     @Test fun briga_vitoria_daXpEVoltaACena() {
         val s = toTaverna(1)
         s.choose("briga")

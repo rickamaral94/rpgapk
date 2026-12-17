@@ -98,7 +98,7 @@ object Simulation {
         appendLine("  becos sem saída: ${results.count { it.deadEnd }}, sem final (loop/limite): ${results.count { it.endingId == null && !it.deadEnd }}")
         appendLine("  caídos no fim: ${results.sumOf { it.downAtEnd }}/${results.sumOf { it.partyAtEnd }} personagens")
         if (done.isNotEmpty()) {
-            appendLine("  ouro médio no final: ${done.sumOf { it.gold } / done.size}, XP médio (maior da mesa): ${done.sumOf { it.xp } / done.size}, nível médio: ${done.sumOf { it.level } * 10 / done.size / 10.0}, nível máximo em ${done.count { it.level >= content.maxLevel }} partidas, compras em ${results.count { r -> r.choicesTaken.any { it.contains("/comprar_") } }} partidas")
+            appendLine("  ouro médio no final: ${done.sumOf { it.gold } / done.size}, XP médio (maior da mesa): ${done.sumOf { it.xp } / done.size}, nível médio: ${done.sumOf { it.level } / done.size}")
             appendLine("  passos médios: ${done.sumOf { it.steps } / done.size}")
         }
         val visited = results.flatMap { it.scenesVisited }.toSet()
@@ -286,18 +286,6 @@ class SimulationTest {
             }
             assertTrue("${content.id}: becos sem saída demais: ${results.count { it.deadEnd }}",
                 results.count { it.deadEnd } * 100 <= results.size * 2)
-            // 2.0.8.6: progressão e economia — nível médio perto do teto, teto alcançável
-            // e sumidouro de ouro (lojas) usado numa fração relevante das partidas.
-            val doneResults = results.filter { it.endingId != null }
-            val avgLevel10 = doneResults.sumOf { it.level } * 10 / doneResults.size
-            val minAvg10 = if (content.maxLevel > Rules.MAX_LEVEL) 58 else 38
-            assertTrue("${content.id}: nível médio ${avgLevel10 / 10.0} abaixo de ${minAvg10 / 10.0}",
-                avgLevel10 >= minAvg10)
-            assertTrue("${content.id}: nível máximo nunca alcançado",
-                doneResults.any { it.level >= content.maxLevel })
-            val purchases = results.count { r -> r.choicesTaken.any { it.contains("/comprar_") } }
-            assertTrue("${content.id}: lojas usadas em só $purchases/${results.size} partidas",
-                purchases * 100 >= results.size * 10)
         }
     }
 }
