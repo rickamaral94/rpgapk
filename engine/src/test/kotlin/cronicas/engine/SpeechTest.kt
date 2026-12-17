@@ -28,6 +28,15 @@ class SpeechTest {
         assertTrue(segs.none { it.text.contains('*') || it.text.isBlank() })
     }
 
+    @Test fun paragrafoLongoSemPontoFinalQuebraEmTrechosCurtos() {
+        // parágrafo típico de IA: só vírgulas, sem ponto final — não pode virar uma síntese gigante
+        val longo = (1..40).joinToString(", ") { "a maré sobe devagar sobre as pedras do cais número $it" }
+        val segs = SpeechScript.build(listOf(longo to false), maxChars = 220)
+        assertTrue(segs.size > 3)
+        assertTrue(segs.all { it.text.length <= 220 })
+        assertTrue(segs.dropLast(1).all { it.text.endsWith(",") })
+    }
+
     @Test fun textoSemLetrasNaoGeraFala() {
         assertTrue(SpeechScript.build(listOf("***\n\n---" to false)).isEmpty())
     }

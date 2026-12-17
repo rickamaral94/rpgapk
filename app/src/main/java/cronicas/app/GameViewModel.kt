@@ -234,7 +234,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val next = prev.sequelId
         if (next != null && store.exists(next)) { openCampaignNow(next); return@launchWork }
         if (next != null) { prev.sequelId = null; store.save(prev) } // o save do capítulo seguinte foi apagado: pode começar de novo
-        narrator.skip(); diceQueue.clear()
+        narrator.skip(); audio.cancelScheduledSfx(); diceQueue.clear()
         session = null; view = null
         content = sequel
         continuing = prev

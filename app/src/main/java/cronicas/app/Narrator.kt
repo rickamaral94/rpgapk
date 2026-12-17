@@ -121,8 +121,11 @@ class Narrator(ctx: Context) {
 
     private fun speakNeural(parts: List<Pair<String, Boolean>>) {
         stopNeural()
-        val segs = SpeechScript.build(parts)
-        if (segs.isEmpty()) return
+        tts?.stop() // uma fonte de cada vez: nada de TTS por baixo da voz neural
+        // teto curto por trecho: síntese bloqueante não pode virar minutos de áudio numa frase só
+        val segs = SpeechScript.build(parts, maxChars = 220)
+        if (segs.isEmpty()) { speaking = false; return }
+        speaking = true // duck/ambiente já reagem enquanto a primeira frase sintetiza
         val gen = ++neuralGen
         val withCharacters = characterVoices
         val cadu = dialogueVoiceInstalled()
@@ -160,6 +163,11 @@ class Narrator(ctx: Context) {
             }
             // a saída de áudio não pode esperar a linha da síntese (que já está gerando a frase seguinte)
             val out = player ?: withContext(Dispatchers.IO) { PcmPlayer(sampleRateOf(NeuralVoiceSpec.FABER)) }.also { player = it }
+            if (!out.usable) { // AudioTrack não inicializou: narração muda não pode passar em silêncio
+                producer.cancel()
+                if (gen == neuralGen) neuralBroke(IllegalStateException("saída de áudio indisponível"), parts)
+                return@launch
+            }
             var started = false
             withContext(Dispatchers.IO) {
                 for (buf in ch) {
@@ -194,9 +202,11 @@ class Narrator(ctx: Context) {
     private fun neuralBroke(e: Throwable, parts: List<Pair<String, Boolean>>?) {
         android.util.Log.e(LOG, "voz neural falhou", e)
         neuralFailed = (e.message ?: e.javaClass.simpleName).take(160)
-        synths.values.forEach { runCatching { it.close() } }; synths.clear()
+        // fechar sessão ONNX só na linha da síntese, nunca com um run() em andamento em outra linha
+        synthThread.execute { synths.values.forEach { runCatching { it.close() } }; synths.clear() }
         statusText = describe()
         speaking = false
+        player?.stopNow() // o fallback não fala por cima do áudio neural já enfileirado
         if (parts != null && available && enabled) speakAndroid(parts)
     }
 
@@ -204,12 +214,13 @@ class Narrator(ctx: Context) {
         neuralGen++
         neuralJob?.cancel(); neuralJob = null
         player?.stopNow()
+        speaking = false // senão o duck da música fica preso quando a fala é interrompida
     }
 
     fun setNeural(on: Boolean) {
         preferNeural = on; prefs.edit().putBoolean("neural", on).apply()
         neuralFailed = null
-        if (!on) stopNeural()
+        if (!on) skip()
         statusText = describe()
     }
 
@@ -247,8 +258,8 @@ class Narrator(ctx: Context) {
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) { speaking = true }
             override fun onDone(id: String?) { if (id?.startsWith("fim") == true) speaking = false }
-            @Deprecated("Deprecated in Java") override fun onError(id: String?) { speaking = false }
-            override fun onError(id: String?, errorCode: Int) { speaking = false }
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id?.startsWith("fim") == true) speaking = false }
+            override fun onError(id: String?, errorCode: Int) { if (id?.startsWith("fim") == true) speaking = false }
         })
         available = true
         statusText = describe()
@@ -306,6 +317,7 @@ class Narrator(ctx: Context) {
     }
 
     private fun speakAndroid(parts: List<Pair<String, Boolean>>) {
+        stopNeural() // uma fonte de cada vez
         val t = tts ?: return
         val segs = SpeechScript.build(parts, TextToSpeech.getMaxSpeechInputLength() - 1)
         if (segs.isEmpty()) return
@@ -362,6 +374,7 @@ class Narrator(ctx: Context) {
 
     fun selectEngine(pkg: String) {
         if (pkg == enginePkg) return
+        skip()
         enginePkg = pkg
         prefs.edit().putString("mecanismo", pkg).remove("voz").apply()
         shutdown()
@@ -378,7 +391,7 @@ class Narrator(ctx: Context) {
     fun ttsSettingsIntent(): Intent = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /** Recarrega a lista de vozes (ex.: depois de instalar vozes novas). */
-    fun reload() { shutdown(); start() }
+    fun reload() { skip(); shutdown(); start() }
 
     fun shutdown() { tts?.stop(); tts?.shutdown(); tts = null; available = false }
 

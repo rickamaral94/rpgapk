@@ -31,6 +31,19 @@ class SaveAndCampaignTest {
         assertEquals(a.state.id, s.id)
     }
 
+    @Test fun saveCorrompidoContinuaListadoPelaCopia() {
+        val dir = TestKit.tempDir()
+        val store = SaveStore(dir, TestKit.content)
+        val a = TestKit.newSession(1, seed = 22, store = store)
+        a.choose("aceitar") // gera .bak
+        File(dir, "campanha_${a.state.id}.json").writeText("{lixo")
+        assertEquals(listOf(a.state.id), store.list().map { it.id })
+        // apagar remove também um .tmp esquecido de gravação interrompida
+        File(dir, "campanha_${a.state.id}.json.tmp").writeText("parcial")
+        store.delete(a.state.id)
+        assertTrue(dir.listFiles().orEmpty().isEmpty())
+    }
+
     @Test fun exportarERestaurarBackup() {
         val dir = TestKit.tempDir()
         val store = SaveStore(dir, TestKit.content)

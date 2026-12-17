@@ -186,11 +186,12 @@ class NeuralVoiceFiles(private val ctx: Context, private val scope: CoroutineSco
 /** Um modelo Piper carregado no ONNX Runtime. */
 class PiperSynth(file: File, val config: PiperVoiceConfig) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment()
-    private val session: OrtSession = env.createSession(file.absolutePath, OrtSession.SessionOptions().apply {
-        setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
+    private val session: OrtSession = OrtSession.SessionOptions().use { opts ->
+        opts.setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
         // otimização básica: carrega na metade do tempo da completa, com a mesma velocidade de síntese (medido no computador)
-        setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-    })
+        opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
+        env.createSession(file.absolutePath, opts)
+    }
     private val needsSid = "sid" in session.inputNames
 
     /** Uma frase (números de entrada) -> áudio mono em float, na taxa da voz. */
@@ -254,6 +255,9 @@ class PcmPlayer(val sampleRate: Int) {
     @Volatile private var written = 0L
     @Volatile private var stopped = false
 
+    /** A trilha nasceu utilizável? Se não, quem chama cai para a voz do Android. */
+    val usable: Boolean get() = track.state == AudioTrack.STATE_INITIALIZED
+
     fun begin() { stopped = false; track.flush(); written = 0; track.play() }
 
     /** Escreve e espera haver espaço (bloqueia). Devolve false se a fala foi interrompida. */
@@ -268,9 +272,11 @@ class PcmPlayer(val sampleRate: Int) {
         return !stopped
     }
 
-    /** Espera tocar tudo o que foi escrito. */
+    /** Espera tocar tudo o que foi escrito, com prazo: trilha pausada por fora não pode prender a fala. */
     suspend fun drain() {
-        while (!stopped && (track.playbackHeadPosition.toLong() and 0xffffffffL) < written) delay(40)
+        val deadline = System.currentTimeMillis() + written * 1000L / sampleRate + 3000
+        while (!stopped && (track.playbackHeadPosition.toLong() and 0xffffffffL) < written &&
+            System.currentTimeMillis() < deadline) delay(40)
     }
 
     fun stopNow() { stopped = true; runCatching { track.pause(); track.flush() } }

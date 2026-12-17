@@ -54,7 +54,7 @@ class SaveStore(private val dir: File, private val contents: List<CampaignConten
         val json = GameJson.encodeToString(s)
         val f = file(s.id)
         val tmp = File(dir, "campanha_${s.id}.json.tmp")
-        tmp.writeText(json)
+        java.io.FileOutputStream(tmp).use { out -> out.write(json.toByteArray()); out.fd.sync() }
         if (f.exists()) f.copyTo(bak(s.id), overwrite = true)
         if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IllegalStateException("Falha ao gravar o save.") }
     }
@@ -70,14 +70,16 @@ class SaveStore(private val dir: File, private val contents: List<CampaignConten
         }
     }
 
-    fun delete(id: String) { file(id).delete(); bak(id).delete() }
+    fun delete(id: String) { file(id).delete(); bak(id).delete(); File(dir, "campanha_$id.json.tmp").delete() }
 
     fun exists(id: String): Boolean = file(id).exists() || bak(id).exists()
 
     fun list(): List<CampaignSummary> = dir.listFiles { f -> f.name.startsWith("campanha_") && f.name.endsWith(".json") }
         .orEmpty().mapNotNull { f ->
             runCatching {
-                val s = GameJson.decodeFromString<CampaignState>(f.readText())
+                // principal corrompido mas .bak íntegro: a campanha continua listada (load já recupera)
+                val s = runCatching { GameJson.decodeFromString<CampaignState>(f.readText()) }
+                    .getOrElse { GameJson.decodeFromString<CampaignState>(File(dir, f.name + ".bak").readText()) }
                 val c = contentOf(s)
                 val sc = c.scene(s.sceneId)
                 CampaignSummary(s.id, s.name, s.updatedAt, sc.title, sc.act, s.characters.map { it.name }, s.hasValidEnding(), s.dmPreference, c.id, c.title)
