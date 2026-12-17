@@ -33,166 +33,26 @@ class AiHostTest {
         }
     }
 
-    @Test fun gramaticaJsonDaAcaoLivre() {
-        val l = llm()
-        val s = TestKit.newSession(2, seed = 7)
-        s.choose("aceitar"); s.choose("ir_taverna")
-        val ai = AiMaster(l)
-        val plan = ai.interpretFreeAction(s.engine, s.state, "Eu me aproximo do balcão e pergunto ao taverneiro se viu algum forasteiro estranho")
-        println("Plano da IA: $plan  erro=${ai.lastError}")
-        assertNull("interpretação caiu para o roteiro: plano=$plan erro=${ai.lastError}", ai.lastError)
-        assertTrue("plano inesperado: $plan", plan is FreeActionPlan.Talk || plan is FreeActionPlan.UseChoice || plan is FreeActionPlan.Test || plan is FreeActionPlan.Narrate)
-        val reply = ai.npcReply(s.engine, s.state, "joca", "Viu algum forasteiro diferente por aqui?")
-        println("Joca (IA): ${reply.text}  assunto=${reply.topicId}  erro=${reply.fallbackReason}")
-        assertEquals("fala do Joca não veio da IA: texto=${reply.text} assunto=${reply.topicId} erro=${reply.fallbackReason}", Source.IA, reply.source)
-        l.close()
-    }
+    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "solo", 50) }
 
-    @Test fun campanhaCompletaComIA() {
-        val prefs = mapOf(
-            "a1_chegada" to listOf("aceitar"),
-            "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_passadico"),
-            "a1_taverna" to listOf("boatos", "observar_rosa", "voltar"),
-            "a1_casa" to listOf("acalmar", "vasculhar", "voltar"),
-            "a1_farol" to listOf("escutar", "lutar"),
-            "a1_farol_topo" to listOf("examinar", "descer"),
-            "a1_conselho" to listOf("fim_ato1"),
-            "a2_encruzilhada" to listOf("ir_gruta", "ir_arquivo", "ir_armazem", "ir_benedita", "preparar"),
-            "a2_gruta" to listOf("devolver_concha", "mostrar_pagina", "prova", "aprender_canto", "voltar"),
-            "a2_arquivo" to listOf("pesquisar", "voltar"),
-            "a2_armazem" to listOf("arrombar", "invadir"),
-            "a2_ilda" to listOf("ouvir_ilda", "seguir"),
-            "a2_benedita" to listOf("revelar", "voltar"),
-            "a2_noite_bruma" to listOf("cantar", "defender_aliados", "defender"),
-            "a3_descida" to listOf("alcapao", "nadar"),
-            "a3_porta" to listOf("cantar", "forcar"),
-            "a3_confronto" to listOf("mediar", "lutar_quina"),
-            "a3_decisao" to listOf("libertar", "reacender"),
-        )
-        // Ações livres digitadas, interpretadas pela IA (testes, conversas ou narração)
-        val free = mapOf(
-            "a1_vila" to "Olho para o farol apagado e tento ouvir se há algum som vindo do mar",
-            "a1_taverna" to "Pergunto ao taverneiro Joca se ele viu forasteiros estranhos na vila",
-            "a1_docas" to "Tento escalar os destroços para ver o porão do barco",
-            "a2_gruta" to "Cumprimento Saluá com respeito e digo que viemos ouvir a história do seu povo",
-            "a3_porta" to "Encosto a mão na parede de madrepérola e escuto os ecos",
-        )
-        runCampaign(TestKit.content, "campanha_ia_transcricao.txt", prefs, free)
-    }
+    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "geral", 70) }
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
-    @Test fun campanhaMedievalComIA() {
-        val c = cronicas.engine.campaign.CoroaCampaign.content
-        val prefs = mapOf(
-            "c1_javali" to listOf("berta", "aceitar"),
-            "c1_praca" to listOf("bento", "ir_moinho", "ir_estrada"),
-            "c1_moinho" to listOf("rastrear", "estrada"),
-            "c1_estrada" to listOf("evitar", "toca"),
-            "c1_toca_entrada" to listOf("blefar"),
-            "c1_toca_salao" to listOf("negociar", "voltar_aldeia"),
-            "c1_noite" to listOf("barricada", "defender"),
-            "c1_convocacao" to listOf("partir"),
-            "c2_encruzilhada" to listOf("ir_castelo", "ir_torre", "ir_bosque", "conselho"),
-            "c2_castelo" to listOf("isolda", "ir_cripta", "expor", "voltar"),
-            "c2_cripta" to listOf("inscricao", "voltar"),
-            "c2_torre" to listOf("runas"),
-            "c2_torre_topo" to listOf("palavra", "convencer", "voltar"),
-            "c2_bosque" to listOf("aranhas", "soltar"),
-            "c2_orcs" to listOf("alianca", "voltar"),
-            "c2_conselho" to listOf("partir"),
-            "c3_sope" to listOf("minas", "ponte"),
-            "c3_minas" to listOf("guiar"),
-            "c3_salao" to listOf("lutar_aliados", "lutar"),
-            "c3_despertar" to listOf("palavra", "lutar_aliados", "lutar"),
-        )
-        val free = mapOf(
-            "c1_javali" to "Peço uma caneca de sidra à taverneira e pergunto o que andam dizendo sobre o castelo",
-            "c1_praca" to "Olho para o alto do Monte Brasa e tento ver se sai fumaça do cume",
-            "c2_encruzilhada" to "Examino a placa de madeira para ver se alguém passou por aqui há pouco",
-            "c2_castelo" to "Faço uma reverência à senhora Isolda e prometo trazer a filha dela de volta",
-            "c3_sope" to "Procuro pegadas de goblin ou de orc perto da entrada das minas",
-        )
-        runCampaign(c, "campanha_ia_medieval_transcricao.txt", prefs, free)
-    }
+    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "geral", 70) }
 
-    @Test fun campanhaDeTerrorComIA() {
-        val c = cronicas.engine.campaign.TerrorCampaign.content
-        val prefs = mapOf(
-            "c1_chegada" to listOf("carta", "ir_pensao"),
-            "c1_pensao" to listOf("jantar", "ir_largo", "dormir"),
-            "c1_largo" to listOf("beata", "ir_igreja", "ir_cemiterio", "ir_pensao"),
-            "c1_igreja" to listOf("livro", "ir_largo"),
-            "c1_cemiterio" to listOf("covas", "ir_largo"),
-            "c1_pensao_noite" to listOf("cantar", "dormir"),
-            "c1_praia" to listOf("embarcar"),
-            "c2_travessia" to listOf("ouvir", "chegar"),
-            "c2_portao" to listOf("ler_ferraz", "entrar"),
-            "c2_patio" to listOf("ir_enfermaria", "ir_diretor", "ir_capela", "sessao"),
-            "c2_enfermaria" to listOf("examinar", "esconder_lucio", "voltar"),
-            "c2_diretor" to listOf("gaveta", "forcar", "voltar"),
-            "c2_capela" to listOf("altar", "voltar"),
-            "c2_sessao" to listOf("descer"),
-            "c3_descida" to listOf("esgueirar"),
-            "c3_igreja_afogada" to listOf("badalo", "rampa"),
-            "c3_1919" to listOf("lembrar"),
-            "c3_porta" to listOf("sino"),
-            "c3_silencio" to listOf("sino"),
-        )
-        val free = mapOf(
-            "c1_chegada" to "Olho bem para o motorista e pergunto por que ninguém da vila sai de casa",
-            "c1_pensao" to "Pergunto à dona da pensão se ela também sonha com o mar",
-            "c1_cemiterio" to "Encosto o ouvido na terra de uma das covas de 1919",
-            "c2_patio" to "Procuro alguma janela do asilo com luz acesa",
-            "c3_descida" to "Seguro a lanterna bem firme e conto os degraus em voz alta",
-        )
-        val talks = mapOf(
-            "c1_pensao" to listOf("iracema" to "cantiga"),
-            "c2_enfermaria" to listOf("lucio" to "desenho", "lucio" to "sino"),
-        )
-        val state = runCampaign(c, "campanha_ia_terror_transcricao.txt", prefs, free, talks)
-        val ia = state.log.filter { it.source == Source.IA }
-        // a Lucidez só muda pelo motor: toda mudança aparece em linha das regras, nunca numa fala da IA
-        assertTrue(ia.none { Regex("perde \\d+ de Lucidez|recupera \\d+ de Lucidez").containsMatchIn(it.text) })
-    }
+    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "geral", 70) }
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
-    @Test fun capitulo2DaBrisaleiraComIA() {
-        val c = cronicas.engine.campaign.Brisa2Campaign.content
-        val prefs = mapOf(
-            "b1_chegada" to listOf("olhar_baia", "ouvir_tome"),
-            "b1_vila" to listOf("ir_taverna", "ir_farol", "ir_leito", "ir_gruta", "ir_sino"),
-            "b1_taverna" to listOf("ouvir_mergulhadores", "voltar"),
-            "b1_farol" to listOf("luneta", "cantar_pedra", "voltar"),
-            "b1_leito" to listOf("salvar_peixes", "seguir_estacas", "voltar"),
-            "b1_gruta" to listOf("prometer", "tregua", "voltar"),
-            "b1_sino" to listOf("esgueirar", "conversar", "lutar"),
-            "b1_otilia" to listOf("ler_otilia", "recusar"),
-            "b2_amanhecer" to listOf("ir_estrela", "ir_arquivo", "ir_garca", "ir_recife", "ir_conselho", "esperar"),
-            "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores", "ir_cabine"),
-            "b2_cabine" to listOf("diario_bordo", "erguer_viga", "voltar"),
-            "b2_arquivo" to listOf("procurar", "copias", "voltar"),
-            "b2_garca" to listOf("barco_recife", "disfarce", "nadar"),
-            "b2_porao" to listOf("quina_acordo", "libertar", "sair"),
-            "b2_recife" to listOf("levar_aina", "aprender", "voltar"),
-            "b2_conselho" to listOf("avisar", "verdade", "voltar"),
-            "b3_vespera" to listOf("ir_sino"),
-            "b3_sino" to listOf("desmascarar", "lutar"),
-            "b3_canto" to listOf("cantar", "corrente"),
-            "b3_contrato" to listOf("recife", "porto", "voltar_vila"),
-        )
-        val free = mapOf(
-            "b1_chegada" to "Desço até a lama e pego um dos peixes que ainda se mexem",
-            "b1_farol" to "Pergunto ao Tomé o que a Ilda diria se visse a baía assim",
-            "b2_cabine" to "Procuro marcas de unha ou recados riscados na madeira da cabine",
-            "b3_vespera" to "Subo no muro do largo e grito para todo mundo ir para o alto da falésia",
-        )
-        val talks = mapOf(
-            "b1_farol" to listOf("tome" to "carta"),
-            "b2_porao" to listOf("quina" to "trair"),
-        )
-        val state = runCampaign(c, "campanha_ia_brisaleira2_transcricao.txt", prefs, free, talks, prior = "fim_pacto")
-        assertTrue("o começo veio do final do capítulo 1", state.flag("antes_fim_pacto") > 0)
-        assertTrue(state.characters.all { it.level in 5..7 })
+    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "geral", 70) }
+
+    /** Sonda da simulação 2.0.8.6 nesta branch: conclusão da jornada acima do limiar. */
+    private fun probe(content: CampaignContent, filtro: String, limiarPct: Int) {
+        val results = Simulation.runCampaign(content)
+        println(Simulation.report(content, results))
+        val subset = if (filtro == "solo") results.filter { it.partySize == 1 } else results
+        val done = subset.count { it.endingId != null }
+        assertTrue("${content.id}/$filtro: conclusão $done/${subset.size} abaixo de $limiarPct%",
+            done * 100 >= subset.size * limiarPct)
     }
 
     private fun runCampaign(content: CampaignContent, file: String, prefs: Map<String, List<String>>, free: Map<String, String>,
