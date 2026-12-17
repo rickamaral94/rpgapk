@@ -1,4 +1,12 @@
-# Workflows: alterações preparadas, aguardando aplicação pelo dono
+# Workflows: alterações preparadas (aplicadas)
+
+> **Situação:** aplicadas na manutenção pós-2.0.9, com permissão
+> `workflows`. Diferença em relação ao texto abaixo: a seção do
+> `CHANGELOG.md` é extraída no job `compilar` (falha cedo, antes de assinar)
+> e segue para o job `publicar` dentro do artefato `oficial`, porque o job
+> `publicar` não faz checkout do repositório. O `publicar-173.yml` foi
+> removido (nota em `docs/historico/publicar-173.md`). O texto abaixo fica
+> como registro do que foi preparado.
 
 A integração usada pelo agente não tem permissão `workflows`, então editar
 `.github/workflows/*` retorna 403. As alterações abaixo estão prontas para

@@ -18,6 +18,32 @@ jobs:
           java-version: '17'
           distribution: temurin
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+      - name: Trava contra sondas de IA
+        run: |
+          ai=engine/src/test/kotlin/cronicas/engine/AiHostTest.kt
+          test -f "$ai" || { echo "::error::$ai não existe"; exit 1; }
+          if grep -q 'probe(' "$ai"; then
+            echo "::error::$ai contém probe( — sonda não é validação de IA"
+            exit 1
+          fi
+          for t in gramaticaJsonDaAcaoLivre campanhaCompletaComIA campanhaMedievalComIA campanhaDeTerrorComIA capitulo2DaBrisaleiraComIA; do
+            grep -q "fun $t" "$ai" || { echo "::error::$ai sem o teste real $t"; exit 1; }
+          done
+          if grep -B1 'fun .*ComIA\|fun gramaticaJsonDaAcaoLivre' "$ai" | grep -q '@Ignore'; then
+            echo "::error::teste de IA marcado com @Ignore em $ai"
+            exit 1
+          fi
+      - name: Notas da versão a partir do CHANGELOG.md
+        run: |
+          versao="${GITHUB_REF_NAME#publicacao/}"
+          # extrai só a seção "## <versão>"; falha se não existir ou estiver vazia
+          awk -v v="## $versao" '
+            $0 == v { dentro=1; next }
+            /^## / && dentro { exit }
+            dentro { print }
+          ' CHANGELOG.md > notas
+          grep -q '[^[:space:]]' notas || { echo "::error::CHANGELOG.md sem seção '## $versao'"; exit 1; }
+          cat notas
       - run: ./gradlew :engine:test :app:assembleRelease --max-workers=2
       - name: Validar compilação
         run: |
@@ -51,7 +77,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: oficial
-          path: CronicasDaMare.apk
+          path: |
+            CronicasDaMare.apk
+            notas
   formulario:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -116,7 +144,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          echo 'Correções acumuladas de pagamentos, missões, finais, calendário, facções, inventário e continuidade. Imagens e contexto do mestre acompanham a presença dos personagens. Atualização direta sobre o APK anterior.' > notas
-          echo >> notas
-          sha256sum CronicasDaMare.apk >> notas
+          test -s notas || { echo "::error::notas da versão ausentes no artefato"; exit 1; }
+          {
+            echo
+            echo '> **Quem vem da 1.7.2 ou anterior:** a assinatura oficial mudou na 1.7.3 e é permanente. Exporte as campanhas (backup) na versão antiga, desinstale, instale esta e importe o backup. Sem exportar antes, os saves se perdem. Da 1.7.3 em diante, a atualização instala por cima.'
+            echo
+            sha256sum CronicasDaMare.apk
+          } >> notas
           gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

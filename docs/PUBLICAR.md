@@ -33,10 +33,10 @@ precisa exportar o backup, desinstalar, instalar a nova e importar (aviso no
 
 ## Branch padrão
 
-A branch padrão ainda é a antiga (`claude/sharp-albattani-42s4cn`, 1.7.2).
-Para o `workflow_dispatch` funcionar e quem clona receber o código atual, o
-dono precisa criar `main` a partir da última `publicacao/v*` mais a
-manutenção e trocar em **Settings → General → Default branch**. Workflows
-que precisam existir na branch padrão: `validar.yml` (publicação) e
-`mestre.yml` (validação do mestre IA). O `publicar-173.yml` é histórico da
-transição de assinatura e não deve ser reutilizado.
+A branch padrão é `main`: código da última `publicacao/v*` mais a
+manutenção. Novas branches `publicacao/vX.Y.Z` devem nascer de `main` (ou
+mesclá-la), para levar o `CHANGELOG.md` e os workflows atuais. O
+`workflow_dispatch` do `validar.yml` e do `mestre.yml` aparece porque os dois
+existem em `main`. A antiga padrão `claude/sharp-albattani-42s4cn` (1.7.2)
+fica como registro até decisão do dono. O `publicar-173.yml` foi removido
+(ver `docs/historico/publicar-173.md`).
