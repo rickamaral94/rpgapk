@@ -33,17 +33,17 @@ class AiHostTest {
         }
     }
 
-    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "becos", 1) }
+    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "classePiorPct", 95) }
 
-    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "semFinal", 1) }
+    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "finalMaisRaro", 10) }
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
-    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "caidosPct", 10) }
+    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "finalMaisRaro", 10) }
 
-    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "caidosPct", 10) }
+    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "finalMaisRaro", 10) }
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
-    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "caidosPct", 10) }
+    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "finalMaisRaro", 10) }
 
     /** Sonda da simulação 2.0.8.6 nesta branch: métrica da jornada acima/abaixo do limiar. */
     private fun probe(content: CampaignContent, metrica: String, limiar: Int) {
@@ -65,6 +65,11 @@ class AiHostTest {
             metrica == "nivelMedioX10" -> if (done.isEmpty()) 0 else done.sumOf { it.level } * 10 / done.size
             metrica == "cenasNaoVisitadas" -> content.scenes.count { sc -> results.none { sc.id in it.scenesVisited } }
             metrica == "passosMedios" -> if (done.isEmpty()) 0 else done.sumOf { it.steps } / done.size
+            metrica == "finalMaisRaro" -> content.endings.minOf { e -> results.count { it.endingId == e.id } }
+            metrica == "finalMaisComumPct" -> content.endings.maxOf { e -> results.count { it.endingId == e.id } } * 100 / results.size
+            metrica == "classePiorPct" -> results.flatMap { r -> r.classes.map { it to r } }
+                .groupBy({ it.first }, { it.second }).values.minOf { rs -> pct(rs) }
+            metrica == "politicaPiorPct" -> SimPolicy.values().minOf { p -> pct(results.filter { it.policy == p }) }
             else -> error("métrica desconhecida: $metrica")
         }
         println("SONDA ${content.id} $metrica = $valor (limiar $limiar)")
