@@ -25,11 +25,6 @@ sealed class Cond {
         override fun eval(s: CampaignState) = s.characters.any { ch -> ch.itemCount(id) > 0 }
         override fun describe(c: CampaignContent) = "item \"${Rules.item(id).nome}\""
     }
-    /** O grupo inteiro carrega menos de [max] unidades do item (estoque de loja: não acumular sem limite). */
-    data class ItemLessThan(val id: String, val max: Int) : Cond() {
-        override fun eval(s: CampaignState) = s.characters.sumOf { it.itemCount(id) } < max
-        override fun describe(c: CampaignContent) = "carregar menos de $max \"${Rules.item(id).nome}\""
-    }
     data class Relation(val id: String, val min: Int) : Cond() {
         override fun eval(s: CampaignState) = s.relation(id) >= min
         override fun describe(c: CampaignContent) = "relação com ${c.factionName(id)} pelo menos ${Text.signed(min)}"
@@ -121,10 +116,9 @@ sealed class Effect {
     data class SetFlag(val name: String, val value: Int = 1) : Effect()
     data class Relation(val id: String, val delta: Int) : Effect()
     data class Xp(val amount: Int) : Effect()
-    /** [repeatable]: compra de loja — aplica toda vez, fora do livro-razão de recompensas únicas. */
-    data class GiveItem(val id: String, val qty: Int = 1, val repeatable: Boolean = false) : Effect()
+    data class GiveItem(val id: String, val qty: Int = 1) : Effect()
     data class TakeItem(val id: String, val qty: Int = 1) : Effect()
-    data class Gold(val amount: Int, val repeatable: Boolean = false) : Effect()
+    data class Gold(val amount: Int) : Effect()
     data class Damage(val dice: String, val target: Alvo = Alvo.ATIVO) : Effect()
     data class Heal(val dice: String, val target: Alvo = Alvo.TODOS) : Effect()
     data class AddCondition(val condition: Condition, val target: Alvo = Alvo.ATIVO) : Effect()
