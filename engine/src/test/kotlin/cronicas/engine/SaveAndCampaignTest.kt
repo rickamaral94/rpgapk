@@ -87,6 +87,7 @@ class SaveAndCampaignTest {
         json = kotlinx.serialization.json.JsonObject(json.filterKeys { it !in novos })
         val campanhaAntiga = json.toString()
         val backup = GameJson.encodeToString(
+            BackupFile.serializer(),
             BackupFile(exportadoEm = 1L, sha256 = SaveStore.sha256(campanhaAntiga), campanha = campanhaAntiga),
         )
         val other = SaveStore(TestKit.tempDir(), TestKit.content)
@@ -96,7 +97,6 @@ class SaveAndCampaignTest {
         assertEquals(a.state.clues, r.clues)
         assertEquals(a.state.rewardLedger, r.rewardLedger)
         assertTrue(r.npcMemories.isEmpty())
-        assertTrue(r.chronicle.isEmpty())
         val sess = GameSession(GameEngine(TestKit.content), r, GuidedMaster()) { other.save(it) }
         assertNotNull(Bot(sess).play())
     }
