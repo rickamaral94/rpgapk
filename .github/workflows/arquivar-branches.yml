@@ -1,0 +1,103 @@
+name: Arquivar branches já contidas na main
+# Uso único (manutenção pós-2.0.9). Rode em Actions → "Arquivar branches já
+# contidas na main" → Run workflow. Com "confirmar" vazio, só simula e lista;
+# com "APAGAR", apaga. Cada branch só é apagada se ainda estiver no mesmo SHA
+# registrado abaixo e for ancestral da main. Releases e tags não são tocadas.
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Digite APAGAR para apagar de verdade (vazio = só simular)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  arquivar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Conferir e apagar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          set -uo pipefail
+          protegidas='main publicacao/v2.0.9 manutencao/pos-avaliacao-2.0.9 claude/sharp-albattani-42s4cn'
+          modo=simular; [ "$CONFIRMAR" = APAGAR ] && modo=apagar
+          git fetch -q origin main
+          apagadas=0; puladas=0; erros=0
+          {
+            echo "## Arquivamento de branches ($modo)"
+            echo
+            echo '| Branch | SHA registrado | Resultado |'
+            echo '|---|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r nome sha; do
+            [ -z "$nome" ] && continue
+            res=''
+            case " $protegidas " in *" $nome "*) res='protegida, não apagada' ;; esac
+            if [ -z "$res" ]; then
+              atual=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$nome" --jq .object.sha 2>/dev/null || true)
+              if [ -z "$atual" ]; then res='já não existe'
+              elif [ "$atual" != "$sha" ]; then res="ponta mudou para ${atual:0:12}, não apagada"
+              elif ! git cat-file -e "$sha^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$sha" origin/main; then res='não está contida na main, não apagada'
+              elif [ "$modo" = apagar ]; then
+                if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$nome" >/dev/null; then res='apagada'; apagadas=$((apagadas+1)); else res='erro ao apagar'; erros=$((erros+1)); fi
+              else res='seria apagada'
+              fi
+            fi
+            case "$res" in apagada|'seria apagada') ;; 'erro ao apagar') ;; *) puladas=$((puladas+1)) ;; esac
+            echo "$nome ${sha:0:12} → $res"
+            echo "| \`$nome\` | \`${sha:0:12}\` | $res |" >> "$GITHUB_STEP_SUMMARY"
+          done <<'LISTA'
+          arte/mesa-javali d00388c11f321f08ca2b3a2e1dbe960ebfbb4868
+          auditoria/desempenho-2088 1e50ece63d47bee96e364f015f080da60c3c581c
+          auditoria/mestre-2087 d143b2d5d715163f19f43603b2f2647c66dcf09c
+          feature/personalidade-209 605e139ea3f4a7334594419554e9aff50f2ae170
+          publicacao/v1.7.3 93194b2a2a59327509521c3638c60e1cbbf37e39
+          publicacao/v1.7.4 7430bd58de787d7a8971bc68055b905a95492a3b
+          publicacao/v1.8.0 e126b690d97d6b6a12eee5acb64ac8dc5697fdd6
+          publicacao/v1.8.1 dd4a43ea07240fe959faee4baf92b886551bfbb5
+          publicacao/v1.9.0 7016fede29031029204f38f20634563da1939b71
+          publicacao/v1.9.1 5e292d948b9c084e15597cd26171fc512420cdce
+          publicacao/v1.9.2 a3d11ce14667f7fb137c271ca8d19b2b0f3904cc
+          publicacao/v1.9.3 9e795c2ffe4aac2a7558b87a81a798d34cb36f2d
+          publicacao/v1.9.3.1 4f0dda809e7bd6f72c0d0148207bcc5e6a716ad0
+          publicacao/v1.9.4 8a10936e45732df237488b58621108c5dda25aa2
+          publicacao/v1.9.5 0c402ac7c53c0a4759444ae24875aeea0376eb34
+          publicacao/v1.9.6 4c10107c19d8bd663bf124da87dce330e3441db3
+          publicacao/v2.0.0 c58559eea2ae41d2dcd6edadf7bf747add1826cc
+          publicacao/v2.0.1 027c17217b571f841c3ccc1a00f2bfe98ae6b266
+          publicacao/v2.0.2 f85af6eabf589d0286f935399d2f4e88e961e312
+          publicacao/v2.0.3 32d1e80bab7899707a6b64a8df7928b4c442ac9e
+          publicacao/v2.0.4 bf8c1e661a67c4a4c39773351d7ba10a001ad1a0
+          publicacao/v2.0.5 3abf087bbf713f38881147cd0d024eebf5d4e2e6
+          publicacao/v2.0.6 5c4c67a458b75ce92684507fd0ee9b24a19e15b6
+          publicacao/v2.0.7 d21968f3bef2390ab9011168541c40dc988aeaac
+          publicacao/v2.0.8 6c87d5a3cca61824058f79204e0f93176ced6201
+          publicacao/v2.0.8.1 7ce179a822319791862d9d478f4fa53c3acb7c5f
+          publicacao/v2.0.8.2 bb9093e749ec50446da8dac13991c2d5e02713e9
+          publicacao/v2.0.8.3 9dbea1a68e78c632e379f5461709327f1f33e1de
+          publicacao/v2.0.8.4 e43f3694971a20ec2c62c5a6eeb446a325d75786
+          publicacao/v2.0.8.5 81d9471947b2fa7673f4dd87a4693ae27664c4a5
+          publicacao/v2.0.8.6 5ef1f057b5ab1a1adedc150cf20569020e6bbc63
+          publicacao/v2.0.8.7 9854277bc6dc8cab41ad82539619bd945631290a
+          publicacao/v2.0.8.8 14ea8a937cf3fcff8f885159d394ec6a046f54f0
+          revisao/avatares-161 d02767f7001e65656388df5389b357e8d6210e10
+          revisao/capitulos-171 06e33447fc368c69f796cf383b5659b16a6d186b
+          revisao/pares-162 deb96356928e70fecab9b6decfe6bc241f6ee00f
+          revisao/rolagem-172 9857344107cf373ff9c33fb4b793d512ff7d040d
+          revisao/teste-catalogo-171 0201f7ec018e5165faba1d3a518452bf85a16fca
+          LISTA
+          {
+            echo
+            echo "Apagadas: $apagadas · Puladas: $puladas · Erros: $erros"
+            echo
+            echo 'Restaurar uma branch: `git push origin <sha>:refs/heads/<nome>` (ou o botão Restore na página de branches).'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Apagadas: $apagadas · Puladas: $puladas · Erros: $erros"
+          [ "$erros" -eq 0 ]
