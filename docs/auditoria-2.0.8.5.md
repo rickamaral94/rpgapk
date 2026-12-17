@@ -116,3 +116,32 @@ se tranca no quarto (`tome_fechado` nunca lida) sem mudar cena/tópicos;
 aceitar o dinheiro de Otília (`aceitou_otilia`) não tem reação dela; epílogo
 da Ainá some quando há Canto do Retorno sem libertá-la. Suspeitas: linha do
 tempo da Ainá (quatro vs três dias), Ferraz falável após fugir da contenção.
+
+## Fechamento em 16/12/2026 (noite)
+
+Os quatro itens restantes foram corrigidos, com regressão em `CampaignAuditTest`:
+
+1. **Brisaleira cap. 2 / Quina e Benedita**: papel, motivação e persona do Quina
+   não assumem mais a derrota do capítulo 1; o tópico "rebaixado a secretário"
+   só aparece quando ele perdeu, e há tópico próprio para os finais em que ele
+   venceu (`antes_fim_bruma`/`antes_fim_vendida`). Benedita não é mais "antiga
+   líder" no cadastro — ela preside o conselho quando não renunciou.
+2. **Tomé trancado** (`tome_fechado`): a cena da casa mostra a porta fechada,
+   "acalmar" some enquanto ele está trancado e surge "bater na porta", que pode
+   reabrir a conversa e concede a pista da canção.
+3. **Otília**: quem aceitou o dinheiro (`aceitou_otilia`) ganha o tópico "E o
+   nosso acordo?", com a reação dela ao negócio.
+4. **Epílogo da Ainá**: não some mais quando o grupo aprendeu o Canto do Retorno
+   sem libertá-la; o fragmento vale sempre que ela não foi libertada.
+
+Suspeitas verificadas e confirmadas, também corrigidas: linha do tempo da Ainá
+(sino e mar há três dias/noites; "quatro dias" virou três em todas as menções) e
+Ferraz falável após a contenção (ele some das cenas depois de `capturados`).
+
+Com os cinco casos do Mestre IA verdes em duas execuções seguidas e a auditoria
+narrativa fechada, a 2.0.8.5 é publicada no padrão das anteriores
+(`publicacao/v2.0.8.5`, versionCode 43). Limite conhecido: as notas da release
+são fixas no `validar.yml` e a integração não tem permissão `workflows` para
+atualizá-las; o APK publicado é o da 2.0.8.5, mas o texto das notas pode repetir
+o da 2.0.8.4 até alguém com permissão ajustar o workflow ou a release.
+Próximo passo do plano: 2.0.8.6 (simulação em massa e balanceamento).

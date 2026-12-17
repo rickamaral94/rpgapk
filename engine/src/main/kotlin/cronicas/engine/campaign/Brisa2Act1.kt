@@ -196,7 +196,7 @@ object Brisa2Act1 {
 
                 Taren está sozinho, sentado na água rasa do fundo, afiando o arpão. Quando vê vocês, ele se levanta devagar. "Vocês têm coragem de vir aqui. Ou falta de juízo."
                 """.trimIndent()),
-            aiBrief = "Gruta das Conchas, lar dos Filhos do Recife. Ainá, neta de Saluá e irmã de Taren, sumiu há quatro dias depois de ir ouvir o sino. Se o grupo ficou inimigo do Recife no capítulo anterior, a gruta está vazia e só Taren está lá.",
+            aiBrief = "Gruta das Conchas, lar dos Filhos do Recife. Ainá, neta de Saluá e irmã de Taren, sumiu há três dias depois de ir ouvir o sino. Se o grupo ficou inimigo do Recife no capítulo anterior, a gruta está vazia e só Taren está lá.",
             npcs = listOf("salua", "taren"),
             onEnter = listOf(revela("gruta_conchas"), revela("estrada"), conhece("taren")),
             choices = listOf(
@@ -209,8 +209,8 @@ object Brisa2Act1 {
                 opcao("tregua", "Pedir trégua a Taren e oferecer ajuda", CONVERSAR, "Teste de Persuasão. Ele não esqueceu o ano passado.",
                     requer = flag("antes_recife_inimigo"),
                     teste = teste(Skill.PERSUASAO, 15, vantagemSe = flag("antes_verdade_revelada"), porque = "Vocês contaram a verdade sobre as Lanternas Falsas"),
-                    sucesso = out("Taren olha para vocês por muito tempo. \"Minha irmã, Ainá, sumiu há quatro dias. Foi ouvir o sino e não voltou. Me ajudem a achá-la, e eu esqueço o ano passado. Só até lá.\"", relacao("recife", 1), marca("tregua_taren"), pista("aina_sumida"), missao("q2_aina", 0), xp(20)),
-                    falha = out("\"Saiam da minha gruta.\" Taren não ergue o arpão, mas também não o abaixa. Lá fora, um menino do Recife conta que Ainá, a irmã de Taren, sumiu há quatro dias.", pista("aina_sumida"), missao("q2_aina", 0)),
+                    sucesso = out("Taren olha para vocês por muito tempo. \"Minha irmã, Ainá, sumiu há três dias. Foi ouvir o sino e não voltou. Me ajudem a achá-la, e eu esqueço o ano passado. Só até lá.\"", relacao("recife", 1), marca("tregua_taren"), pista("aina_sumida"), missao("q2_aina", 0), xp(20)),
+                    falha = out("\"Saiam da minha gruta.\" Taren não ergue o arpão, mas também não o abaixa. Lá fora, um menino do Recife conta que Ainá, a irmã de Taren, sumiu há três dias.", pista("aina_sumida"), missao("q2_aina", 0)),
                     palavras = listOf("trégua", "paz", "ajuda", "taren")),
                 ir("voltar", "Voltar à vila pela estrada", "b1_vila", palavras = listOf("voltar", "vila", "estrada")),
             ),
@@ -263,7 +263,7 @@ object Brisa2Act1 {
                 flag("antes_fim_bruma") to "Lázaro Quina sorri de leve. Foi ele quem levou a Pedra-Aurora no ano passado. Agora segura a lanterna para outra pessoa.",
                 flag("antes_fim_vendida") to "\"Aliás, obrigada pela Pedra-Aurora\", diz Otília. \"Ilumina o porto de Porto Aurífero todas as noites.\"",
             ),
-            aiBrief = "Otília Brandão, Superintendente do Consórcio, chega ao rochedo num bote sobre trilhos, com Lázaro Quina (agora seu secretário) segurando a lanterna. Ela oferece consertar os barcos da vila se o grupo ficar longe do casco por duas noites, até a maré grande. Fim do Ato I.",
+            aiBrief = "Otília Brandão, Superintendente do Consórcio, chega ao rochedo num bote sobre trilhos, com Lázaro Quina segurando a lanterna. Ela oferece consertar os barcos da vila se o grupo ficar longe do casco por duas noites, até a maré grande. Fim do Ato I.",
             npcs = listOf("otilia", "quina"),
             onEnter = listOf(conhece("otilia"), conhece("quina"), revela("estrela"), revela("garca"), missao("q2_mar", 1)),
             choices = listOf(

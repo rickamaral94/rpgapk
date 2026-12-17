@@ -157,7 +157,7 @@ object Brisa2Act2 {
             """.trimIndent(),
             revisit = "Vocês voltam ao porão da Garça. A vela da mesinha de Quina está quase no fim.",
             instead = listOf(flag("aina_livre") to "O porão da Garça está vazio. Os grilhões de Ainá estão abertos no chão, ao lado do tubo de latão. Quina continua na mesinha, fingindo que não vê vocês."),
-            aiBrief = "Porão da Garça Branca. Ainá, 16 anos, está acorrentada e canta num tubo de latão ligado ao sino. Lázaro Quina, rebaixado a secretário de Otília, conta caixotes. A cabine de Otília fica no alto da escada.",
+            aiBrief = "Porão da Garça Branca. Ainá, 16 anos, está acorrentada e canta num tubo de latão ligado ao sino. Lázaro Quina conta caixotes na mesinha dele. A cabine de Otília fica no alto da escada.",
             npcs = listOf("quina"),
             onEnter = listOf(conhece("quina")),
             choices = listOf(
