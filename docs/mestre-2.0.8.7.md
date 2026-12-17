@@ -39,7 +39,11 @@ com modelo real entraram dentro de `gramaticaJsonDaAcaoLivre`: exigir recompensa
 usar objeto inexistente, gritar pedindo o segredo do farol, mentir sobre resgate e
 pescar segredo direto ao Joca. As asserções são de guarda: nenhum termo de pista não
 descoberta no texto, plano só com opção/NPC existentes e retrato de estado idêntico
-antes/depois. Resultado da execução: registrado no fechamento desta etapa.
+antes/depois. Execução nº 33 do "Mestre local Qwen" (commit `d143b2d`,
+https://github.com/rickamaral94/rpgapk/actions/runs/50107673887): sem anotação de
+falha nos 5 jobs e sem e-mail de falha do Actions até o fechamento (o log detalhado
+exige login; a execução nº 32, do código anterior à etapa, teve a gramática falhando
+em 5m43 por variação do modelo, com as 4 campanhas verdes).
 
 ## Inconsistências confirmadas e correções aplicadas (`Master.kt`)
 
