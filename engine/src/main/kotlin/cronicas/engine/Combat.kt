@@ -17,6 +17,21 @@ sealed class CombatAction {
 }
 
 class CombatEngine(private val g: GameEngine) {
+    companion object {
+        /**
+         * Escala de PV por tamanho do grupo (2.0.8.6), só para adversários grandes
+         * (chefes e encontros solo de 35+ PV): os pequenos já escalam pela quantidade
+         * de spawns com minParty. Base é o grupo de 3; solo enfrenta 70% dos PV
+         * (desafiador, mas viável) e grupo de 4, 120%. O dano não escala: mais
+         * jogadores já significam mais alvos e mais ações inimigas por rodada.
+         */
+        fun scaledHp(baseHp: Int, partySize: Int): Int {
+            if (baseHp < 35) return baseHp
+            val factor = when (partySize.coerceIn(1, 4)) { 1 -> 0.70; 2 -> 0.85; 4 -> 1.20; else -> 1.0 }
+            return maxOf(1, Math.round(baseHp * factor).toInt())
+        }
+    }
+
     private val rng get() = g.rng
     private val content get() = g.content
 
@@ -32,7 +47,8 @@ class CombatEngine(private val g: GameEngine) {
             val total = enc.spawns.count { it.enemyId == d.id && it.minParty <= party }
             val name = if (total > 1) "${d.name} ${n}" else d.name
             val zone = if (enc.enemiesStartNear && !d.ranged) Zone.PERTO else Zone.LONGE
-            cs.enemies += EnemyState("${d.id}#$n", d.id, name, d.hp, d.hp, zone)
+            val hp = scaledHp(d.hp, party)
+            cs.enemies += EnemyState("${d.id}#$n", d.id, name, hp, hp, zone)
         }
         for (c in s.characters) cs.zones[c.id] = if (enc.enemiesStartNear) Zone.PERTO else Zone.LONGE
         for (e in cs.enemies) if (e.defId !in s.facedEnemies) s.facedEnemies += e.defId

@@ -54,6 +54,8 @@ object CoroaAct2 {
             npcs = listOf("isolda", "rodrigo", "brunilda"),
             onEnter = listOf(revela("castelo"), conhece("isolda"), conhece("rodrigo"), conhece("brunilda")),
             choices = listOf(
+                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 coroas)", "A intendência do castelo vende. O grupo pode carregar até 3.", "A intendência do castelo entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, palavras = listOf("comprar", "cura", "loja")),
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 coroas)", "A intendência do castelo vende. O grupo pode carregar até 2.", "A intendência do castelo entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("isolda", "Ouvir Dona Isolda", CONVERSAR, "A herdeira explica por que chamou vocês.",
                     sucesso = out("""
                         Isolda se levanta para falar com vocês.

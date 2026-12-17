@@ -66,6 +66,8 @@ object TerrorAct1 {
             npcs = listOf("iracema"),
             onEnter = listOf(revela("pensao"), revela("largo"), conhece("iracema")),
             choices = listOf(
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 mil-réis)", "A dona da pensão vende. O grupo pode carregar até 2.", "A dona da pensão entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
+                opcaoCompra("comprar_cantil", "Comprar cantil com cachaça (5 mil-réis)", "A dona da pensão vende. O grupo pode carregar até 2.", "A dona da pensão entrega cantil com cachaça e guarda as moedas sem cerimônia.", "cantil", 5, 2, palavras = listOf("comprar", "cachaça", "loja")),
                 opcao("chaves", "Examinar as chaves com os seus nomes", INVESTIGAR, "Sem teste; o que vocês veem pode abalar.",
                     sucesso = out("""
                         Sob cada nome há uma data gravada no metal. Junho de 1919, sete anos atrás.
