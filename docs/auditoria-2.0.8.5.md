@@ -145,3 +145,21 @@ são fixas no `validar.yml` e a integração não tem permissão `workflows` par
 atualizá-las; o APK publicado é o da 2.0.8.5, mas o texto das notas pode repetir
 o da 2.0.8.4 até alguém com permissão ajustar o workflow ou a release.
 Próximo passo do plano: 2.0.8.6 (simulação em massa e balanceamento).
+
+## CI de publicação: causa e correção em 17/12/2026
+
+A primeira execução de publicação (commit `d6c8067`) falhou no job `compilar`,
+no passo `./gradlew :engine:test :app:assembleRelease`. Causa: dois testes
+novos do `CampaignAuditTest` (`beneditaPodeSerRevisitadaParaDecidirAVerdade` e
+`tomeTrancadoMudaACenaEAbreCaminho`) assumiam que escolha bloqueada por
+requisito aparece em `choiceViews` com `available=false`; na verdade
+`choiceViews` exclui escolha cujo `requires` é falso (salvo `showLocked`), e o
+`.first { ... }` lançava `NoSuchElementException`. Correção só nos testes, sem
+mudar o jogo: usar o idiom da suíte,
+`assertFalse(views.any { it.choice.id == "..." && it.available })`, nas três
+asserções afetadas. Validado antes na branch diagnóstica
+`publicacao/v2.0.8.5diag` (commit `2630a00`, sobre a 2.0.8.4 com os arquivos
+finais): o passo do Gradle passou e o job só falhou na validação de versão
+esperada da branch diagnóstica. Com a correção replicada em
+`auditoria/mestre-2085` e `publicacao/v2.0.8.5`, a publicação segue no padrão
+das anteriores.
