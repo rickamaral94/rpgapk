@@ -94,8 +94,8 @@ class AiMasterRetryTest {
     }
 
     @Test fun falaQueNaoTransmiteOFatoTentaDeNovoAntesDoRoteiro() {
+        // a pergunta casa direto com o assunto "forasteiros": o modelo só escreve a fala
         val backend = FilaBackend(
-            """{"assunto":"forasteiros"}""",
             "Seus vizinhos são como as almas dos marinheiros mortos. Não sei de forasteiro nenhum.",
             "Vi sim: uns seis forasteiros de casaco pardo, pagando com moeda nova do Consórcio e rondando o passadiço.",
         )
@@ -104,15 +104,15 @@ class AiMasterRetryTest {
         val reply = ai.npcReply(s.engine, s.state, "joca", "Viu algum forasteiro diferente por aqui?")
         assertEquals(Source.IA, reply.source)
         assertEquals("forasteiros", reply.topicId)
-        assertEquals(3, backend.chamadas)
+        assertEquals(2, backend.chamadas)
         assertNull(ai.lastError)
     }
 
     @Test fun falaQueNuncaTransmiteOFatoCaiParaORoteiro() {
         val backend = FilaBackend(
-            """{"assunto":"forasteiros"}""",
             "Não sei de nada disso, amigo.",
             "Também não vi ninguém diferente por aqui.",
+            "Nunca reparei em gente nova na vila, não.",
         )
         val s = sessaoNaTaverna()
         val ai = AiMaster(backend)

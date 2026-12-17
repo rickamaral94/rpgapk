@@ -217,9 +217,11 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val topics = e.availableTopics(s, npc)
         val who = "VOCÊ INTERPRETA: ${npc.name}, ${npc.role}. ${npc.description}\nPERSONALIDADE: ${npc.persona}\nO QUE ${npc.name.uppercase()} QUER: ${npc.motivation}\n"
         val said = "${s.activeCharacter.name} DIZ A ${npc.name.uppercase()}: \"${playerText.take(300)}\"\n"
-        // Etapa 1: escolher (com gramática) qual informação oficial a pergunta toca, se alguma.
-        var topic: Topic? = null
-        if (topics.isNotEmpty()) {
+        // Etapa 1: escolher qual informação oficial a pergunta toca, se alguma. Pergunta que
+        // repete as palavras do assunto ("algum forasteiro diferente?") casa direto, sem gastar
+        // o modelo pequeno numa escolha que o motor já sabe fazer; o modelo só decide o ambíguo.
+        var topic: Topic? = Prompts.matchTopic(topics, playerText)
+        if (topic == null && topics.isNotEmpty()) {
             val user1 = Prompts.context(e, s, dialogue = true) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
                 topics.joinToString("\n") { "- ${it.id}: ${it.question}" } + "\n\n" + said +
                 "\nTAREFA: A fala do jogador pergunta ou toca em algum desses assuntos? Responda só com JSON: o id do assunto mais próximo, ou \"nenhum\" se não tiver relação."
@@ -236,7 +238,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         // reforçado; só depois disso vale o texto do roteiro. As guardas são as mesmas nas duas.
         var lastFailure: Throwable? = null
         var reply: NpcReply? = null
-        for ((temp, reforco) in listOf(0.6f to "", 0.25f to "\nIMPORTANTE: inclua na fala os detalhes principais do fato oficial acima, com as suas palavras.")) {
+        for ((temp, reforco) in listOf(0.6f to "", 0.25f to "\nIMPORTANTE: inclua na fala os detalhes principais do fato oficial acima, com as suas palavras.", 0.05f to "\nIMPORTANTE: repita na fala os nomes, números e lugares do fato oficial acima, com as suas palavras, sem acrescentar nada.")) {
             try {
                 // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
                 val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 140, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
@@ -412,6 +414,23 @@ ${c.worldBrief.substringBefore(" Tom:")}
         for (n in listOf(name, first)) if (t.startsWith("$n:", ignoreCase = true)) { t = t.substring(n.length + 1).trim(); break }
         t = t.trim('"', '“', '”', ' ')
         return t.ifBlank { fala }
+    }
+
+    /**
+     * Assunto cuja pergunta compartilha pelo menos duas palavras de conteúdo com a fala do
+     * jogador, sem empate no topo. É o mesmo casamento que o modo guiado usa; aqui ele evita
+     * que o modelo pequeno escolha "nenhum" (ou o assunto errado) numa pergunta direta e a
+     * fala caia para o roteiro mesmo com o fato oficial disponível.
+     */
+    fun matchTopic(topics: List<Topic>, playerText: String): Topic? {
+        fun content(text: String) = Text.fold(text).split(Regex("[^a-z0-9]+")).filter { it.length >= 5 }.map { it.take(5) }.toSet()
+        val said = content(playerText)
+        if (said.isEmpty()) return null
+        val scored = topics.map { it to content(it.question).count { q -> q in said } }.sortedByDescending { it.second }
+        val best = scored.firstOrNull() ?: return null
+        if (best.second < 2) return null
+        if (scored.size > 1 && scored[1].second == best.second) return null
+        return best.first
     }
 
     /** A fala transmite a informação oficial? (palavras-chave da resposta presentes na fala) */
