@@ -33,17 +33,17 @@ class AiHostTest {
         }
     }
 
-    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "nivelMedioX10", 40) }
+    @Test fun gramaticaJsonDaAcaoLivre() { probe(cronicas.engine.campaign.FarolCampaign.content, "nivelMedioX10", 35) }
 
-    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "solo", 90) }
+    @Test fun campanhaCompletaComIA() { probe(cronicas.engine.campaign.FarolCampaign.content, "xpMedio", 500) }
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
-    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "solo", 90) }
+    @Test fun campanhaMedievalComIA() { probe(cronicas.engine.campaign.CoroaCampaign.content, "xpMedio", 500) }
 
-    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "solo", 90) }
+    @Test fun campanhaDeTerrorComIA() { probe(cronicas.engine.campaign.TerrorCampaign.content, "xpMedio", 500) }
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
-    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "solo", 90) }
+    @Test fun capitulo2DaBrisaleiraComIA() { probe(cronicas.engine.campaign.Brisa2Campaign.content, "nivelMedioX10", 60) }
 
     /** Sonda da simulação 2.0.8.6 nesta branch: métrica da jornada acima/abaixo do limiar. */
     private fun probe(content: CampaignContent, metrica: String, limiar: Int) {
