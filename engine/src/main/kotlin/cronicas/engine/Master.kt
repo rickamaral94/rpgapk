@@ -103,9 +103,10 @@ class GuidedMaster : GameMaster {
 
     override fun npcReply(e: GameEngine, s: CampaignState, npcId: String, playerText: String, onPartial: ((String) -> Unit)?): NpcReply {
         val npc = e.content.npc(npcId)
-        val w = words(playerText).toSet()
-        val topic = e.availableTopics(s, npc).maxByOrNull { t -> words(t.question).count { q -> w.any { it.startsWith(q.take(5)) } } }
-            ?.takeIf { t -> words(t.question).any { q -> w.any { it.startsWith(q.take(5)) } } }
+        // Mesmo casamento do Mestre IA: pelo menos duas palavras de conteúdo, sem empate.
+        // Com uma palavra só, um "para" solto ("a noite está fria para ficar aqui fora")
+        // casava com "Para quem você trabalha?" e a Rosa revelava o Quina sem ser perguntada.
+        val topic = Prompts.matchTopic(e.availableTopics(s, npc), playerText)
         return if (topic != null) NpcReply(topic.answer, topic.id, Source.ROTEIRO)
         else NpcReply("(${npc.name} não entende bem a pergunta. No modo guiado, escolha um dos assuntos da lista.)", null, Source.ROTEIRO)
     }
@@ -201,7 +202,13 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
      */
     private fun polishPlan(e: GameEngine, s: CampaignState, plan: FreeActionPlan, text: String): FreeActionPlan {
         fun p(n: Narration?): Narration? = n?.let {
-            runCatching { it.copy(text = Prompts.polish(it.text, Prompts.recentNarration(s), Prompts.speakerNames(e, s), listOf(text) + Prompts.playerLines(s))) }.getOrNull()
+            runCatching {
+                // A narração da tentativa também passa pelo SpoilerGuard, como cena/resultado/fala:
+                // sem isso o modelo podia anunciar um segredo não descoberto na frase da ação livre.
+                // Barrada, a frase some (o plano segue); numa ação só de descrição, cai no roteiro.
+                val polished = Prompts.polish(it.text, Prompts.recentNarration(s), Prompts.speakerNames(e, s), listOf(text) + Prompts.playerLines(s))
+                it.copy(text = SpoilerGuard.check(e, s, polished, e.sceneText(s)))
+            }.getOrNull()
         }
         return when (plan) {
             is FreeActionPlan.UseChoice -> plan.copy(narration = p(plan.narration))
@@ -244,7 +251,10 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
                 val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 140, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
                 if (topic != null && !Prompts.conveys(fala, topic.answer))
                     throw IllegalStateException("a fala gerada não transmitia a informação oficial")
-                val checked = SpoilerGuard.check(e, s, fala, topics.joinToString(" ") { it.answer })
+                // Só o fato do assunto escolhido legitima um termo de segredo na fala: passar todas as
+                // respostas disponíveis deixava o modelo vazar, sem ser perguntado, o segredo de outro
+                // assunto (e sem o motor registrar a pista). Sem assunto, nenhum termo é legítimo.
+                val checked = SpoilerGuard.check(e, s, fala, topic?.answer ?: "")
                 lastError = null
                 reply = NpcReply(checked, topic?.id, Source.IA)
                 break
