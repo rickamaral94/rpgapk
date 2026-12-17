@@ -509,7 +509,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun importBackup(uri: Uri) = launchWork("Restaurando backup…") {
         val cr = getApplication<Application>().contentResolver
-        val text = cr.openInputStream(uri)?.use { String(it.readBytes()) } ?: throw BackupException("Não foi possível ler o arquivo.")
+        // teto generoso: backup é um JSON de campanha; arquivo gigante não pode derrubar o app por OOM
+        val bytes = cr.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(1 shl 16)
+            while (true) { val n = input.read(buf); if (n <= 0) break
+                if (out.size() + n > 16 * 1024 * 1024) throw BackupException("Arquivo grande demais para ser um backup do jogo.")
+                out.write(buf, 0, n) }
+            out.toByteArray()
+        } ?: throw BackupException("Não foi possível ler o arquivo.")
+        val text = String(bytes)
         val st = store.importBackup(text)
         campaigns = listAndUnlock()
         message = "Campanha restaurada: \"${st.name}\"."

@@ -154,8 +154,17 @@ class NeuralVoiceFiles(private val ctx: Context, private val scope: CoroutineSco
         scope.launch {
             val err = withContext(Dispatchers.IO) {
                 runCatching {
-                    ctx.contentResolver.openInputStream(uri)?.use { input -> part(v).outputStream().use { input.copyTo(it, 1 shl 20) } }
-                        ?: return@runCatching "Não foi possível abrir o arquivo."
+                    ctx.contentResolver.openInputStream(uri)?.use { input ->
+                        part(v).outputStream().use { out ->
+                            val buf = ByteArray(1 shl 20); var total = 0L
+                            while (true) {
+                                val n = input.read(buf); if (n <= 0) break
+                                total += n
+                                if (total > v.size) { part(v).delete(); return@runCatching "Arquivo maior que a voz esperada; descartado sem copiar tudo." }
+                                out.write(buf, 0, n)
+                            }
+                        }
+                    } ?: return@runCatching "Não foi possível abrir o arquivo."
                     null
                 }.getOrElse { "Falha ao copiar: ${it.message}" }
             }

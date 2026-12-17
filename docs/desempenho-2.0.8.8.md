@@ -57,6 +57,22 @@ arriscado ficou registrado como recomendação, não aplicado às cegas.
     `SaveAndCampaignTest`.
 12. **Gravação sem `fsync`** — o `.tmp` agora sincroniza antes do rename atômico, e
     `delete()` remove também um `.tmp` esquecido.
+13. **Importações sem teto** — importar modelo/voz copiava o arquivo inteiro antes de
+    conferir o tamanho (arquivo de vários GB enchia o aparelho) e importar backup lia
+    tudo em memória sem limite (OOM). Agora a cópia aborta ao passar do tamanho esperado
+    e o backup tem teto de 16 MB. `cpuSupportsModel()` também lia `/proc/cpuinfo` duas
+    vezes por chamada de `requirements()`.
+
+## Achados registrados para depois (sem correção nesta etapa)
+
+- **Custo por ação cresce com o diário**: salva a cada ação + 2–3 serializações JSON
+  completas do estado por ação (save, `deepCopy`, dado animado), sem poda do `log`;
+  `list()` decodifica cada save inteiro só para o resumo. Medir com um
+  `PerformanceTest` de bytes/contagens (determinístico) antes de mexer em poda de log
+  ou resumo leve — poda mexe em save e exige migração testada.
+- **Arte**: sem deduplicação de decode em voo; cena sempre em resolução cheia mesmo em
+  tela estreita; retrato de fala decodifica 384×384 para exibir ~112 dp.
+- **Baseline Profile** exige aparelho/emulador com macrobenchmark.
 
 ## Recomendações que precisam de decisão/aparelho (não aplicadas)
 
