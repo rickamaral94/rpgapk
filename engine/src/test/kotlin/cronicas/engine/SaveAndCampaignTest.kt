@@ -69,6 +69,38 @@ class SaveAndCampaignTest {
         assertNotNull(ending)
     }
 
+@Test fun saveDa172CarregaNaVersaoAtual() {
+        // Formato da 1.7.2: sem os campos que entraram depois (vínculo de
+        // companheiro, relógio/marés, política, memória de NPC, crônica).
+        // Todos têm valor padrão; o backup antigo precisa importar e jogar.
+        val store = SaveStore(TestKit.tempDir(), TestKit.content)
+        val a = TestKit.newSession(2, seed = 51, store = store)
+        a.choose("aceitar"); a.choose("ir_casa"); a.choose("acalmar"); a.roll(listOf(20))
+        val novos = listOf(
+            "companionBond", "companionLeft", "storyMinutes", "tideAt",
+            "errandDue", "errandResult", "pendingRoad", "politics",
+            "npcMemories", "chronicle",
+        )
+        var json = kotlinx.serialization.json.Json.parseToJsonElement(
+            GameJson.encodeToString(CampaignState.serializer(), a.state),
+        ) as kotlinx.serialization.json.JsonObject
+        json = kotlinx.serialization.json.JsonObject(json.filterKeys { it !in novos })
+        val campanhaAntiga = json.toString()
+        val backup = GameJson.encodeToString(
+            BackupFile(exportadoEm = 1L, sha256 = SaveStore.sha256(campanhaAntiga), campanha = campanhaAntiga),
+        )
+        val other = SaveStore(TestKit.tempDir(), TestKit.content)
+        val r = other.importBackup(backup)
+        assertEquals(a.state.id, r.id)
+        assertEquals(a.state.sceneId, r.sceneId)
+        assertEquals(a.state.clues, r.clues)
+        assertEquals(a.state.rewardLedger, r.rewardLedger)
+        assertTrue(r.npcMemories.isEmpty())
+        assertTrue(r.chronicle.isEmpty())
+        val sess = GameSession(GameEngine(TestKit.content), r, GuidedMaster()) { other.save(it) }
+        assertNotNull(Bot(sess).play())
+    }
+
     @Test fun backupAdulteradoERejeitado() {
         val store = SaveStore(TestKit.tempDir(), TestKit.content)
         val a = TestKit.newSession(1, seed = 41, store = store)

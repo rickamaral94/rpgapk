@@ -42,9 +42,10 @@ Pacote Android: `io.github.rickamaral94.cronicasdamare` (fixo: não mude, senão
 2. No Android, permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos usado.
 3. Abra o APK e instale. Android 8.0 ou superior.
 
-**Migração para 1.7.3**
-Exporte as campanhas antes de remover o app antigo. A chave mudou. Se o Android indicar conflito,
-desinstale a versão anterior somente depois de guardar o backup. Instale a nova e importe as campanhas.
+**Migração de quem vem da 1.7.2 ou anterior**
+A assinatura oficial mudou na 1.7.3 e é permanente desde então, então quem tem a 1.7.2 ou
+anterior não atualiza por cima. Exporte as campanhas (backup) na versão antiga, desinstale,
+instale a nova e importe o backup. Sem exportar antes, os saves se perdem.
 A edição de teste usa outro identificador e pode coexistir durante a migração.
 A partir da 1.7.3, instale cada atualização oficial por cima da anterior.
 
