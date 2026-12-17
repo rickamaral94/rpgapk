@@ -613,7 +613,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 if (now != old) reward("Relação com ${content.factionName(e.id)} ${if (now > old) "melhorou" else "piorou"}: agora ${relationWord(now)} (${Text.signed(now)})")
             }
             is Effect.Xp -> if (once(s, "xp:$key")) grantXp(s, e.amount, ev)
-            is Effect.GiveItem -> if (once(s, "item:$key")) {
+            is Effect.GiveItem -> if (e.repeatable || once(s, "item:$key")) {
                 val c = s.activeCharacter
                 val st = c.inventory.firstOrNull { it.itemId == e.id }
                 if (st != null) st.qty += e.qty else c.inventory.add(ItemStack(e.id, e.qty))
@@ -628,7 +628,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                     reward("${holder.name} perdeu: ${Rules.item(e.id).nome}")
                 }
             }
-            is Effect.Gold -> if (once(s, "gold:$key")) {
+            is Effect.Gold -> if (e.repeatable || once(s, "gold:$key")) {
                 if (e.amount >= 0) {
                     s.activeCharacter.gold += e.amount; reward("${s.activeCharacter.name} recebeu ${e.amount} ${content.currency}.")
                 } else {

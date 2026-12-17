@@ -270,6 +270,8 @@ object Brisa2Act2 {
             npcs = listOf("salua", "taren", "aina"),
             onEnter = listOf(revela("gruta_conchas")),
             choices = listOf(
+                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Saluá vende. O grupo pode carregar até 3.", "Saluá entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, requer = any(noFlag("antes_recife_inimigo"), flag("tregua_taren"), flag("aina_livre")), palavras = listOf("comprar", "cura", "loja")),
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Saluá vende. O grupo pode carregar até 2.", "Saluá entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, requer = any(noFlag("antes_recife_inimigo"), flag("tregua_taren"), flag("aina_livre")), palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("levar_aina", "Devolver Ainá à família", CONVERSAR, "Ela está livre. Que volte para casa.",
                     requer = all(flag("aina_livre"), noFlag("aina_em_casa")),
                     sucesso = out("Saluá abraça a neta sem dizer nada. Taren se vira para a parede para ninguém ver o rosto dele. Depois, ele bate o arpão no chão três vezes, diante de vocês: no Recife, é o jeito de dizer \"irmão\".", marca("aina_em_casa"), relacao("recife", 1), xp(30)),
