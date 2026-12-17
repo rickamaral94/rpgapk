@@ -54,10 +54,9 @@ de auditoria, corrigido abaixo.
 3. **Diagnóstico no teste de host** (`AiHostTest.kt`): as asserções do caso da
    gramática agora carregam plano, erro e texto da fala na mensagem, para a próxima
    falha dizer exatamente qual guarda reprovou.
-4. **Workflow que preserva evidência** (`.github/workflows/mestre.yml`): o passo de
-   teste não morre mais no `grep`; ele imprime motivo da falha e fim das
-   transcrições passe ou falhe, mantém o código de saída do Gradle e publica
-   transcrições + relatórios como artefato `mestre-<caso>` por 30 dias.
+4. **Workflow que preserva evidência**: versão preparada localmente, mas **não**
+   entrou na branch — a integração do GitHub não tem permissão `workflows`
+   (403 ao editar `.github/workflows/mestre.yml`). Pendente de permissão.
 
 ## O que ficou pendente
 
@@ -73,3 +72,47 @@ de auditoria, corrigido abaixo.
 - Branch padrão continua antiga (1.7.2); apontá-la para a linha atual é
   pré-requisito para o CI proteger o trabalho de verdade.
 - Não publicar 2.0.8.5 antes de os cinco casos passarem com as transcrições lidas.
+
+## Continuação em 16/12/2026 (noite)
+
+- Execução nº 6 (commit `75c3976`, correção de compilação): compilação ok,
+  4 campanhas passaram, `gramaticaJsonDaAcaoLivre` falhou de novo em ~15 s.
+  Leitura do código: a interpretação é atalho determinístico ("pergunto ao
+  taverneiro" casa com o Joca), logo a guarda que reprovava era a fala do NPC —
+  escolha de assunto pelo modelo pequeno e/ou fala que não transmitia o fato.
+- Correção `243d4d5`: assunto cuja pergunta repete as palavras da fala do
+  jogador casa direto no motor (`Prompts.matchTopic`, mesmo casamento do modo
+  guiado), sem gastar o modelo; terceira tentativa de fala ainda mais fria
+  (0.05) reforçando nomes, números e lugares do fato oficial. Testes de
+  regressão atualizados em `AiMasterRetryTest`.
+- Execução nº 7 (commit `243d4d5`): **`gramaticaJsonDaAcaoLivre` passou**
+  (passo de teste de 31 s). Campanhas em andamento na mesma execução.
+
+## Auditoria narrativa das quatro jornadas
+
+Leitura de conteúdo/código roteirizado (95 cenas), sem depender de saída da IA.
+Confirmados e corrigidos em `ffcd205`, com regressão em `CampaignAuditTest`:
+
+1. **Farol**: tópico `raiva` do Taren contava as lanternas falsas sem conceder
+   a pista — jogador sabia, mas não podia confrontar Benedita nem decidir a
+   verdade. Agora concede `lanternas_falsas`. Anselmo não nomeia mais Aurélio
+   Brisa antes da pista.
+2. **Coroa**: sucesso do bardo (e a confidência da Berta, que aplica os mesmos
+   efeitos) afirmava a verdade da coroa só com `lenda_brasa`. Agora concede
+   também `verdade_coroa`.
+3. **Coroa**: rótulo "enfrentar Morvan" entregava o nome do vilão antes da
+   pista; virou "enfrentar o necromante".
+4. **Farol**: visitar Benedita só com o acordo fechava a decisão da verdade
+   para sempre (`NotVisited`). Agora pode revisitar enquanto a verdade não
+   for decidida.
+5. **Mestre IA**: motivação secreta do NPC entrava integral no prompt da fala;
+   `Prompts.publicMotivation` omite a motivação quando ela cita termo de
+   segredo ainda não descoberto.
+
+Confirmados, **não** corrigidos nesta rodada (registrados para a próxima):
+Brisaleira cap. 2 assume fracasso do Quina mesmo nos finais em que ele venceu
+e chama Benedita de "antiga líder" mesmo quando ela preside o conselho; Tomé
+se tranca no quarto (`tome_fechado` nunca lida) sem mudar cena/tópicos;
+aceitar o dinheiro de Otília (`aceitou_otilia`) não tem reação dela; epílogo
+da Ainá some quando há Canto do Retorno sem libertá-la. Suspeitas: linha do
+tempo da Ainá (quatro vs três dias), Ferraz falável após fugir da contenção.
