@@ -72,6 +72,113 @@ class J_ContinuacaoTest {
         return end
     }
 
+    @Test fun combateVisual() = rule.withoutDiceAnimation {
+        val vm = rule.vm
+        rule.idle()
+        rule.runOnUiThread {
+            vm.selectAdventure(FarolCampaign.ID)
+            vm.createCampaign("Combate", listOf(CharacterDraft.pregen(0, "Teste")), DmMode.GUIADO)
+        }
+        rule.waitTag("tela_jogo"); rule.idle()
+        rule.startJourney(); rule.idle()
+        for (choice in listOf("aceitar", "ir_taverna", "briga")) {
+            rule.runOnUiThread { vm.choose(choice) }
+            rule.idle()
+        }
+        rule.waitInScene("cena_combate")
+        val seq = vm.view!!.logSeq
+        rule.clickInScene("alternar_mesa")
+        rule.waitInScene("mesa_tatica")
+        assertEquals(seq, vm.view!!.logSeq)
+        rule.clickInScene("alternar_mesa")
+        rule.waitInScene("cena_combate")
+        rule.runOnUiThread { vm.combat(CombatAction.Dodge) }
+        rule.idle()
+        rule.waitInScene("narracao_combate")
+        assertTrue(rule.hasText("observa o próximo golpe"))
+    }
+
+    @Test fun retomada() = rule.withoutMusic {
+        val vm = rule.vm
+        rule.idle()
+        rule.runOnUiThread {
+            vm.selectAdventure(FarolCampaign.ID)
+            vm.createCampaign("Retomada", listOf(CharacterDraft.pregen(0, "Teste")), DmMode.GUIADO)
+        }
+        rule.waitTag("tela_jogo"); rule.idle()
+        rule.startJourney(); rule.idle()
+        val saved = vm.view!!.deepCopy()
+        rule.runOnUiThread { vm.closeCampaign() }
+        rule.waitTag("home")
+        vm.store.save(saved, System.currentTimeMillis() - 31 * 60_000L)
+        rule.runOnUiThread { vm.resumeCampaign(saved.id) }
+        rule.waitTag("voltar_cena")
+        assertTrue(rule.hasText("Na última sessão"))
+        rule.click("voltar_cena")
+        rule.waitTag("tela_jogo"); rule.idle()
+        assertEquals(saved.id, vm.view!!.id)
+        assertEquals(saved.sceneId, vm.view!!.sceneId)
+        assertEquals(saved.logSeq, vm.view!!.logSeq)
+        val here = vm.content.scene(saved.sceneId).location
+        rule.click("aba_Diário")
+        rule.click("abrir_cronicas")
+        rule.waitTag("cronicas_mundo")
+        rule.click("cronicas_local")
+        assertTrue(rule.hasText("Chegada"))
+        rule.click("diario_Resumo")
+        rule.click("diario_Pistas")
+        assertTrue(rule.hasText("Pistas encontradas"))
+        rule.click("diario_Resumo")
+        rule.click("abrir_bestiario")
+        assertTrue(rule.hasText("Bestiário ·"))
+        rule.click("aba_Mapa")
+        rule.click("ampliar_mapa")
+        rule.click("local_$here")
+        rule.waitTag("detalhe_$here")
+        rule.click("fechar_local")
+        rule.click("reduzir_mapa")
+        rule.click("ponto_$here")
+        rule.waitTag("detalhe_$here")
+        rule.click("fechar_local")
+        rule.click("aba_Cena")
+        assertEquals(saved.sceneId, vm.view!!.sceneId)
+        assertEquals(saved.logSeq, vm.view!!.logSeq)
+    }
+
+    @Test fun jornadas() = rule.withoutMusic {
+        val root = "jornada_${FarolCampaign.ID}"
+        val sequel = "aventura_${Brisa2Campaign.ID}"
+        rule.waitTag("home")
+        rule.click("configuracoes")
+        rule.waitTag("abrir_modelo")
+        rule.click("abrir_som_home")
+        val audio = rule.vm.audio
+        val animated = audio.animatedScenes
+        val ambient = audio.ambientOn
+        rule.click("cenarios_animados")
+        assertEquals(!animated, audio.animatedScenes)
+        rule.click("sons_ambiente")
+        assertEquals(!ambient, audio.ambientOn)
+        rule.click("sons_ambiente")
+        rule.click("cenarios_animados")
+        rule.click("fechar_som")
+        rule.waitTag(root)
+        assertFalse(rule.has(sequel))
+        rule.click(root)
+        rule.onNodeWithTag(sequel).assertIsNotEnabled()
+        rule.click(root)
+        assertFalse(rule.has(sequel))
+        rule.click("nova_campanha")
+        rule.waitTag(root)
+        assertFalse(rule.has(sequel))
+        rule.click("usar_pronto")
+        rule.click(root)
+        rule.onNodeWithTag(sequel).assertIsNotEnabled()
+        rule.click(root)
+        assertTrue(rule.hasText("Personagens (1/4)"))
+        assertFalse(rule.has(sequel))
+    }
+
     @Test fun capitulo1ContinuaNoCapitulo2() = rule.withoutDiceAnimation {
         rule.idle()
         assertFalse("estes testes rodam SEM o modelo", rule.vm.models.installed)
@@ -82,6 +189,7 @@ class J_ContinuacaoTest {
         if (!rule.vm.unlocked(Brisa2Campaign.content)) {
             say("Conferindo bloqueio inicial de Brisaleira II")
             rule.runOnUiThread { rule.vm.startNewCampaign() }
+            rule.click("jornada_${FarolCampaign.ID}")
             rule.waitTag("aventura_${Brisa2Campaign.ID}")
             assertTrue(rule.hasText("Bloqueado · Conclua"))
             rule.onNodeWithTag("aventura_${Brisa2Campaign.ID}").assertIsNotEnabled()
@@ -110,6 +218,9 @@ class J_ContinuacaoTest {
         rule.click("comecar")
         rule.waitTag("tela_jogo", 300_000); rule.idle()
 
+        rule.clickInScene("arte_capa_mar_recua")
+        rule.waitTag("fechar_arte")
+        rule.click("fechar_arte")
         val ch2 = rule.vm.view!!
         assertEquals(Brisa2Campaign.ID, ch2.contentId)
         assertEquals(ch1.id, ch2.prequelId)
@@ -150,6 +261,7 @@ class J_ContinuacaoTest {
         rule.waitTag("home")
         rule.idle()
         rule.runOnUiThread { rule.vm.startNewCampaign() }
+        rule.click("jornada_${FarolCampaign.ID}")
         rule.click("aventura_${Brisa2Campaign.ID}")
         rule.waitTag("continuar_save_${ch1.id}")
         rule.click("final_anterior_fim_bruma")

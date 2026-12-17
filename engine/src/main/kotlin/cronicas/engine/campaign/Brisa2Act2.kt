@@ -15,7 +15,7 @@ object Brisa2Act2 {
 
     val scenes = listOf(
         Scene(
-            "b2_amanhecer", 2, "Duas noites", "vila", "cena_depois_bruma",
+            "b2_amanhecer", 2, "Duas noites", "vila", "cena_b2_amanhecer",
             """
             Amanhece sobre a baía seca. Faltam duas noites para a maré grande.
 
@@ -43,7 +43,7 @@ object Brisa2Act2 {
             ),
         ),
         Scene(
-            "b2_estrela", 2, "O casco da Estrela", "estrela", "cena_docas",
+            "b2_estrela", 2, "O casco da Estrela", "estrela", "cena_b2_estrela",
             """
             O casco da Estrela de Ondral é maior do que parecia de longe. Está deitado de lado na lama, coberto de cracas e algas secas, com o mastro principal partido ao meio. Cento e vinte anos debaixo d'água transformaram a madeira em algo parecido com pedra.
 
@@ -84,7 +84,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_cabine", 2, "A cabine do capitão", "estrela", "cena_gruta_eco",
+            "b2_cabine", 2, "A cabine do capitão", "estrela", "cena_b2_cabine",
             """
             A cabine do capitão está inclinada e escura. A luz entra por um rombo no teto. Há uma mesa presa ao chão, um armário de mapas apodrecido e, embaixo de uma viga caída, um cofre pequeno de chumbo, do tamanho de um pão.
 
@@ -118,7 +118,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_garca", 2, "Além do recife", "garca", "cena_barco_bruma",
+            "b2_garca", 2, "Além do recife", "garca", "cena_b2_garca",
             """
             A Garça Branca está ancorada onde a lama termina e a água funda começa, depois do recife. É um navio de três mastros, pintado de branco, com o símbolo do Consórcio na proa: uma balança sobre ondas.
 
@@ -147,7 +147,7 @@ object Brisa2Act2 {
             ),
         ),
         Scene(
-            "b2_porao", 2, "O porão da Garça", "garca", "cena_armazem",
+            "b2_porao", 2, "O porão da Garça", "garca", "cena_b2_porao",
             """
             O porão cheira a sal, piche e vela queimada. Entre caixotes e barris, uma moça de tranças está sentada no chão, com os pulsos presos em grilhões, que são argolas de ferro ligadas a uma corrente. Ela canta baixinho dentro de um tubo de latão que sobe pelo casco.
 
@@ -157,7 +157,7 @@ object Brisa2Act2 {
             """.trimIndent(),
             revisit = "Vocês voltam ao porão da Garça. A vela da mesinha de Quina está quase no fim.",
             instead = listOf(flag("aina_livre") to "O porão da Garça está vazio. Os grilhões de Ainá estão abertos no chão, ao lado do tubo de latão. Quina continua na mesinha, fingindo que não vê vocês."),
-            aiBrief = "Porão da Garça Branca. Ainá, 16 anos, está acorrentada e canta num tubo de latão ligado ao sino. Lázaro Quina, rebaixado a secretário de Otília, conta caixotes. A cabine de Otília fica no alto da escada.",
+            aiBrief = "Porão da Garça Branca. Ainá, 16 anos, está acorrentada e canta num tubo de latão ligado ao sino. Lázaro Quina conta caixotes na mesinha dele. A cabine de Otília fica no alto da escada.",
             npcs = listOf("quina"),
             onEnter = listOf(conhece("quina")),
             choices = listOf(
@@ -196,7 +196,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_arquivo", 2, "O Arquivo de Sal", "templo", "cena_arquivo",
+            "b2_arquivo", 2, "O Arquivo de Sal", "templo", "cena_b2_arquivo",
             """
             O Arquivo de Sal fica no porão do Templo das Marés: prateleiras de pedra cheias de crônicas, mapas de correntes e livros de nascimento. O ar é seco e cheira a papel velho.
             """.trimIndent(),
@@ -228,7 +228,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_conselho", 2, "O conselho da vila", "vila", "cena_conselho",
+            "b2_conselho", 2, "O conselho da vila", "vila", "cena_b2_conselho",
             """
             O conselho de Brisaleira se reúne no largo do templo: pescadores, salgadeiras, o padeiro e meia dúzia de velhos que se lembram de tudo. Ninguém sabe o que fazer sem o mar.
             """.trimIndent(),
@@ -256,7 +256,7 @@ object Brisa2Act2 {
             improv = Improv(successEffects = listOf(xp(5))),
         ),
         Scene(
-            "b2_recife", 2, "O canto que chama o mar", "gruta_conchas", "cena_gruta_eco",
+            "b2_recife", 2, "O canto que chama o mar", "gruta_conchas", "cena_b2_recife",
             """
             Na Gruta das Conchas, os Filhos do Recife acenderam tochas em volta de uma poça funda, a última água do mar que sobrou na gruta. Saluá está ajoelhada na beira da poça.
             """.trimIndent(),
@@ -270,6 +270,8 @@ object Brisa2Act2 {
             npcs = listOf("salua", "taren", "aina"),
             onEnter = listOf(revela("gruta_conchas")),
             choices = listOf(
+                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Saluá vende. O grupo pode carregar até 3.", "Saluá entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, requer = any(noFlag("antes_recife_inimigo"), flag("tregua_taren"), flag("aina_livre")), palavras = listOf("comprar", "cura", "loja")),
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Saluá vende. O grupo pode carregar até 2.", "Saluá entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, requer = any(noFlag("antes_recife_inimigo"), flag("tregua_taren"), flag("aina_livre")), palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("levar_aina", "Devolver Ainá à família", CONVERSAR, "Ela está livre. Que volte para casa.",
                     requer = all(flag("aina_livre"), noFlag("aina_em_casa")),
                     sucesso = out("Saluá abraça a neta sem dizer nada. Taren se vira para a parede para ninguém ver o rosto dele. Depois, ele bate o arpão no chão três vezes, diante de vocês: no Recife, é o jeito de dizer \"irmão\".", marca("aina_em_casa"), relacao("recife", 1), xp(30)),

@@ -25,6 +25,11 @@ sealed class Cond {
         override fun eval(s: CampaignState) = s.characters.any { ch -> ch.itemCount(id) > 0 }
         override fun describe(c: CampaignContent) = "item \"${Rules.item(id).nome}\""
     }
+    /** O grupo inteiro carrega menos de [max] unidades do item (estoque de loja: não acumular sem limite). */
+    data class ItemLessThan(val id: String, val max: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.characters.sumOf { it.itemCount(id) } < max
+        override fun describe(c: CampaignContent) = "carregar menos de $max \"${Rules.item(id).nome}\""
+    }
     data class Relation(val id: String, val min: Int) : Cond() {
         override fun eval(s: CampaignState) = s.relation(id) >= min
         override fun describe(c: CampaignContent) = "relação com ${c.factionName(id)} pelo menos ${Text.signed(min)}"
@@ -116,9 +121,10 @@ sealed class Effect {
     data class SetFlag(val name: String, val value: Int = 1) : Effect()
     data class Relation(val id: String, val delta: Int) : Effect()
     data class Xp(val amount: Int) : Effect()
-    data class GiveItem(val id: String, val qty: Int = 1) : Effect()
+    /** [repeatable]: compra de loja — aplica toda vez, fora do livro-razão de recompensas únicas. */
+    data class GiveItem(val id: String, val qty: Int = 1, val repeatable: Boolean = false) : Effect()
     data class TakeItem(val id: String, val qty: Int = 1) : Effect()
-    data class Gold(val amount: Int) : Effect()
+    data class Gold(val amount: Int, val repeatable: Boolean = false) : Effect()
     data class Damage(val dice: String, val target: Alvo = Alvo.ATIVO) : Effect()
     data class Heal(val dice: String, val target: Alvo = Alvo.TODOS) : Effect()
     data class AddCondition(val condition: Condition, val target: Alvo = Alvo.ATIVO) : Effect()
@@ -190,6 +196,7 @@ data class Choice(
     val failure: Outcome? = null,
     val once: Boolean = true,
     val keywords: List<String> = emptyList(),
+    val partialPayment: Boolean = false,
 )
 
 /** O que uma ação livre (fora das opções) pode render nesta cena. A IA nunca inventa recompensas além disso. */
@@ -403,6 +410,10 @@ class CampaignContent(
     val startingXp: Int = 0,
     /** Finais possíveis do capítulo anterior, para quem começa sem o save dele. O primeiro é o padrão. */
     val priorEndings: List<PriorEnding> = emptyList(),
+    val sceneAmbience: Map<String, List<String>> = emptyMap(),
+    val roundImages: Map<String, String> = emptyMap(),
+    val clueImages: Map<String, String> = emptyMap(),
+    val sceneVariants: List<SceneArt> = emptyList(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {

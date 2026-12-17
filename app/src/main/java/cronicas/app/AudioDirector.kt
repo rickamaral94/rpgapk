@@ -25,6 +25,16 @@ class AudioDirector(private val ctx: Context) {
     private val main = Handler(Looper.getMainLooper())
 
     var musicOn by mutableStateOf(prefs.getBoolean("musica", true)); private set
+    var animatedScenes by mutableStateOf(prefs.getBoolean("cenarios_animados", true)); private set
+    var ambientOn by mutableStateOf(prefs.getBoolean("sons_ambiente", true)); private set
+    fun updateAnimatedScenes(on: Boolean) {
+        animatedScenes = on
+        prefs.edit().putBoolean("cenarios_animados", on).apply()
+    }
+    fun updateAmbientOn(on: Boolean) {
+        ambientOn = on
+        prefs.edit().putBoolean("sons_ambiente", on).apply()
+    }
     var effectsOn by mutableStateOf(prefs.getBoolean("efeitos", true)); private set
     var musicVolume by mutableStateOf(prefs.getFloat("vol_musica", 0.45f)); private set
     var effectsVolume by mutableStateOf(prefs.getFloat("vol_efeitos", 0.9f)); private set
@@ -42,6 +52,11 @@ class AudioDirector(private val ctx: Context) {
     private var ducked = false
     private var foreground = true
     private var fadeStep: Runnable? = null
+    private var fadeOutStep: Runnable? = null
+    /** Volume de fato aplicado ao player atual (o fade-out parte dele, não do alvo). */
+    private var appliedVolume = 0f
+    /** Geração dos efeitos agendados: fechar campanha/segundo plano invalida os pendentes. */
+    private var sfxGen = 0
 
     private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private val pool: SoundPool = SoundPool.Builder().setMaxStreams(6)
@@ -82,7 +97,7 @@ class AudioDirector(private val ctx: Context) {
             mp.setAudioAttributes(attrs)
             mp.isLooping = true
             mp.setVolume(0f, 0f)
-        }.onFailure { Log.w(TAG, "música $track: ${it.message}"); mp.release(); return }
+        }.onFailure { Log.w(TAG, "música $track: ${it.message}"); mp.release(); if (currentTrack == track) currentTrack = null; return }
         player = mp
         mp.setOnPreparedListener {
             if (player === it && musicOn && foreground) {
@@ -94,7 +109,7 @@ class AudioDirector(private val ctx: Context) {
         }
         mp.setOnErrorListener { p, what, extra ->
             Log.w(TAG, "música $track: erro $what/$extra")
-            if (player === p) { player = null; playingTrack = null }
+            if (player === p) { player = null; playingTrack = null; if (currentTrack == track) currentTrack = null }
             runCatching { p.release() }
             true
         }
@@ -110,6 +125,7 @@ class AudioDirector(private val ctx: Context) {
                 if (player !== mp) return
                 k++
                 val v = targetVolume() * k / steps
+                appliedVolume = v
                 runCatching { mp.setVolume(v, v) }
                 if (k < steps) main.postDelayed(this, 75)
             }
@@ -119,10 +135,11 @@ class AudioDirector(private val ctx: Context) {
     }
 
     private fun fadeOut(mp: MediaPlayer) {
-        fading?.let { runCatching { it.release() } }
+        fadeOutStep?.let { main.removeCallbacks(it) }
+        fading?.let { if (it !== mp) runCatching { it.release() } }
         fading = mp
         var k = 20
-        val start = targetVolume()
+        val start = appliedVolume
         val r = object : Runnable {
             override fun run() {
                 k--
@@ -132,11 +149,13 @@ class AudioDirector(private val ctx: Context) {
                 else { runCatching { mp.stop(); mp.release() }; if (fading === mp) fading = null }
             }
         }
+        fadeOutStep = r
         main.post(r)
     }
 
     private fun applyVolume() {
         val v = targetVolume()
+        appliedVolume = v
         player?.let { runCatching { it.setVolume(v, v) } }
     }
 
@@ -147,7 +166,7 @@ class AudioDirector(private val ctx: Context) {
     fun setForeground(on: Boolean) {
         if (foreground == on) return
         foreground = on
-        if (!on) { player?.let { runCatching { it.pause() } } }
+        if (!on) { sfxGen++; player?.let { runCatching { it.pause() } } }
         else if (musicOn) {
             val p = player
             if (p != null && playingTrack == currentTrack) runCatching { p.start() } else startTrack(currentTrack)
@@ -157,8 +176,9 @@ class AudioDirector(private val ctx: Context) {
     // ------------------------------------------------------------------ efeitos
     /** [pan] de -1 (só esquerda) a 1 (só direita); em efeitos estéreo, desloca o som inteiro para um lado. */
     fun sfx(name: String, volume: Float = 1f, rate: Float = 1f, pan: Float = 0f) {
-        played += name
-        if (!effectsOn) return
+        // registro só para testes: mantém os últimos 200, senão a sessão longa retém milhares de strings
+        synchronized(played) { played += name; while (played.size > 200) played.removeAt(0) }
+        if (!effectsOn || !foreground) return
         val id = sounds[name] ?: return
         Log.i(TAG, "efeito $name")
         val v = (effectsVolume * volume).coerceIn(0f, 1f)
@@ -170,8 +190,13 @@ class AudioDirector(private val ctx: Context) {
 
     /** Toca vários efeitos em sequência, com atraso em milissegundos desde agora. */
     fun sfxAt(delayMs: Long, name: String, volume: Float = 1f) {
-        if (delayMs <= 0) sfx(name, volume) else main.postDelayed({ sfx(name, volume) }, delayMs)
+        val gen = sfxGen
+        if (delayMs <= 0) sfx(name, volume)
+        else main.postDelayed({ if (gen == sfxGen) sfx(name, volume) }, delayMs)
     }
+
+    /** Cancela efeitos agendados ainda não tocados (ex.: fechar a campanha no meio da sequência). */
+    fun cancelScheduledSfx() { sfxGen++ }
 
     /** Quantas vibrações o app pediu (para os testes: o emulador não vibra). */
     var vibrationRequests = 0; private set

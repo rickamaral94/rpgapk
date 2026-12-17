@@ -42,7 +42,14 @@ class GuidedMaster : GameMaster {
     override val label = "Mestre guiado (roteiro pronto)"
 
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?) =
-        Narration(e.entryText(s), Source.ROTEIRO)
+        Narration(buildString {
+            if (!e.describeFull) e.content.returnMemory(s)?.let {
+                append("Vocês já estiveram aqui. $it\n\n")
+            }
+            val entry = e.entryText(s)
+            if (entry.isNotBlank() && !e.describeFull) append("${s.clockLabel}\n\n")
+            append(entry)
+        }, Source.ROTEIRO)
 
     override fun outcomeNarration(e: GameEngine, s: CampaignState, facts: GameEvent.OutcomeFacts, roll: CheckResult?, onPartial: ((String) -> Unit)?): Narration {
         if (facts.freeAction) {
@@ -96,9 +103,10 @@ class GuidedMaster : GameMaster {
 
     override fun npcReply(e: GameEngine, s: CampaignState, npcId: String, playerText: String, onPartial: ((String) -> Unit)?): NpcReply {
         val npc = e.content.npc(npcId)
-        val w = words(playerText).toSet()
-        val topic = e.availableTopics(s, npc).maxByOrNull { t -> words(t.question).count { q -> w.any { it.startsWith(q.take(5)) } } }
-            ?.takeIf { t -> words(t.question).any { q -> w.any { it.startsWith(q.take(5)) } } }
+        // Mesmo casamento do Mestre IA: pelo menos duas palavras de conteúdo, sem empate.
+        // Com uma palavra só, um "para" solto ("a noite está fria para ficar aqui fora")
+        // casava com "Para quem você trabalha?" e a Rosa revelava o Quina sem ser perguntada.
+        val topic = Prompts.matchTopic(e.availableTopics(s, npc), playerText)
         return if (topic != null) NpcReply(topic.answer, topic.id, Source.ROTEIRO)
         else NpcReply("(${npc.name} não entende bem a pergunta. No modo guiado, escolha um dos assuntos da lista.)", null, Source.ROTEIRO)
     }
@@ -124,7 +132,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val facts = e.entryText(s)
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
             "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
-            "Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
+            "Se uma memória do grupo esclarecer o retorno ao local, mencione-a brevemente como lembrança. Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
         val out = gen(e, user, null, 220, 0.45f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
@@ -160,11 +168,24 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "Exemplos: \"pergunto ao guarda onde fica o porto\" → conversa com o guarda; \"tento pular o muro\" → teste ATLETISMO media; " +
             "\"procuro marcas no chão\" → teste INVESTIGACAO; \"abraço meu amigo\" → narrar; uma frase igual a uma opção → opcao.\n" +
             "Em \"narracao\", escreva 1 ou 2 frases descrevendo a TENTATIVA, sem dizer se deu certo."
-        val raw = gen(e, user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, 0.2f, null)
-        val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
-            ?: throw IllegalStateException("resposta fora do formato")
-        lastError = null
-        polishPlan(e, s, plan, text)
+        // O modelo pequeno às vezes devolve JSON fora do formato ou narração que a limpeza apaga.
+        // Uma segunda tentativa, mais fria, resolve a maior parte sem afrouxar nenhuma guarda:
+        // o plano continua precisando passar pelo parse e pela limpeza antes de valer.
+        var lastFailure: Throwable? = null
+        var polished: FreeActionPlan? = null
+        for (temp in listOf(0.2f, 0.05f)) {
+            try {
+                val raw = gen(e, user, Prompts.actionGrammar(choices.map { it.choice.id }, npcs.map { it.id }), 220, temp, null)
+                val plan = Prompts.parseAction(raw, choices.map { it.choice.id }.toSet(), npcs.map { it.id }.toSet())
+                    ?: throw IllegalStateException("resposta fora do formato")
+                polished = polishPlan(e, s, plan, text)
+                lastError = null
+                break
+            } catch (t: Throwable) {
+                lastFailure = t
+            }
+        }
+        polished ?: throw lastFailure ?: IllegalStateException("resposta fora do formato")
     } catch (t: Throwable) {
         lastError = "interpretação da ação: ${t.message ?: t.javaClass.simpleName}"
         when (val p = fallback.interpretFreeAction(e, s, text)) {
@@ -181,7 +202,13 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
      */
     private fun polishPlan(e: GameEngine, s: CampaignState, plan: FreeActionPlan, text: String): FreeActionPlan {
         fun p(n: Narration?): Narration? = n?.let {
-            runCatching { it.copy(text = Prompts.polish(it.text, Prompts.recentNarration(s), Prompts.speakerNames(e, s), listOf(text) + Prompts.playerLines(s))) }.getOrNull()
+            runCatching {
+                // A narração da tentativa também passa pelo SpoilerGuard, como cena/resultado/fala:
+                // sem isso o modelo podia anunciar um segredo não descoberto na frase da ação livre.
+                // Barrada, a frase some (o plano segue); numa ação só de descrição, cai no roteiro.
+                val polished = Prompts.polish(it.text, Prompts.recentNarration(s), Prompts.speakerNames(e, s), listOf(text) + Prompts.playerLines(s))
+                it.copy(text = SpoilerGuard.check(e, s, polished, e.sceneText(s)))
+            }.getOrNull()
         }
         return when (plan) {
             is FreeActionPlan.UseChoice -> plan.copy(narration = p(plan.narration))
@@ -195,12 +222,14 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
     override fun npcReply(e: GameEngine, s: CampaignState, npcId: String, playerText: String, onPartial: ((String) -> Unit)?): NpcReply = try {
         val npc = e.content.npc(npcId)
         val topics = e.availableTopics(s, npc)
-        val who = "VOCÊ INTERPRETA: ${npc.name}, ${npc.role}. ${npc.description}\nPERSONALIDADE: ${npc.persona}\nO QUE ${npc.name.uppercase()} QUER: ${npc.motivation}\n"
+        val who = "VOCÊ INTERPRETA: ${npc.name}, ${npc.role}. ${npc.description}\nPERSONALIDADE: ${npc.persona}\n" + Prompts.publicMotivation(e, s, npc)
         val said = "${s.activeCharacter.name} DIZ A ${npc.name.uppercase()}: \"${playerText.take(300)}\"\n"
-        // Etapa 1: escolher (com gramática) qual informação oficial a pergunta toca, se alguma.
-        var topic: Topic? = null
-        if (topics.isNotEmpty()) {
-            val user1 = Prompts.context(e, s) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
+        // Etapa 1: escolher qual informação oficial a pergunta toca, se alguma. Pergunta que
+        // repete as palavras do assunto ("algum forasteiro diferente?") casa direto, sem gastar
+        // o modelo pequeno numa escolha que o motor já sabe fazer; o modelo só decide o ambíguo.
+        var topic: Topic? = Prompts.matchTopic(topics, playerText)
+        if (topic == null && topics.isNotEmpty()) {
+            val user1 = Prompts.context(e, s, dialogue = true) + "\n" + who + "ASSUNTOS QUE ${npc.name.uppercase()} CONHECE:\n" +
                 topics.joinToString("\n") { "- ${it.id}: ${it.question}" } + "\n\n" + said +
                 "\nTAREFA: A fala do jogador pergunta ou toca em algum desses assuntos? Responda só com JSON: o id do assunto mais próximo, ou \"nenhum\" se não tiver relação."
             val raw1 = gen(e, user1, Prompts.topicGrammar(topics.map { it.id }), 24, 0.1f, null)
@@ -209,18 +238,35 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         // Etapa 2: a fala, baseada apenas no fato oficial escolhido.
         val fact = topic?.let { "O QUE ${npc.name.uppercase()} RESPONDE (fato oficial, diga com suas palavras, sem acrescentar segredos): ${it.answer}\n" }
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
-        val user2 = Prompts.context(e, s) + "\n" + who + said + fact +
+        val user2 = Prompts.context(e, s, dialogue = true) + "\n" + who + npc.personalContext(s) + said + fact +
             "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
-        // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
-        val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2, null, 140, 0.6f, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
-        // A fala precisa transmitir a informação oficial escolhida; se não transmitir (ou contradizer), vale o texto do roteiro.
-        if (topic != null && !Prompts.conveys(fala, topic.answer)) {
-            lastError = "a fala gerada não transmitia a informação oficial"
-            NpcReply(topic.answer, topic.id, Source.ROTEIRO, lastError)
-        } else {
-            lastError = null
-            NpcReply(SpoilerGuard.check(e, s, fala, topics.joinToString(" ") { it.answer }), topic?.id, Source.IA)
+        // A fala precisa transmitir a informação oficial escolhida e não citar segredo não descoberto.
+        // Se a primeira tentativa falhar numa dessas guardas, tenta de novo mais fria e com o fato
+        // reforçado; só depois disso vale o texto do roteiro. As guardas são as mesmas nas duas.
+        var lastFailure: Throwable? = null
+        var reply: NpcReply? = null
+        for ((temp, reforco) in listOf(0.6f to "", 0.25f to "\nIMPORTANTE: inclua na fala os detalhes principais do fato oficial acima, com as suas palavras.", 0.05f to "\nIMPORTANTE: repita na fala os nomes, números e lugares do fato oficial acima, com as suas palavras, sem acrescentar nada.")) {
+            try {
+                // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
+                val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 140, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
+                if (topic != null && !Prompts.conveys(fala, topic.answer))
+                    throw IllegalStateException("a fala gerada não transmitia a informação oficial")
+                // Só o fato do assunto escolhido legitima um termo de segredo na fala: passar todas as
+                // respostas disponíveis deixava o modelo vazar, sem ser perguntado, o segredo de outro
+                // assunto (e sem o motor registrar a pista). Sem assunto, nenhum termo é legítimo.
+                val checked = SpoilerGuard.check(e, s, fala, topic?.answer ?: "")
+                lastError = null
+                reply = NpcReply(checked, topic?.id, Source.IA)
+                break
+            } catch (t: Throwable) {
+                lastFailure = t
+            }
         }
+        if (reply != null) reply
+        else if (topic != null && lastFailure?.message == "a fala gerada não transmitia a informação oficial") {
+            lastError = lastFailure.message
+            NpcReply(topic.answer, topic.id, Source.ROTEIRO, lastError)
+        } else throw lastFailure ?: IllegalStateException("fala vazia")
     } catch (t: Throwable) {
         lastError = "fala de NPC: ${t.message ?: t.javaClass.simpleName}"
         fallback.npcReply(e, s, npcId, playerText).copy(fallbackReason = lastError)
@@ -272,7 +318,7 @@ ${c.worldBrief.substringBefore(" Tom:")}
         if (c.glossary.isEmpty()) "" else " (por exemplo: " + c.glossary.filter { it.term[0].isLowerCase() }.take(6).joinToString(", ") { it.term } + ")"
 
     /** Contexto estável primeiro (para reaproveitar o cache do modelo), depois o que muda. */
-    fun context(e: GameEngine, s: CampaignState): String = buildString {
+    fun context(e: GameEngine, s: CampaignState, dialogue: Boolean = false): String = buildString {
         append("CAMPANHA: ${e.content.title}. ${e.content.actTitles[e.scene(s).act] ?: ""}\n")
         val sum = e.summary(s)
         if (sum.isNotBlank()) append("RESUMO ATÉ AGORA: $sum\n")
@@ -280,8 +326,21 @@ ${c.worldBrief.substringBefore(" Tom:")}
         append("PERSONAGENS DO GRUPO: " + s.characters.joinToString("; ") { "${it.name}, ${Rules.clazz(it.clazz).nome.lowercase()}, ${Rules.origin(it.origin).nome.lowercase()}" + (if (it.hp <= it.maxHp / 3) ", muito ferido" else "") + Lucidity.state(it).let { m -> if (m.isNotBlank() && m != "lúcido(a)") ", $m" else "" } } + "\n")
         val rels = s.relations.filter { it.value != 0 }.map { "${e.content.factionName(it.key)}: ${if (it.value > 0) "amistosa" else "hostil"}" }
         if (rels.isNotEmpty()) append("RELAÇÕES: ${rels.joinToString("; ")}\n")
-        val recent = s.log.filter { it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
+        val memories = e.content.memoryContext(s)
+        if (memories.isNotBlank()) {
+            append("MEMÓRIAS DO GRUPO (passado, não trate como fatos novos ou falas de NPCs):\n$memories\n")
+        }
+        val recent = s.log.filter { (!dialogue || it.kind == LogKind.NARRACAO || it.kind == LogKind.ROLAGEM) && it.kind in setOf(LogKind.NARRACAO, LogKind.JOGADOR, LogKind.NPC, LogKind.ROLAGEM) }.takeLast(6)
         if (recent.isNotEmpty()) append("ÚLTIMOS ACONTECIMENTOS:\n" + recent.joinToString("\n") { "- " + (it.speaker?.let { sp -> if (it.kind == LogKind.NPC) "$sp: " else "" } ?: "") + it.text.replace("## ", "").take(220).replace("\n", " ") } + "\n")
+        s.travelAlly()?.let { ally ->
+            append("ACOMPANHA O GRUPO: ${e.content.npc(ally.npc).name}. Não invente ações ou decisões para este aliado.\n")
+        }
+        val present = e.npcsHere(s).joinToString { it.name }
+        append("Disponíveis para conversar agora: ${present.ifEmpty { "ninguém" }}. Respeite as ausências mesmo quando alguém aparecer nas memórias.\n")
+        if (s.emptyReef()) append("A gruta está vazia. Não há ninguém para ensinar o canto.\n")
+        append("INFLUÊNCIA REGIONAL: ${e.content.politicalContext(s)}\n")
+        append("TEMPO DA HISTÓRIA: ${s.clockLabel}. ${s.timeFlavor()} Não avance as horas por conta própria.\n")
+        s.errandStatus()?.let { append("TAREFA OPCIONAL: ${s.errand()?.name} · $it\n") }
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
 
@@ -365,6 +424,34 @@ ${c.worldBrief.substringBefore(" Tom:")}
         for (n in listOf(name, first)) if (t.startsWith("$n:", ignoreCase = true)) { t = t.substring(n.length + 1).trim(); break }
         t = t.trim('"', '“', '”', ' ')
         return t.ifBlank { fala }
+    }
+
+    /**
+     * Assunto cuja pergunta compartilha pelo menos duas palavras de conteúdo com a fala do
+     * jogador, sem empate no topo. É o mesmo casamento que o modo guiado usa; aqui ele evita
+     * que o modelo pequeno escolha "nenhum" (ou o assunto errado) numa pergunta direta e a
+     * fala caia para o roteiro mesmo com o fato oficial disponível.
+     */
+    /**
+     * Motivação do NPC só entra no prompt se não citar termo de segredo ainda não descoberto:
+     * várias motivações resumem o plano secreto do personagem, e o modelo parafrasearia o
+     * conteúdo mesmo sem repetir o termo exato que o SpoilerGuard barra.
+     */
+    fun publicMotivation(e: GameEngine, s: CampaignState, npc: Npc): String {
+        val m = Text.fold(npc.motivation)
+        val secret = e.content.secretTerms.any { (clue, terms) -> clue !in s.clues && terms.any { m.contains(Text.fold(it)) } }
+        return if (secret) "" else "O QUE ${npc.name.uppercase()} QUER: ${npc.motivation}\n"
+    }
+
+    fun matchTopic(topics: List<Topic>, playerText: String): Topic? {
+        fun content(text: String) = Text.fold(text).split(Regex("[^a-z0-9]+")).filter { it.length >= 5 }.map { it.take(5) }.toSet()
+        val said = content(playerText)
+        if (said.isEmpty()) return null
+        val scored = topics.map { it to content(it.question).count { q -> q in said } }.sortedByDescending { it.second }
+        val best = scored.firstOrNull() ?: return null
+        if (best.second < 2) return null
+        if (scored.size > 1 && scored[1].second == best.second) return null
+        return best.first
     }
 
     /** A fala transmite a informação oficial? (palavras-chave da resposta presentes na fala) */

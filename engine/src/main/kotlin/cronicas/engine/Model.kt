@@ -42,6 +42,7 @@ class Character(
     var maxLucidez: Int = 0,
     /** Vezes em que a mente quebrou fora de combate (cada uma tira 1 de Lucidez máxima para sempre). */
     var scars: Int = 0,
+    val wornRelics: MutableMap<JewelSlot, String> = mutableMapOf(),
 ) {
     fun has(c: Condition) = conditions.any { it.condition == c }
     fun remove(c: Condition) { conditions.removeAll { it.condition == c } }
@@ -77,6 +78,9 @@ data class LogEntry(
     val speaker: String? = null,
     val sceneId: String = "",
     val manual: Boolean = false,
+    val illustration: String? = null,
+    val reaction: String? = null,
+    val commentary: String? = null,
 )
 
 @Serializable
@@ -210,6 +214,8 @@ class CombatState(
     val log: MutableList<String> = mutableListOf(),
     var outcome: CombatOutcome? = null,
     var outcomeApplied: Boolean = false,
+    var actionStart: Long = 0,
+    var allyActed: Boolean = false,
 )
 
 @Serializable
@@ -226,6 +232,13 @@ class CampaignState(
     val characters: MutableList<Character> = mutableListOf(),
     var activeIndex: Int = 0,
     var sceneId: String = "",
+    var companionBond: CompanionBond? = null,
+    var companionLeft: Boolean = false,
+    var storyMinutes: Int? = null,
+    var tideAt: Int? = null,
+    var errandDue: Int? = null,
+    var errandResult: String? = null,
+    var pendingRoad: String? = null,
     var phase: Phase = Phase.CENA,
     var pendingCheck: PendingCheck? = null,
     var lastCheck: CheckResult? = null,
@@ -233,12 +246,15 @@ class CampaignState(
     val flags: MutableMap<String, Int> = mutableMapOf(),
     val clues: MutableList<String> = mutableListOf(),
     val quests: MutableMap<String, QuestState> = mutableMapOf(),
+    val politics: Politics = Politics(),
     val relations: MutableMap<String, Int> = mutableMapOf(),
     val metNpcs: MutableList<String> = mutableListOf(),
+    val npcMemories: MutableList<NpcMemory> = mutableListOf(),
     val milestones: MutableList<String> = mutableListOf(),
     val discovered: MutableList<String> = mutableListOf(),
     val usedChoices: MutableList<String> = mutableListOf(),
     val rewardLedger: MutableList<String> = mutableListOf(),
+    val chronicle: MutableList<Memory> = mutableListOf(),
     val log: MutableList<LogEntry> = mutableListOf(),
     var logSeq: Long = 0,
     var endingId: String? = null,

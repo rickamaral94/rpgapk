@@ -1,0 +1,43 @@
+name: Mestre local Qwen
+on:
+  push:
+    branches: ['auditoria/mestre-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  modelo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        caso: [gramaticaJsonDaAcaoLivre, campanhaCompletaComIA, campanhaMedievalComIA, campanhaDeTerrorComIA, capitulo2DaBrisaleiraComIA]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validar o mesmo GGUF do aplicativo
+        run: |
+          spec=app/src/main/java/cronicas/app/ModelManager.kt
+          url=$(awk -F '"' '/const val URL =/ {print $2; exit}' "$spec")
+          digest=$(awk -F '"' '/const val SHA256 =/ {print $2; exit}' "$spec")
+          curl --fail --silent --show-error --location --retry 3 "$url?download=true" -o "$RUNNER_TEMP/model.gguf"
+          echo "$digest  $RUNNER_TEMP/model.gguf" | sha256sum -c -
+      - name: Compilar llama.cpp e testes
+        run: |
+          bash tools/build-host-llama.sh > "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          ./gradlew :engine:testClasses :engine:dependencies --configuration testRuntimeClasspath --max-workers=2
+      - name: Executar a partida com o mestre local
+        run: |
+          export RPG_LLAMA_LIB="$PWD/build/host-llama/librpgllama.so" RPG_MODEL="$RUNNER_TEMP/model.gguf"
+          test -s "$RPG_LLAMA_LIB"
+          ./gradlew :engine:test --tests 'cronicas.engine.AiHostTest.${{ matrix.caso }}' --max-workers=2 | tee "$RUNNER_TEMP/test.log"
+          grep 'AiHostTest > .* PASSED' "$RUNNER_TEMP/test.log"
+          for f in /tmp/campanha_ia*transcricao.txt; do
+            if test -f "$f"; then grep -E '^\[.*[Ii][Aa]' "$f" | tail -15; fi
+          done

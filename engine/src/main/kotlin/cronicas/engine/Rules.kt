@@ -184,7 +184,9 @@ object Rules {
     const val MAX_LEVEL = 5
     /** Maior nível que existe nas regras (capítulo 2 da Luz de Brisaleira). */
     const val LEVEL_CAP = 7
-    val XP_FOR_LEVEL = listOf(0, 100, 300, 600, 1000, 1500, 2200) // XP total para atingir nível 1..7
+    // Curva 2.0.8.6: a simulação mostrou nível médio final 3,5–4,0 de 5 (teto inalcançável).
+    // Com estes limiares, campanha bem jogada alcança o teto e a média sobe ~0,5–1 nível.
+    val XP_FOR_LEVEL = listOf(0, 80, 220, 420, 700, 1100, 1600) // XP total para atingir nível 1..7
     const val POINT_BUY_TOTAL = 27
     val STANDARD_ARRAY = listOf(15, 14, 13, 12, 10, 8)
     val POINT_COST = mapOf(8 to 0, 9 to 1, 10 to 2, 11 to 3, 12 to 4, 13 to 5, 14 to 7, 15 to 9)
@@ -288,7 +290,7 @@ object Rules {
         // Itens de missão (Brisaleira, capítulo 2)
         ItemDef("carta_sal", "Carta do Sal", "Pergaminho com o lacre do rei, guardado num cofre de chumbo: dá as salinas da Costa de Ondral ao povo do Recife, para sempre.", ItemType.MISSAO, missao = true),
         ItemDef("livro_contas", "Livro de contas dos fundadores", "Capa de couro rachada. Na terceira página: três mil moedas da Casa Sal Branco \"pelo serviço das lanternas\".", ItemType.MISSAO, missao = true),
-    ).associateBy { it.id }
+    ).associateBy { it.id } + relics.mapValues { it.value.item() }
 
     fun item(id: String): ItemDef = items[id] ?: error("Item desconhecido: $id")
 

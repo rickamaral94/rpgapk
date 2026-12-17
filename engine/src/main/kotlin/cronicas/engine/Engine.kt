@@ -6,7 +6,7 @@ import java.util.UUID
 sealed class GameEvent {
     data class SceneEntered(val sceneId: String, val firstVisit: Boolean) : GameEvent()
     /** Fatos oficiais de um resultado (texto do roteiro), que o mestre pode narrar com suas palavras. */
-    data class OutcomeFacts(val actionLabel: String, val success: Boolean?, val text: String, val freeAction: Boolean = false, val playerText: String = "") : GameEvent()
+    data class OutcomeFacts(val actionLabel: String, val success: Boolean?, val text: String, val freeAction: Boolean = false, val playerText: String = "", val illustration: String? = null) : GameEvent()
     data class CheckRequested(val check: PendingCheck) : GameEvent()
     data class Rolled(val result: CheckResult) : GameEvent()
     data class Reward(val text: String) : GameEvent()
@@ -108,7 +108,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         prev.clues.forEach { carried["pista_$it"] = 1 }
         missionItems.forEach { carried["item_$it"] = 1 }
         applyPriorEnding(s, ending, carried, prev.relations)
+        s.inheritPolitics(prev)
         s.metNpcs.addAll(prev.metNpcs.filter { n -> content.npcs.any { it.id == n } })
+        s.npcMemories.addAll(prev.npcMemories.filter { m ->
+            veterans.any { it.id == m.hero } && content.npcs.any { it.id == m.npc }
+        }.map { it.copy(topics = emptyList()) })
         s.passDeviceScreen = all.map { it.playerName.trim().lowercase() }.distinct().size > 1
         prev.sequelId = s.id
         val ev = mutableListOf<GameEvent>()
@@ -125,7 +129,10 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         s.flags["antes_$endingId"] = 1
         for ((k, v) in flags) s.flags["antes_$k"] = v
         for ((k, v) in relations) s.relations[k] = v.coerceIn(-3, 3)
-        if (content.milestones.any { it.id == "antes_$endingId" }) s.milestones += "antes_$endingId"
+        if (content.milestones.any { it.id == "antes_$endingId" }) {
+            s.milestones += "antes_$endingId"
+            s.record(MemoryKind.MILESTONE, "antes_$endingId")
+        }
     }
 
     /** Leva uma ficha até [xp] de uma vez, sem anunciar cada nível (a ficha é nova nesta mesa). Começa descansada. */
@@ -174,9 +181,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     val isSolo: (CampaignState) -> Boolean = { it.characters.size == 1 }
 
     // ------------------------------------------------------------------ log
-    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false) {
+    fun log(s: CampaignState, kind: LogKind, text: String, source: Source = Source.MOTOR, speaker: String? = null, manual: Boolean = false, illustration: String? = null, reaction: Expression? = null, commentary: String? = null) {
         s.logSeq += 1
-        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual))
+        s.log.add(LogEntry(s.logSeq, kind, text, source, speaker, s.sceneId, manual, illustration, reaction?.name, commentary))
         while (s.log.size > 600) s.log.removeAt(0)
     }
 
@@ -197,7 +204,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
 
     /** Nome da relação com um grupo, de −3 a +3. */
     fun relationWord(v: Int) = when {
-        v <= -3 -> "hostil"; v == -2 -> "inimiga"; v == -1 -> "desconfiada"; v == 0 -> "neutra"
+        v <= -3 -> "inimiga"; v == -2 -> "hostil"; v == -1 -> "desconfiada"; v == 0 -> "neutra"
         v == 1 -> "simpática"; v == 2 -> "amiga"; else -> "aliada"
     }
 
@@ -205,16 +212,27 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     fun enterScene(s: CampaignState, id: String, ev: MutableList<GameEvent>) {
         val sc = content.scene(id)
         val first = (s.sceneVisits[id] ?: 0) == 0
+        if (s.storyMinutes == null && s.sceneId.isNotBlank()) s.storyMinutes = s.storyTime
+        if (s.sceneId != id) s.leaveRoad()
         s.reentry = !first && s.sceneId == id
         s.sceneId = id
         s.sceneVisits[id] = (s.sceneVisits[id] ?: 0) + 1
         s.phase = Phase.CENA
+        alignClock(s, first)
+        if (first && !sc.ending) s.record(MemoryKind.ARRIVAL, id)
         applyEffects(s, sc.onEnter, "enter:$id", ev)
+        if (first) {
+            s.openRoadEvent(sc)
+            allyArrival(s)
+        }
+        if (!sc.ending && !s.reentry) politicalArrival(s)
         ev += GameEvent.SceneEntered(id, first)
         if (!sc.ending) vision(s, first)?.let { ev += it }
         if (sc.ending) {
             s.endingId = id
+            s.record(MemoryKind.ENDING, id)
             s.phase = Phase.FIM
+            s.closeDispatch()
             log(s, LogKind.SISTEMA, "Final alcançado: ${content.ending(id).title}.")
             ev += GameEvent.Ending(id)
         }
@@ -277,6 +295,9 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             if (ch.once && "${sc.id}/${ch.id}" in s.usedChoices) return@mapNotNull null
             val ok = ch.requires?.eval(s) ?: true
             if (!ok && !ch.showLocked) return@mapNotNull null
+            val required = ch.requiredFunds()
+            if (ok && required > 0 && s.characters.sumOf { it.gold } < required)
+                return@mapNotNull ChoiceView(ch, false, "Saldo insuficiente. O grupo precisa de $required ${content.currency}.", null)
             ChoiceView(ch, ok, if (ok) null else "Requer: " + ch.requires!!.describe(content), ch.check?.let { checkLabel(s, it) })
         }
     }
@@ -297,8 +318,11 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val ch = view.choice
         val ev = mutableListOf<GameEvent>()
         val actor = s.activeCharacter
+        if (ch.check == null) advanceClock(s, ch.costMinutes())
         if (ch.kind != ChoiceKind.MOVER) log(s, LogKind.JOGADOR, "${actor.name}: ${ch.label}", Source.JOGADOR, actor.playerName)
         s.decisions++
+        if (ch.kind == ChoiceKind.DECIDIR && ch.check == null)
+            s.record(MemoryKind.DECISION, ch.id, actor = actor.id)
         when {
             ch.check != null -> {
                 val pc = PendingCheck(
@@ -313,13 +337,13 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             ch.combat != null -> {
                 markUsed(s, sc, ch)
                 ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
-                applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev)
+                applyEffects(s, ch.success.effects, "${sc.id}/${ch.id}/ok", ev, actor.id)
                 combat.start(s, ch.combat, ev)
             }
             else -> {
                 markUsed(s, sc, ch)
                 ch.success.textFor(s).let { if (it.isNotBlank()) ev += GameEvent.OutcomeFacts(ch.label, null, it) }
-                applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev)
+                applyOutcome(s, ch.success, "${sc.id}/${ch.id}/ok", ev, actor.id)
                 if (ch.kind != ChoiceKind.MOVER && s.autoRotate) rotateActive(s)
             }
         }
@@ -354,6 +378,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             val helper = s.characters.firstOrNull { it.id != c.id && !it.isDown && pc.skill in it.skills }
             if (helper != null) adv += "ajuda de ${helper.name}"
         }
+        if (content.pursued(s) && pc.skill in listOf(Skill.FURTIVIDADE, Skill.PERSUASAO)) dis += "perseguição regional"
         if (c.has(Condition.AJUDADO)) adv += "ajudado"
         if (c.has(Condition.ENVENENADO)) dis += "envenenado"
         if (c.has(Condition.EXAUSTO)) dis += "exausto"
@@ -382,6 +407,8 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         var bonus = Rules.mod(roller.attrs[pc.attr] ?: 10)
         parts += "${pc.attr.sigla} ${Text.signed(bonus)}"
         if (pc.skill != null && pc.skill in roller.skills) { bonus += Calc.prof(roller); parts += "proficiência ${Text.signed(Calc.prof(roller))}" }
+        val gear = roller.relicBonus(pc.skill)
+        if (gear > 0) { bonus += gear; parts += "relíquias +$gear" }
         if (roller.has(Condition.ABENCOADO)) { val b = rng.roll(4); bonus += b; parts += "bênção +$b" }
         roller.remove(Condition.AJUDADO)
         val total = kept + bonus
@@ -399,16 +426,20 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         when (pc.origin) {
             CheckOrigin.OPCAO -> {
                 val ch = sc.choices.first { it.id == pc.choiceId }
+                advanceClock(s, ch.costMinutes())
                 markUsed(s, sc, ch)
+                if (ch.kind != ChoiceKind.MOVER && ch.kind != ChoiceKind.DESCANSAR)
+                    s.record(MemoryKind.DECISION, ch.id, if (result.success) "ok" else "fail", roller.id)
                 val out = if (result.success) ch.success else (ch.failure ?: Outcome("Não deu certo."))
                 ev += GameEvent.OutcomeFacts(ch.label, result.success, out.textFor(s))
-                applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev)
+                applyOutcome(s, out, "${sc.id}/${ch.id}/${if (result.success) "ok" else "falha"}", ev, roller.id)
             }
             CheckOrigin.ACAO_LIVRE -> {
+                advanceClock(s, 10)
                 s.resolvedActions.add(pc.id)
                 val fx = if (result.success) sc.improv.successEffects else sc.improv.failureEffects
                 ev += GameEvent.OutcomeFacts(pc.reason, result.success, if (result.success) "A ação funciona." else "A ação não funciona.", freeAction = true, playerText = pc.playerText)
-                applyEffects(s, fx, "improv:${sc.id}:${if (result.success) "ok" else "falha"}", ev)
+                applyEffects(s, fx, "improv:${sc.id}:${if (result.success) "ok" else "falha"}", ev, roller.id)
             }
         }
         if (s.phase == Phase.CENA && s.autoRotate) rotateActive(s)
@@ -443,7 +474,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
     // ------------------------------------------------------------------ conversa com NPCs
     /** Retrato de quem fala numa entrada do diário (falas de personagens), ou null. */
     fun speakerPortrait(e: LogEntry): String? =
-        if (e.kind == LogKind.NPC) content.npcs.firstOrNull { it.name == e.speaker }?.portrait else null
+        if (e.kind == LogKind.NPC) content.npcs.firstOrNull { it.name == e.speaker }?.portraitFor(e.expression()) else null
 
     /**
      * Adversários já enfrentados, para o diário. Saves anteriores à 1.6.3 não guardavam a lista.
@@ -458,7 +489,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         return ids.mapNotNull { id -> content.enemies.firstOrNull { it.id == id } }
     }
 
-    fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
+    fun npcsHere(s: CampaignState): List<Npc> = if (s.prologuePending || s.emptyReef()) emptyList() else scene(s).npcs.map { content.npc(it) }.filter { n ->
         if (n.presentIf != null) return@filter n.presentIf.eval(s)
         // Ilda só aparece depois de resgatada; Rosa só depois de identificada ou aliada
         when (n.id) {
@@ -478,25 +509,27 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         val npc = npcsHere(s).firstOrNull { it.id == npcId } ?: throw RuleViolation("Este personagem não está aqui.")
         val t = availableTopics(s, npc).firstOrNull { it.id == topicId } ?: throw RuleViolation("Assunto indisponível.")
         val ev = mutableListOf<GameEvent>()
-        if (npcId !in s.metNpcs) s.metNpcs.add(npcId)
+
         if ("$npcId/$topicId" !in s.askedTopics) s.askedTopics.add("$npcId/$topicId")
         if (!narratedByAi) {
             log(s, LogKind.JOGADOR, "${s.activeCharacter.name}: ${t.question}", Source.JOGADOR, s.activeCharacter.playerName)
-            log(s, LogKind.NPC, t.answer, Source.ROTEIRO, npc.name)
+            log(s, LogKind.NPC, npc.recall(s, topicId, t.answer), Source.ROTEIRO, npc.name, reaction = npc.reaction(s, topicId))
         }
+        advanceClock(s, 5)
+        s.contact(npcId, topicId)
         ev += GameEvent.NpcAnswer(npcId, topicId, t.answer)
         val fx = buildList {
             t.clue?.let { add(Effect.AddClue(it)) }
             if (t.relationDelta != 0) add(Effect.Relation(npc.faction ?: npc.id, t.relationDelta))
             addAll(t.effects)
         }
-        applyEffects(s, fx, "topic:$npcId/$topicId", ev)
+        applyEffects(s, fx, "topic:$npcId/$topicId", ev, s.activeCharacter.id)
         return ev
     }
 
     // ------------------------------------------------------------------ efeitos (único lugar que altera o estado oficial)
-    fun applyOutcome(s: CampaignState, out: Outcome, sourceKey: String, ev: MutableList<GameEvent>) {
-        applyEffects(s, out.effects, sourceKey, ev)
+    fun applyOutcome(s: CampaignState, out: Outcome, sourceKey: String, ev: MutableList<GameEvent>, actorId: String? = null) {
+        applyEffects(s, out.effects, sourceKey, ev, actorId)
         when {
             out.combat != null -> combat.start(s, out.combat, ev)
             out.next != null -> enterScene(s, out.next, ev)
@@ -510,28 +543,77 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
         return true
     }
 
-    fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>) {
-        effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev) }
+    fun applyEffects(s: CampaignState, effects: List<Effect>, sourceKey: String, ev: MutableList<GameEvent>, actorId: String? = null) {
+        val resultIndex = ev.lastIndex
+        val result = ev.lastOrNull() as? GameEvent.OutcomeFacts
+        val before = if (result != null && content.hasScene(s.sceneId)) content.storyImage(s) else null
+        effects.forEachIndexed { i, e -> applyEffect(s, e, "$sourceKey#$i", ev, actorId) }
+        s.retireStoryItems()
+        content.settleObjectives(s, sourceKey == "enter:${s.sceneId}" && content.scene(s.sceneId).ending) {
+            log(s, LogKind.RECOMPENSA, it)
+            ev += GameEvent.Reward(it)
+        }
+        if (s.companionBond != null) allyReaction(s, "trust")
+        // Capture the consequence before applyOutcome moves the group to its next scene.
+        if (result != null && before != null) {
+            val after = content.storyImage(s)
+            if (after != before) ev[resultIndex] = result.copy(illustration = after)
+        }
     }
 
     private fun targets(s: CampaignState, t: Alvo): List<Character> =
         if (t == Alvo.TODOS) s.characters else listOf(s.activeCharacter)
 
-    private fun applyEffect(s: CampaignState, e: Effect, key: String, ev: MutableList<GameEvent>) {
+    private fun applyEffect(s: CampaignState, e: Effect, key: String, ev: MutableList<GameEvent>, actorId: String? = null) {
         fun reward(text: String) { log(s, LogKind.RECOMPENSA, text); ev += GameEvent.Reward(text) }
         when (e) {
             is Effect.AddClue -> if (e.id !in s.clues) {
-                s.clues.add(e.id); reward("Nova pista: ${content.clue(e.id).nome}")
+                s.clues.add(e.id)
+                s.record(MemoryKind.CLUE, e.id)
+                reward("Nova pista: ${content.clue(e.id).nome}")
             }
-            is Effect.SetFlag -> s.flags[e.name] = e.value
+            is Effect.SetFlag -> {
+                val event = personalEvents[e.name]
+                if (actorId != null && event != null && e.value > 0 && s.flag(e.name) == 0 &&
+                    content.npcs.any { it.id == event.first }) {
+                    s.deed(event.first, actorId, event.second, 1)
+                }
+                val newFact = e.value > 0 && s.flag(e.name) == 0
+                s.flags[e.name] = e.value
+                if (newFact) {
+                    s.resolvePromises(content, e.name, ::reward)
+                    allyReaction(s, e.name)
+                    politicalFlag(s, e.name)
+                }
+            }
             is Effect.Relation -> if (once(s, "rel:$key")) {
+                if (actorId != null && e.delta != 0) {
+                    val target = if (key.startsWith("topic:")) key.substringAfter(':').substringBefore('/') else null
+                    val witnesses = npcsHere(s).map { it.id }
+                    for (npc in content.npcs) {
+                        if (target != null && npc.id != target) continue
+                        if (npc.id != e.id && !(npc.faction == e.id && npc.id in witnesses)) continue
+                        val action = if (e.delta > 0) "Ajudou" else "Prejudicou"
+                        s.deed(npc.id, actorId, "$action · ${content.factionName(e.id)} · ${scene(s).title}", e.delta)
+                    }
+                }
                 val old = s.relation(e.id)
                 s.relations[e.id] = (old + e.delta).coerceIn(-3, 3)
                 val now = s.relations[e.id]!!
+                if (now != old) {
+                    val choice = scene(s).choices.find { key.startsWith("${s.sceneId}/${it.id}/") }
+                    val cause = choice?.label ?: when {
+                        key.startsWith("topic:") -> "Conversa em ${scene(s).title}"
+                        key.startsWith("enc:") -> "Confronto em ${scene(s).title}"
+                        else -> scene(s).title
+                    }
+                    politicalChange(s, e.id, now - old, cause, scripted = true)
+                }
+                if (now != old) s.record(MemoryKind.RELATION, e.id, if (now > old) "+" else "-")
                 if (now != old) reward("Relação com ${content.factionName(e.id)} ${if (now > old) "melhorou" else "piorou"}: agora ${relationWord(now)} (${Text.signed(now)})")
             }
             is Effect.Xp -> if (once(s, "xp:$key")) grantXp(s, e.amount, ev)
-            is Effect.GiveItem -> if (once(s, "item:$key")) {
+            is Effect.GiveItem -> if (e.repeatable || once(s, "item:$key")) {
                 val c = s.activeCharacter
                 val st = c.inventory.firstOrNull { it.itemId == e.id }
                 if (st != null) st.qty += e.qty else c.inventory.add(ItemStack(e.id, e.qty))
@@ -546,7 +628,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                     reward("${holder.name} perdeu: ${Rules.item(e.id).nome}")
                 }
             }
-            is Effect.Gold -> if (once(s, "gold:$key")) {
+            is Effect.Gold -> if (e.repeatable || once(s, "gold:$key")) {
                 if (e.amount >= 0) {
                     s.activeCharacter.gold += e.amount; reward("${s.activeCharacter.name} recebeu ${e.amount} ${content.currency}.")
                 } else {
@@ -571,16 +653,29 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Quest -> {
                 val isNew = e.id !in s.quests
                 val q = s.quests.getOrPut(e.id) { QuestState() }
+                if (isNew) s.record(MemoryKind.QUEST, e.id, QuestStatus.ATIVA.name)
                 if (isNew) reward("Nova missão: ${content.quest(e.id).nome}")
                 if (e.stage > q.stage) q.stage = e.stage
                 if (e.status != QuestStatus.ATIVA && q.status == QuestStatus.ATIVA) {
                     q.status = e.status
+                    s.resolvePromises(content, e.id, ::reward)
+                    s.record(MemoryKind.QUEST, e.id, e.status.name)
                     reward("Missão ${if (e.status == QuestStatus.CONCLUIDA) "concluída" else "falhou"}: ${content.quest(e.id).nome}")
                 }
             }
             is Effect.Reveal -> if (e.locationId !in s.discovered) { s.discovered.add(e.locationId); reward("Mapa: ${content.location(e.locationId).nome}") }
-            is Effect.Milestone -> if (e.id !in s.milestones) s.milestones.add(e.id)
+            is Effect.Milestone -> if (e.id !in s.milestones) {
+                s.milestones.add(e.id)
+                s.record(MemoryKind.MILESTONE, e.id)
+            }
             is Effect.Rest -> {
+                // In these two scenes the scripted jump already accounts for the sleep.
+                if (!(e.long && key.startsWith("enter:") && s.sceneId in setOf("c1_sonho", "b3_vespera")))
+                    advanceClock(s, when {
+                        !e.long -> 60
+                        s.sceneId == "a1_conselho" -> (720 - s.storyTime % 1440).coerceIn(0,480)
+                        else -> 480
+                    })
                 for (c in s.characters) if (e.long) Progression.longRest(c) else Progression.shortRest(c)
                 reward(if (e.long) "Descanso longo: PV e recursos restaurados." else "Descanso curto: PV e habilidades de descanso curto recuperados.")
                 if (once(s, "rest_lucidez:$key")) for (c in s.characters.filter { it.maxLucidez > 0 }) {
@@ -616,7 +711,7 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
             is Effect.Meet -> if (e.npcId !in s.metNpcs) s.metNpcs.add(e.npcId)
             is Effect.If -> {
                 val branch = if (e.cond.eval(s)) e.then else e.otherwise
-                branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev) }
+                branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev, actorId) }
             }
         }
     }

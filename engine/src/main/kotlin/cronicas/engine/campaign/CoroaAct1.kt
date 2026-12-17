@@ -19,6 +19,8 @@ object CoroaAct1 {
             npcs = listOf("hugo", "berta"),
             onEnter = listOf(revela("pedravau"), conhece("hugo"), conhece("berta"), marco("chegada")),
             choices = listOf(
+                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 coroas)", "Berta vende. O grupo pode carregar até 3.", "Berta entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, palavras = listOf("comprar", "cura", "loja")),
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 coroas)", "Berta vende. O grupo pode carregar até 2.", "Berta entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("aceitar", "Ajudar Hugo a encontrar Elinor", CONVERSAR, "Hugo explica o que aconteceu e aceita qualquer ajuda.",
                     sucesso = out("""
                         Hugo aperta as mãos de vocês, ainda tremendo.
@@ -46,7 +48,7 @@ object CoroaAct1 {
                     teste = teste(Skill.HISTORIA, 12, vantagemSe = any(origem("aprendiz"), origem("acolito")), porque = "Você já leu essa história nos livros"),
                     sucesso = out("""
                         Na canção, o Rei-Ferreiro usa fogo de dragão para fazer a coroa. Você se lembra de um detalhe que o bardo deixou de fora. O rei tirou uma brasa do peito do dragão enquanto ele dormia e a colocou na coroa.
-                        """, marca("lenda_brasa"), xp(10)),
+                        """, marca("lenda_brasa"), pista("verdade_coroa"), xp(10)),
                     falha = out("O bardo canta doze estrofes sobre um rei, uma coroa e uma donzela que ninguém lembra quem era. Você só aprende que ele não sabe rimar."),
                     palavras = listOf("bardo", "canção", "lenda", "coroa", "história")),
                 ir("sair", "Sair para a praça", "c1_praca", requer = any(used("c1_javali", "aceitar"), visited("c1_praca")), palavras = listOf("sair", "praça", "rua")),

@@ -88,7 +88,7 @@ object World {
             "Vingar seu povo e recuperar o Coração, nem que seja à força.", "npc_taren", "recife",
             "Impetuoso, orgulhoso, sarcástico com os \"da vila\". Respeita quem enfrenta a Prova da Maré ou o vence de forma justa.",
             listOf(
-                Topic("raiva", "Por que tanto ódio da vila?", "Seus avós acenderam lanternas falsas para afundar um navio cheio do meu povo. Depois roubaram nosso coração e o puseram numa torre para enfeitar a vergonha."),
+                Topic("raiva", "Por que tanto ódio da vila?", "Seus avós acenderam lanternas falsas para afundar um navio cheio do meu povo. Depois roubaram nosso coração e o puseram numa torre para enfeitar a vergonha.", clue = "lanternas_falsas"),
                 Topic("caminho", "Existe outra entrada para a Gruta do Eco?", "Pelo mar, num barco do Recife, por baixo do farol. Só mostro a quem merece.", requires = flag("taren_respeita"), effects = listOf(marca("barco_recife"))),
             )),
         Npc("anselmo", "Frei Anselmo", "Guardião do Arquivo do Templo das Marés",
@@ -97,7 +97,7 @@ object World {
             "Gentil, culpado, fala em sussurros e cita provérbios do mar.",
             listOf(
                 Topic("arquivo", "O que guarda o arquivo?", "Crônicas, mapas de correntes, registros de nascimentos... e alguns livros que talvez fosse melhor queimar."),
-                Topic("estrela", "O que sabe da Estrela de Ondral?", "(Ele tira os óculos.) Sei que os fundadores desta vila pediram perdão ao mar a vida inteira. Procure o diário de Aurélio Brisa, o primeiro faroleiro.", requires = all(clue("estrela_ondral"), noFlag("diario_obtido"))),
+                Topic("estrela", "O que sabe da Estrela de Ondral?", "(Ele tira os óculos.) Sei que os fundadores desta vila pediram perdão ao mar a vida inteira. Procure o diário do primeiro faroleiro.", requires = all(clue("estrela_ondral"), noFlag("diario_obtido"))),
                 Topic("diario", "O que fazemos com o diário?", "Agora ele é de vocês, e o peso também. Carreguei esse segredo por quarenta anos. Façam com ele o que eu não tive coragem de fazer.", requires = flag("diario_obtido")),
             )),
         Npc("ilda", "Ilda Maresia", "Faroleira da Vigília",
@@ -311,7 +311,7 @@ object World {
     )
 
     val quests = listOf(
-        QuestDef("q_farol", "Reacender o Farol da Vigília", listOf("Descobrir por que o farol apagou", "Encontrar a Pedra-Aurora", "Decidir o destino do farol")),
+        QuestDef("q_farol", "O destino do Farol da Vigília", listOf("Descobrir por que o farol apagou", "Encontrar a Pedra-Aurora", "Decidir o destino do farol")),
         QuestDef("q_ilda", "Encontrar Ilda Maresia", listOf("Procurar pistas da faroleira", "Descobrir onde ela está", "Resgatá-la")),
         QuestDef("q_faccoes", "Duas Marés", listOf("Ouvir o Consórcio e os Filhos do Recife", "Conquistar a confiança de um dos lados")),
         QuestDef("q_verdade", "Os segredos de Brisaleira", listOf("Investigar o passado da vila", "Decidir o que fazer com a verdade")),

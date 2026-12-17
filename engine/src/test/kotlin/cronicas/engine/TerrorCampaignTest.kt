@@ -53,7 +53,7 @@ class TerrorCampaignTest {
         val st = s.state
         for (f in listOf("cantiga", "lucio_amigo", "lucio_salvo", "lembraram", "sino_tocado", "ferraz_revelado"))
             assertTrue("faltou $f", f in st.flags)
-        assertTrue(st.characters.any { it.itemCount("badalo") > 0 })
+        assertTrue(st.characters.none { it.itemCount("badalo") > 0 }) // reinstalado no sino
         val ep = s.engine.epilogue(st)
         assertTrue(ep, ep.contains("Investigadores do Breu"))
         assertTrue(st.log.none { it.source == Source.IA })

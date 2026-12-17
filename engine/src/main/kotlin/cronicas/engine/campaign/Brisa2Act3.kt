@@ -16,7 +16,7 @@ object Brisa2Act3 {
 
     val scenes = listOf(
         Scene(
-            "b3_vespera", 3, "A noite da maré grande", "vila", "cena_bruma",
+            "b3_vespera", 3, "A noite da maré grande", "vila", "cena_b3_vespera",
             """
             Vocês dormiram algumas horas, até o fim da tarde. O sol se põe vermelho. Pela primeira vez em três noites, o sino não espera a meia-noite: começa a tocar assim que escurece e não para mais.
 
@@ -42,7 +42,7 @@ object Brisa2Act3 {
             ),
         ),
         Scene(
-            "b3_sino", 3, "A Superintendente no rochedo", "sino", "cena_passadico",
+            "b3_sino", 3, "A Superintendente no rochedo", "sino", "cena_b3_sino",
             """
             O rochedo do sino está cercado de lanternas. A corrente de bronze treme como uma corda de violão. Atrás do rochedo, um bote rápido do Consórcio espera, com dois remadores.
 
@@ -81,7 +81,7 @@ object Brisa2Act3 {
             ),
         ),
         Scene(
-            "b3_canto", 3, "O Canto do Retorno", "sino", "cena_farol",
+            "b3_canto", 3, "O Canto do Retorno", "sino", "cena_b3_canto",
             """
             O rochedo é de vocês. A parede escura do mar já passou do recife e avança pela lama, mais alta do que o farol. O vento cheira a sal e a trovão.
 
@@ -116,7 +116,7 @@ object Brisa2Act3 {
             ),
         ),
         Scene(
-            "b3_onda", 3, "A Grande Onda", "sino", "cena_bruma",
+            "b3_onda", 3, "A Grande Onda", "sino", "cena_b3_onda",
             """
             O mar volta de uma vez. A água passa por cima do recife com um rugido, engole o casco da Estrela e corre pela lama na direção da vila.
             """.trimIndent(),
@@ -135,7 +135,7 @@ object Brisa2Act3 {
             ),
         ),
         Scene(
-            "b3_contrato", 3, "O amanhecer", "vila", "cena_depois_bruma",
+            "b3_contrato", 3, "O amanhecer", "vila", "cena_b3_contrato",
             """
             Amanhece. O mar está de volta onde sempre esteve. Os barcos de Brisaleira flutuam nas docas, balançando como se nada tivesse acontecido. Na praia, as crianças correm atrás das ondas.
 

@@ -1,14 +1,14 @@
-name: Verificar campanhas e APK
+name: Publicar Crônicas da Maré
 on:
   push:
-    branches: [revisao/rolagem-172]
+    branches: ['publicacao/v*', '!publicacao/v1.7.3']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  validar:
+  compilar:
+    if: startsWith(github.ref, 'refs/heads/publicacao/v')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,25 +18,105 @@ jobs:
           java-version: '17'
           distribution: temurin
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
-      - run: ./gradlew :engine:test :app:assembleDebug -PtesteIsolado=true --stacktrace --max-workers=2
-      - run: python3 tools/art/check-apk.py app/build/outputs/apk/debug/*.apk
-      - name: Conferir pacote e registrar resultados
+      - run: ./gradlew :engine:test :app:assembleRelease --max-workers=2
+      - name: Validar compilação
         run: |
-          apk=app/build/outputs/apk/debug/app-debug.apk
-          test "$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "1s/^package: name='\([^']*\)'.*/\1/p")" = "io.github.rickamaral94.cronicasdamare.teste172"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
-          sha256sum "$apk"
-          unzip -p "$apk" res/drawable-nodpi-v4/dado_coroado.webp > /tmp/dado.webp || unzip -p "$apk" "res/*/dado_coroado.webp" > /tmp/dado.webp
-          cmp /tmp/dado.webp app/src/main/res/drawable-nodpi/dado_coroado.webp
-          python3 - <<'PYTEST'
-          import glob, xml.etree.ElementTree as ET
-          results = [ET.parse(file).getroot() for file in glob.glob('engine/build/test-results/test/TEST-*.xml')]
-          for key in ['tests', 'skipped', 'failures', 'errors']:
-              print(key, sum(int(node.get(key, 0)) for node in results))
-          PYTEST
-          mv "$apk" app/build/outputs/apk/debug/CronicasDaMare-1.7.2-teste.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          python3 tools/art/check-apk.py unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging unsigned.apk > info
+          grep -F "package: name='io.github.rickamaral94.cronicasdamare'" info
+          if [[ "$GITHUB_REF_NAME" == publicacao/v2.0.8.4 ]]; then grep -F "versionCode='42' versionName='2.0.8.4'" info; fi
+          version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" info)
+          test "$GITHUB_REF_NAME" = "publicacao/v$version"
+          grep -F "application-label:'Crônicas da Maré'" info
+      - name: Assinar com a chave permanente
+        env:
+          SIGNING: ${{ secrets.CRONICAS_SIGNING }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          test -n "$SIGNING" || { echo "::error::Configure CRONICAS_SIGNING"; exit 1; }
+          jq -er .keystore <<< "$SIGNING" | base64 -d > "$key"
+          export STORE_PASS="$(jq -er .password <<< "$SIGNING")"
+          alias_name=$(jq -er .alias <<< "$SIGNING")
+          unset SIGNING
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" sign --ks "$key" --ks-key-alias "$alias_name" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out CronicasDaMare.apk unsigned.apk
+          "$bt/apksigner" verify --verbose --print-certs CronicasDaMare.apk > cert || { cat cert; exit 1; }
+          cat cert
+          grep -Fx 'Number of signers: 1' cert
+          test "$(sed -n 's/^.*Signer.* certificate SHA-256 digest: //p' cert | sort -u)" = 25b4e7eb926a6884af472a855a567beab010bc371ac9806794f312bbb8ba751d
       - uses: actions/upload-artifact@v4
         with:
-          name: cronicas-teste
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: oficial
+          path: CronicasDaMare.apk
+  formulario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Preparar um aparelho Android 13 temporário
+        run: |
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "emulator" "system-images;android-33;default;x86_64"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -f -n teste -p "$ANDROID_AVD_HOME/teste.avd" -k 'system-images;android-33;default;x86_64' -d pixel_2
+          test -s "$ANDROID_AVD_HOME/teste.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/teste.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" >"$ANDROID_AVD_HOME/teste.ini"
+          emulator -list-avds
+          sudo setfacl -m u:$USER:rw /dev/kvm
+          emulator -avd teste -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim -cores 2 -memory 2048 > /tmp/emulator.log 2>&1 &
+          sleep 5
+          kill -0 $! || { tail -30 /tmp/emulator.log; exit 1; }
+          timeout 120 adb wait-for-device || { tail /tmp/emulator.log; exit 1; }
+      - name: Compilar aplicativo e testes
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --max-workers=2
+      - name: Conferir a posição da ficha e o retorno à campanha
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          adb shell getprop sys.boot_completed
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent 82
+          find app/build/outputs -name '*.apk'
+          adb install -t app/build/outputs/apk/debug/*.apk
+          adb install -t app/build/outputs/apk/androidTest/debug/*.apk
+          adb shell pm list instrumentation
+          failed=0
+          adb shell wm size 1080x1440
+          for test in E_DadoMusicaSomTest#d20Tridimensional I_AvataresEArteTest#pinturasAbremNoAparelho K_RolagemFichaTest#livre K_RolagemFichaTest#guiado K_RolagemFichaTest#retornoCampanha J_ContinuacaoTest#jornadas J_ContinuacaoTest#combateVisual J_ContinuacaoTest#retomada J_ContinuacaoTest#capitulo1ContinuaNoCapitulo2; do
+            echo "$test"
+            adb shell am instrument -w -e class "cronicas.app.$test" io.github.rickamaral94.cronicasdamare.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result
+            grep -F 'OK (1 test)' /tmp/result || { adb logcat -d -s CronicasTeste | tail -40; adb logcat -d -s AndroidRuntime | tail -50; failed=1; }
+          done
+          exit "$failed"
+
+
+  publicar:
+    needs: [compilar, formulario]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oficial
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo 'Correções acumuladas de pagamentos, missões, finais, calendário, facções, inventário e continuidade. Imagens e contexto do mestre acompanham a presença dos personagens. Atualização direta sobre o APK anterior.' > notas
+          echo >> notas
+          sha256sum CronicasDaMare.apk >> notas
+          gh release create "${GITHUB_REF_NAME#publicacao/}" CronicasDaMare.apk --target "$GITHUB_SHA" --title 'Crônicas da Maré' --notes-file notas --latest

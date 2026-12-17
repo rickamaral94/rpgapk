@@ -34,10 +34,10 @@ class GameSession(
 
     fun save() = persist(state)
 
-    private fun narrate(n: Narration, speaker: String? = null, kind: LogKind = LogKind.NARRACAO) {
+    private fun narrate(n: Narration, speaker: String? = null, kind: LogKind = LogKind.NARRACAO, illustration: String? = null) {
         lastFallback = n.fallbackReason
         if (n.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${n.fallbackReason}). Usando o texto do roteiro guiado.")
-        engine.log(state, kind, n.text, n.source, speaker)
+        engine.log(state, kind, n.text, n.source, speaker, illustration = illustration)
     }
 
     /** Converte eventos do motor em narração (IA ou roteiro) e salva. */
@@ -47,14 +47,17 @@ class GameSession(
         fun ready() { if (!announced) { announced = true; beforeNarration?.invoke() } }
         for (e in events) when (e) {
             is GameEvent.Rolled -> lastRoll = e.result
-            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) { ready(); narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial)) }
+            is GameEvent.OutcomeFacts -> if (e.text.isNotBlank()) { ready(); narrate(master.outcomeNarration(engine, state, e, lastRoll, onPartial), illustration = e.illustration) }
             is GameEvent.SceneEntered -> {
                 val sc = engine.content.scene(e.sceneId)
                 if (sc.ending) {
-                    engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO)
+                    engine.log(state, LogKind.NARRACAO, engine.epilogue(state), Source.ROTEIRO, illustration = engine.content.storyImage(state))
                 } else if (state.reentry && engine.entryText(state).isBlank()) {
                     // Voltou ao mesmo lugar depois de uma luta ali e nada mudou: não reapresenta a cena.
-                } else { ready(); narrate(master.sceneNarration(engine, state, onPartial)) }
+                } else {
+                    ready()
+                    narrate(master.sceneNarration(engine, state, onPartial), illustration = engine.content.storyImage(state))
+                }
             }
             is GameEvent.Vision -> engine.log(state, LogKind.VISAO, e.text, Source.ROTEIRO, e.characterName)
             is GameEvent.LevelUp -> pendingLevelUps += e.report
@@ -77,13 +80,30 @@ class GameSession(
 
     /** Fala livre com um NPC. O mestre responde; se usar uma informação oficial, o motor a registra. */
     fun talkFree(npcId: String, text: String) {
+        if (state.phase != Phase.CENA) throw RuleViolation("Agora não é hora de conversar.")
         val npc = engine.content.npc(npcId)
         if (engine.npcsHere(state).none { it.id == npcId }) throw RuleViolation("${npc.name} não está aqui.")
+        val line = text.trim().replace(Regex("\\s+"), " ")
+        val promising = (line.startsWith("Prometo ", ignoreCase = true) && !line.endsWith("?"))
+        if (promising && line.length > 180) throw RuleViolation("Escreva sua promessa em até 180 caracteres.")
+        val tracked = promising && state.registerPromise(engine.content, npcId, line)
         engine.log(state, LogKind.JOGADOR, "${state.activeCharacter.name} → ${npc.name}: $text", Source.JOGADOR, state.activeCharacter.playerName)
+        if (promising) {
+            engine.advanceClock(state, 5)
+            lastFallback = null
+            engine.log(state, LogKind.NPC, "Vou guardar sua palavra, ${state.activeCharacter.name}.",
+                Source.ROTEIRO, npc.name, reaction = npc.reaction(state))
+            engine.log(state, LogKind.SISTEMA, if (tracked) "O desfecho do grupo decide esta promessa. A confiança muda para quem deu a palavra."
+                else "Promessa livre registrada no Grimório, sem verificação automática.")
+            save()
+            return
+        }
         val r = master.npcReply(engine, state, npcId, text, onPartial)
         lastFallback = r.fallbackReason
         if (r.fallbackReason != null) engine.log(state, LogKind.SISTEMA, "A IA não conseguiu responder (${r.fallbackReason}). Usando o roteiro guiado.")
-        engine.log(state, LogKind.NPC, r.text, r.source, npc.name)
+        val answer = if (r.source == Source.IA) r.text else npc.recall(state, r.topicId, r.text)
+        if (r.topicId == null) { state.contact(npcId); engine.advanceClock(state, 5) }
+        engine.log(state, LogKind.NPC, answer, r.source, npc.name, reaction = npc.reaction(state, r.topicId))
         val ev = if (r.topicId != null) engine.talk(state, npcId, r.topicId, narratedByAi = true) else emptyList()
         process(ev)
     }
@@ -107,6 +127,7 @@ class GameSession(
                 talkFree(plan.npcId, text); null
             }
             is FreeActionPlan.Narrate -> {
+                engine.advanceClock(state, 5)
                 engine.logFreeAction(state, text)
                 narrate(plan.narration)
                 save(); null
@@ -115,7 +136,12 @@ class GameSession(
         }
     }
 
-    fun combatAct(action: CombatAction, manual: List<Int>? = null) = process(engine.combat.act(state, action, manual))
+    fun combatAct(action: CombatAction, manual: List<Int>? = null) {
+        val previous = state.logSeq
+        val events = engine.combat.act(state, action, manual)
+        state.combat?.actionStart = previous
+        process(events)
+    }
 
     fun finishCombat() = process(engine.combat.finish(state))
 

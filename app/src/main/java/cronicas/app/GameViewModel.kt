@@ -81,6 +81,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         rememberEndings(saves.filter { it.ended }.map { it.contentId })
     }
 
+    fun finished(id: String) = id in completed
+
     fun unlocked(adv: CampaignContent): Boolean = adv.continues?.let { it in completed } ?: true
 
     fun selectAdventure(id: String) {
@@ -145,18 +147,54 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         var last: String? = null
         while (isActive) {
             delay(rnd.nextLong(35_000, 95_000))
+            if (!audio.ambientOn || !audio.effectsOn || !audio.isForeground || narrator.speaking) continue
+            if (screen == Screen.Home || screen == Screen.NewCampaign) {
+                val sound = if (screen == Screen.Home) "lareira" else "chuva"
+                audio.sfx(sound, 0.42f, pan = if (screen == Screen.Home) -0.22f else 0.22f)
+                continue
+            }
+            if (screen != Screen.Game) continue
             val v = view ?: continue
-            val pool = content.ambientSfx.filter { it != last }
+            if (v.prologuePending || !audio.effectsOn || narrator.speaking) continue
+            val scene = content.scene(v.sceneId)
+            val local = when {
+                "taverna" in scene.image || scene.location == "acampamento" -> listOf("lareira", "rangido")
+                scene.location in setOf("cais", "praia", "travessia", "passadico") -> listOf("ondas", "rangido")
+                scene.location in setOf("toca_funda", "monte", "gruta_eco") -> listOf("gotejar", "rangido")
+                else -> emptyList()
+            }
+            val cycle = when {
+                content.lucidez && v.dark -> listOf("sussurro", "respiracao")
+                scene.location in setOf("vila", "praia", "cais", "passadico", "leito") -> if (v.dark) listOf("rangido", "ondas") else listOf("ondas")
+                scene.location in setOf("pedravau", "estrada", "encruzilhada", "bosque") -> if (v.dark) listOf("rangido") else listOf("chuva")
+                else -> emptyList()
+            }
+            val candidates = ((content.sceneAmbience[v.sceneId].orEmpty() + local).ifEmpty { content.ambientSfx.toList() } + cycle).distinct()
+            val pool = candidates.filter { it != last }.ifEmpty { candidates }
             if (pool.isEmpty() || v.phase != Phase.CENA || busy != null || !audio.isForeground) continue
             val name = pool[rnd.nextInt(pool.size)]
             last = name
-            audio.sfx(name, rnd.nextDouble(0.3, 0.55).toFloat(), pan = (if (rnd.nextBoolean()) 1 else -1) * rnd.nextDouble(0.5, 1.0).toFloat())
+            audio.sfx(name, (if (v.dark) rnd.nextDouble(0.21, 0.40) else rnd.nextDouble(0.3, 0.55)).toFloat(), pan = (if (rnd.nextBoolean()) 1 else -1) * rnd.nextDouble(0.5, 1.0).toFloat())
         }
     }
 
     // ------------------------------------------------------------------ campanhas
     fun refreshCampaigns() {
         viewModelScope.launch { campaigns = withContext(worker) { listAndUnlock() } }
+    }
+
+    var recap by mutableStateOf<SessionRecap?>(null)
+        private set
+
+    fun dismissRecap() { recap = null }
+
+    fun resumeCampaign(id: String) = launchWork("Abrindo campanha…") {
+        val state = store.load(id)
+        val adventure = Campaigns.byId(state.contentId)
+        if (adventure != null && !state.prologuePending && state.phase != Phase.FIM &&
+            System.currentTimeMillis() - state.updatedAt >= 30 * 60_000L) {
+            recap = adventure.sessionRecap(state)
+        } else openCampaignNow(id)
     }
 
     fun openCampaign(id: String) = launchWork("Abrindo campanha…") { openCampaignNow(id) }
@@ -196,7 +234,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val next = prev.sequelId
         if (next != null && store.exists(next)) { openCampaignNow(next); return@launchWork }
         if (next != null) { prev.sequelId = null; store.save(prev) } // o save do capítulo seguinte foi apagado: pode começar de novo
-        narrator.skip(); diceQueue.clear()
+        narrator.skip(); audio.cancelScheduledSfx(); diceQueue.clear()
         session = null; view = null
         content = sequel
         continuing = prev
@@ -275,6 +313,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun beginJourney() { narrator.skip(); act("O mestre está narrando…") { it.beginJourney() } }
     fun roll(manual: List<Int>?, rollerId: String?) = act("Rolando…") { it.roll(manual, rollerId) }
     fun freeAction(text: String) = act("O mestre está pensando…") { s -> s.freeAction(text)?.let { message = it } }
+    fun respondRoad(id: String, accept: Boolean) = act("Resolvendo o encontro…") { it.respondRoad(id, accept) }
+    fun observeWatch(scene: String) = act("Observando…") { it.observeWatch(scene) }
+    fun waitHalfHour() = act("Esperando…") { it.waitHalfHour() }
+    fun civic(action: CivicAction, scene: String) = act("Atualizando a região…") { it.civic(action, scene) }
+    fun timedTask() = act("Resolvendo entrega…") { it.timedTask() }
+    fun acquireRelic(id: String) = act("Obtendo relíquia…") { it.acquireRelic(id) }
+    fun changeRelic(hero: String, id: String, recipient: String? = null) = act("Atualizando ficha…") { it.changeRelic(hero, id, recipient) }
+    fun inviteAlly(npc: String) = act("Convidando…") { it.inviteAlly(npc) }
+    fun dismissAlly() = act("Despedindo-se…") { it.dismissAlly() }
+    fun askFavor(npc: String, favor: Favor) = act("Conversando…") { it.askFavor(npc, favor) }
     fun talkTopic(npc: String, topic: String) = act("Conversando…") { it.talkTopic(npc, topic) }
     fun talkFree(npc: String, text: String) = act("Conversando…") { it.talkFree(npc, text) }
     fun combat(action: CombatAction, manual: List<Int>? = null) = act("Resolvendo…") { it.combatAct(action, manual) }
@@ -319,10 +367,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 val newActive = snap.activeCharacter
                 // "passe o aparelho" só quando a vez muda dentro da mesma campanha (não ao abrir outra)
                 if (snap.passDeviceScreen && prev?.id == snap.id && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
-                val spoken = snap.log.filter { it.id > prevSeq && (it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { entry ->
+                val spoken = snap.log.filter { it.id > prevSeq && (it.commentary != null || it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { entry ->
                     when (entry.kind) {
                         LogKind.VISAO -> "Só ${entry.speaker ?: "uma pessoa do grupo"} percebe isso. ${entry.text}" to false
-                        else -> entry.text to (entry.kind == LogKind.NPC)
+                        else -> (entry.commentary ?: entry.text) to (entry.kind == LogKind.NPC)
                     }
                 }
                 if (spoken.isNotEmpty()) narrator.speakParts(spoken)
@@ -461,7 +509,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun importBackup(uri: Uri) = launchWork("Restaurando backup…") {
         val cr = getApplication<Application>().contentResolver
-        val text = cr.openInputStream(uri)?.use { String(it.readBytes()) } ?: throw BackupException("Não foi possível ler o arquivo.")
+        // teto generoso: backup é um JSON de campanha; arquivo gigante não pode derrubar o app por OOM
+        val bytes = cr.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(1 shl 16)
+            while (true) { val n = input.read(buf); if (n <= 0) break
+                if (out.size() + n > 16 * 1024 * 1024) throw BackupException("Arquivo grande demais para ser um backup do jogo.")
+                out.write(buf, 0, n) }
+            out.toByteArray()
+        } ?: throw BackupException("Não foi possível ler o arquivo.")
+        val text = String(bytes)
         val st = store.importBackup(text)
         campaigns = listAndUnlock()
         message = "Campanha restaurada: \"${st.name}\"."

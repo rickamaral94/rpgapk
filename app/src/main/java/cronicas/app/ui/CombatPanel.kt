@@ -1,6 +1,9 @@
 package cronicas.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +19,8 @@ import androidx.compose.ui.unit.sp
 import cronicas.app.GameViewModel
 import cronicas.engine.*
 
-/** Combate por turnos com posições simples (Perto / Longe / Atrás de cobertura), sem tabuleiro. */
+/** As duas visões usam as mesmas ações e rolagens. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun CombatPanel(vm: GameViewModel, v: CampaignState) {
     val cs = v.combat ?: return
@@ -26,11 +30,35 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
     var picker by remember { mutableStateOf<Picker?>(null) }
 
     fun perform(a: CombatAction) {
+        if (vm.busy != null) return
         val n = vm.d20Needed(a)
         if (physical && vm.audio.physicalDice && n > 0) pending = a to n else vm.combat(a)
     }
 
-    InfoCard(Modifier.padding(top = 8.dp).testTag("painel_combate")) {
+    var details by remember { mutableStateOf(false) }
+    if (pending == null) BattleStage(vm, v, ::perform)
+    if (vm.busy != null) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        return
+    }
+    val shortcuts = remember { List(4) { BringIntoViewRequester() } }
+    val scope = rememberCoroutineScope()
+    val turn = vm.engine.combat.currentCharacter(v)
+    if (pending == null && cs.outcome == null && turn != null) {
+        val hasSkills = Calc.abilities(turn).any { it.uso == AbilityUse.ACAO || it.uso == AbilityUse.ACAO_BONUS }
+        val labels = listOf("Atacar", "Mover", "Habilidades", "Mais ações")
+        for (row in 0..1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (i in row * 2..row * 2 + 1) {
+                Button(onClick = { scope.launch { shortcuts[i].bringIntoView() } },
+                    modifier = Modifier.weight(1f), enabled = i != 2 || hasSkills,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp)) { Text(labels[i]) }
+            }
+        }
+    }
+    if (pending == null) TextButton({ details = !details }, Modifier.fillMaxWidth()) {
+        Text(if (details) "Recolher detalhes" else "Terreno, defesas e condições")
+    }
+    if (details && pending == null) InfoCard(Modifier.padding(top = 8.dp)) {
         Text("⚔ ${enc.title} · rodada ${cs.round}", fontWeight = FontWeight.Bold, color = Coral)
         Text(enc.terrain, fontSize = 12.sp, color = Mist)
         SectionTitle("Ordem de iniciativa")
@@ -102,7 +130,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
             Switch(physical, { physical = it }, Modifier.testTag("combate_dado_fisico")); Spacer(Modifier.width(6.dp)); Text("Usar dado físico nas rolagens", fontSize = 13.sp)
         }
 
-        SectionTitle("Mover (você está: ${myZone.nome})")
+        SectionTitle("Mover (você está: ${myZone.nome})", Modifier.bringIntoViewRequester(shortcuts[1]).padding(bottom = 12.dp))
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             OutlinedButton(onClick = { picker = Picker.MoveNear }, enabled = !cs.moved, modifier = Modifier.padding(end = 4.dp).testTag("mover_perto")) { Text("Perto de…") }
             OutlinedButton(onClick = { perform(CombatAction.Move(Zone.LONGE)) }, enabled = !cs.moved && myZone != Zone.LONGE, modifier = Modifier.padding(end = 4.dp)) { Text("Longe") }
@@ -110,7 +138,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
         }
         Text("Perto: corpo a corpo. Longe: só à distância e magias. Cobertura: +3 de Defesa contra ataques à distância.", fontSize = 11.sp, color = Mist)
 
-        SectionTitle("Atacar")
+        SectionTitle("Atacar", Modifier.bringIntoViewRequester(shortcuts[0]).padding(bottom = 12.dp))
         val weapons = c.inventory.map { Rules.item(it.itemId) }.filter { it.tipo == ItemType.ARMA }.distinctBy { it.id }
         var weaponId by remember(c.id) { mutableStateOf(c.weapon) }
         Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -133,7 +161,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
 
         val abilities = Calc.abilities(c).filter { it.uso == AbilityUse.ACAO || it.uso == AbilityUse.ACAO_BONUS }
         if (abilities.isNotEmpty()) {
-            SectionTitle("Habilidades e magias")
+            SectionTitle("Habilidades e magias", Modifier.bringIntoViewRequester(shortcuts[2]).padding(bottom = 12.dp))
             abilities.forEach { a ->
                 val res = a.custo?.let { (r, n) -> (c.resources[r] ?: 0) >= n } ?: true
                 val slotFree = if (a.uso == AbilityUse.ACAO) !cs.acted else !cs.bonusUsed
@@ -155,7 +183,7 @@ fun CombatPanel(vm: GameViewModel, v: CampaignState) {
             }
         }
 
-        SectionTitle("Outras ações")
+        SectionTitle("Outras ações", Modifier.bringIntoViewRequester(shortcuts[3]).padding(bottom = 12.dp))
         FlowRowCompat {
             if (c.itemCount("pocao_cura") > 0) OutlinedButton(onClick = { picker = Picker.Potion }, enabled = !cs.acted) { Text("Poção (${c.itemCount("pocao_cura")})") }
             OutlinedButton(onClick = { perform(CombatAction.Dodge) }, enabled = !cs.acted, modifier = Modifier.testTag("esquivar")) { Text("Esquivar") }

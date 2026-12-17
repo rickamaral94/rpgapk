@@ -291,7 +291,7 @@ private fun SummarySection(d: CharacterDraft, solo: Boolean, content: CampaignCo
 
 /** Ficha completa em linguagem clara (usada na criação e durante o jogo). */
 @Composable
-fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = null, maxLevel: Int = Rules.MAX_LEVEL) {
+fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = null, maxLevel: Int = Rules.MAX_LEVEL, currency: String? = null) {
     val cd = Rules.clazz(c.clazz)
     InfoCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -317,7 +317,7 @@ fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = nul
         LabeledRow("Arma", "${w.nome}: ${Text.signed(Calc.attackBonus(c))} para acertar, ${w.dano}${Text.signed(Calc.mod(c, Calc.weaponAttr(c)))} de dano")
         if (cd.atributoMagia != null) LabeledRow("CD das magias", "${Calc.spellDc(c)}")
         LabeledRow("Bônus de proficiência", Text.signed(Calc.prof(c)))
-        LabeledRow("Dinheiro inicial", "${c.gold} moedas")
+        LabeledRow(if (currency == null) "Dinheiro inicial" else "Saldo", "${c.gold} ${currency ?: "moedas"}")
     }
     SectionTitle("Atributos")
     if (c.pendingAttrPoints > 0 && onSpend != null) Text("Você tem ${c.pendingAttrPoints} ponto(s) de atributo para distribuir: toque em +.", color = Lamp)
@@ -347,7 +347,7 @@ fun CharacterSheet(c: Character, solo: Boolean, onSpend: ((Attr) -> Unit)? = nul
     SectionTitle("Equipamento")
     c.inventory.forEach { st ->
         val it = Rules.item(st.itemId)
-        Text("• ${it.nome}${if (st.qty > 1) " ×${st.qty}" else ""}${if (c.weapon == it.id || c.armor == it.id) " (em uso)" else ""}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text("• ${it.nome}${if (st.qty > 1) " ×${st.qty}" else ""}${if (c.weapon == it.id || c.armor == it.id || it.id in c.wornRelics.values) " (em uso)" else ""}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Text(it.descricao, fontSize = 12.sp, color = Mist)
     }
     Text("Traço de origem: ${Rules.origin(c.origin).traco}", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))

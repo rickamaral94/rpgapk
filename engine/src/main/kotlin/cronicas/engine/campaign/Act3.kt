@@ -9,7 +9,9 @@ object Act3 {
 
     private fun fim(id: String, titulo: String, narracao: String, brief: String) = Scene(
         id, 3, titulo, "farol", World.endings.first { it.id == id }.image, narracao.trimIndent(), aiBrief = brief,
-        onEnter = listOf(marco("final"), xp(150), missao("q_farol", 2, QuestStatus.CONCLUIDA)),
+        onEnter = listOf(marco("final"), xp(150), missao("q_farol", 2,
+            if (id == "fim_bruma") QuestStatus.FALHOU else QuestStatus.CONCLUIDA)) +
+            if (id == "fim_luz" || id == "fim_pacto") listOf(se(flag("aceitou"), ouro(25))) else emptyList(),
         choices = emptyList(), ending = true,
     )
 
@@ -172,9 +174,9 @@ object Act3 {
                     palavras = listOf("devolver", "passagem", "libertar", "afogados", "coração")),
                 opcao("vender", "Entregar a pedra ao Consórcio", DECIDIR, "Dinheiro para a vila e para vocês; a bruma ficará mais forte.",
                     requer = all(item("pedra_aurora"), any(flag("acordo_consorcio"), rel("consorcio", 1))), mostrarBloqueada = true,
-                    sucesso = out("Vocês descem a escada com a pedra nas mãos.", perde("pedra_aurora"), marca("vendeu_pedra"), ouro(150), relacao("consorcio", 2), next = "fim_vendida",
+                    sucesso = out("Vocês descem a escada com a pedra nas mãos.", perde("pedra_aurora"), marca("vendeu_pedra"), seSenao(flag("acordo_consorcio"), listOf(ouro(50)), listOf(ouro(150))), relacao("consorcio", 2), next = "fim_vendida",
                         conforme = listOf(
-                            flag("acordo_consorcio") to "Ao pé da escada, o mensageiro do Consórcio guarda a pedra no cofre de ferro e fecha a tampa com um estalo. A bolsa de moedas pesa nas mãos de vocês.",
+                            flag("acordo_consorcio") to "Ao pé da escada, o mensageiro do Consórcio guarda a pedra no cofre de ferro e fecha a tampa com um estalo. O mensageiro entrega as cinquenta moedas restantes do acordo.",
                             noFlag("acordo_consorcio") to "No cais, um bote do Consórcio já espera. Um escrivão de luvas brancas examina a pedra, guarda-a num cofre e conta as moedas sem pressa.",
                         )),
                     palavras = listOf("entregar", "vender", "consórcio", "cofre")),

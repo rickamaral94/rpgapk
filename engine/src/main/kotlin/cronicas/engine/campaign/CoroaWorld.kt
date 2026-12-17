@@ -404,7 +404,7 @@ object CoroaWorld {
         QuestDef("q_coroa", "A Coroa de Brasa", listOf("Descobrir o que ameaça o Vale de Corvalto", "Recuperar a Coroa de Brasa", "Decidir o destino do dragão")),
         QuestDef("q_elinor", "A filha do moleiro", listOf("Encontrar Elinor, levada pelos goblins", "Trazê-la de volta para casa")),
         QuestDef("q_traidor", "Veneno no castelo", listOf("Descobrir como morreu o Barão Aldric", "Desmascarar o traidor")),
-        QuestDef("q_aliados", "Aliados para a montanha", listOf("Conquistar aliados contra o necromante")),
+        QuestDef("q_aliados", "Aliados para a montanha", listOf("Conquistar pelo menos dois aliados contra o necromante")),
     )
 
     val locations = listOf(

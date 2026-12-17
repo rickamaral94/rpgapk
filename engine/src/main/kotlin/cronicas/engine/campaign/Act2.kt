@@ -26,7 +26,7 @@ object Act2 {
                 ir("ir_gruta", "Descer à Gruta das Conchas", "a2_gruta", dica = "Os Filhos do Recife.", palavras = listOf("gruta", "conchas", "recife", "praia")),
                 ir("ir_arquivo", "Pesquisar no Arquivo do Templo das Marés", "a2_arquivo", dica = "O passado da vila.", palavras = listOf("arquivo", "templo", "pesquisar", "biblioteca")),
                 ir("ir_armazem", "Ir resgatar Ilda no armazém de sal", "a2_armazem", requer = all(clue("paradeiro_ilda"), noFlag("ilda_resgatada")), dica = "Vocês sabem onde ela está.", palavras = listOf("resgatar", "ilda", "armazém")),
-                ir("ir_benedita", "Confrontar Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), Cond.NotVisited("a2_benedita")), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
+                ir("ir_benedita", "Confrontar Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), any(Cond.NotVisited("a2_benedita"), all(clue("lanternas_falsas"), noFlag("verdade_revelada"), noFlag("segredo_guardado")))), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
                 opcao("descanso_curto", "Fazer um descanso curto à beira da estrada", DESCANSAR, "Recupera PV e habilidades de descanso curto. Só uma vez neste ato.",
                     sucesso = out("Vocês comem pão de algas e cochilam ao abrigo de uma rocha.", descanso(false))),
                 opcao("preparar", "Voltar à vila antes do anoitecer", DECIDIR, "Leva à Noite da Bruma. Exige ter investigado pelo menos dois caminhos.",
@@ -185,6 +185,8 @@ object Act2 {
             npcs = listOf("salua", "taren"),
             onEnter = listOf(revela("gruta_conchas"), conhece("salua"), conhece("taren")),
             choices = listOf(
+                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Saluá vende. O grupo pode carregar até 3.", "Saluá entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, requer = noFlag("recife_inimigo"), palavras = listOf("comprar", "cura", "loja")),
+                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Saluá vende. O grupo pode carregar até 2.", "Saluá entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, requer = noFlag("recife_inimigo"), palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("devolver_concha", "Devolver a concha-canto encontrada no farol", CONVERSAR, "Um gesto de boa-fé.",
                     requer = all(item("concha_canto"), noFlag("recife_inimigo")),
                     sucesso = out("""

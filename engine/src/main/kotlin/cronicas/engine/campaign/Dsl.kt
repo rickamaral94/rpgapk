@@ -11,6 +11,14 @@ fun xp(n: Int) = Effect.Xp(n)
 fun ganha(item: String, qtd: Int = 1) = Effect.GiveItem(item, qtd)
 fun perde(item: String, qtd: Int = 1) = Effect.TakeItem(item, qtd)
 fun ouro(n: Int) = Effect.Gold(n)
+/** Compra repetível de loja: paga [preco] e recebe o item, fora do livro-razão de recompensas únicas. */
+fun compra(item: String, preco: Int) = listOf(Effect.Gold(-preco, repeatable = true), Effect.GiveItem(item, 1, repeatable = true))
+/** Escolha de loja: repetível enquanto o grupo carregar menos de [estoque] unidades do item. */
+fun opcaoCompra(id: String, rotulo: String, dica: String, texto: String, item: String, preco: Int, estoque: Int,
+    requer: Cond? = null, palavras: List<String> = emptyList()) =
+    opcao(id, rotulo, ChoiceKind.CONVERSAR, dica,
+        requer = if (requer == null) Cond.ItemLessThan(item, estoque) else all(requer, Cond.ItemLessThan(item, estoque)),
+        sucesso = Outcome(texto, compra(item, preco)), umaVez = false, palavras = palavras)
 fun dano(dados: String, alvo: Alvo = Alvo.ATIVO) = Effect.Damage(dados, alvo)
 fun cura(dados: String, alvo: Alvo = Alvo.TODOS) = Effect.Heal(dados, alvo)
 fun condicao(c: Condition, alvo: Alvo = Alvo.ATIVO) = Effect.AddCondition(c, alvo)
@@ -36,7 +44,8 @@ fun opcao(
     requer: Cond? = null, mostrarBloqueada: Boolean = false,
     teste: Check? = null, combate: String? = null,
     sucesso: Outcome, falha: Outcome? = null, umaVez: Boolean = true, palavras: List<String> = emptyList(),
-) = Choice(id, rotulo, tipo, dica, requer, mostrarBloqueada, teste, combate, sucesso, falha, umaVez, palavras)
+    parcial: Boolean = false,
+) = Choice(id, rotulo, tipo, dica, requer, mostrarBloqueada, teste, combate, sucesso, falha, umaVez, palavras, parcial)
 
 fun ir(id: String, rotulo: String, destino: String, requer: Cond? = null, dica: String = "", palavras: List<String> = emptyList()) =
     Choice(id, rotulo, ChoiceKind.MOVER, dica, requer, false, null, null, Outcome("", emptyList(), destino), null, false, palavras)

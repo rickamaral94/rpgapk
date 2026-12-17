@@ -60,9 +60,10 @@ class ModelManager(private val ctx: Context) {
         val free = runCatching { StatFs(dir.absolutePath).availableBytes }.getOrDefault(0L)
         val abi = Build.SUPPORTED_ABIS.joinToString()
         val needFree = if (installed) 0L else ModelSpec.MIN_FREE - (if (part.exists()) part.length() else 0L)
+        val cpuOk = cpuSupportsModel() // lê /proc/cpuinfo uma vez só
         return listOf(
-            Requirement("Processador compatível", cpuSupportsModel(),
-                if (cpuSupportsModel()) "ABI $abi" else "ABI $abi — é preciso ARM64 com instruções dotprod (ARMv8.2) ou x86_64"),
+            Requirement("Processador compatível", cpuOk,
+                if (cpuOk) "ABI $abi" else "ABI $abi — é preciso ARM64 com instruções dotprod (ARMv8.2) ou x86_64"),
             Requirement("Memória RAM (mínimo 3 GB)", mi.totalMem >= ModelSpec.MIN_RAM, "Este aparelho: ${ModelSpec.sizeText(mi.totalMem)}"),
             Requirement("Espaço livre (${ModelSpec.sizeText(ModelSpec.MIN_FREE)})", free >= needFree, "Disponível: ${ModelSpec.sizeText(free)}"),
         )
@@ -116,7 +117,10 @@ class ModelManager(private val ctx: Context) {
             part.outputStream().use { out ->
                 val buf = ByteArray(1 shl 20); var n: Int; var total = 0L
                 while (input.read(buf).also { n = it } > 0) {
-                    out.write(buf, 0, n); total += n
+                    total += n
+                    // teto: arquivo maior que o modelo não enche o aparelho antes de ser descartado
+                    if (total > ModelSpec.SIZE) { part.delete(); return "Arquivo maior que o modelo esperado; descartado sem copiar tudo." }
+                    out.write(buf, 0, n)
                     onProgress((total.toFloat() / ModelSpec.SIZE).coerceAtMost(1f) * 0.5f)
                 }
             }
