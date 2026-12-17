@@ -135,8 +135,6 @@ object TerrorAct2 {
             npcs = listOf("lucio"),
             onEnter = listOf(conhece("lucio"), missao("q_lucio", 0)),
             choices = listOf(
-                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 mil-réis)", "O enfermeiro de plantão vende. O grupo pode carregar até 2.", "O enfermeiro de plantão entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
-                opcaoCompra("comprar_maleta_medica", "Comprar maleta médica (40 mil-réis)", "O enfermeiro de plantão vende. O grupo pode carregar até 1.", "O enfermeiro de plantão entrega maleta médica e guarda as moedas sem cerimônia.", "maleta_medica", 40, 1, palavras = listOf("comprar", "médica", "loja")),
                 opcao("examinar", "Examinar um dos internos adormecidos", INVESTIGAR, "Teste de Medicina.",
                     teste = teste(Skill.MEDICINA, 12, vantagemSe = any(classe("medica"), origem("estudante")), porque = "Você conhece esse tipo de sedação"),
                     sucesso = out("""

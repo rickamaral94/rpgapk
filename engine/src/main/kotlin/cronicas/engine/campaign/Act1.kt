@@ -69,8 +69,6 @@ object Act1 {
             npcs = listOf("joca", "rosa"),
             onEnter = listOf(conhece("joca")),
             choices = listOf(
-                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Joca vende. O grupo pode carregar até 3.", "Joca entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, palavras = listOf("comprar", "cura", "loja")),
-                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Joca vende. O grupo pode carregar até 2.", "Joca entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("boatos", "Pagar uma rodada e ouvir os boatos", CONVERSAR, "Teste de Persuasão. Reserve 4 moedas. Se passar, paga só 2.",
                     teste = teste(Skill.PERSUASAO, 10, vantagemSe = origem("pescador"), porque = "Pescadores locais confiam em você"),
                     sucesso = out("Depois da primeira rodada, os clientes contam o que viram. Seis forasteiros de casaco pardo chegaram há uma semana. Pagam com moedas novas do Consórcio e rondam o passadiço à noite.", ouro(-2), pista("casacos_pardos"), xp(10)),

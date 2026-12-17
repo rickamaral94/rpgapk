@@ -185,8 +185,6 @@ object Act2 {
             npcs = listOf("salua", "taren"),
             onEnter = listOf(revela("gruta_conchas"), conhece("salua"), conhece("taren")),
             choices = listOf(
-                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Saluá vende. O grupo pode carregar até 3.", "Saluá entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, requer = noFlag("recife_inimigo"), palavras = listOf("comprar", "cura", "loja")),
-                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Saluá vende. O grupo pode carregar até 2.", "Saluá entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, requer = noFlag("recife_inimigo"), palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("devolver_concha", "Devolver a concha-canto encontrada no farol", CONVERSAR, "Um gesto de boa-fé.",
                     requer = all(item("concha_canto"), noFlag("recife_inimigo")),
                     sucesso = out("""

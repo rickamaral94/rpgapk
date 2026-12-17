@@ -19,8 +19,6 @@ object CoroaAct1 {
             npcs = listOf("hugo", "berta"),
             onEnter = listOf(revela("pedravau"), conhece("hugo"), conhece("berta"), marco("chegada")),
             choices = listOf(
-                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 coroas)", "Berta vende. O grupo pode carregar até 3.", "Berta entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, palavras = listOf("comprar", "cura", "loja")),
-                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 coroas)", "Berta vende. O grupo pode carregar até 2.", "Berta entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("aceitar", "Ajudar Hugo a encontrar Elinor", CONVERSAR, "Hugo explica o que aconteceu e aceita qualquer ajuda.",
                     sucesso = out("""
                         Hugo aperta as mãos de vocês, ainda tremendo.

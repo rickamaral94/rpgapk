@@ -83,8 +83,6 @@ object Brisa2Act1 {
             npcs = listOf("joca"),
             onEnter = listOf(conhece("joca")),
             choices = listOf(
-                opcaoCompra("comprar_pocao_cura", "Comprar poção de cura (25 moedas)", "Joca vende. O grupo pode carregar até 3.", "Joca entrega poção de cura e guarda as moedas sem cerimônia.", "pocao_cura", 25, 3, palavras = listOf("comprar", "cura", "loja")),
-                opcaoCompra("comprar_kit_curandeiro", "Comprar kit de curandeiro (10 moedas)", "Joca vende. O grupo pode carregar até 2.", "Joca entrega kit de curandeiro e guarda as moedas sem cerimônia.", "kit_curandeiro", 10, 2, palavras = listOf("comprar", "curandeiro", "loja")),
                 opcao("ouvir_mergulhadores", "Sentar perto dos forasteiros e ouvir a conversa", INVESTIGAR, "Teste de Perspicácia.",
                     teste = teste(Skill.PERSPICACIA, 13, vantagemSe = origem("contrabandista"), porque = "Você reconhece conversa de quem faz serviço escondido"),
                     sucesso = out("""
