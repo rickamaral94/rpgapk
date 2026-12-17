@@ -129,4 +129,82 @@ class CampaignAuditTest {
         }
         assertEquals(20,count)
     }
+
+    @Test fun tarenRevelaLanternasFalsasComAPista() {
+        val taren = FarolCampaign.content.npc("taren")
+        assertEquals("lanternas_falsas", taren.topics.first { it.id == "raiva" }.clue)
+    }
+
+    @Test fun beneditaPodeSerRevisitadaParaDecidirAVerdade() {
+        val g = TestKit.newSession()
+        val s = g.state
+        s.sceneId = "a2_encruzilhada"
+        s.clues += "benedita_acordo"
+        s.sceneVisits["a2_benedita"] = 1
+        assertFalse(g.engine.choiceViews(s).any { it.choice.id == "ir_benedita" && it.available })
+        s.clues += "lanternas_falsas"
+        assertTrue(g.engine.choiceViews(s).first { it.choice.id == "ir_benedita" }.available)
+        s.flags["verdade_revelada"] = 1
+        assertFalse(g.engine.choiceViews(s).any { it.choice.id == "ir_benedita" && it.available })
+    }
+
+    @Test fun rotuloDosOrcsNaoEntregaONomeDoVilao() {
+        val c = CoroaCampaign.content
+        val rotulos = c.scenes.flatMap { it.choices }.map { it.label }
+        assertTrue(rotulos.none { it.contains("Morvan") && it.contains("orcs", ignoreCase = true) })
+    }
+
+    @Test fun quinaEBeneditaNaoAssumemDerrotaNoCapitulo2() {
+        val c = Brisa2Campaign.content
+        assertFalse(c.npc("benedita").role.contains("Antiga"))
+        val quina = c.npc("quina")
+        assertFalse(quina.role.contains("Secretário"))
+        assertFalse(quina.motivation.contains("perdeu"))
+        val g = TestKit.newSession(content = c)
+        val s = g.state
+        val posto = quina.topics.first { it.id == "posto" }
+        val vitoria = quina.topics.first { it.id == "posto_vitoria" }
+        assertTrue(posto.requires!!.eval(s))
+        assertFalse(vitoria.requires!!.eval(s))
+        s.flags["antes_fim_bruma"] = 1
+        assertFalse(posto.requires!!.eval(s))
+        assertTrue(vitoria.requires!!.eval(s))
+    }
+
+    @Test fun tomeTrancadoMudaACenaEAbreCaminho() {
+        val g = TestKit.newSession()
+        val s = g.state
+        s.sceneId = "a1_casa"
+        s.flags["tome_fechado"] = 1
+        val views = g.engine.choiceViews(s)
+        assertFalse(views.any { it.choice.id == "acalmar" && it.available })
+        assertTrue(views.first { it.choice.id == "bater_porta" }.available)
+        val cena = FarolCampaign.content.scenes.first { it.id == "a1_casa" }
+        assertTrue(cena.variants.any { it.first.eval(s) && it.second.contains("porta do quarto") })
+    }
+
+    @Test fun otiliaReageAQuemAceitouODinheiro() {
+        val c = Brisa2Campaign.content
+        val topico = c.npc("otilia").topics.first { it.id == "negocio" }
+        val g = TestKit.newSession(content = c)
+        assertFalse(topico.requires!!.eval(g.state))
+        g.state.flags["aceitou_otilia"] = 1
+        assertTrue(topico.requires!!.eval(g.state))
+    }
+
+    @Test fun epilogoDaAinaNaoSomeComOCantoDoRetorno() {
+        val g = TestKit.newSession(content = Brisa2Campaign.content)
+        val s = g.state
+        s.flags["canto_retorno"] = 1
+        g.engine.enterScene(s, "fim2_mare_mansa", mutableListOf())
+        assertTrue(g.engine.epilogue(s).contains("Ainá nunca voltou"))
+    }
+
+    @Test fun ferrazSomeDepoisDaContencao() {
+        val c = TerrorCampaign.content
+        val g = TestKit.newSession(content = c)
+        assertTrue(c.npc("ferraz").presentIf!!.eval(g.state))
+        g.state.flags["capturados"] = 1
+        assertFalse(c.npc("ferraz").presentIf!!.eval(g.state))
+    }
 }

@@ -40,11 +40,11 @@ class AiHostTest {
         val ai = AiMaster(l)
         val plan = ai.interpretFreeAction(s.engine, s.state, "Eu me aproximo do balcão e pergunto ao taverneiro se viu algum forasteiro estranho")
         println("Plano da IA: $plan  erro=${ai.lastError}")
-        assertNull(ai.lastError)
-        assertTrue(plan is FreeActionPlan.Talk || plan is FreeActionPlan.UseChoice || plan is FreeActionPlan.Test || plan is FreeActionPlan.Narrate)
+        assertNull("interpretação caiu para o roteiro: plano=$plan erro=${ai.lastError}", ai.lastError)
+        assertTrue("plano inesperado: $plan", plan is FreeActionPlan.Talk || plan is FreeActionPlan.UseChoice || plan is FreeActionPlan.Test || plan is FreeActionPlan.Narrate)
         val reply = ai.npcReply(s.engine, s.state, "joca", "Viu algum forasteiro diferente por aqui?")
         println("Joca (IA): ${reply.text}  assunto=${reply.topicId}  erro=${reply.fallbackReason}")
-        assertEquals(Source.IA, reply.source)
+        assertEquals("fala do Joca não veio da IA: texto=${reply.text} assunto=${reply.topicId} erro=${reply.fallbackReason}", Source.IA, reply.source)
         l.close()
     }
 

@@ -103,17 +103,27 @@ object Act1 {
             A casa está arrumada. Só a mesa de trabalho de Ilda está coberta de papéis e restos de velas.
             """.trimIndent(),
             revisit = "Vocês sobem de novo até a casa amarela. Tomé abre a porta antes que alguém bata.",
+            variants = listOf(
+                flag("tome_fechado") to "A porta do quarto de Tomé continua fechada. Do outro lado, só se ouve o garoto respirando, tentando não chorar alto.",
+            ),
             aiBrief = "Casa simples da faroleira. Tomé, o neto de 14 anos, está sozinho, assustado e desconfiado. A escrivaninha de Ilda está bagunçada, com velas derretidas e papéis.",
             npcs = listOf("tome"),
             onEnter = listOf(revela("casa_ilda"), conhece("tome")),
             choices = listOf(
                 opcao("acalmar", "Acalmar Tomé e prometer encontrar a avó dele", CONVERSAR, "Teste de Persuasão.",
+                    requer = noFlag("tome_fechado"),
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("pescador"), origem("novico")), porque = "Você cresceu entre pescadores / Você sabe consolar quem sofre"),
                     sucesso = out("""
                         Tomé entrega a chave do farol. "Toda noite a vovó cantava para a pedra. Ela dizia que só a canção abria o coração. Também falava de uma gruta debaixo do farol, a Gruta do Eco." O garoto canta três notas para vocês.
                         """, ganha("chave_farol"), pista("cancao_ilda"), relacao("tome", 1), xp(15)),
                     falha = out("Tomé se encolhe. Entrega a chave do farol sem dizer palavra — \"é pra devolver a luz\" — e se tranca no quarto.", ganha("chave_farol"), marca("tome_fechado")),
                     palavras = listOf("acalmar", "tomé", "prometer", "consolar", "menino")),
+                opcao("bater_porta", "Bater na porta do quarto de Tomé", CONVERSAR, "Teste de Persuasão. Ele está assustado, não zangado.",
+                    requer = flag("tome_fechado"),
+                    teste = teste(Skill.PERSUASAO, 11, vantagemSe = any(origem("pescador"), origem("novico")), porque = "Você cresceu entre pescadores / Você sabe consolar quem sofre"),
+                    sucesso = out("A fechadura gira devagar. Tomé aparece com os olhos vermelhos e canta, baixinho, as três notas que a avó cantava para a pedra. \"Só a canção abria o coração dela.\"", marca("tome_fechado", 0), pista("cancao_ilda"), relacao("tome", 1), xp(15)),
+                    falha = out("Do outro lado da porta, Tomé funga. \"Vão embora.\" A fechadura não gira."),
+                    palavras = listOf("bater", "porta", "quarto", "tomé", "conversar")),
                 opcao("vasculhar", "Examinar a escrivaninha de Ilda", INVESTIGAR, "Teste de Investigação.",
                     teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = origem("erudito"), porque = "Você lê letra antiga com facilidade"),
                     sucesso = out("Entre papéis queimados, você encontra uma página rasgada de um diário muito antigo: \"...a Estrela de Ondral, as luzes que mentiram, e o coração que tomamos do mar...\". O resto está ilegível.", ganha("pagina_diario"), pista("estrela_ondral"), xp(15)),

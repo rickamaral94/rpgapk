@@ -46,7 +46,7 @@ object CoroaAct1 {
                     teste = teste(Skill.HISTORIA, 12, vantagemSe = any(origem("aprendiz"), origem("acolito")), porque = "Você já leu essa história nos livros"),
                     sucesso = out("""
                         Na canção, o Rei-Ferreiro usa fogo de dragão para fazer a coroa. Você se lembra de um detalhe que o bardo deixou de fora. O rei tirou uma brasa do peito do dragão enquanto ele dormia e a colocou na coroa.
-                        """, marca("lenda_brasa"), xp(10)),
+                        """, marca("lenda_brasa"), pista("verdade_coroa"), xp(10)),
                     falha = out("O bardo canta doze estrofes sobre um rei, uma coroa e uma donzela que ninguém lembra quem era. Você só aprende que ele não sabe rimar."),
                     palavras = listOf("bardo", "canção", "lenda", "coroa", "história")),
                 ir("sair", "Sair para a praça", "c1_praca", requer = any(used("c1_javali", "aceitar"), visited("c1_praca")), palavras = listOf("sair", "praça", "rua")),

@@ -59,7 +59,7 @@ object TerrorWorld {
                 Topic("celeste", "Onde está a Irmã Celeste?", "Celeste está de licença. Precisava descansar. Por que estão perguntando? Algum de vocês a viu na ilha?", effects = listOf(marca("ferraz_desconfia"))),
                 Topic("porta", "O que existe embaixo da ilha, doutor?", "Há uma porta de bronze sob a igreja que afundou. Do outro lado dorme um ser muito antigo. Quero saber o que ele vê quando sonha.", requires = clue("diario_ferraz"), clue = "plano_ferraz"),
             ),
-            presentIf = noFlag("ferraz_revelado")),
+            presentIf = all(noFlag("ferraz_revelado"), noFlag("capturados"))),
         Npc("celeste", "Irmã Celeste", "Enfermeira do asilo",
             "Freira jovem de hábito cinza, sempre úmido na barra, com um véu que pinga no chão sem fazer barulho. Tem a pele muito branca e cheira a mar.",
             "Que vocês fechem a Porta, como prometeram em 1919.", "npc_celeste", "asilo",
