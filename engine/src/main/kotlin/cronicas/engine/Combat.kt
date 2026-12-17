@@ -17,20 +17,6 @@ sealed class CombatAction {
 }
 
 class CombatEngine(private val g: GameEngine) {
-    companion object {
-        /**
-         * Escala de PV por tamanho do grupo (2.0.8.6), só para adversários grandes
-         * (chefes e encontros solo de 35+ PV): os pequenos já escalam pela quantidade
-         * de spawns com minParty. Base é o grupo de 3; solo enfrenta 70% dos PV
-         * (desafiador, mas viável) e grupo de 4, 120%. O dano não escala: mais
-         * jogadores já significam mais alvos e mais ações inimigas por rodada.
-         */
-        fun scaledHp(baseHp: Int, partySize: Int): Int {
-            if (baseHp < 35) return baseHp
-            val factor = when (partySize.coerceIn(1, 4)) { 1 -> 0.70; 2 -> 0.85; 4 -> 1.20; else -> 1.0 }
-            return maxOf(1, Math.round(baseHp * factor).toInt())
-        }
-    }
 
     private val rng get() = g.rng
     private val content get() = g.content
@@ -732,6 +718,18 @@ class CombatEngine(private val g: GameEngine) {
     }
 
     companion object {
+        /**
+         * Escala de PV por tamanho do grupo (2.0.8.6), só para adversários grandes
+         * (chefes e encontros solo de 35+ PV): os pequenos já escalam pela quantidade
+         * de spawns com minParty. Base é o grupo de 3; solo enfrenta 70% dos PV
+         * (desafiador, mas viável) e grupo de 4, 120%. O dano não escala: mais
+         * jogadores já significam mais alvos e mais ações inimigas por rodada.
+         */
+        fun scaledHp(baseHp: Int, partySize: Int): Int {
+            if (baseHp < 35) return baseHp
+            val factor = when (partySize.coerceIn(1, 4)) { 1 -> 0.70; 2 -> 0.85; 4 -> 1.20; else -> 1.0 }
+            return maxOf(1, Math.round(baseHp * factor).toInt())
+        }
         val COMBAT_ONLY = setOf(Condition.CAIDO, Condition.ESCONDIDO, Condition.AJUDADO, Condition.ESQUIVANDO, Condition.PROTEGIDO,
             Condition.ESCUDO_ARCANO, Condition.ABENCOADO, Condition.ATORDOADO, Condition.ADORMECIDO, Condition.AMEDRONTADO, Condition.CONTIDO, Condition.ENVENENADO)
     }
