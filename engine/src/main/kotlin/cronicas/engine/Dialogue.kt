@@ -14,7 +14,14 @@ fun Npc.portraitFor(expression: Expression?): String {
 }
 
 fun Npc.reaction(state: CampaignState, topic: String? = null): Expression? {
-    val personal = state.bond(id)?.trust ?: 0
+    val bond = state.bond(id)
+    val personal = bond?.trust ?: 0
+    when (bond?.mood()) {
+        Mood.RANCOR -> return Expression.RAIVA
+        Mood.MEDO -> return Expression.MEDO
+        Mood.GRATIDAO -> if (topic == null) return Expression.ALEGRIA
+        else -> {}
+    }
     if (personal < 0) return if (personal <= -2) Expression.RAIVA else Expression.DESCONFIANCA
     if (personal > 0 && topic == null) return Expression.ALEGRIA
     val trust = state.relation(faction ?: id)

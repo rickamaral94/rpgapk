@@ -18,6 +18,8 @@ private val confidences = mapOf(
 
 fun NpcMemory?.standing(): String = when {
     this == null -> "Primeiro encontro"
+    resentment >= 2 -> "Rancor"
+    fear >= 2 -> "Temor"
     trust < 0 -> "Desconfiança"
     trust >= 2 -> "Aliança"
     trust == 1 -> "Confiança"
@@ -34,7 +36,7 @@ fun GameEngine.offers(s: CampaignState, npc: String): List<Offer> {
     val bond = s.bond(npc)
     val trust = bond?.trust ?: 0
     val local = content.localScore(s)
-    val familiar = local >= 0 && (trust > 0 || (trust == 0 && (local >= 1 || (bond?.topics?.size ?: 0) >= 2)))
+    val familiar = local >= 0 && (bond?.resentment ?: 0) < 2 && (trust > 0 || (trust == 0 && (local >= 1 || (bond?.topics?.size ?: 0) >= 2)))
     val secret = confidences[s.sceneId]?.takeIf { it.npc == npc }
     return buildList {
         if (secret != null && choiceViews(s).any { it.available && it.choice.id == secret.choice }) {
@@ -45,11 +47,11 @@ fun GameEngine.offers(s: CampaignState, npc: String): List<Offer> {
                 else -> secret.request + " · sem teste da opção e sem XP"
             }, enabled = familiar))
         }
-        if (trust > 0 && local > -2 && s.advice(npc) !in s.rewardLedger && !hero.has(Condition.AJUDADO)) {
+        if ((trust > 0 || (bond?.gratitude ?: 0) >= 2) && (bond?.resentment ?: 0) < 2 && local > -2 && s.advice(npc) !in s.rewardLedger && !hero.has(Condition.AJUDADO)) {
             add(Offer(Favor.APOIO, "Pedir conselho · vantagem no próximo teste ou ataque · uma vez por herói"))
         }
         if (npc in setOf("joca", "berta", "iracema") && s.stock(npc) !in s.rewardLedger) {
-            val price = ((when { trust >= 2 -> 3; trust > 0 || (bond?.topics?.size ?: 0) >= 2 -> 4; else -> 5 }) + content.marketShift(s)).coerceAtLeast(2)
+            val price = ((when { trust >= 2 -> 3; trust > 0 || (bond?.topics?.size ?: 0) >= 2 -> 4; else -> 5 }) + content.marketShift(s) + if ((bond?.resentment ?: 0) >= 2) 1 else 0).coerceAtLeast(2)
             val kit = Calc.kitItem(hero)
             val full = kit != null && (hero.resources[Resource.KIT] ?: 0) >= 3
             val title = if (kit == null) "Kit de curandeiro" else "Repor o kit"

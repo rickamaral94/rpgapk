@@ -76,8 +76,10 @@ internal fun CampaignState.resolvePromises(content: CampaignContent, event: Stri
         val who = characters.firstOrNull { it.id == m.hero } ?: continue
         val npc = content.npcs.firstOrNull { it.id == m.npc } ?: continue
         val delta = done.count { it.kept } * 2 - done.size
+        val kept = done.count { it.kept }
         npcMemories[i] = m.copy(promises = m.promises - done.map { it.line }.toSet(),
             results = m.results + done, trust = (m.trust + delta).coerceIn(-3, 3))
+            .shifted(gratitude = kept - (done.size - kept), resentment = (done.size - kept) - kept)
         for (result in done) {
             val status = if (result.kept) "cumprida" else "não cumprida"
             notify("Promessa $status · ${who.name} → ${npc.name} · «${result.line}»")
