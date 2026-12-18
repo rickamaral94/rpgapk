@@ -302,8 +302,8 @@ data class Npc(
     val topics: List<Topic>,
     /** Quando o personagem aparece nas cenas em que está listado (null = sempre). */
     val presentIf: Cond? = null,
-    /** Gênero da voz do personagem. NEUTRO = preencher pelo registro [NpcVoices] ao montar a campanha. */
-    val voice: VoiceGender = VoiceGender.NEUTRO,
+    /** Gênero da voz do personagem; por padrão, o do registro [NpcVoices] para este id. */
+    val voice: VoiceGender = NpcVoices.byId[id] ?: VoiceGender.NEUTRO,
 )
 
 /**
@@ -375,7 +375,7 @@ class CampaignContent(
     val scenes: List<Scene>,
     val encounters: List<Encounter>,
     val enemies: List<EnemyDef>,
-    npcs: List<Npc>,
+    val npcs: List<Npc>,
     val clues: List<ClueDef>,
     val quests: List<QuestDef>,
     val locations: List<LocationDef>,
@@ -445,9 +445,6 @@ class CampaignContent(
     val clueImages: Map<String, String> = emptyMap(),
     val sceneVariants: List<SceneArt> = emptyList(),
 ) {
-    /** NPCs com o gênero de voz preenchido pelo registro, quando a definição não o traz. */
-    val npcs: List<Npc> = npcs.map { if (it.voice == VoiceGender.NEUTRO) it.copy(voice = NpcVoices.byId[it.id] ?: VoiceGender.NEUTRO) else it }
-
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {
         s.phase == Phase.FIM || hasScene(s.sceneId) && scene(s.sceneId).ending -> finalTrack
