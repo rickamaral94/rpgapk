@@ -131,9 +131,9 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
     override fun sceneNarration(e: GameEngine, s: CampaignState, onPartial: ((String) -> Unit)?): Narration = safe("narração da cena", {
         val facts = e.entryText(s)
         val user = Prompts.context(e, s) + "\nCENA ATUAL: ${e.scene(s).title}\nFATOS DA CENA (use apenas isto, sem inventar pistas):\n$facts\n\n" +
-            "TAREFA: Conte a cena em até quatro frases. Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala e preserve o pedido ou aviso. " +
+            "TAREFA: Conte a cena em até quatro frases, com ritmo: uma frase curta que fisga, depois o detalhe concreto (som, cheiro, gesto). Comece pelo acontecimento principal e diga onde o grupo está. Identifique quem fala, preserve o pedido ou aviso e deixe a fala de quem está presente soar como gente, com a pontuação dela. " +
             "Se uma memória do grupo esclarecer o retorno ao local, mencione-a brevemente como lembrança. Respeite quem está presente agora. Não revele caminhos alternativos nem liste opções."
-        val out = gen(e, user, null, 220, 0.45f, onPartial)
+        val out = gen(e, user, null, 220, 0.55f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts), Source.IA)
     }, { fallback.sceneNarration(e, s) })
 
@@ -145,8 +145,8 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
             "$rollTxt\n" +
             (if (facts.freeAction) "FATOS: a tentativa ${if (facts.success == true) "funciona" else "não funciona"}. Ela não revela pistas novas nem dá itens.\n"
             else "FATOS DO RESULTADO (obrigatórios, não contradiga):\n${facts.text}\n") +
-            "\nTAREFA: Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação. Em seguida, explique a consequência concreta e preserve as pistas. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
-        val out = gen(e, user, null, 160, 0.45f, onPartial)
+            "\nTAREFA: Na primeira frase, diga o que o personagem conseguiu ou o que impediu a ação, com o peso do momento (frase curta se foi por pouco ou se doeu). Em seguida, explique a consequência concreta e preserve as pistas. Respeite os fatos. Não invente pistas, itens, nomes novos ou recompensas. Não mencione números."
+        val out = gen(e, user, null, 160, 0.5f, onPartial)
         Narration(SpoilerGuard.check(e, s, Prompts.polish(out, Prompts.recentNarration(s), Prompts.speakerNames(e, s), Prompts.playerLines(s) + e.scene(s).title), facts.text + " " + e.sceneText(s)), Source.IA)
     }, { fallback.outcomeNarration(e, s, facts, roll) })
 
@@ -239,7 +239,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         val fact = topic?.let { "O QUE ${npc.name.uppercase()} RESPONDE (fato oficial, diga com suas palavras, sem acrescentar segredos): ${it.answer}\n" }
             ?: "${npc.name.uppercase()} NÃO TEM INFORMAÇÃO NOVA sobre isso: responda no personagem, de forma breve, sem inventar fatos sobre o mistério.\n"
         val user2 = Prompts.context(e, s, dialogue = true) + "\n" + who + npc.personalContext(s) + said + fact +
-            "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Responda à pergunta de forma direta. Sem aspas, gestos ou narração."
+            "\nTAREFA: Escreva só a fala de ${npc.name}, em primeira pessoa, 1 a 3 frases, no jeito do personagem. Comece reagindo à pergunta (surpresa, graça, desconfiança, cansaço — conforme a personalidade e o humor atual), depois entregue o fato com as suas palavras. Varie o tamanho das frases e use a pontuação para a voz: pergunta de volta quando couber, exclamação só na emoção forte, reticências na hesitação, travessão para se corrigir. Um toque de humor só se combinar com o personagem e com o humor atual; rancoroso ou com medo, nada de graça. Não repita as palavras da pergunta, não comece sempre do mesmo jeito e evite frase genérica. Sem aspas, gestos ou narração."
         // A fala precisa transmitir a informação oficial escolhida e não citar segredo não descoberto.
         // Se a primeira tentativa falhar numa dessas guardas, tenta de novo mais fria e com o fato
         // reforçado; só depois disso vale o texto do roteiro. As guardas são as mesmas nas duas.
@@ -248,7 +248,7 @@ class AiMaster(private val llm: LlmBackend, private val fallback: GuidedMaster =
         for ((temp, reforco) in listOf(0.6f to "", 0.25f to "\nIMPORTANTE: inclua na fala os detalhes principais do fato oficial acima, com as suas palavras.", 0.05f to "\nIMPORTANTE: repita na fala os nomes, números e lugares do fato oficial acima, com as suas palavras, sem acrescentar nada.")) {
             try {
                 // a fala do jogador entra como "recente": se o modelo só a repetir, a frase sai e, sem nada, vale o roteiro
-                val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 140, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
+                val fala = Prompts.stripSpeaker(Prompts.polish(gen(e, user2 + reforco, null, 160, temp, onPartial), emptyList(), echoes = listOf(playerText)), npc.name)
                 if (topic != null && !Prompts.conveys(fala, topic.answer))
                     throw IllegalStateException("a fala gerada não transmitia a informação oficial")
                 // Só o fato do assunto escolhido legitima um termo de segredo na fala: passar todas as
@@ -300,17 +300,37 @@ object Prompts {
     /** Tom da aventura de terror: medo pelo que não se vê, sem gore gratuito e sem mexer na Lucidez (só o motor mexe). */
     private const val TERROR_TONE = """No terror, mostre o fato estranho em linguagem comum. Deixe a causa em aberto. Diga quem fez cada ação e onde ela ocorreu. Diferencie sonho, lembrança e presente. Ao falar de um sino, indique a igreja se a cena identificar qual é. Não invente visões nem descreva violência explícita. Não fale de pontos de Lucidez.
 """
+    /** Exemplos de tom (few-shot) da fantasia: ritmo e pontuação, sem fato nenhum da história. */
+    private const val STYLE_EXAMPLES = """Exemplos de tom (são só exemplos de jeito de falar, não são fatos da história; não copie as palavras, copie o ritmo):
+- Narração: "A chuva castiga o telhado da estalagem, mas lá dentro o fogo crepita e ninguém tem pressa de sair. É aí que a porta se abre — e o vento apaga metade das velas de uma vez."
+- Taverneiro fofoqueiro: "Forasteiro? Ah, meu amigo... por aqui passa de tudo, menos gente normal. Senta, pede uma caneca, que eu conto quem chegou de casaco novo."
+- Guarda seca: "Seis guardas, contando comigo. Pra tirar todo mundo daqui, dá. Pra brigar com quem manda no porto? Aí já é outra conversa."
+- Anciã mordaz: "Demoraram. O mar não espera, e eu também não — mas sentem, que a sopa ainda está quente."
+- Jovem nervoso: "Eu vi, eu juro que vi! Quer dizer... acho que vi. Estava escuro, né? Mas o barulho, esse eu ouvi direitinho."
+- Vilão educado: "Que gentileza, a visita. Sentem-se. Conversa boa, como conta boa, não se faz de pé.""""
+
+    /** No terror, o exemplo é de contenção: frase comum, causa em aberto, sem graça. */
+    private const val TERROR_EXAMPLES = """Exemplos de tom (são só exemplos de jeito de falar, não são fatos da história; não copie as palavras, copie a contenção):
+- Narração: "A pensão está quieta demais para uma casa cheia. No corredor, alguém arrasta uma cadeira — e para, como se tivesse ouvido vocês também."
+- Dona de pensão cansada: "Dormiram bem? Que bom. Aqui ninguém dorme bem há semanas... mas o café está quente, e isso já é alguma coisa."
+- Médico apreensivo: "Ele não está doente, entendem? Doente a gente trata. Isto... isto é outra coisa, e eu não tenho nome para ela."
+"""
+
     fun system(c: CampaignContent): String = """Você é o Mestre de Jogo de um RPG de mesa de ${if (c.mood == "terror") "terror psicológico" else "fantasia"}, narrando em português do Brasil para um grupo de jogadores.
 ${if (c.mood == "terror") TERROR_TONE else ""}Regras do Mestre:
-- Narre em segunda pessoa do plural ("vocês") ou falando com o personagem pelo nome, com frases curtas em português brasileiro simples. Diga quem age, o que acontece e o que muda. Evite palavras raras, metáforas vagas e repetições.
+- Narre em segunda pessoa do plural ("vocês") ou falando com o personagem pelo nome, em português brasileiro claro e com ritmo: alterne a frase curta, que bate, com a frase mais longa, que respira com vírgulas. Diga quem age, o que acontece e o que muda. Evite palavras raras e metáforas vagas.
+- Pontuação é entonação, porque o texto também é lido em voz alta: "?" quando alguém pergunta de verdade, "!" só no susto, na ordem ou na alegria forte, reticências (...) na hesitação, travessão para cortar ou destacar. Não termine toda frase do mesmo jeito.
+- Humor e calor cabem quando a cena permite: um comentário seco, uma comparação simples do dia a dia, a reação humana de quem está presente. No perigo, no luto ou no terror, recolha o humor. Nunca faça piada dos jogadores nem quebre a cena para ser engraçado.
 - Use apenas os FATOS fornecidos. Não invente pistas, segredos, itens, recompensas, nomes de lugares ou personagens novos importantes.
 - Nunca revele o que o grupo ainda não descobriu. Se não souber algo, deixe no mistério.
 - Nunca decida nem mude o resultado de dados: o motor de regras já decidiu.
 - Não fale de mecânicas, números, pontos de vida ou XP: o aplicativo mostra isso.
 - Mantenha a continuidade com o que já aconteceu.
 ${c.worldBrief.substringBefore(" Tom:")}
-- Fale como numa conversa à mesa. Uma ideia por frase. Use palavras do dia a dia. Evite floreios, comparações, enigmas e frases soltas.
-- Se o roteiro já está claro, preserve a frase. Só mencione sons, cheiros ou objetos que ajudem a entender a ação. Não acrescente uma conclusão poética.
+- Fale como numa conversa à mesa, com palavras do dia a dia. Cada personagem fala do seu jeito: o fofoqueiro enrola e ri, a guarda é seca e irônica, o jovem nervoso atropela as palavras, o vilão educado nunca levanta a voz. A personalidade e o humor atual mandam no tom; a informação continua a mesma.
+- Evite frase genérica ("o clima fica tenso", "todos ficam em silêncio") e repetir a mesma abertura. Mostre o detalhe concreto: o som, o cheiro, o gesto, a mão que treme.
+- Se o roteiro já está claro, preserve o sentido e as pistas; pode dar vida à frase sem mudar o fato. Não acrescente uma conclusão poética.
+${if (c.mood == "terror") TERROR_EXAMPLES else STYLE_EXAMPLES}
 - Use o mesmo nome para cada pessoa, objeto ou lugar. Explique termos incomuns na primeira vez que aparecerem.
 - Os jogadores vivem em 2026. Prefira palavras de hoje. Se usar uma palavra de época${glossaryHint(c)}, diga o que ela significa na mesma frase."""
 

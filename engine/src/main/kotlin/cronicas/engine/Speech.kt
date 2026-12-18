@@ -1,18 +1,37 @@
 package cronicas.engine
 
 /**
- * Prepara textos para a voz do narrador (TTS do aparelho).
+ * Prepara textos para a voz do narrador (TTS do aparelho e voz neural).
  *
- * A fala soa menos robótica quando: as frases são ditas uma a uma, com pausas curtas entre frases e mais longas
- * entre parágrafos; as falas de personagens (entre aspas ou depois de travessão) usam outra voz ou outro tom;
- * e abreviações de regras ("PV", "CD", "1d6") são lidas por extenso. Esta parte é pura e testada na JVM.
+ * A fala soa menos robótica quando: as frases são ditas uma a uma, com a pausa que a pontuação pede
+ * (pergunta e exclamação respiram mais que ponto final; reticências, mais ainda); frases longas quebram
+ * nas cláusulas (ponto-e-vírgula, dois-pontos, travessão) para a voz respirar; cada trecho leva um fator
+ * de ritmo e de tom conforme a pontuação (pergunta sobe, exclamação aperta, hesitação arrasta); as falas
+ * de personagens (entre aspas ou depois de travessão) usam outra voz ou outro tom; e abreviações de
+ * regras ("PV", "CD", "1d6") são lidas por extenso. Esta parte é pura e testada na JVM.
+ *
+ * A voz neural (Piper) não aceita marcação de prosódia: quem chama aplica [SpeechSegment.rateFactor]
+ * no length_scale e [SpeechSegment.pitchFactor] no repitch, e a pausa vira silêncio entre sínteses.
+ * No TTS do Android os fatores viram velocidade/tom do trecho e a pausa, silêncio enfileirado.
  */
-data class SpeechSegment(val text: String, val dialogue: Boolean, val pauseAfterMs: Int)
+data class SpeechSegment(
+    val text: String,
+    val dialogue: Boolean,
+    val pauseAfterMs: Int,
+    /** Ritmo do trecho em relação ao ritmo escolhido (1 = normal; <1 arrasta, >1 aperta). */
+    val rateFactor: Float = 1f,
+    /** Tom do trecho em relação ao tom escolhido (1 = normal; >1 sobe, <1 desce). */
+    val pitchFactor: Float = 1f,
+)
 
 object SpeechScript {
+    const val CLAUSE_PAUSE = 130
     const val SENTENCE_PAUSE = 180
-    const val PARAGRAPH_PAUSE = 520
-    const val SPEAKER_PAUSE = 260
+    const val QUESTION_PAUSE = 340
+    const val EXCLAIM_PAUSE = 320
+    const val ELLIPSIS_PAUSE = 480
+    const val PARAGRAPH_PAUSE = 560
+    const val SPEAKER_PAUSE = 300
 
     private val numberWords = listOf("zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
         "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove", "vinte")
@@ -104,6 +123,64 @@ object SpeechScript {
         return parts
     }
 
+    /** Pausa que a pontuação final do trecho pede. */
+    internal fun pauseFor(text: String): Int {
+        val end = text.trimEnd('"', '”', '»', ')', ' ')
+        return when {
+            end.endsWith("…") || end.endsWith("...") -> ELLIPSIS_PAUSE
+            end.endsWith("?!") || end.endsWith("!?") -> QUESTION_PAUSE + 20
+            end.endsWith("?") -> QUESTION_PAUSE
+            end.endsWith("!") -> EXCLAIM_PAUSE
+            end.endsWith(";") -> CLAUSE_PAUSE + 50
+            end.endsWith(":") -> CLAUSE_PAUSE + 30
+            end.endsWith(",") || end.endsWith("—") -> CLAUSE_PAUSE
+            else -> SENTENCE_PAUSE
+        }
+    }
+
+    /** Ritmo e tom do trecho conforme a pontuação: pergunta sobe, exclamação aperta, hesitação arrasta. */
+    internal fun prosody(text: String, dialogue: Boolean): Pair<Float, Float> {
+        val end = text.trimEnd('"', '”', '»', ')', ' ')
+        var (rate, pitch) = when {
+            end.endsWith("…") || end.endsWith("...") -> 0.88f to 0.95f
+            end.endsWith("?!") || end.endsWith("!?") -> 1.02f to 1.10f
+            end.endsWith("?") -> 0.97f to 1.07f
+            end.endsWith("!") -> 1.04f to 1.08f
+            // frase curta e seca ("Demoraram.") pesa mais devagar e mais grave
+            dialogue && end.length <= 30 && end.endsWith(".") -> 0.94f to 0.98f
+            else -> 1f to 1f
+        }
+        // palavra gritada em maiúsculas ("NÃO!") ganha um empurrão de tom
+        if (Regex("\\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}\\b").containsMatchIn(text)) { rate *= 0.97f; pitch *= 1.04f }
+        return rate to pitch
+    }
+
+    /**
+     * Frase longa quebra nas cláusulas (ponto-e-vírgula, dois-pontos, travessão) para a voz respirar
+     * e a entonação não achatar num bloco só. Só quebra com os dois lados substanciais; nenhuma letra some.
+     */
+    internal fun clauses(sentence: String): List<String> {
+        if (sentence.length <= 120) return listOf(sentence)
+        val cuts = listOf("; ", ": ", " — ")
+        var best = -1; var bestSep = ""
+        for (sep in cuts) {
+            var i = sentence.indexOf(sep)
+            while (i >= 0) {
+                val left = i + sep.trimEnd().length
+                if (left >= 30 && sentence.length - (i + sep.length) >= 30 &&
+                    (best < 0 || kotlin.math.abs(left - sentence.length / 2) < kotlin.math.abs(best - sentence.length / 2))) {
+                    best = i; bestSep = sep
+                }
+                i = sentence.indexOf(sep, i + 1)
+            }
+        }
+        if (best < 0) return listOf(sentence)
+        val head = sentence.substring(0, best + bestSep.trimEnd().length).trim()
+        val tail = sentence.substring(best + bestSep.length).trim()
+        if (head.isEmpty() || tail.isEmpty()) return listOf(sentence)
+        return clauses(head) + clauses(tail)
+    }
+
     /**
      * Monta o roteiro de fala.
      * @param parts trechos na ordem, com `true` quando o trecho inteiro é fala de um personagem (ex.: resposta de NPC).
@@ -116,20 +193,28 @@ object SpeechScript {
             for (para in paragraphs) {
                 val pieces = if (wholeIsDialogue) listOf(para to true) else splitDialogue(para)
                 for ((piece, dialogue) in pieces) {
-                    val sents = sentences(normalize(piece)).flatMap { chunks(it, maxChars) }
+                    val sents = sentences(normalize(piece)).flatMap { clauses(it) }.flatMap { chunks(it, maxChars) }
                     for ((i, s) in sents.withIndex()) {
-                        segs += SpeechSegment(s, dialogue, if (i == sents.lastIndex) SPEAKER_PAUSE else SENTENCE_PAUSE)
+                        val (rate, pitch) = prosody(s, dialogue)
+                        // a última frase do trecho respira como troca de voz, sem encurtar a pausa da pontuação
+                        var pause = if (i == sents.lastIndex) maxOf(SPEAKER_PAUSE, pauseFor(s)) else pauseFor(s)
+                        // frase curta e seca de personagem ("Demoraram.") respira antes da seguinte
+                        if (dialogue && s.length <= 30 && s.endsWith(".")) pause = maxOf(pause, SPEAKER_PAUSE)
+                        segs += SpeechSegment(s, dialogue, pause, rate, pitch)
                     }
                 }
                 if (segs.isNotEmpty()) segs[segs.lastIndex] = segs.last().copy(pauseAfterMs = PARAGRAPH_PAUSE)
             }
         }
-        // junta frases muito curtas da mesma voz para não picotar a fala
+        // junta frases muito curtas de narração para não picotar a fala — mas nunca achata a frase de
+        // impacto de um personagem ("Demoraram.") nem uma pergunta, exclamação ou hesitação: a pausa
+        // e a prosódia delas são justamente a entonação.
         val merged = mutableListOf<SpeechSegment>()
         for (s in segs) {
             val prev = merged.lastOrNull()
-            if (prev != null && prev.dialogue == s.dialogue && prev.pauseAfterMs == SENTENCE_PAUSE && prev.text.length < 25 && prev.text.length + s.text.length < maxChars)
-                merged[merged.lastIndex] = SpeechSegment(prev.text + " " + s.text, s.dialogue, s.pauseAfterMs)
+            if (prev != null && !prev.dialogue && prev.dialogue == s.dialogue && prev.pauseAfterMs == SENTENCE_PAUSE &&
+                s.text.endsWith(".") && prev.text.length < 25 && prev.text.length + s.text.length < maxChars)
+                merged[merged.lastIndex] = SpeechSegment(prev.text + " " + s.text, s.dialogue, s.pauseAfterMs, s.rateFactor, s.pitchFactor)
             else merged += s
         }
         if (merged.isNotEmpty()) merged[merged.lastIndex] = merged.last().copy(pauseAfterMs = 0)
