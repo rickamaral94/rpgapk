@@ -189,7 +189,7 @@ object Act3 {
                     requer = all(item("pedra_aurora"), any(flag("acordo_consorcio"), rel("consorcio", 1))), mostrarBloqueada = true,
                     sucesso = out("Vocês descem a escada com a pedra nas mãos.", perde("pedra_aurora"), marca("vendeu_pedra"),
                         seSenao(flag("acordo_consorcio"), listOf(ouro(50)),
-                            seSenao(all(flag("quina_exposto"), noFlag("acordo_consorcio")), listOf(ouro(75), marca("venda_suborno"), relacao("vila", -1), relacao("rosa", -1)), listOf(ouro(150)))),
+                            listOf(seSenao(all(flag("quina_exposto"), noFlag("acordo_consorcio")), listOf(ouro(75), marca("venda_suborno"), relacao("vila", -1), relacao("rosa", -1)), listOf(ouro(150))))),
                         relacao("consorcio", 2), next = "fim_vendida",
                         conforme = listOf(
                             flag("acordo_consorcio") to "Ao pé da escada, o mensageiro do Consórcio guarda a pedra no cofre de ferro e fecha a tampa com um estalo. O mensageiro entrega as cinquenta moedas restantes do acordo.",
