@@ -165,10 +165,12 @@ class ArtTest {
                     val line = LogEntry(1, LogKind.NPC, "Olá", Source.ROTEIRO, npc.name, reaction = expression.name)
                     val image = game.engine.speakerPortrait(line)
                     assertEquals(label, npc.portraitFor(expression), image)
-                    assertNotEquals(label, npc.portrait, image)
+                    // Personagem menor sem acervo de expressões mantém o retrato base.
+                    if (npc.portrait.startsWith("npc_") || npc.id == "aina") assertNotEquals(label, npc.portrait, image)
+                    else assertEquals(label, npc.portrait, image)
                     image
                 }
-                assertEquals(label, 4, portraits.distinct().size)
+                assertEquals(label, if (npc.portrait.startsWith("npc_") || npc.id == "aina") 4 else 1, portraits.distinct().size)
                 game.state.relations.clear()
                 assertTrue(label, npc.topics.any { npc.reaction(game.state, it.id) != null })
             }

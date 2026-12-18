@@ -61,7 +61,7 @@ class StateTextTest {
     @Test fun aManhaDepoisDaBrumaExplicaComoOGrupoSabeOndeEstaAPedra() {
         val g = farol(); val s = g.state
         s.sceneId = "a2_revelacao"
-        assertTrue(g.engine.sceneText(s).contains("pescador"))
+        assertTrue(g.engine.sceneText(s).contains("Ninguém sabe ao certo onde a pedra está"))
         s.clues.add("cancao_ilda")
         assertTrue(g.engine.sceneText(s).contains("Tomé"))
         s.flags["capitao_revelou"] = 1

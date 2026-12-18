@@ -9,6 +9,10 @@ enum class Expression(val gesture: String) {
 
 fun Npc.portraitFor(expression: Expression?): String {
     if (expression == null) return portrait
+    // Personagem menor sem acervo de expressões (retrato reaproveitado de
+    // adversário, ex.: Bento das Cordas): mantém o retrato base em vez de
+    // apontar para imagens que não existem no APK.
+    if (!portrait.startsWith("npc_") && id != "aina") return portrait
     val base = if (id == "aina") "npc_aina" else portrait
     return "${base}_${expression.name.lowercase()}"
 }
@@ -30,7 +34,8 @@ fun Npc.reaction(state: CampaignState, topic: String? = null): Expression? {
         "tome/noite", "tome/sino", "ilda/onda", "ilda/tome", "nilo/naufragio",
         "salua/aina", "aina/porque", "salua/rachadura", "benedita/lanternas", "anselmo/estrela",
         "iracema/tiao", "elias/confissao", "arrais/mar", "celeste/onde", "lucio/nome",
-        "berta/monte", "hugo/elinor", "gorgolho/ossudos", "aldemar/plano" -> Expression.MEDO
+        "berta/monte", "hugo/elinor", "gorgolho/ossudos", "aldemar/plano",
+        "estivador_docas/confissao" -> Expression.MEDO
 
         "rosa/duvidas", "ilda/quina", "taren/raiva", "taren/irma", "quina/posto",
         "bento/ataques", "brunilda/rodrigo", "ugra/norte", "vharzul/brasa" -> Expression.RAIVA
@@ -38,7 +43,8 @@ fun Npc.reaction(state: CampaignState, topic: String? = null): Expression? {
         "joca/rosa", "joca/forasteiros", "rosa/quem", "rosa/otilia", "tome/garca",
         "joca/mergulhadores", "benedita/consorcio", "quina/direito", "otilia/carta",
         "benedita/salinas", "anselmo/contas", "anselmo/arquivo", "salua/ilda", "ferraz/celeste", "arrais/reconhece",
-        "iracema/ilha", "isolda/pai", "rodrigo/cripta", "aldemar/morvan" -> Expression.DESCONFIANCA
+        "iracema/ilha", "isolda/pai", "rodrigo/cripta", "aldemar/morvan",
+        "estivador_docas/caixote" -> Expression.DESCONFIANCA
 
         "joca/alcaide", "berta/boatos", "gorgolho/tuneis", "morvan/porque",
         "ferraz/boasvindas" -> Expression.ALEGRIA

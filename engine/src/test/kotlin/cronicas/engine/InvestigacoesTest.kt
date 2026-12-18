@@ -248,13 +248,13 @@ class InvestigacoesTest {
     @Test fun semIldaCantoOuNomesDesceGuiadoPelaBruma() {
         val g = sessao(); val s = g.state
         g.irPara("a2_revelacao")
-        val hpAntes = s.characters.sumOf { it.hp }
         g.choose("fim_ato2")
         assertEquals("a3_descida", s.sceneId)
         assertTrue(s.flag("guiado_bruma") > 0)
         assertTrue(s.flag("quina_primeiro") > 0)
         assertFalse("local_pedra" in s.clues)
-        assertTrue(s.characters.sumOf { it.hp } < hpAntes)
+        // O custo aparece mesmo depois do descanso longo e da subida de nível: ninguém chega inteiro.
+        assertTrue(s.characters.all { it.hp < it.maxHp })
         // Com preparo, o local é conhecido e não há custo.
         val g2 = sessao(4); val s2 = g2.state
         s2.clues += "cancao_ilda"
