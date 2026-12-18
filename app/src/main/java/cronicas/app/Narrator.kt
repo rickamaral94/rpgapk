@@ -332,6 +332,7 @@ class Narrator(ctx: Context) {
     // ------------------------------------------------------------------ fala
 
     /** Fala uma sequência de trechos; `true` = o trecho inteiro é fala de um personagem. */
+    @JvmName("speakPartsPairs")
     fun speakParts(parts: List<Pair<String, Boolean>>) =
         speakParts(parts.map { SpeechPart(it.first, it.second) })
 

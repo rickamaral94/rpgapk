@@ -223,6 +223,7 @@ object SpeechScript {
      * Monta o roteiro de fala.
      * @param parts trechos na ordem, com `true` quando o trecho inteiro é fala de um personagem (ex.: resposta de NPC).
      */
+    @JvmName("buildPairs")
     fun build(parts: List<Pair<String, Boolean>>, maxChars: Int = 3800): List<SpeechSegment> =
         build(parts.map { SpeechPart(it.first, it.second) }, maxChars)
 
