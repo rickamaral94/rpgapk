@@ -369,8 +369,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 if (snap.passDeviceScreen && prev?.id == snap.id && prevActive != null && newActive.playerName != prevActive && snap.phase != Phase.FIM) passTo = newActive
                 val spoken = snap.log.filter { it.id > prevSeq && (it.commentary != null || it.kind == LogKind.NARRACAO || it.kind == LogKind.NPC || it.kind == LogKind.VISAO) }.map { entry ->
                     when (entry.kind) {
-                        LogKind.VISAO -> "Só ${entry.speaker ?: "uma pessoa do grupo"} percebe isso. ${entry.text}" to false
-                        else -> (entry.commentary ?: entry.text) to (entry.kind == LogKind.NPC)
+                        LogKind.VISAO -> SpeechPart("Só ${entry.speaker ?: "uma pessoa do grupo"} percebe isso. ${entry.text}", false)
+                        // fala de NPC leva o gênero de quem fala, para a voz casar com o personagem
+                        LogKind.NPC -> SpeechPart(entry.commentary ?: entry.text, true,
+                            content.npcs.firstOrNull { it.name == entry.speaker }?.voice ?: VoiceGender.NEUTRO)
+                        else -> SpeechPart(entry.commentary ?: entry.text, false)
                     }
                 }
                 if (spoken.isNotEmpty()) narrator.speakParts(spoken)

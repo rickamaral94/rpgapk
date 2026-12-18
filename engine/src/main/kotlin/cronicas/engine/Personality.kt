@@ -9,13 +9,13 @@ package cronicas.engine
  * sendo o motor, e o SpoilerGuard continua mandando na fala da IA.
  */
 enum class Mood(val label: String, val tone: String) {
-    RANCOR("Rancoroso", "fale seco e ressentido, sem esquecer o prejuízo"),
-    MEDO("Temeroso", "fale cauteloso e apreensivo, querendo evitar confusão"),
-    GRATIDAO("Grato", "fale caloroso e agradecido pelo que o herói fez"),
-    RESERVA("Reservado", "fale com reserva, medindo as palavras"),
-    CAUTELA("Cauteloso", "fale com cautela, sem se expor"),
-    SIMPATIA("Simpático", "fale com simpatia e boa vontade"),
-    NEUTRO("Neutro", "fale no tom habitual do personagem")
+    RANCOR("Rancoroso", "fale seco e ressentido, frases curtas e cortantes, sem graça nenhuma e sem esquecer o prejuízo"),
+    MEDO("Temeroso", "fale cauteloso e apreensivo, hesitando com reticências e frases que param no meio, querendo evitar confusão"),
+    GRATIDAO("Grato", "fale caloroso e agradecido pelo que o herói fez, com leveza e até uma graça breve se o personagem for de rir"),
+    RESERVA("Reservado", "fale com reserva, medindo as palavras e sem se alongar"),
+    CAUTELA("Cauteloso", "fale com cautela, sem se expor, e confira antes de responder"),
+    SIMPATIA("Simpático", "fale com simpatia e boa vontade, no jeito mais solto do personagem"),
+    NEUTRO("Neutro", "fale no tom habitual do personagem, com o ritmo e o humor que a personalidade pede")
 }
 
 fun NpcMemory.mood(): Mood = when {

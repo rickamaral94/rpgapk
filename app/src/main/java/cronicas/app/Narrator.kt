@@ -8,7 +8,10 @@ import android.speech.tts.Voice
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import cronicas.engine.SpeechPart
 import cronicas.engine.SpeechScript
+import cronicas.engine.VoiceCasting
+import cronicas.engine.VoiceGender
 import cronicas.engine.voice.PiperVoiceConfig
 import cronicas.engine.voice.PtPhonemizer
 import cronicas.engine.voice.PtText
@@ -66,10 +69,12 @@ class Narrator(ctx: Context) {
     var voiceName by mutableStateOf<String?>(null); private set
     var enginePkg by mutableStateOf<String?>(prefs.getString("mecanismo", null)); private set
 
-    private var last: List<Pair<String, Boolean>> = emptyList()
+    private var last: List<SpeechPart> = emptyList()
     private var tts: TextToSpeech? = null
     private var narratorVoice: Voice? = null
     private var dialogueVoice: Voice? = null
+    private var femaleVoice: Voice? = null
+    private var maleVoice: Voice? = null
     private var counter = 0L
 
     // ------------------------------------------------------------------ voz neural
@@ -119,7 +124,7 @@ class Narrator(ctx: Context) {
 
     private fun dialogueVoiceInstalled() = neuralFiles.states[NeuralVoiceSpec.CADU.id]?.installed == true
 
-    private fun speakNeural(parts: List<Pair<String, Boolean>>) {
+    private fun speakNeural(parts: List<SpeechPart>) {
         stopNeural()
         tts?.stop() // uma fonte de cada vez: nada de TTS por baixo da voz neural
         // teto curto por trecho: síntese bloqueante não pode virar minutos de áudio numa frase só
@@ -141,12 +146,23 @@ class Narrator(ctx: Context) {
                     for (s in segs) {
                         val asChar = withCharacters && s.dialogue
                         val synth = if (asChar && cadu) synthFor(NeuralVoiceSpec.CADU) else synthFor(NeuralVoiceSpec.FABER)
-                        val p = if (asChar && !cadu) (pitchNow * 0.86f).coerceAtLeast(0.5f) else pitchNow
+                        // prosódia do trecho (SpeechScript): a voz neural não aceita marcação, então a
+                        // pontuação vira ritmo (length_scale) e tom (repitch) por trecho.
+                        // Gênero: não há voz neural feminina em pt-BR no Piper (Faber e Cadu são
+                        // masculinas); a personagem feminina fala com a voz de personagem e o tom
+                        // subido (VoiceCasting), que desloca também os formantes. Sem o Cadu, a
+                        // base é o Faber e o mesmo fator se aplica sobre ele.
+                        val segRate = (rateNow * s.rateFactor).coerceIn(0.5f, 1.6f)
+                        // "voz própria" aqui é voz já do gênero: o Cadu é masculino, então só o
+                        // personagem masculino tem voz própria na neural; a feminina compensa no tom
+                        val genderPitch = if (asChar) VoiceCasting.pitchFor(s.voice,
+                            hasOwnVoice = cadu && s.voice == VoiceGender.MASCULINO) else 1f
+                        val p = (pitchNow * genderPitch * s.pitchFactor).coerceIn(0.5f, 1.5f)
                         val sr = synth.config.audio.sampleRate
                         sampleRate = sr
                         for (sent in phonemizer.phonemize(PtText.normalize(s.text))) {
                             val ts = System.nanoTime()
-                            val raw = synth.synth(synth.config.toIds(sent), (1f / rateNow) * p)
+                            val raw = synth.synth(synth.config.toIds(sent), (1f / segRate) * p)
                             val audio = PiperSynth.repitch(PiperSynth.normalize(raw), p)
                             synthNs += System.nanoTime() - ts; audioSamples += audio.size; sentences++
                             android.util.Log.i(LOG, "frase ${sentences}: ${sent.size} fonemas, síntese ${(System.nanoTime() - ts) / 1_000_000} ms, " +
@@ -199,7 +215,7 @@ class Narrator(ctx: Context) {
         f.outputStream().use { it.write(h.array()); it.write(pcm) }
     }
 
-    private fun neuralBroke(e: Throwable, parts: List<Pair<String, Boolean>>?) {
+    private fun neuralBroke(e: Throwable, parts: List<SpeechPart>?) {
         android.util.Log.e(LOG, "voz neural falhou", e)
         neuralFailed = (e.message ?: e.javaClass.simpleName).take(160)
         // fechar sessão ONNX só na linha da síntese, nunca com um run() em andamento em outra linha
@@ -280,13 +296,20 @@ class Narrator(ctx: Context) {
         // outra voz do Brasil, de qualidade parecida; se não houver, a mesma voz com tom diferente
         dialogueVoice = sorted.filter { it.name != narratorVoice?.name && it.locale.country == narratorVoice?.locale?.country }
             .maxByOrNull { it.quality }
+        // vozes por gênero, quando o mecanismo as identifica no nome (female/male);
+        // sem voz do gênero, o tom compensa (VoiceCasting.pitchFor)
+        val sameCountry = sorted.filter { it.locale.country == narratorVoice?.locale?.country }
+        femaleVoice = VoiceCasting.pickVoiceName(sameCountry.map { it.name }, VoiceGender.FEMININO)
+            ?.let { name -> sameCountry.first { it.name == name } }
+        maleVoice = VoiceCasting.pickVoiceName(sameCountry.map { it.name }, VoiceGender.MASCULINO)
+            ?.let { name -> sameCountry.first { it.name == name } }
     }
 
     private fun describe(): String {
         if (neuralActive) {
             val slow = neuralStats?.let { it.sentences >= 2 && it.realTimeFactor > 1f } == true
             return "Voz neural do app: ${NeuralVoiceSpec.FABER.name} · no aparelho, offline" +
-                (if (!characterVoices) "" else if (dialogueVoiceInstalled()) " · personagens: ${NeuralVoiceSpec.CADU.name}" else " · personagens com outro tom") +
+                (if (!characterVoices) "" else if (dialogueVoiceInstalled()) " · personagens: ${NeuralVoiceSpec.CADU.name} (femininas com tom mais alto)" else " · personagens com outro tom, femininas mais altas") +
                 if (slow) ". Este aparelho gera a voz neural mais devagar do que ela fala, então pode haver pausas entre as frases; a voz do Android é mais leve." else ""
         }
         val prefix = when {
@@ -303,20 +326,24 @@ class Narrator(ctx: Context) {
         val n = voices.size
         return (v?.label ?: "Voz pt-BR padrão") + " · offline" +
             (if (n > 1) " · $n vozes instaladas" else " · só 1 voz instalada; instale mais vozes para melhorar") +
-            (if (characterVoices) (if (dialogueVoice != null) " · personagens com outra voz" else " · personagens com outro tom") else "")
+            (if (characterVoices) (if (femaleVoice != null || maleVoice != null) " · personagens com voz feminina/masculina" else if (dialogueVoice != null) " · personagens com outra voz" else " · personagens com outro tom") else "")
     }
 
     // ------------------------------------------------------------------ fala
 
     /** Fala uma sequência de trechos; `true` = o trecho inteiro é fala de um personagem. */
-    fun speakParts(parts: List<Pair<String, Boolean>>) {
-        if (parts.all { it.first.isBlank() }) return
+    fun speakParts(parts: List<Pair<String, Boolean>>) =
+        speakParts(parts.map { SpeechPart(it.first, it.second) })
+
+    /** Fala trechos com o gênero de quem fala, para casar a voz (feminina/masculina) com o personagem. */
+    fun speakParts(parts: List<SpeechPart>) {
+        if (parts.all { it.text.isBlank() }) return
         last = parts
         if (!enabled) return
         if (neuralActive) speakNeural(parts) else if (available) speakAndroid(parts)
     }
 
-    private fun speakAndroid(parts: List<Pair<String, Boolean>>) {
+    private fun speakAndroid(parts: List<SpeechPart>) {
         stopNeural() // uma fonte de cada vez
         val t = tts ?: return
         val segs = SpeechScript.build(parts, TextToSpeech.getMaxSpeechInputLength() - 1)
@@ -324,15 +351,26 @@ class Narrator(ctx: Context) {
         t.stop()
         for ((i, s) in segs.withIndex()) {
             val asChar = characterVoices && s.dialogue
-            val voice = if (asChar && dialogueVoice != null) dialogueVoice else narratorVoice
+            // voz do gênero de quem fala, quando o aparelho tem uma; senão a voz de personagem
+            // (ou a do narrador) com o tom compensando — nunca personagem feminina com voz masculina seca
+            val genderVoice = if (!asChar) null else when (s.voice) {
+                VoiceGender.FEMININO -> femaleVoice
+                VoiceGender.MASCULINO -> maleVoice
+                VoiceGender.NEUTRO -> null
+            }
+            val voice = genderVoice ?: if (asChar && dialogueVoice != null) dialogueVoice else narratorVoice
             voice?.let { t.voice = it }
-            t.setSpeechRate(effRate())
-            t.setPitch(if (asChar && dialogueVoice == null) (effPitch() * 0.86f).coerceAtLeast(0.5f) else effPitch())
+            // prosódia do trecho (SpeechScript): pergunta sobe o tom, exclamação aperta o ritmo,
+            // hesitação arrasta — nos dois mecanismos, com os mesmos fatores
+            t.setSpeechRate((effRate() * s.rateFactor).coerceIn(0.5f, 1.6f))
+            val genderPitch = if (asChar) VoiceCasting.pitchFor(s.voice, hasOwnVoice = genderVoice != null) else 1f
+            t.setPitch((effPitch() * genderPitch * s.pitchFactor).coerceIn(0.5f, 1.5f))
             val isLast = i == segs.lastIndex
             t.speak(s.text, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, (if (isLast) "fim" else "s") + (counter++))
             if (s.pauseAfterMs > 0) t.playSilentUtterance(s.pauseAfterMs.toLong(), TextToSpeech.QUEUE_ADD, "p" + (counter++))
         }
         narratorVoice?.let { t.voice = it }
+        t.setSpeechRate(effRate())
         t.setPitch(effPitch())
     }
 
@@ -347,8 +385,9 @@ class Narrator(ctx: Context) {
     fun preview() {
         val e = enabled; enabled = true
         speakParts(listOf(
-            "A chuva bate nas janelas da estalagem. Lá dentro, o fogo crepita, e um bardo desafina no canto." to false,
-            "Bem-vindos ao Javali Dourado, viajantes! Sentem-se perto do fogo." to true,
+            SpeechPart("A chuva bate nas janelas da estalagem. Lá dentro, o fogo crepita, e um bardo desafina no canto.", false),
+            SpeechPart("Bem-vindos ao Javali Dourado, viajantes! Sentem-se perto do fogo... e contem: o que traz vocês aqui numa noite dessas?", true, VoiceGender.FEMININO),
+            SpeechPart("E não reparem no bardo. Ele desafina, mas paga a conta em dia.", true, VoiceGender.MASCULINO),
         ))
         enabled = e
     }

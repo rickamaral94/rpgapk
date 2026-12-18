@@ -302,7 +302,37 @@ data class Npc(
     val topics: List<Topic>,
     /** Quando o personagem aparece nas cenas em que está listado (null = sempre). */
     val presentIf: Cond? = null,
+    /** Gênero da voz do personagem. NEUTRO = preencher pelo registro [NpcVoices] ao montar a campanha. */
+    val voice: VoiceGender = VoiceGender.NEUTRO,
 )
+
+/**
+ * Gênero da voz de cada NPC, pelo id, lido do conteúdo (nome, papel, descrição e pronomes).
+ * Os ids se repetem entre capítulos sempre para o mesmo personagem e o mesmo gênero.
+ * NPC novo sem entrada aqui fala com a voz neutra de personagem até ser registrado.
+ */
+object NpcVoices {
+    val byId: Map<String, VoiceGender> = mapOf(
+        // A Luz de Brisaleira e Brisaleira II
+        "benedita" to VoiceGender.FEMININO, "rosa" to VoiceGender.FEMININO,
+        "salua" to VoiceGender.FEMININO, "ilda" to VoiceGender.FEMININO,
+        "aina" to VoiceGender.FEMININO, "otilia" to VoiceGender.FEMININO,
+        "joca" to VoiceGender.MASCULINO, "tome" to VoiceGender.MASCULINO,
+        "nilo" to VoiceGender.MASCULINO, "quina" to VoiceGender.MASCULINO,
+        "taren" to VoiceGender.MASCULINO, "anselmo" to VoiceGender.MASCULINO,
+        // A Coroa de Brasa (Ugra: "Ela bate no peito"; Vharzul: "ele sempre a quis")
+        "berta" to VoiceGender.FEMININO, "isolda" to VoiceGender.FEMININO,
+        "brunilda" to VoiceGender.FEMININO, "ugra" to VoiceGender.FEMININO,
+        "bento" to VoiceGender.MASCULINO, "hugo" to VoiceGender.MASCULINO,
+        "gorgolho" to VoiceGender.MASCULINO, "rodrigo" to VoiceGender.MASCULINO,
+        "aldemar" to VoiceGender.MASCULINO, "morvan" to VoiceGender.MASCULINO,
+        "vharzul" to VoiceGender.MASCULINO,
+        // O Que Sonha Sob o Sal
+        "iracema" to VoiceGender.FEMININO, "celeste" to VoiceGender.FEMININO,
+        "elias" to VoiceGender.MASCULINO, "arrais" to VoiceGender.MASCULINO,
+        "ferraz" to VoiceGender.MASCULINO, "lucio" to VoiceGender.MASCULINO,
+    )
+}
 
 data class ClueDef(val id: String, val nome: String, val texto: String)
 data class QuestDef(val id: String, val nome: String, val etapas: List<String>)
@@ -345,7 +375,7 @@ class CampaignContent(
     val scenes: List<Scene>,
     val encounters: List<Encounter>,
     val enemies: List<EnemyDef>,
-    val npcs: List<Npc>,
+    npcs: List<Npc>,
     val clues: List<ClueDef>,
     val quests: List<QuestDef>,
     val locations: List<LocationDef>,
@@ -415,6 +445,9 @@ class CampaignContent(
     val clueImages: Map<String, String> = emptyMap(),
     val sceneVariants: List<SceneArt> = emptyList(),
 ) {
+    /** NPCs com o gênero de voz preenchido pelo registro, quando a definição não o traz. */
+    val npcs: List<Npc> = npcs.map { if (it.voice == VoiceGender.NEUTRO) it.copy(voice = NpcVoices.byId[it.id] ?: VoiceGender.NEUTRO) else it }
+
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {
         s.phase == Phase.FIM || hasScene(s.sceneId) && scene(s.sceneId).ending -> finalTrack
