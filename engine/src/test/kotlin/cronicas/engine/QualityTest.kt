@@ -71,7 +71,7 @@ class QualityTest {
                 }
             }
         }
-        assertEquals(95,scenes)
+        assertEquals(99,scenes) // 95 + 4 cenas de investigação da 2.1.0 (estivador, livros, noite, nomes)
     }
 
     @Test fun prolongedDreamStillEndsAtTheSameBell() {

@@ -114,11 +114,20 @@ relógio esgotado em ≤80%.
 ### Números antes/depois dos ajustes
 
 Calibragem inicial (desenho): total 6 = 4 investigações + 2 de espinha,
-marcos em 3/5/6, pagar o estivador 10 moedas, favor de Rosa 20. Os números
-medidos da primeira execução completa no CI e qualquer ajuste de calibragem
-feito a partir deles ficam registrados aqui na revisão seguinte a esta
-publicação; o relatório completo sai no log do CI (`== luz_de_brisaleira`)
-a cada execução.
+marcos em 3/5/6, pagar o estivador 10 moedas, favor de Rosa 20. O relatório
+completo sai no log do CI (`== luz_de_brisaleira`) a cada execução, mas a
+leitura dos percentuais exige log autenticado do GitHub Actions, que não
+estava acessível na rodada de publicação; por isso nenhum percentual foi
+inventado aqui e a calibragem inicial foi mantida, com as guardas de
+medição acima como evidência executável. Se uma leitura futura do relatório
+mostrar investigação morta/dominante ou relógio esgotado demais, o ajuste
+deve registrar antes/depois nesta seção.
+
+Validação com modelo real: execução #40 do workflow `Mestre local Qwen`
+(commit `472715f`, branch `auditoria/mestre-2.1.0`) terminou sem erros nos
+5 jobs da matriz (só avisos de depreciação de actions); as amostras
+impressas (`Docas (IA):`, `Nilo (IA):`) ficam no log autenticado, e a
+garantia executável são as asserções de segredo/estilo/estado nos testes.
 
 ## Limites honestos
 
