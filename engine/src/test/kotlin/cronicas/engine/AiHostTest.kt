@@ -49,7 +49,7 @@ class AiHostTest {
     }
 
     @Test fun gramaticaJsonDaAcaoLivre() {
-        diagnostico(InvestigacoesTest(), EscapeTest())
+        diagnostico(InvestigacoesTest())
         val l = llm()
         val s = TestKit.newSession(2, seed = 7)
         s.choose("aceitar"); s.choose("ir_taverna")
@@ -116,7 +116,7 @@ class AiHostTest {
     }
 
     @Test fun campanhaCompletaComIA() {
-        diagnostico(SimulationTest())
+        diagnostico(EscapeTest())
         val prefs = mapOf(
             "a1_chegada" to listOf("aceitar"),
             "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_docas", "ir_livros", "ir_passadico"),
@@ -155,7 +155,7 @@ class AiHostTest {
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
     @Test fun campanhaMedievalComIA() {
-        diagnostico(SaveAndCampaignTest(), QualityTest(), ContentTest())
+        diagnostico()
         val c = cronicas.engine.campaign.CoroaCampaign.content
         val prefs = mapOf(
             "c1_javali" to listOf("berta", "aceitar"),
@@ -190,7 +190,7 @@ class AiHostTest {
     }
 
     @Test fun campanhaDeTerrorComIA() {
-        diagnostico(CampaignAuditTest(), GameplayTest(), CalendarTest())
+        diagnostico()
         val c = cronicas.engine.campaign.TerrorCampaign.content
         val prefs = mapOf(
             "c1_chegada" to listOf("carta", "ir_pensao"),
@@ -232,7 +232,7 @@ class AiHostTest {
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
     @Test fun capitulo2DaBrisaleiraComIA() {
-        diagnostico(GuardTest(), EditorialTest())
+        diagnostico()
         val c = cronicas.engine.campaign.Brisa2Campaign.content
         val prefs = mapOf(
             "b1_chegada" to listOf("olhar_baia", "ouvir_tome"),
