@@ -141,12 +141,15 @@ class Narrator(ctx: Context) {
                     for (s in segs) {
                         val asChar = withCharacters && s.dialogue
                         val synth = if (asChar && cadu) synthFor(NeuralVoiceSpec.CADU) else synthFor(NeuralVoiceSpec.FABER)
-                        val p = if (asChar && !cadu) (pitchNow * 0.86f).coerceAtLeast(0.5f) else pitchNow
+                        // prosódia do trecho (SpeechScript): a voz neural não aceita marcação, então a
+                        // pontuação vira ritmo (length_scale) e tom (repitch) por trecho
+                        val segRate = (rateNow * s.rateFactor).coerceIn(0.5f, 1.6f)
+                        val p = ((if (asChar && !cadu) pitchNow * 0.86f else pitchNow) * s.pitchFactor).coerceIn(0.5f, 1.5f)
                         val sr = synth.config.audio.sampleRate
                         sampleRate = sr
                         for (sent in phonemizer.phonemize(PtText.normalize(s.text))) {
                             val ts = System.nanoTime()
-                            val raw = synth.synth(synth.config.toIds(sent), (1f / rateNow) * p)
+                            val raw = synth.synth(synth.config.toIds(sent), (1f / segRate) * p)
                             val audio = PiperSynth.repitch(PiperSynth.normalize(raw), p)
                             synthNs += System.nanoTime() - ts; audioSamples += audio.size; sentences++
                             android.util.Log.i(LOG, "frase ${sentences}: ${sent.size} fonemas, síntese ${(System.nanoTime() - ts) / 1_000_000} ms, " +
@@ -326,13 +329,16 @@ class Narrator(ctx: Context) {
             val asChar = characterVoices && s.dialogue
             val voice = if (asChar && dialogueVoice != null) dialogueVoice else narratorVoice
             voice?.let { t.voice = it }
-            t.setSpeechRate(effRate())
-            t.setPitch(if (asChar && dialogueVoice == null) (effPitch() * 0.86f).coerceAtLeast(0.5f) else effPitch())
+            // prosódia do trecho (SpeechScript): pergunta sobe o tom, exclamação aperta o ritmo,
+            // hesitação arrasta — nos dois mecanismos, com os mesmos fatores
+            t.setSpeechRate((effRate() * s.rateFactor).coerceIn(0.5f, 1.6f))
+            t.setPitch(((if (asChar && dialogueVoice == null) effPitch() * 0.86f else effPitch()) * s.pitchFactor).coerceIn(0.5f, 1.5f))
             val isLast = i == segs.lastIndex
             t.speak(s.text, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, (if (isLast) "fim" else "s") + (counter++))
             if (s.pauseAfterMs > 0) t.playSilentUtterance(s.pauseAfterMs.toLong(), TextToSpeech.QUEUE_ADD, "p" + (counter++))
         }
         narratorVoice?.let { t.voice = it }
+        t.setSpeechRate(effRate())
         t.setPitch(effPitch())
     }
 
@@ -348,7 +354,7 @@ class Narrator(ctx: Context) {
         val e = enabled; enabled = true
         speakParts(listOf(
             "A chuva bate nas janelas da estalagem. Lá dentro, o fogo crepita, e um bardo desafina no canto." to false,
-            "Bem-vindos ao Javali Dourado, viajantes! Sentem-se perto do fogo." to true,
+            "Bem-vindos ao Javali Dourado, viajantes! Sentem-se perto do fogo... e contem: o que traz vocês aqui numa noite dessas?" to true,
         ))
         enabled = e
     }

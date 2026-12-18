@@ -11,6 +11,16 @@ decisão do dono.
 > antiga, desinstale, instale a nova e importe o backup. Da 1.7.3 em
 > diante, cada atualização instala por cima da anterior.
 
+## v2.0.10
+
+Fala com mais vida: o mestre IA ganhou exemplos de tom por tipo de personagem
+(taverneiro fofoqueiro, guarda seca, anciã mordaz, jovem nervoso, vilão
+educado) e instruções de ritmo, pontuação e humor conforme a personalidade e
+o humor de cada um — sem inventar fato, sem revelar segredo. A voz acompanha:
+pergunta, exclamação e reticências ganham pausa e entonação próprias, frases
+longas respiram nas cláusulas e a frase curta de impacto não achata mais, na
+voz neural e na voz do Android.
+
 ## v2.0.9
 
 Personalidade dinâmica: cada personagem guarda, por herói, gratidão, medo e
