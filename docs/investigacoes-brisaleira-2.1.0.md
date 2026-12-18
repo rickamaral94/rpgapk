@@ -147,3 +147,9 @@ garantia executável são as asserções de segredo/estilo/estado nos testes.
 - Alguma consequência apareceu depois sem o jogo precisar explicar
   (emboscada, suborno, conselho dividido, pacto frágil)?
 - Dá vontade de rejogar fazendo outra investigação, ou só de ver outro final?
+
+Correção de publicação: Bento das Cordas, personagem menor sem acervo de
+expressões, mantém o retrato base em vez de apontar para imagens inexistentes;
+a descida guiada pela bruma cobra PV mesmo depois do descanso longo e da
+subida de nível; e a manhã depois da bruma, sem Ilda, canto ou nomes, diz
+que ninguém sabe ao certo onde a pedra está.
