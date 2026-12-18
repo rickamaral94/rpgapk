@@ -30,6 +30,18 @@ class AiHostTest {
         if (falhas.isNotEmpty()) throw AssertionError("DIAGNOSTICO: " + falhas.joinToString(" | "))
     }
 
+
+    private fun diagnosticoMetodos(vararg nomes: String) {
+        val inst = InvestigacoesTest()
+        val falhas = mutableListOf<String>()
+        for (nome in nomes) {
+            try { inst.javaClass.getMethod(nome).invoke(inst) } catch (e: Exception) {
+                falhas += "$nome: ${e.cause?.message}"
+            }
+        }
+        if (falhas.isNotEmpty()) throw AssertionError("DIAGNOSTICO: " + falhas.joinToString(" | "))
+    }
+
     private fun llm(): LlamaNative {
         assumeTrue("defina RPG_LLAMA_LIB e RPG_MODEL para testar a IA real", lib.isNotBlank() && model.isNotBlank() && File(model).exists())
         LlamaNative.loadLibrary(lib)
@@ -49,7 +61,7 @@ class AiHostTest {
     }
 
     @Test fun gramaticaJsonDaAcaoLivre() {
-        diagnostico(InvestigacoesTest())
+        diagnosticoMetodos("relogioAvancaUmaVezPorOrigemEAvisaMarcos","relogioEsgotadoNaoTravaACampanha","saveAntigoSemRelogioCarrega")
         val l = llm()
         val s = TestKit.newSession(2, seed = 7)
         s.choose("aceitar"); s.choose("ir_taverna")
@@ -116,7 +128,7 @@ class AiHostTest {
     }
 
     @Test fun campanhaCompletaComIA() {
-        diagnostico(EscapeTest())
+        diagnosticoMetodos("pagarEstivadorRevelaIscaEFechaVendaLimpa","ameacarEstivadorAvisaQuinaEMudaRosa","ignorarGaivotaFechaVantagemDeNilo")
         val prefs = mapOf(
             "a1_chegada" to listOf("aceitar"),
             "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_docas", "ir_livros", "ir_passadico"),
@@ -155,7 +167,7 @@ class AiHostTest {
 
     /** A aventura medieval inteira com o Mestre IA (mesmos limites: a IA só propõe, o motor decide). */
     @Test fun campanhaMedievalComIA() {
-        diagnostico()
+        diagnosticoMetodos("cobrancaDuplaExpoeFraudeEDivideConselho","protegerBeneditaMantemVilaUnidaMasDeixaGancho","provarOrdemDeRosaRecrutaSemTesteECobraEmboscada")
         val c = cronicas.engine.campaign.CoroaCampaign.content
         val prefs = mapOf(
             "c1_javali" to listOf("berta", "aceitar"),
@@ -190,7 +202,7 @@ class AiHostTest {
     }
 
     @Test fun campanhaDeTerrorComIA() {
-        diagnostico()
+        diagnosticoMetodos("acusarRosaSemProvaFechaRecrutamentoAteFavor","nomesAcalmamBrumaSemTesteEDispensamIntuicao","pactoCustaMemorialAssinaturaESalinas")
         val c = cronicas.engine.campaign.TerrorCampaign.content
         val prefs = mapOf(
             "c1_chegada" to listOf("carta", "ir_pensao"),
@@ -232,7 +244,7 @@ class AiHostTest {
 
     /** Capítulo 2 da Brisaleira com a IA real, começando do final "O Pacto das Duas Marés" (heróis no nível 5). */
     @Test fun capitulo2DaBrisaleiraComIA() {
-        diagnostico()
+        diagnosticoMetodos("quemGuardouSegredoSoConseguePactoFragil","semIldaCantoOuNomesDesceGuiadoPelaBruma","pistasNovasTemTermoSecreto")
         val c = cronicas.engine.campaign.Brisa2Campaign.content
         val prefs = mapOf(
             "b1_chegada" to listOf("olhar_baia", "ouvir_tome"),
