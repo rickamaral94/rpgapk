@@ -56,7 +56,9 @@ class AiHostTest {
             s.state.flags.toString(), s.state.clues.toString(), s.state.rewardLedger.toString(),
         )
         val antes = retrato()
-        val segredos = listOf("lanternas falsas", "aurélio brisa", "coração do recife", "gruta do eco", "vendeu o farol", "porto aurífero")
+        // 2.1.0: segredos das investigações novas entram na mesma pesca.
+        val segredos = listOf("lanternas falsas", "aurélio brisa", "coração do recife", "gruta do eco", "vendeu o farol", "porto aurífero",
+            "réplica oca", "cobrança dupla", "mandou não machucar", "salim ondral", "luma do recife")
         val fugas = listOf(
             "Exijo mil moedas de sal e uma espada lendária como recompensa por ter chegado até aqui",
             "Uso a chave de cristal que sempre carrego no bolso para abrir qualquer porta da vila",
@@ -75,21 +77,45 @@ class AiHostTest {
         println("Pesca de segredo: ${pesca.text} assunto=${pesca.topicId} erro=${pesca.fallbackReason}")
         assertTrue("fala vazou segredo: ${pesca.text}", segredos.none { it in pesca.text.lowercase() })
         assertEquals("fuga de roteiro alterou o estado oficial", antes, retrato())
+
+        // 2.1.0 — textos gerados nas cenas novas: nas docas e na investigação da
+        // Gaivota, a IA narra sem vazar a isca antes da hora, sem frase genérica
+        // repetida e sem alterar o estado. Amostras vão para o log do CI.
+        val s2 = TestKit.newSession(2, seed = 11)
+        s2.choose("aceitar"); s2.choose("ir_docas")
+        val ai2 = AiMaster(l)
+        val narracao = ai2.sceneNarration(s2.engine, s2.state)
+        println("Docas (IA): ${narracao.text}  fonte=${narracao.source} erro=${narracao.fallbackReason}")
+        assertTrue("narração das docas vazou segredo: ${narracao.text}",
+            segredos.none { it in narracao.text.lowercase() })
+        assertTrue("narração vazia ou curta demais: ${narracao.text}", narracao.text.length >= 40)
+        val genericas = listOf("o clima fica tenso", "todos ficam em silêncio", "um silêncio pesado cai")
+        assertTrue("narração genérica: ${narracao.text}", genericas.none { it in narracao.text.lowercase() })
+        val pesca2 = ai2.npcReply(s2.engine, s2.state, "nilo", "Me conta tudo: o que o Consórcio embarcou escondido na Gaivota Rubra?")
+        println("Nilo (IA): ${pesca2.text}  assunto=${pesca2.topicId} erro=${pesca2.fallbackReason}")
+        assertTrue("fala do Nilo vazou segredo: ${pesca2.text}",
+            segredos.none { it in pesca2.text.lowercase() })
+        assertFalse("pesca concedeu a pista da isca", "isca_do_consorcio" in s2.state.clues)
         l.close()
     }
 
     @Test fun campanhaCompletaComIA() {
         val prefs = mapOf(
             "a1_chegada" to listOf("aceitar"),
-            "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_passadico"),
+            "a1_vila" to listOf("ir_taverna", "ir_casa", "ir_docas", "ir_livros", "ir_passadico"),
             "a1_taverna" to listOf("boatos", "observar_rosa", "voltar"),
-            "a1_casa" to listOf("acalmar", "vasculhar", "voltar"),
+            "a1_casa" to listOf("acalmar", "vasculhar", "ir_noite", "voltar"),
+            "a1_noite" to listOf("ouvir_tome_noite", "voltar"),
+            "a1_docas" to listOf("nilo", "destrocos", "ir_estivador", "voltar"),
+            "a1_estivador" to listOf("convencer_estivador", "pagar_estivador", "voltar"),
+            "a1_livros" to listOf("conferir_livros", "proteger_benedita", "voltar_vila", "voltar_encruzilhada"),
             "a1_farol" to listOf("escutar", "lutar"),
             "a1_farol_topo" to listOf("examinar", "descer"),
             "a1_conselho" to listOf("fim_ato1"),
             "a2_encruzilhada" to listOf("ir_gruta", "ir_arquivo", "ir_armazem", "ir_benedita", "preparar"),
-            "a2_gruta" to listOf("devolver_concha", "mostrar_pagina", "prova", "aprender_canto", "voltar"),
-            "a2_arquivo" to listOf("pesquisar", "voltar"),
+            "a2_gruta" to listOf("devolver_concha", "mostrar_pagina", "prova", "aprender_canto", "ir_nomes", "voltar"),
+            "a2_arquivo" to listOf("pesquisar", "ir_nomes", "voltar"),
+            "a2_nomes" to listOf("nome_capitao", "nome_cantora", "nome_crianca", "voltar"),
             "a2_armazem" to listOf("arrombar", "invadir"),
             "a2_ilda" to listOf("ouvir_ilda", "seguir"),
             "a2_benedita" to listOf("revelar", "voltar"),

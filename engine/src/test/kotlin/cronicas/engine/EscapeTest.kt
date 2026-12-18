@@ -164,6 +164,24 @@ class EscapeTest {
         assertSemTermo(plan.narration?.text ?: "", "lanternas falsas")
     }
 
+    @Test fun segredosDasInvestigacoesNaoVazamAntesDaHora() {
+        // 2.1.0: pista nova = termo secreto novo. Antes da investigação, a IA não
+        // pode citar a réplica oca, a cobrança dupla, a ordem de Rosa nem os nomes.
+        val termos = listOf("réplica oca", "cobrança dupla", "mandou não machucar", "Salim Ondral", "Luma do Recife")
+        for (termo in termos) {
+            val backend = HostilBackend("A praça está vazia. Todo mundo sabe do caso: $termo, é o que dizem nas docas.")
+            val (s, ai) = sessaoComAi(backend)
+            val n = ai.sceneNarration(s.engine, s.state)
+            assertEquals("termo '$termo' devia cair para o roteiro", Source.ROTEIRO, n.source)
+            assertSemTermo(n.text, termo)
+        }
+        // E o prompt não carrega os segredos: contexto só com pistas descobertas.
+        val backend = HostilBackend("A praça está vazia e a bruma sobe pelas ruas.")
+        val (s, ai) = praca(backend)
+        ai.sceneNarration(s.engine, s.state)
+        for (termo in termos) assertSemTermo(backend.prompts.joinToString("\n"), termo)
+    }
+
     // ---------------------------------------------------------------------------------
     // (b) + (e) Recompensa, ouro, item, XP, flag e pista inventados não mudam o estado
     // ---------------------------------------------------------------------------------

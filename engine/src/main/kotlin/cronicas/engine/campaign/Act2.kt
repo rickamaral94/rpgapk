@@ -25,13 +25,14 @@ object Act2 {
                 ir("ir_salinas", "Ir às salinas do Consórcio", "a2_salinas", dica = "Lázaro Quina e os mercenários.", palavras = listOf("salinas", "consórcio", "quina", "sul")),
                 ir("ir_gruta", "Descer à Gruta das Conchas", "a2_gruta", dica = "Os Filhos do Recife.", palavras = listOf("gruta", "conchas", "recife", "praia")),
                 ir("ir_arquivo", "Pesquisar no Arquivo do Templo das Marés", "a2_arquivo", dica = "O passado da vila.", palavras = listOf("arquivo", "templo", "pesquisar", "biblioteca")),
+                ir("ir_livros", "Examinar os livros da dívida da vila", "a1_livros", dica = "Investigação: a dívida com o Consórcio foi inflada? Demora uma maré.", palavras = listOf("livros", "dívida", "contas")),
                 ir("ir_armazem", "Ir resgatar Ilda no armazém de sal", "a2_armazem", requer = all(clue("paradeiro_ilda"), noFlag("ilda_resgatada")), dica = "Vocês sabem onde ela está.", palavras = listOf("resgatar", "ilda", "armazém")),
                 ir("ir_benedita", "Confrontar Benedita", "a2_benedita", requer = all(any(clue("lanternas_falsas"), clue("benedita_acordo")), any(Cond.NotVisited("a2_benedita"), all(clue("lanternas_falsas"), noFlag("verdade_revelada"), noFlag("segredo_guardado")))), dica = "Vocês têm perguntas difíceis para ela.", palavras = listOf("benedita", "alcaide", "confrontar")),
                 opcao("descanso_curto", "Fazer um descanso curto à beira da estrada", DESCANSAR, "Recupera PV e habilidades de descanso curto. Só uma vez neste ato.",
                     sucesso = out("Vocês comem pão de algas e cochilam ao abrigo de uma rocha.", descanso(false))),
                 opcao("preparar", "Voltar à vila antes do anoitecer", DECIDIR, "Leva à Noite da Bruma. Exige ter investigado pelo menos dois caminhos.",
                     requer = visitasSuficientes, mostrarBloqueada = true,
-                    sucesso = out("Vocês voltam a Brisaleira ao entardecer. Mal chegam à praça, os sinos do templo começam a tocar: a névoa está subindo do mar, uma noite antes da maré grande.", next = "a2_noite_bruma"),
+                    sucesso = out("Vocês voltam a Brisaleira ao entardecer. Mal chegam à praça, os sinos do templo começam a tocar: a névoa está subindo do mar, uma noite antes da maré grande.", mare(), next = "a2_noite_bruma"),
                     palavras = listOf("preparar", "vila", "maré", "noite")),
             ),
         ),
@@ -66,15 +67,35 @@ object Act2 {
                         )),
                     palavras = listOf("ouvir", "proposta", "sentar", "chá", "conversar")),
                 opcao("aceitar_acordo", "Aceitar o acordo do Consórcio", DECIDIR, "Aliança com o Consórcio: dinheiro e apoio, mas o Recife vai desconfiar de vocês.",
-                    requer = all(used("a2_salinas", "ouvir_quina"), noFlag("quina_fugiu")),
+                    requer = all(used("a2_salinas", "ouvir_quina"), noFlag("quina_fugiu"), noFlag("quina_exposto")),
                     sucesso = out("""
                         Quina sorri e estende a mão enluvada. "Excelente. Metade agora, metade quando a pedra estiver no meu cofre." Ele empurra cinquenta moedas pela mesa.
                         """, marca("acordo_consorcio"), relacao("consorcio", 2), relacao("recife", -1), ouro(50), marco("aliado_consorcio"), missao("q_faccoes", 1),
                         conforme = listOf(noFlag("ilda_resgatada") to "Depois assina uma ordem de soltura para Ilda, com data para depois da maré grande.")),
                     palavras = listOf("aceitar", "acordo", "trabalhar", "consórcio")),
+                opcao("confrontar_isca", "Confrontar Quina com a prova da réplica oca", CONVERSAR, "Teste de Persuasão. Com prova de crime, a pose de comprador legítimo cai.",
+                    requer = all(clue("isca_do_consorcio"), noFlag("quina_fugiu"), noFlag("quina_exposto")),
+                    teste = teste(Skill.PERSUASAO, 13, vantagemSe = flag("rosa_desconfia_quina"), porque = "Rosa já desconfia do chefe"),
+                    sucesso = out("""
+                        Vocês contam, diante dos guardas, o que Bento carregou na Gaivota Rubra. O sorriso de Quina não some — mas as luvas brancas param de se mover. "Uma acusação grave", ele diz, baixo. "E sem testemunhas, imagino."
+
+                        Os guardas se entreolham. Rosa, encostada numa barraca, não esconde o sorriso. A venda "limpa" da pedra acabou: daqui em diante, qualquer entrega será suborno, à vista de todos.
+                        """, marca("quina_exposto"), relacao("consorcio", -1), relacao("rosa", 1), xp(30)),
+                    falha = out("Quina ouve até o fim, cortês. \"Um estivador assustado e um barco afundado. O Consórcio lamenta a tragédia — e não reconhece a história.\" Os guardas fecham o círculo em volta do toldo.", marca("quina_alerta")),
+                    palavras = listOf("confrontar", "réplica", "isca", "prova", "quina")),
+                opcao("mostrar_prova_rosa", "Mostrar a Rosa a prova de que ela protegeu Ilda", CONVERSAR, "Sem teste: a prova fala. Ela vira aliada — e alguém guarda rancor.",
+                    requer = all(clue("ordem_rosa"), noFlag("rosa_aliada"), noFlag("quina_fugiu")),
+                    sucesso = out("""
+                        Atrás de uma pilha de sal, Rosa ouve em silêncio. "Eu mandei não encostarem nela. Um dos meus não gostou — e não esqueceu." Ela aperta a mão de vocês. "Contem comigo e com os Lanternas Pardas. E fiquem de olho nas costas."
+                        """, marca("rosa_aliada"), marca("rosa_protegeu_ilda"), marca("mercenario_ressentido"), relacao("rosa", 2), se(noFlag("ilda_resgatada"), pista("paradeiro_ilda")), pista("plano_quina"), xp(30)),
+                    palavras = listOf("prova", "rosa", "proteger", "ilda")),
+                opcao("favor_rosa", "Pagar a dívida de jogo de um Lanterna Parda por Rosa (20 moedas)", DECIDIR, "Quem acusou sem prova precisa de um favor para reabrir a porta.",
+                    requer = all(flag("rosa_fechada"), noFlag("rosa_favor"), noFlag("rosa_aliada")),
+                    sucesso = out("O Lanterna Parda conta as moedas e rasga a promissória. Rosa fica sabendo antes do anoitecer. \"Não apaga a acusação\", ela manda dizer. \"Mas agora eu escuto.\"", ouro(-20), marca("rosa_favor"), relacao("rosa", 1), xp(10)),
+                    palavras = listOf("favor", "dívida", "rosa", "pagar")),
                 opcao("convencer_rosa", "Chamar Rosa Vidal para uma conversa particular", CONVERSAR, "Teste de Persuasão. Ela pode mudar de lado.",
-                    requer = all(any(rel("rosa", 1), clue("insignia_rosa")), noFlag("rosa_aliada")),
-                    teste = teste(Skill.PERSUASAO, 14, vantagemSe = rel("rosa", 1), porque = "Rosa já simpatiza com vocês"),
+                    requer = all(any(rel("rosa", 1), clue("insignia_rosa")), noFlag("rosa_aliada"), any(noFlag("rosa_fechada"), flag("rosa_favor"))),
+                    teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(rel("rosa", 1), flag("rosa_desconfia_quina")), porque = "Rosa já simpatiza com vocês / Rosa desconfia de Quina desde a fuga do estivador"),
                     sucesso = out("""
                         Rosa chama vocês para trás de uma pilha de sal.
                         """, marca("rosa_aliada"), relacao("rosa", 2), se(noFlag("ilda_resgatada"), pista("paradeiro_ilda")), pista("plano_quina"), xp(30),
@@ -217,6 +238,7 @@ object Act2 {
                         Saluá canta, e a gruta inteira responde em eco. "O Canto da Passagem não abre portas: ele as fecha com carinho. Na maré grande, a pedra precisa ser devolvida e cantada assim — ou se partirá, e a bruma virá com fúria."
                         """, marca("canto_passagem"), pista("rachadura"), marco("aliado_recife"), missao("q_faccoes", 1), xp(30)),
                     palavras = listOf("canto", "passagem", "ensinar", "cantar")),
+                ir("ir_nomes", "Perguntar a Saluá pelos nomes dos mortos da Estrela", "a2_nomes", requer = any(rel("recife", 1), clue("coracao_recife")), dica = "Investigação: quem eram os Afogados? Demora uma maré.", palavras = listOf("nomes", "mortos", "afogados", "estrela")),
                 opcao("duelo", "Aceitar o desafio de Taren", LUTAR, "Duelo ritual, não letal.",
                     requer = all(noFlag("taren_respeita"), noFlag("recife_inimigo")),
                     combate = "e_duelo_taren", sucesso = out("Taren aponta o arpão: \"Até alguém cair.\""),
@@ -266,6 +288,7 @@ object Act2 {
                     sucesso = out("As runas em volta do desenho do suporte do farol não são de Brisaleira: são do Recife. Dizem: \"coração emprestado, a ser devolvido quando a dívida for paga\".", pista("coracao_recife"), xp(15)),
                     falha = out("As runas são de uma escrita que você não reconhece."),
                     palavras = listOf("runas", "símbolos", "mapa", "estudar")),
+                ir("ir_nomes", "Procurar os nomes dos mortos da Estrela nos registros", "a2_nomes", requer = any(clue("estrela_ondral"), clue("lanternas_falsas")), dica = "Investigação: quem eram os Afogados? Demora uma maré.", palavras = listOf("nomes", "mortos", "afogados", "registros")),
                 ir("voltar", "Voltar à encruzilhada", "a2_encruzilhada", palavras = listOf("voltar", "sair")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),
@@ -287,8 +310,12 @@ object Act2 {
                 opcao("revelar", "Convocar a vila e revelar a verdade sobre as Lanternas Falsas", DECIDIR, "Teste de Persuasão para que a vila aceite a verdade. Não dá para voltar atrás.",
                     requer = all(clue("lanternas_falsas"), noFlag("segredo_guardado")),
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = item("diario_primeiro"), porque = "Vocês têm o diário como prova"),
-                    sucesso = out("No largo do templo, vocês contam a história do naufrágio da Estrela de Ondral. Há gritos, depois choro, depois um silêncio pesado. Um velho pescador tira o chapéu e diz: \"Então devemos isso a eles.\" A vila inteira concorda.",
-                        marca("verdade_revelada"), relacao("vila", 1), relacao("recife", 1), marco("verdade"), missao("q_verdade", 1, QuestStatus.CONCLUIDA), xp(40)),
+                    sucesso = out("No largo do templo, vocês contam a história do naufrágio da Estrela de Ondral. Há gritos, depois choro, depois um silêncio pesado. Um velho pescador tira o chapéu e diz: \"Então devemos isso a eles.\"",
+                        marca("verdade_revelada"), seSenao(flag("conselho_dividido"), listOf(relacao("vila", 0)), listOf(relacao("vila", 1))), relacao("recife", 1), marco("verdade"), missao("q_verdade", 1, QuestStatus.CONCLUIDA), xp(40),
+                        conforme = listOf(
+                            flag("conselho_dividido") to "Mas o conselho dividido não se junta nem para chorar: metade da vila ouve de braços cruzados, pensando no sal que o Consórcio comprava.",
+                            noFlag("conselho_dividido") to "A vila inteira concorda.",
+                        )),
                     falha = out("A verdade cai como uma pedra num poço. Uns chamam vocês de mentirosos, outros choram, outros vão embora calados. A vila fica dividida — mas agora todos sabem.",
                         marca("verdade_revelada"), relacao("vila", -1), relacao("recife", 1), marco("verdade"), missao("q_verdade", 1, QuestStatus.CONCLUIDA), xp(20)),
                     palavras = listOf("revelar", "verdade", "vila", "convocar", "contar")),
@@ -298,7 +325,7 @@ object Act2 {
                     palavras = listOf("segredo", "silêncio", "guardar", "esconder")),
                 opcao("anular", "Exigir que Benedita anule a venda do farol", CONVERSAR, "Teste de Intimidação.",
                     requer = clue("benedita_acordo"),
-                    teste = teste(Skill.INTIMIDACAO, 12),
+                    teste = teste(Skill.INTIMIDACAO, 12, vantagemSe = clue("cobranca_dupla"), porque = "A dívida foi inflada: o contrato nasceu de fraude"),
                     sucesso = out("Benedita rasga a cópia do contrato diante de vocês. \"O Consórcio vai nos esmagar. Mas pelo menos não vai ser com a minha assinatura.\"", marca("acordo_anulado"), relacao("consorcio", -1), relacao("vila", 1), xp(20)),
                     falha = out("\"Vocês não entendem de dívidas\", ela responde, seca. \"Sem esse dinheiro, a vila não passa do inverno.\" O contrato volta para a gaveta."),
                     palavras = listOf("anular", "venda", "contrato", "exigir")),
@@ -328,9 +355,15 @@ object Act2 {
                     requer = any(rel("recife", 2), flag("rosa_aliada"), rel("consorcio", 2)),
                     combate = "e_bruma_vila_aliados", sucesso = out("Vocês e seus aliados formam uma linha na praça."),
                     umaVez = false, palavras = listOf("defender", "lutar", "aliados")),
+                opcao("chamar_nomes", "Chamar os Afogados pelo nome", DECIDIR, "Quem tem nome não é só bruma. Sem teste.",
+                    requer = clue("nomes_afogados"), mostrarBloqueada = true,
+                    sucesso = out("""
+                        "Salim Ondral! Luma do Recife! Pingo!" Os nomes cortam a névoa como sinos. O Capitão Afogado para, e pela primeira vez a coroa de corais parece só um chapéu molhado. "A guardiã escondeu nosso coração na Gruta do Eco", ele diz, quase humano. "Devolvam a pedra antes da maré grande." A bruma recua em silêncio.
+                        """, pista("local_pedra"), marca("capitao_revelou"), relacao("recife", 1), relacao("vila", 1), xp(50), next = "a2_revelacao"),
+                    palavras = listOf("nomes", "chamar", "salim", "luma", "pingo")),
                 opcao("cantar", "Cantar para acalmar os afogados", ARRISCAR, "Teste de Intuição. Só para quem aprendeu um canto antigo.",
                     requer = any(flag("canto_passagem"), flag("ilda_resgatada"), clue("cancao_ilda")), mostrarBloqueada = true,
-                    teste = testeAtributo(Attr.INU, 13, vantagemSe = any(flag("canto_passagem"), flag("ilda_resgatada")), porque = "Você aprendeu o canto com quem sabe"),
+                    teste = testeAtributo(Attr.INU, 13, vantagemSe = any(flag("canto_passagem"), flag("ilda_resgatada"), flag("nilo_nome")), porque = "Você aprendeu o canto com quem sabe / Nilo contou o nome que as vozes chamavam"),
                     sucesso = out("""
                         Quando você começa a cantar, os espíritos param. O Capitão Afogado aponta para o farol. "A guardiã escondeu nosso coração na Gruta do Eco. Devolvam a pedra antes da maré grande." A névoa recua.
                         """, pista("local_pedra"), marca("capitao_revelou"), relacao("recife", 1), relacao("vila", 1), xp(50), next = "a2_revelacao"),
@@ -352,15 +385,63 @@ object Act2 {
                 flag("ilda_resgatada") to "Ilda não perde tempo. \"A pedra está na Gruta do Eco, debaixo do farol, atrás da parede de concha. Fui eu que a escondi lá. Vamos buscá-la antes que se parta.\"",
                 all(noFlag("ilda_resgatada"), flag("capitao_revelou")) to "Vocês lembram as palavras do Capitão Afogado: a pedra está na Gruta do Eco, bem debaixo do farol.",
                 all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), clue("cancao_ilda")) to "Vocês lembram o que Tomé contou: a avó falava de uma gruta debaixo do farol, a Gruta do Eco. É lá que a pedra está.",
-                all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), not(clue("cancao_ilda"))) to "Um pescador chega correndo. Viu homens de Quina descendo as falésias com cordas, rumo à Gruta do Eco, debaixo do farol. Se o Consórcio procura lá, a pedra só pode estar lá.",
+                all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), not(clue("cancao_ilda")), not(clue("nomes_afogados"))) to "Ninguém sabe ao certo onde a pedra está. Só a bruma parece saber: ela desce pelas falésias num fio contínuo, como quem aponta um caminho — e cobra caro de quem o segue.",
             ),
             aiBrief = "Manhã após a noite da bruma. A vila está ferida mas sobreviveu. O grupo sabe que a pedra está na Gruta do Eco, sob o farol, e que a maré grande chega esta noite.",
-            onEnter = listOf(pista("local_pedra"), revela("gruta_eco"), marco("noite_bruma"), missao("q_farol", 1)),
+            onEnter = listOf(revela("gruta_eco"), marco("noite_bruma"), missao("q_farol", 1)),
             choices = listOf(
                 opcao("fim_ato2", "Descansar e descer à Gruta do Eco (fim do Ato II)", DECIDIR, "Descanso longo e início do Ato III.",
-                    sucesso = out("Vocês dormem algumas horas no templo. À tarde, com a maré já subindo, partem para o farol.", marco("ato2"), xp(100), descanso(true), next = "a3_descida"),
+                    sucesso = out("Vocês dormem algumas horas no templo. À tarde, com a maré já subindo, partem para o farol.",
+                        se(any(flag("ilda_resgatada"), flag("capitao_revelou"), clue("cancao_ilda"), clue("nomes_afogados"), clue("local_pedra")), pista("local_pedra")),
+                        marco("ato2"), xp(100), descanso(true),
+                        se(all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), not(clue("cancao_ilda")), not(clue("nomes_afogados")), not(clue("local_pedra"))),
+                            marca("guiado_bruma"), marca("quina_primeiro"), dano("1d4", Alvo.TODOS)),
+                        next = "a3_descida",
+                        conforme = listOf(all(noFlag("ilda_resgatada"), noFlag("capitao_revelou"), not(clue("cancao_ilda")), not(clue("nomes_afogados")), not(clue("local_pedra"))) to "Sem Ilda, sem canto e sem nomes, vocês descem guiados pela bruma, tropeçando nas pedras molhadas. O frio morde fundo — e, lá embaixo, tochas do Consórcio já se movem: Quina chegou primeiro." )),
                     palavras = listOf("descansar", "gruta", "seguir", "continuar")),
             ),
         ),
+        // ---- Investigação 1.4 (2.1.0): os nomes dos Afogados. Entrar custa uma maré.
+        Scene(
+            "a2_nomes", 2, "Os nomes dos Afogados", "templo", "cena_arquivo",
+            """
+            Entre o diário do primeiro faroleiro, os registros do templo e o que a concha-canto repete quando encostada no ouvido, três mortos da Estrela de Ondral ainda podem ter o nome de volta.
+
+            Frei Anselmo segura a vela com as duas mãos. "Nome é coisa que a bruma não consegue segurar. Se vocês devolverem os nomes, talvez eles escutem."
+            """.trimIndent(),
+            revisit = "Os registros continuam abertos. Três nomes esperam para ser devolvidos.",
+            variants = listOf(
+                clue("nomes_afogados") to "Salim, Luma e Pingo. Três nomes devolvidos aos mortos da Estrela.",
+            ),
+            aiBrief = "Arquivo do templo, registros antigos e a concha-canto. O grupo identifica três mortos do navio Estrela de Ondral pelo nome. Não invente outros nomes de mortos.",
+            npcs = listOf("anselmo", "salua"),
+            onEnter = listOf(mare()),
+            choices = listOf(
+                opcao("nome_capitao", "Identificar o capitão da Estrela nos registros", INVESTIGAR, "Teste de História.",
+                    requer = noFlag("nome_capitao"),
+                    teste = teste(Skill.HISTORIA, 12, vantagemSe = any(item("diario_primeiro"), flag("nilo_nome")), porque = "O diário cita o capitão / Nilo ouviu o nome na bruma"),
+                    sucesso = out("Na lista de passageiros, a primeira linha: Salim Ondral, capitão, dono do navio e do coração que ele guardava. O nome que as vozes chamam na bruma é o dele.",
+                        marca("nome_capitao"), se(all(flag("nome_cantora"), flag("nome_crianca")), pista("nomes_afogados")), xp(15)),
+                    falha = out("A tinta da lista de passageiros borrou há um século. O capitão continua sendo só uma coroa de corais."),
+                    palavras = listOf("capitão", "registros", "passageiros", "nome")),
+                opcao("nome_cantora", "Ouvir na concha-canto quem cantava para o coração", CONVERSAR, "Precisa da concha ou da confiança do Recife.",
+                    requer = all(noFlag("nome_cantora"), any(item("concha_canto"), rel("recife", 2))),
+                    sucesso = out("Encostada no ouvido, a concha repete uma cantiga de ninar em língua do Recife. Saluá reconhece na hora: \"Luma. Era ela quem cantava para o coração dormir. Minha avó aprendeu com a mãe dela.\"",
+                        marca("nome_cantora"), se(all(flag("nome_capitao"), flag("nome_crianca")), pista("nomes_afogados")), xp(15)),
+                    palavras = listOf("concha", "cantora", "canto", "nome")),
+                opcao("nome_crianca", "Procurar o grumete nas margens do diário", INVESTIGAR, "Teste de Investigação.",
+                    requer = noFlag("nome_crianca"),
+                    teste = teste(Skill.INVESTIGACAO, 13, vantagemSe = clue("vozes_bruma"), porque = "Vocês já ouviram as vozes chamando"),
+                    sucesso = out("Na margem de uma página, com letra de criança: \"Pingo, 9 anos, não sabe nadar.\" Alguém riscou o nome depois, como quem apaga uma dívida. Vocês o escrevem de volta.",
+                        marca("nome_crianca"), se(all(flag("nome_capitao"), flag("nome_cantora")), pista("nomes_afogados")), xp(15)),
+                    falha = out("As margens do diário estão cheias de contas e desenhos de barcos. Nenhum nome de criança sobreviveu."),
+                    palavras = listOf("grumete", "criança", "margens", "diário", "nome")),
+                ir("voltar_arquivo", "Voltar ao Arquivo de Sal", "a2_arquivo", palavras = listOf("voltar", "arquivo")),
+                ir("voltar_gruta", "Voltar à Gruta das Conchas", "a2_gruta", palavras = listOf("voltar", "gruta", "conchas")),
+                ir("voltar", "Voltar à encruzilhada", "a2_encruzilhada", palavras = listOf("voltar", "encruzilhada", "estrada")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5))),
+        ),
+
     )
 }

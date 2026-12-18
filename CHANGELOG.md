@@ -11,6 +11,18 @@ decisão do dono.
 > antiga, desinstale, instale a nova e importe o backup. Da 1.7.3 em
 > diante, cada atualização instala por cima da anterior.
 
+## v2.1.0
+
+A Luz de Brisaleira ganha investigações com consequência e um relógio de
+pressão: faltam seis marés para a maré grande, cada investigação demora uma
+maré e Quina age enquanto o grupo escolhe o que investigar. Quatro
+investigações novas — quem preparou a Gaivota Rubra, a dívida da vila, a noite
+do desaparecimento e os nomes dos Afogados — mudam aliados, provas, preços e
+o custo do pacto, que agora exige memorial, salinas e assinatura pública.
+Quem guardou o segredo só consegue um pacto frágil, e sem Ilda, canto ou
+nomes a descida à gruta é guiada pela bruma, com Quina chegando primeiro.
+Saves antigos carregam normalmente.
+
 ## v2.0.11
 
 Voz com o gênero do personagem: personagem feminina fala com voz feminina e

@@ -57,6 +57,7 @@ fun GameScreen(vm: GameViewModel) {
                 Text(v.name, fontWeight = FontWeight.Bold, maxLines = 1)
                 ModeTag(vm)
                 if (!v.prologuePending) Text(v.clockLabel, color = Lamp, fontSize = 12.sp, modifier = Modifier.testTag("hora_mundo"))
+                vm.engine.pressureLabel(v)?.let { Text(it, color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("relogio_pressao")) }
             }
             TextButton(onClick = { settings = true }, Modifier.testTag("ajustes")) { Text("Ajustes") }
         }

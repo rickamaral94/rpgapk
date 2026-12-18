@@ -66,3 +66,8 @@ fun acalma(dados: String, alvo: Alvo = Alvo.TODOS) = Effect.Lucidez(dados, false
 fun abala(dados: String, alvo: Alvo = Alvo.ATIVO) = Effect.Lucidez(dados, true, alvo)
 /** Alguém do grupo com Lucidez até [n]: o que só quem delira enxerga. */
 fun delirio(n: Int = Lucidity.DELIRIUM_AT) = Cond.LucidezAtMost(n)
+
+/** Ação demorada: avança o relógio de pressão da Brisaleira em uma maré. */
+fun mare(n: Int = 1) = Effect.Pressure("mare_grande", n)
+fun prazo(min: Int) = Cond.PressureAtLeast("mare_grande", min)
+fun aindaDaTempo(max: Int) = Cond.PressureBelow("mare_grande", max)

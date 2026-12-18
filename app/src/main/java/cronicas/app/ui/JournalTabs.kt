@@ -66,6 +66,7 @@ fun JournalTab(vm: GameViewModel, v: CampaignState) {
                     }
                     SectionTitle("Calendário da jornada")
                     Text(v.clockLabel, color = Lamp, fontWeight = FontWeight.Bold)
+                    vm.engine.pressureLabel(v)?.let { Text(it, color = Lamp, fontWeight = FontWeight.Bold) }
                     v.tideNotice()?.let { Text(it, color = Lamp) }
                     Text("Conversar leva 5 min, investigar 10 min e viajar 15 min. Descansos duram 1 h ou 8 h, salvo saltos previstos no roteiro. O tempo para ao fechar o jogo.", fontSize = 13.sp, color = Mist)
                     SectionTitle("A história até aqui")

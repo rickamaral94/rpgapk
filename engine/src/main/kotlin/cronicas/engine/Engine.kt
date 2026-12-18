@@ -709,6 +709,32 @@ class GameEngine(val content: CampaignContent, val rng: Rng = DefaultRng()) {
                 }
             }
             is Effect.Meet -> if (e.npcId !in s.metNpcs) s.metNpcs.add(e.npcId)
+            is Effect.Pressure -> if (once(s, "pressure:$key")) {
+                // Relógio de pressão: avança uma vez por origem, avisa quanto falta e
+                // dispara os marcos do antagonista cruzados. Nunca bloqueia escolha:
+                // passar do total só mantém o último marco valendo.
+                val def = content.pressureClock(e.clockId)
+                if (def != null && e.amount > 0) {
+                    val before = s.pressureOf(def.id)
+                    val now = before + e.amount
+                    s.pressure[def.id] = now
+                    val left = s.pressureLeft(def)
+                    val aviso = when {
+                        left > 1 -> "${def.title}: faltam $left ${def.unit}s."
+                        left == 1 -> "${def.title}: falta 1 ${def.unit}."
+                        else -> "${def.title}: chegou a hora."
+                    }
+                    log(s, LogKind.SISTEMA, aviso)
+                    ev += GameEvent.Info(aviso)
+                    for (mark in def.marks.filter { before < it.at && now >= it.at }) {
+                        if (s.flag(mark.flag) == 0) {
+                            s.flags[mark.flag] = 1
+                            log(s, LogKind.SISTEMA, mark.notice)
+                            ev += GameEvent.Info(mark.notice)
+                        }
+                    }
+                }
+            }
             is Effect.If -> {
                 val branch = if (e.cond.eval(s)) e.then else e.otherwise
                 branch.forEachIndexed { i, b -> applyEffect(s, b, "$key/${if (branch === e.then) "t" else "f"}$i", ev, actorId) }

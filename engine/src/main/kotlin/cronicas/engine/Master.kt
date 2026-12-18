@@ -361,6 +361,7 @@ ${if (c.mood == "terror") TERROR_EXAMPLES else STYLE_EXAMPLES}
         append("INFLUÊNCIA REGIONAL: ${e.content.politicalContext(s)}\n")
         append("TEMPO DA HISTÓRIA: ${s.clockLabel}. ${s.timeFlavor()} Não avance as horas por conta própria.\n")
         s.errandStatus()?.let { append("TAREFA OPCIONAL: ${s.errand()?.name} · $it\n") }
+        e.pressureLabel(s)?.let { append("PRAZO DA HISTÓRIA: $it. O prazo é fato do motor: não avance nem atrase por conta própria.\n") }
         append("QUEM DECIDE AGORA: ${s.activeCharacter.name}\n")
     }
 

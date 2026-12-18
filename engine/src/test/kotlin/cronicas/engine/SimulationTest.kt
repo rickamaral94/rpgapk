@@ -31,7 +31,14 @@ data class SimResult(
     val scenesVisited: Set<String>,
     val choicesTaken: Set<String>,
     val classes: List<String>,
-)
+    // 2.1.0: medição das investigações e do relógio de pressão (descoberta, não só guarda)
+    val flags: Set<String> = emptySet(),
+    val clues: Set<String> = emptySet(),
+    val pressure: Int = 0,
+) {
+    /** Investigações da Brisaleira I efetivamente abertas nesta partida. */
+    val investigations: Int get() = listOf("a1_estivador", "a1_livros", "a1_noite", "a2_nomes").count { it in scenesVisited }
+}
 
 object Simulation {
     /** Partidas por jornada na rodada completa (divididas entre políticas e tamanhos de grupo). */
@@ -80,6 +87,9 @@ object Simulation {
             scenesVisited = player.scenesSeen.toSet(),
             choicesTaken = player.choicesTaken.toSet(),
             classes = party.map { it.clazz },
+            flags = state.flags.filterValues { it > 0 }.keys.toSet(),
+            clues = state.clues.toSet(),
+            pressure = state.pressure.values.maxOrNull() ?: 0,
         )
     }
 
@@ -108,6 +118,31 @@ object Simulation {
         val allChoices = content.scenes.flatMap { sc -> sc.choices.map { "${sc.id}/${it.id}" } }
         val untaken = allChoices.filter { it !in taken }
         appendLine("  escolhas nunca tomadas (${untaken.size}/${allChoices.size}): $untaken")
+        if (content.id == "luz_de_brisaleira") {
+            fun pct(n: Int) = if (results.isEmpty()) 0 else n * 100 / results.size
+            appendLine("  investigações (2.1.0): média ${results.sumOf { it.investigations } * 10 / results.size / 10.0} por partida; " +
+                (0..4).joinToString { k -> "$k=${pct(results.count { it.investigations == k })}%" })
+            for ((cena, nome) in listOf("a1_estivador" to "gaivota", "a1_livros" to "divida", "a1_noite" to "noite", "a2_nomes" to "nomes"))
+                appendLine("    $nome: aberta em ${pct(results.count { cena in it.scenesVisited })}% das partidas")
+            appendLine("  bifurcações: isca=${pct(results.count { "isca_do_consorcio" in it.clues })}% " +
+                "quina_exposto=${pct(results.count { "quina_exposto" in it.flags })}% " +
+                "estivador_ameacado=${pct(results.count { "estivador_ameacado" in it.flags })}% " +
+                "contrato_fraude=${pct(results.count { "contrato_fraude" in it.flags })}% " +
+                "divida_silencio=${pct(results.count { "divida_silencio" in it.flags })}% " +
+                "ordem_rosa=${pct(results.count { "ordem_rosa" in it.clues })}% " +
+                "rosa_fechada=${pct(results.count { "rosa_fechada" in it.flags })}% " +
+                "nomes=${pct(results.count { "nomes_afogados" in it.clues })}% " +
+                "pacto_fragil=${pct(results.count { "pacto_fragil" in it.flags })}% " +
+                "guiado_bruma=${pct(results.count { "guiado_bruma" in it.flags })}%")
+            appendLine("  relógio: pressão final média ${results.sumOf { it.pressure } * 10 / results.size / 10.0}/6; " +
+                (0..6).joinToString { k -> "$k=${pct(results.count { it.pressure == k })}%" } +
+                "; marcos ronda=${pct(results.count { "mare_ronda" in it.flags })}% cofre=${pct(results.count { "mare_cofre" in it.flags })}% quina_primeiro=${pct(results.count { "mare_quina_primeiro" in it.flags })}%")
+            for (k in 0..4) {
+                val r = results.filter { it.investigations == k }
+                if (r.isNotEmpty()) appendLine("    com $k investigações (${r.size} partidas): conclusão ${r.count { it.endingId != null } * 100 / r.size}%, " +
+                    "finais " + content.endings.joinToString { e -> "${e.id}=${r.count { it.endingId == e.id }}" })
+            }
+        }
         val byClass = results.flatMap { r -> r.classes.map { it to r } }.groupBy({ it.first }, { it.second })
         for ((clazz, rs) in byClass.toSortedMap()) {
             appendLine("  classe $clazz: ${rs.size} mesas, conclusão ${rs.count { it.endingId != null } * 100 / rs.size}%")
@@ -295,6 +330,27 @@ class SimulationTest {
                 avgLevel10 >= minAvg10)
             assertTrue("${content.id}: nível máximo nunca alcançado",
                 doneResults.any { it.level >= content.maxLevel })
+            if (content.id == "luz_de_brisaleira") {
+                // 2.1.0: investigações são descobertas de verdade, não conteúdo morto;
+                // o relógio pressiona sem derrubar a conclusão de quem investiga pouco.
+                val comInvestigacao = results.count { it.investigations >= 1 }
+                assertTrue("brisaleira: só $comInvestigacao/${results.size} partidas abriram alguma investigação",
+                    comInvestigacao * 100 >= results.size * 20)
+                for (cena in listOf("a1_estivador", "a1_livros", "a1_noite", "a2_nomes")) {
+                    val n = results.count { cena in it.scenesVisited }
+                    assertTrue("brisaleira: investigação $cena aberta em só $n/${results.size} partidas",
+                        n * 100 >= results.size * 3)
+                }
+                val poucas = results.filter { it.investigations <= 1 }
+                if (poucas.size >= 50) {
+                    val donePoucas = poucas.count { it.endingId != null }
+                    assertTrue("brisaleira: quem investiga pouco conclui só $donePoucas/${poucas.size}",
+                        donePoucas * 100 >= poucas.size * 60)
+                }
+                val relogioCheio = results.count { it.pressure >= 6 }
+                assertTrue("brisaleira: relógio esgotado em $relogioCheio/${results.size} partidas (pressão demais)",
+                    relogioCheio * 100 <= results.size * 80)
+            }
             val purchases = results.count { r -> r.choicesTaken.any { it.contains("/comprar_") } }
             assertTrue("${content.id}: lojas usadas em só $purchases/${results.size} partidas",
                 purchases * 100 >= results.size * 10)

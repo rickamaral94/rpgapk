@@ -99,6 +99,16 @@ sealed class Cond {
         override fun eval(s: CampaignState) = s.characters.all { it.maxLucidez == 0 || it.lucidez >= min }
         override fun describe(c: CampaignContent) = "todo o grupo com Lucidez $min ou mais"
     }
+    /** Relógio de pressão já avançou pelo menos [min] (o antagonista já agiu). */
+    data class PressureAtLeast(val clockId: String, val min: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.pressureOf(clockId) >= min
+        override fun describe(c: CampaignContent) = "o prazo já avançou $min"
+    }
+    /** Relógio de pressão ainda não chegou a [max]: ainda dá tempo. */
+    data class PressureBelow(val clockId: String, val max: Int) : Cond() {
+        override fun eval(s: CampaignState) = s.pressureOf(clockId) < max
+        override fun describe(c: CampaignContent) = "ainda haver tempo"
+    }
     object Always : Cond() {
         override fun eval(s: CampaignState) = true
         override fun describe(c: CampaignContent) = "sempre"
@@ -140,6 +150,11 @@ sealed class Effect {
     data class Horror(val dc: Int, val onSuccess: String, val onFail: String, val target: Alvo = Alvo.TODOS, val what: String = "") : Effect()
     /** Ganha (ou perde, se [loss]) Lucidez direto, sem teste. Uma vez por origem. */
     data class Lucidez(val dice: String, val loss: Boolean = false, val target: Alvo = Alvo.TODOS) : Effect()
+    /**
+     * Avança um relógio de pressão (ação demorada). Uma vez por origem, pelo livro-razão:
+     * repetir a mesma cena não faz o antagonista agir duas vezes.
+     */
+    data class Pressure(val clockId: String, val amount: Int = 1) : Effect()
     /** Efeito aplicado apenas se a condição for verdadeira no momento. */
     data class If(val cond: Cond, val then: List<Effect>, val otherwise: List<Effect> = emptyList()) : Effect()
 }
@@ -319,7 +334,7 @@ object NpcVoices {
         "aina" to VoiceGender.FEMININO, "otilia" to VoiceGender.FEMININO,
         "joca" to VoiceGender.MASCULINO, "tome" to VoiceGender.MASCULINO,
         "nilo" to VoiceGender.MASCULINO, "quina" to VoiceGender.MASCULINO,
-        "taren" to VoiceGender.MASCULINO, "anselmo" to VoiceGender.MASCULINO,
+        "taren" to VoiceGender.MASCULINO, "anselmo" to VoiceGender.MASCULINO, "estivador_docas" to VoiceGender.MASCULINO,
         // A Coroa de Brasa (Ugra: "Ela bate no peito"; Vharzul: "ele sempre a quis")
         "berta" to VoiceGender.FEMININO, "isolda" to VoiceGender.FEMININO,
         "brunilda" to VoiceGender.FEMININO, "ugra" to VoiceGender.FEMININO,
@@ -444,6 +459,8 @@ class CampaignContent(
     val roundImages: Map<String, String> = emptyMap(),
     val clueImages: Map<String, String> = emptyMap(),
     val sceneVariants: List<SceneArt> = emptyList(),
+    /** Relógios de pressão da aventura (vazio = sem relógio, como nas jornadas ainda não revisitadas). */
+    val pressureClocks: List<PressureClockDef> = emptyList(),
 ) {
     /** Qual trilha toca agora: final, combate (ou a do chefe), a da cena ou a do local. */
     fun musicFor(s: CampaignState): String = when {

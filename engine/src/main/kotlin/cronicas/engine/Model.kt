@@ -279,6 +279,8 @@ class CampaignState(
     var sequelId: String? = null,
     /** Como terminou o capítulo anterior (id do final), venha ele de um save ou da escolha do grupo. */
     var priorEndingId: String? = null,
+    /** Relógios de pressão por id (2.1.0). Save antigo sem o campo carrega com o mapa vazio. */
+    val pressure: MutableMap<String, Int> = mutableMapOf(),
 ) {
     /** Registra uma rolagem JÁ resolvida (o valor nunca vem da interface). Guarda só as últimas. */
     fun recordDice(e: (Long) -> DiceEvent) {

@@ -50,6 +50,7 @@ object Act1 {
                 ir("ir_casa", "Subir até a casa da faroleira", "a1_casa", dica = "Tomé, o neto de Ilda, mora lá.", palavras = listOf("casa", "faroleira", "tomé", "neto")),
                 ir("ir_docas", "Descer às docas", "a1_docas", dica = "O naufrágio da Gaivota Rubra e um sobrevivente.", palavras = listOf("docas", "cais", "naufrágio", "barco", "nilo")),
                 ir("ir_passadico", "Seguir para o passadiço do farol", "a1_passadico", dica = "O caminho para o farol. O Ato I termina depois do farol.", palavras = listOf("farol", "passadiço", "torre")),
+                ir("ir_livros", "Examinar os livros da dívida da vila no templo", "a1_livros", dica = "Investigação: a vila deve mesmo três anos ao Consórcio? Demora uma maré.", palavras = listOf("livros", "dívida", "impostos", "contas", "templo")),
                 opcao("descanso_curto", "Descansar um pouco perto da lareira da taverna", DESCANSAR, "Descanso curto: recupera PV e habilidades de descanso curto. Só uma vez.",
                     sucesso = out("Vocês esquentam os ossos perto do fogo por uma hora. A bruma continua subindo lá fora.", descanso(false))),
             ),
@@ -90,6 +91,18 @@ object Act1 {
                         """, pista("nome_quina"), relacao("rosa", 1), conhece("rosa"), xp(15)),
                     falha = out("\"Cuide da sua vida, forasteiro.\" Ela se levanta devagar, deixando bem à vista a espada curta no cinto, e sai.", relacao("rosa", -1), marca("rosa_alerta")),
                     palavras = listOf("insígnia", "confrontar", "consórcio", "rosa")),
+                opcao("mostrar_prova_rosa", "Mostrar a Rosa a prova de que ela protegeu Ilda", CONVERSAR, "Vocês sabem o que ela fez naquela noite. Sem teste: a prova fala.",
+                    requer = all(clue("ordem_rosa"), noFlag("rosa_aliada"), noFlag("rosa_alerta")),
+                    sucesso = out("""
+                        Rosa lê o que vocês juntaram e fica um tempo calada. "Eu mandei não encostarem nela. Um dos meus não gostou de ouvir isso — e não esqueceu." Ela guarda a espada. "Contem comigo e com os Lanternas Pardas. Mas fiquem de olho nas costas: tem gente minha que guarda rancor."
+                        """, marca("rosa_aliada"), marca("rosa_protegeu_ilda"), marca("mercenario_ressentido"), relacao("rosa", 2), conhece("rosa"), xp(30)),
+                    palavras = listOf("prova", "rosa", "proteger", "ilda", "ordem")),
+                opcao("acusar_rosa", "Acusar a mulher de capa cinzenta pelo sumiço de Ilda", CONVERSAR, "Acusar sem prova fecha portas. Não dá para voltar atrás.",
+                    requer = all(clue("insignia_rosa"), not(clue("ordem_rosa")), noFlag("rosa_aliada"), noFlag("rosa_alerta")),
+                    sucesso = out("""
+                        "Então é assim." Rosa se levanta devagar, deixando a espada bem à vista. "Vocês não sabem de nada — e mesmo assim já decidiram. Não me procurem quando precisarem de mim." Ela sai para a bruma.
+                        """, marca("rosa_fechada"), marca("rosa_alerta"), relacao("rosa", -1), relacao("tome", -1), marca("tome_desconfia"), conhece("rosa")),
+                    palavras = listOf("acusar", "culpa", "sumiço", "ilda", "rosa")),
                 opcao("briga", "Confrontar os homens que zombam de Ilda", LUTAR, "Uma briga de taverna, sem intenção de matar.",
                     combate = "e_briga", sucesso = out("Você bate na mesa dos estivadores e exige respeito pela faroleira."),
                     palavras = listOf("briga", "estivadores", "socar", "lutar", "zombam")),
@@ -117,7 +130,8 @@ object Act1 {
                     teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("pescador"), origem("novico")), porque = "Você cresceu entre pescadores / Você sabe consolar quem sofre"),
                     sucesso = out("""
                         Tomé entrega a chave do farol. "Toda noite a vovó cantava para a pedra. Ela dizia que só a canção abria o coração. Também falava de uma gruta debaixo do farol, a Gruta do Eco." O garoto canta três notas para vocês.
-                        """, ganha("chave_farol"), pista("cancao_ilda"), relacao("tome", 1), xp(15)),
+                        """, ganha("chave_farol"), se(noFlag("tome_desconfia"), pista("cancao_ilda")), relacao("tome", 1), xp(15),
+                        conforme = listOf(flag("tome_desconfia") to "Ele entrega a chave, mas não canta: depois do que vocês disseram da Rosa, o garoto não confia em vocês com a canção da avó.")),
                     falha = out("Tomé se encolhe. Entrega a chave do farol sem dizer palavra — \"é pra devolver a luz\" — e se tranca no quarto.", ganha("chave_farol"), marca("tome_fechado")),
                     palavras = listOf("acalmar", "tomé", "prometer", "consolar", "menino")),
                 opcao("bater_porta", "Bater na porta do quarto de Tomé", CONVERSAR, "Teste de Persuasão. Ele está assustado, não zangado.",
@@ -136,6 +150,7 @@ object Act1 {
                     sucesso = out("Você limpa e enfaixa o corte. Tomé conta, baixinho: \"Cortei no vidro da janela, quando vi as lanternas no passadiço. Eram muitas... e gritaram o nome da vovó.\"", relacao("tome", 1), pista("botas_farol"), xp(10)),
                     falha = out("Você aperta demais a atadura e Tomé puxa a mão, emburrado."),
                     palavras = listOf("mão", "curativo", "ferida", "medicina", "tratar")),
+                ir("ir_noite", "Reconstruir a noite do desaparecimento com Tomé", "a1_noite", dica = "Investigação: o que Ilda fez por vontade própria, e o que fizeram com ela? Demora uma maré.", palavras = listOf("noite", "desaparecimento", "reconstruir", "lanternas")),
                 ir("voltar", "Voltar à praça", "a1_vila", palavras = listOf("voltar", "sair", "praça")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),
@@ -162,6 +177,7 @@ object Act1 {
                     sucesso = out("Entre cordas e redes, um caixote lacrado chama atenção: o selo é uma balança sobre ondas. Dentro, correntes novas e um manifesto: \"Destino: Porto Aurífero. Carga: pedra luminosa (1). Responsável: Insp. L. Q.\"", ganha("selo_consorcio"), pista("selo_docas"), xp(15)),
                     falha = out("Você escorrega numa tábua coberta de limo e bate as costelas no cais.", dano("1d4")),
                     palavras = listOf("destroços", "revirar", "caixote", "barco", "procurar")),
+                ir("ir_estivador", "Seguir o manifesto até o estivador que carregou o caixote", "a1_estivador", requer = clue("selo_docas"), dica = "Investigação: quem preparou a Gaivota Rubra? Demora uma maré.", palavras = listOf("manifesto", "estivador", "caixote", "carregou")),
                 opcao("bruma", "Ir até a beira do cais e responder às vozes", ARRISCAR, "Algo está na bruma. Pode virar luta — ou conversa.",
                     combate = "e_afogados_docas", sucesso = out("Você se aproxima da água. As vozes se calam... e formas pálidas começam a subir."),
                     palavras = listOf("vozes", "bruma", "água", "responder", "espíritos")),
@@ -272,9 +288,150 @@ object Act1 {
                 opcao("fim_ato1", "Descansar e seguir as pistas (fim do Ato I)", DECIDIR, "Descanso longo. As pistas apontam para as salinas do Consórcio e para a Gruta das Conchas.",
                     sucesso = out("""
                         Benedita adianta metade do pagamento. "Os homens de casaco pardo estão nas salinas do Consórcio, ao sul. Ilda costumava visitar o povo do Recife na Gruta das Conchas, na praia." Vocês descansam até o meio-dia.
-                        """, se(flag("aceitou"), ouro(25)), marco("ato1"), xp(60), descanso(true), missao("q_ilda", 1), next = "a2_encruzilhada"),
+                        """, se(flag("aceitou"), ouro(25)), se(all(clue("selo_docas"), noFlag("estivador_resolvido")), marca("nilo_fecha")), marco("ato1"), xp(60), descanso(true), missao("q_ilda", 1), mare(), next = "a2_encruzilhada"),
                     palavras = listOf("descansar", "dormir", "seguir", "continuar")),
             ),
         ),
+        // ---- Investigações da 2.1.0 (Ato I). Entrar numa investigação custa uma maré.
+        Scene(
+            "a1_estivador", 1, "O estivador do caixote", "docas", "cena_docas",
+            """
+            No fim do cais, um estivador amarra cordas com pressa demais para quem não tem barco para carregar. É Bento das Cordas: foi ele quem embarcou o caixote lacrado na Gaivota Rubra, na véspera do naufrágio.
+
+            Quando vê vocês, ele olha para a água, como quem mede a distância até a bruma.
+            """.trimIndent(),
+            revisit = "Bento das Cordas continua no fim do cais, amarrando e desamarrando a mesma corda.",
+            variants = listOf(
+                flag("estivador_falou") to "Bento já contou o que sabe. Agora ele só quer sumir da vila antes da maré grande.",
+                flag("estivador_ameacado") to "Bento fugiu. No cais ficaram só as cordas, ainda balançando.",
+            ),
+            aiBrief = "Fim do cais nas docas. Bento das Cordas, estivador nervoso, carregou o caixote lacrado do Consórcio na Gaivota Rubra. Ele sabe mais do que diz e tem medo de falar.",
+            npcs = listOf("estivador_docas", "nilo"),
+            onEnter = listOf(mare()),
+            choices = listOf(
+                opcao("pagar_estivador", "Pagar Bento para contar o que carregou (10 moedas)", CONVERSAR, "Dinheiro abre a boca dele. Sem teste.",
+                    requer = noFlag("estivador_resolvido"),
+                    sucesso = out("""
+                        Bento conta as moedas duas vezes antes de falar, olhando para os lados. "Era uma pedra oca, moço. Oca por dentro, com sininhos de bronze. O inspetor mandou embarcar escondida e medir como os mortos reagiam. Um teste, ele disse. A Gaivota virou para as vozes... e as pedras vieram."
+
+                        Do caixote, Nilo ouviu tudo. Pela primeira vez, ele fala sem tremer: "As vozes chamavam o capitão pelo nome. Salim. Era esse o nome."
+                        """, ouro(-10), pista("isca_do_consorcio"), marca("estivador_falou"), marca("estivador_resolvido"), marca("nilo_nome"), xp(25)),
+                    palavras = listOf("pagar", "moedas", "contar", "caixote")),
+                opcao("convencer_estivador", "Convencer Bento de que ele também foi usado", CONVERSAR, "Teste de Persuasão.",
+                    requer = noFlag("estivador_resolvido"),
+                    teste = teste(Skill.PERSUASAO, 13, vantagemSe = clue("vozes_bruma"), porque = "Vocês sabem o que as vozes diziam"),
+                    sucesso = out("""
+                        Bento desaba sentado num caixote. "O inspetor disse que era só um teste. Uma pedra oca, com sininhos, para ouvir como os mortos reagiam. Eu embarquei. O barco não voltou." Ele cobre o rosto. "Eu não sabia."
+
+                        Nilo, do lado, completa baixinho: "As vozes chamavam o capitão pelo nome. Salim."
+                        """, pista("isca_do_consorcio"), marca("estivador_falou"), marca("estivador_resolvido"), marca("nilo_nome"), xp(25)),
+                    falha = out("Bento balança a cabeça e volta às cordas. \"Não sei de nada, moço. Pergunta pra quem paga meu salário.\""),
+                    palavras = listOf("convencer", "usado", "verdade", "bento")),
+                opcao("ameacar_estivador", "Ameaçar Bento até ele falar", DECIDIR, "Ele pode fugir — e avisar quem o pagou. Não dá para voltar atrás.",
+                    requer = noFlag("estivador_resolvido"),
+                    sucesso = out("""
+                        Bento larga as cordas e corre pelo cais, derrubando caixotes. Antes de sumir na bruma, grita: "O inspetor vai saber que vocês estão farejando!"
+
+                        Nas salinas, Quina reforçará a guarda. Mas alguém entre os Lanternas Pardas vai desconfiar ainda mais dele.
+                        """, marca("estivador_ameacado"), marca("estivador_resolvido"), marca("quina_alerta"), marca("rosa_desconfia_quina"), xp(10)),
+                    palavras = listOf("ameaçar", "forçar", "medo", "falar")),
+                opcao("deixar_estivador", "Deixar Bento em paz e voltar às docas", MOVER, "Sem a história dele, Nilo também se fecha.",
+                    requer = noFlag("estivador_resolvido"),
+                    sucesso = out("Vocês dão as costas. Atrás, Bento solta o ar. No caixote, Nilo vira o rosto para o mar e não diz mais nada esta noite.", marca("estivador_resolvido"), marca("nilo_fecha"), next = "a1_docas"),
+                    palavras = listOf("deixar", "voltar", "paz", "docas")),
+                ir("voltar", "Voltar às docas", "a1_docas", requer = flag("estivador_resolvido"), palavras = listOf("voltar", "docas")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5))),
+        ),
+        Scene(
+            "a1_livros", 1, "Os livros da dívida", "templo", "cena_arquivo",
+            """
+            Na salinha ao lado do templo, os livros da vila dormem em prateleiras de madeira escura: impostos, sal, consertos do cais. Frei Anselmo acende uma vela para vocês, sem perguntar o motivo — mas também sem sair de perto.
+            """.trimIndent(),
+            revisit = "Os livros da dívida continuam abertos na mesa, sob a vela de Frei Anselmo.",
+            variants = listOf(
+                clue("cobranca_dupla") to "As colunas que não fecham estão marcadas com um fio de lã verde.",
+                flag("contrato_fraude") to "A página do contrato foi arrancada dos livros e guardada como prova.",
+                flag("divida_silencio") to "Os livros foram fechados e amarrados com cordão. Assunto encerrado — em silêncio.",
+            ),
+            aiBrief = "Salinha do templo com os livros de contas da vila. Frei Anselmo observa, culpado e gentil. A dívida de três anos com o Consórcio está registrada aqui.",
+            npcs = listOf("anselmo"),
+            onEnter = listOf(mare(), revela("templo")),
+            choices = listOf(
+                opcao("conferir_livros", "Conferir as colunas de impostos e de sal, ano a ano", INVESTIGAR, "Teste de Investigação.",
+                    requer = all(not(clue("cobranca_dupla")), noFlag("divida_resolvida")),
+                    teste = teste(Skill.INVESTIGACAO, 13, vantagemSe = origem("erudito"), porque = "Você lê livro de contas como quem lê carta"),
+                    sucesso = out("""
+                        Na terceira coluna, o fio aparece: os mesmos três anos de impostos e de sal foram lançados duas vezes, com caligrafias diferentes. A vila pagou — e continuou devendo no papel.
+
+                        Frei Anselmo fecha os olhos. "Eu suspeitava. Nunca tive coragem de somar."
+                        """, pista("cobranca_dupla"), marca("divida_inflada"), xp(25)),
+                    falha = out("As colunas se embaralham à luz da vela. Os números parecem certos — ou bem escondidos. Talvez quem pagou lembre melhor que o papel."),
+                    palavras = listOf("conferir", "colunas", "impostos", "livros", "somar")),
+                opcao("perguntar_pescadores", "Perguntar aos pescadores o que eles já pagaram", CONVERSAR, "Teste de Persuasão. Recibo guardado em casa vale mais que livro.",
+                    requer = all(not(clue("cobranca_dupla")), noFlag("divida_resolvida")),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = origem("pescador"), porque = "Pescador confia em pescador"),
+                    sucesso = out("""
+                        Um pescador velho tira do bolso um maço de recibos amarrados com barbante. "Paguei o sal de três anos. Duas vezes me cobraram o mesmo ano, e eu paguei de novo, com medo." Os outros assentem: a história se repete casa a casa.
+                        """, pista("cobranca_dupla"), marca("divida_inflada"), relacao("vila", 1), xp(25)),
+                    falha = out("Os pescadores desconversam. Ninguém quer ser o primeiro a dizer que o Consórcio roubou a vila."),
+                    palavras = listOf("pescadores", "recibos", "pagaram", "perguntar")),
+                opcao("expor_fraude", "Expor a cobrança dupla e anular o contrato por fraude", DECIDIR, "Anula a venda do farol — mas expõe Benedita e divide o conselho. Não dá para voltar atrás.",
+                    requer = all(clue("cobranca_dupla"), noFlag("divida_resolvida")),
+                    sucesso = out("""
+                        Com os livros abertos diante do conselho, não há como negar: a dívida foi inflada, e o contrato nasceu de uma fraude. O papel é anulado ali mesmo.
+
+                        Benedita sai da sala sem olhar para ninguém. Metade do conselho aplaude; a outra metade pergunta, baixinho, quem vai comprar o sal da vila agora.
+                        """, marca("contrato_fraude"), marca("acordo_anulado"), marca("conselho_dividido"), marca("benedita_exposta"), marca("divida_resolvida"), relacao("vila", -1), relacao("consorcio", -1), xp(30)),
+                    palavras = listOf("expor", "fraude", "anular", "contrato", "conselho")),
+                opcao("proteger_benedita", "Negociar a dívida em silêncio e proteger Benedita", DECIDIR, "A vila fica unida — mas o Consórcio mantém um gancho legal sobre o farol. Não dá para voltar atrás.",
+                    requer = all(clue("cobranca_dupla"), noFlag("divida_resolvida")),
+                    sucesso = out("""
+                        Vocês levam os livros a Benedita, a sós. Ela soma as colunas com o dedo tremendo e entende na hora. "Se isto vaza, a vila se parte. Se não vaza... o Consórcio continua com a faca no nosso pescoço."
+
+                        Ela negocia em silêncio: a dívida cai, o farol fica. E o papel do Consórcio continua guardado numa gaveta de Porto Aurífero.
+                        """, marca("divida_silencio"), marca("consorcio_gancho_legal"), marca("divida_resolvida"), relacao("vila", 1), xp(20)),
+                    palavras = listOf("silêncio", "proteger", "benedita", "negociar", "dívida")),
+                ir("voltar_vila", "Voltar à praça", "a1_vila", requer = nao(used("a1_conselho", "fim_ato1")), palavras = listOf("voltar", "praça")),
+                ir("voltar_encruzilhada", "Voltar à encruzilhada", "a2_encruzilhada", requer = used("a1_conselho", "fim_ato1"), palavras = listOf("voltar", "encruzilhada", "estrada")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5))),
+        ),
+        Scene(
+            "a1_noite", 1, "A noite do desaparecimento", "casa_ilda", "cena_casa",
+            """
+            Tomé senta na beira da cama da avó, com o molho de chaves no colo. "Vocês querem saber daquela noite? Eu lembro de tudo. Só não conto para quem já decidiu quem é o culpado."
+            """.trimIndent(),
+            revisit = "Tomé continua na casa amarela, disposto a reconstruir a noite peça por peça.",
+            variants = listOf(
+                clue("ordem_rosa") to "Agora vocês sabem: naquela noite, alguém mandou não machucar Ilda.",
+            ),
+            aiBrief = "Casa amarela de Ilda. Tomé reconstrói a noite do desaparecimento: lanternas no passadiço, um grito chamando Ilda, pegadas até o atracadouro e o corte na mão dele.",
+            npcs = listOf("tome"),
+            onEnter = listOf(mare()),
+            choices = listOf(
+                opcao("ouvir_tome_noite", "Ouvir Tomé reconstruir a noite, sem interromper", CONVERSAR, "Teste de Persuasão.",
+                    requer = not(clue("ordem_rosa")),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = rel("tome", 1), porque = "Tomé já confia em vocês"),
+                    sucesso = out("""
+                        "As lanternas vieram pelo passadiço. A vovó já tinha apagado a luz — foi ela, eu vi. Aí uma mulher de capa cinzenta gritou para os homens: 'Ninguém encosta nela. Ordens são ordens, mas velha não se machuca.' Eles amarraram a vovó com cuidado, como quem carrega vidro."
+
+                        Tomé mostra a mão cortada. "Cortei no vidro tentando ver. Ela foi andando. Não foi arrastada."
+                        """, pista("ordem_rosa"), marca("rosa_protegeu_ilda"), relacao("tome", 1), xp(25)),
+                    falha = out("Tomé aperta as chaves e balança a cabeça. \"Vocês já acham que sabem. Para que eu vou contar?\""),
+                    palavras = listOf("tomé", "noite", "ouvir", "lanternas", "grito")),
+                opcao("examinar_rastros", "Examinar os rastros daquela noite no passadiço", INVESTIGAR, "Teste de Investigação.",
+                    requer = not(clue("ordem_rosa")),
+                    teste = teste(Skill.INVESTIGACAO, 13, vantagemSe = clue("botas_farol"), porque = "Vocês já conhecem aquelas botas"),
+                    sucesso = out("""
+                        As pegadas contam a história: botas cravejadas em volta, e no meio pegadas pequenas, firmes, sem arrasto. Alguém apagou uma lanterna de propósito para não assustar a faroleira — e deixou um lenço cinzento preso numa pedra, dobrado com cuidado.
+                        """, pista("ordem_rosa"), marca("rosa_protegeu_ilda"), xp(25)),
+                    falha = out("A maré já lavou quase tudo. Restam pegadas demais para uma história só."),
+                    palavras = listOf("rastros", "pegadas", "passadiço", "examinar", "lanternas")),
+                ir("voltar", "Voltar à casa de Ilda", "a1_casa", palavras = listOf("voltar", "casa")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5))),
+        ),
+
     )
 }

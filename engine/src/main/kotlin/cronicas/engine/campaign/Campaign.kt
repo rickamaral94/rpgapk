@@ -3,6 +3,8 @@ package cronicas.engine.campaign
 import cronicas.engine.ClassPortraits
 import cronicas.engine.CampaignContent
 import cronicas.engine.Pregen
+import cronicas.engine.PressureClockDef
+import cronicas.engine.PressureMark
 
 object FarolCampaign {
     const val ID = "luz_de_brisaleira"
@@ -68,6 +70,11 @@ object FarolCampaign {
                 "benedita_acordo" to listOf("vendeu o farol", "venda do farol"),
                 "plano_quina" to listOf("porto aurífero"),
                 "rachadura" to listOf("rachando", "rachadura"),
+                // Investigações da 2.1.0: pista nova = termo secreto novo.
+                "isca_do_consorcio" to listOf("réplica oca", "replica oca", "isca do consórcio", "medir a reação dos afogados"),
+                "cobranca_dupla" to listOf("cobrança dupla", "cobranca dupla", "cobrado duas vezes", "livros adulterados"),
+                "ordem_rosa" to listOf("mandou não machucar", "ordem de rosa", "rosa protegeu ilda"),
+                "nomes_afogados" to listOf("salim ondral", "luma do recife", "nomes dos afogados"),
             ),
             currency = "moedas de sal",
             locationMusic = mapOf(
@@ -76,6 +83,20 @@ object FarolCampaign {
             ),
             sceneMusic = mapOf("a1_taverna" to "taverna"),
             encounterMusic = mapOf("e_duelo_taren" to "chefe", "e_final_quina" to "chefe", "e_final_taren" to "chefe"),
+            // Relógio de pressão (2.1.0): 6 marés até a maré grande. Cada investigação
+            // custa 1; a espinha custa 2 (fim do Ato I e Noite da Bruma). Fazer as
+            // quatro investigações chega à maré grande com Quina preparado — fecha a
+            // opção perfeita, não o final bom. Ver docs/investigacoes-brisaleira-2.1.0.md.
+            pressureClocks = listOf(
+                PressureClockDef(
+                    id = "mare_grande", title = "Maré grande", unit = "maré", total = 6,
+                    marks = listOf(
+                        PressureMark(3, "mare_ronda", "Nas salinas, Quina dobrou a ronda: os guardas do Consórcio agora andam em pares."),
+                        PressureMark(5, "mare_cofre", "Um bote do Consórcio já espera no cais com um cofre de ferro: Quina preparou a retirada da pedra."),
+                        PressureMark(6, "mare_quina_primeiro", "A maré grande chegou. Homens de Quina já desceram às falésias com cordas, rumo à gruta."),
+                    ),
+                ),
+            ),
         )
     }
 }
