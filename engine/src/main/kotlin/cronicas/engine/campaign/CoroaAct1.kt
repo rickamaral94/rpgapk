@@ -47,8 +47,10 @@ object CoroaAct1 {
                 opcao("bardo", "Pedir ao bardo uma canção sobre a Coroa de Brasa", INVESTIGAR, "Teste de História para separar a lenda dos exageros.",
                     teste = teste(Skill.HISTORIA, 12, vantagemSe = any(origem("aprendiz"), origem("acolito")), porque = "Você já leu essa história nos livros"),
                     sucesso = out("""
-                        Na canção, o Rei-Ferreiro usa fogo de dragão para fazer a coroa. Você se lembra de um detalhe que o bardo deixou de fora. O rei tirou uma brasa do peito do dragão enquanto ele dormia e a colocou na coroa.
-                        """, marca("lenda_brasa"), pista("verdade_coroa"), xp(10)),
+                        O bardo canta a versão da corte: o Rei-Ferreiro forjou a coroa no fogo do dragão e a deu de presente ao vale. Depois, piscando, canta a versão das estradas: o rei roubou uma brasa viva do dragão adormecido e a prendeu no ouro.
+
+                        "Uma das duas é mentira, meu bem", diz Berta, enxugando uma caneca. "Só quem desceu à cripta — ou o velho Aldemar — sabe qual."
+                        """, marca("lenda_brasa"), pista("lenda_duas_versoes"), xp(10)),
                     falha = out("O bardo canta doze estrofes sobre um rei, uma coroa e uma donzela que ninguém lembra quem era. Você só aprende que ele não sabe rimar."),
                     palavras = listOf("bardo", "canção", "lenda", "coroa", "história")),
                 ir("sair", "Sair para a praça", "c1_praca", requer = any(used("c1_javali", "aceitar"), visited("c1_praca")), palavras = listOf("sair", "praça", "rua")),
@@ -72,6 +74,9 @@ object CoroaAct1 {
             onEnter = listOf(conhece("bento"), revela("moinho"), revela("estrada")),
             choices = listOf(
                 ir("ir_moinho", "Ir ao moinho do Hugo", "c1_moinho", dica = "Onde os goblins atacaram.", palavras = listOf("moinho", "hugo", "rastros")),
+                ir("ir_cemiterio", "Investigar as luzes verdes no cemitério velho", "c1_cemiterio",
+                    requer = all(any(clue("luzes_verdes"), item("amuleto_osso"), used("c1_javali", "berta")), noFlag("cemiterio_resolvido")),
+                    dica = "Investigação: quem está levantando os mortos da aldeia? Demora uma noite.", palavras = listOf("cemitério", "luzes", "verdes", "mortos", "túmulos")),
                 ir("ir_estrada", "Seguir pela estrada da floresta", "c1_estrada", dica = "Rumo às colinas da Toca Funda.", palavras = listOf("estrada", "floresta", "colinas", "toca", "goblins")),
                 ir("ir_javali", "Voltar ao Javali Dourado", "c1_javali", palavras = listOf("estalagem", "javali", "taverna", "berta")),
                 opcao("bento", "Conversar com o velho Bento", CONVERSAR, "O regedor serviu no castelo. Teste de Perspicácia para ganhar a confiança dele.",
@@ -215,6 +220,9 @@ object CoroaAct1 {
                     requer = noFlag("elinor_resgatada"),
                     combate = "e_gorgolho", sucesso = out("Vocês avançam para o trono de barris."),
                     palavras = listOf("atacar", "lutar", "gorgolho", "força")),
+                ir("ir_elinor", "Perguntar a Elinor o que ela ouviu enquanto estava presa", "c1_elinor",
+                    requer = all(flag("elinor_resgatada"), noFlag("elinor_ouvida")),
+                    dica = "Investigação: o que a menina viu que os adultos não viram? Demora uma noite.", palavras = listOf("elinor", "menina", "ouviu", "testemunha")),
                 opcao("voltar_aldeia", "Levar Elinor de volta a Pedravau", MOVER, "Encerra a aventura na Toca Funda.",
                     requer = flag("elinor_resgatada"),
                     sucesso = out("Vocês descem as colinas com Elinor nas costas, sob o céu da noite. Mas, quando avistam Pedravau, os sinos da aldeia estão tocando sem parar.", marco("elinor"), missao("q_elinor", 1, QuestStatus.CONCLUIDA), next = "c1_noite"),
@@ -236,17 +244,42 @@ object CoroaAct1 {
             variants = listOf(
                 item("amuleto_osso") to "O amuleto de osso esquenta tanto que queima através da roupa.",
                 flag("elinor_resgatada") to "Hugo puxa Elinor para dentro do Javali, e Berta tranca a porta atrás deles.",
+                flag("aldeao_exposto") to "Poucos mortos chegam à praça, aos tropeços e sem chama nos olhos: a fonte que os chamava foi fechada.",
+                flag("circulo_destruido") to "Os mortos chegam mais cedo e em maior número, com carniçais entre eles: o círculo destruído soltou todos de uma vez.",
+                flag("hugo_defensor") to "Hugo já está na praça com o forcado e a sineta, organizando os vizinhos como vocês combinaram.",
             ),
             aiBrief = "Ataque noturno de esqueletos à aldeia de Pedravau. Os aldeões estão apavorados na praça. Os mortos-vivos vêm do norte, do cemitério velho perto do Monte Fendido.",
             npcs = listOf("bento", "berta"),
             choices = listOf(
                 opcao("defender", "Defender a praça contra os mortos", LUTAR, "Combate. Uma prece, uma runa ou um grito de comando podem quebrar o feitiço.",
+                    requer = all(noFlag("aldeao_exposto"), noFlag("circulo_destruido")),
                     combate = "e_ossudos_vila", sucesso = out("Vocês se colocam entre os mortos e os aldeões."),
                     palavras = listOf("defender", "lutar", "esqueletos", "mortos", "praça")),
+                opcao("defender_fraco", "Defender a praça contra os poucos mortos que restaram", LUTAR, "Combate. A fonte foi fechada: eles chegam fracos e em menor número.",
+                    requer = flag("aldeao_exposto"),
+                    combate = "e_ossudos_vila_fraco", sucesso = out("Vocês se colocam entre os mortos e os aldeões."),
+                    palavras = listOf("defender", "lutar", "esqueletos", "mortos", "praça")),
+                opcao("defender_forte", "Defender a praça contra a horda que o círculo soltou", LUTAR, "Combate duro. A aldeia inteira está vendo vocês lutarem.",
+                    requer = flag("circulo_destruido"),
+                    combate = "e_ossudos_vila_forte", sucesso = out("Vocês se colocam entre os mortos e os aldeões, na frente de todo mundo."),
+                    palavras = listOf("defender", "lutar", "esqueletos", "mortos", "praça")),
                 opcao("barricada", "Organizar os aldeões numa barricada de carroças", DECIDIR, "Teste de Persuasão ou de Intimidação. Se der certo, os mortos chegam enfraquecidos.",
-                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("escudeiro"), classe("guerreiro")), porque = "Você sabe dar ordens em batalha"),
+                    requer = all(noFlag("aldeao_exposto"), noFlag("circulo_destruido")),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("escudeiro"), classe("guerreiro"), flag("hugo_defensor")), porque = "Você sabe dar ordens em batalha / Hugo já organizou os vizinhos"),
                     sucesso = out("\"Carroças no meio da rua! Forcados para a frente!\" Os aldeões obedecem, e a barricada segura os mortos tempo suficiente para vocês escolherem onde lutar.", relacao("vila", 1), xp(15), combate = "e_ossudos_vila"),
                     falha = out("Ninguém escuta no meio do pânico. Os mortos chegam à praça.", combate = "e_ossudos_vila"),
+                    palavras = listOf("barricada", "aldeões", "organizar", "carroças")),
+                opcao("barricada_fraco", "Organizar os aldeões numa barricada de carroças", DECIDIR, "Teste de Persuasão. Os poucos mortos que restaram chegam fracos.",
+                    requer = flag("aldeao_exposto"),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("escudeiro"), classe("guerreiro"), flag("hugo_defensor")), porque = "Você sabe dar ordens em batalha / Hugo já organizou os vizinhos"),
+                    sucesso = out("\"Carroças no meio da rua! Forcados para a frente!\" A barricada segura os mortos tempo suficiente para vocês escolherem onde lutar.", relacao("vila", 1), xp(15), combate = "e_ossudos_vila_fraco"),
+                    falha = out("Ninguém escuta no meio do pânico. Os mortos chegam à praça.", combate = "e_ossudos_vila_fraco"),
+                    palavras = listOf("barricada", "aldeões", "organizar", "carroças")),
+                opcao("barricada_forte", "Organizar os aldeões numa barricada de carroças", DECIDIR, "Teste de Persuasão. A horda vem mais forte: a barricada é a melhor chance da aldeia.",
+                    requer = flag("circulo_destruido"),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = any(origem("escudeiro"), classe("guerreiro"), flag("hugo_defensor")), porque = "Você sabe dar ordens em batalha / Hugo já organizou os vizinhos"),
+                    sucesso = out("\"Carroças no meio da rua! Forcados para a frente!\" A barricada segura a horda tempo suficiente para vocês escolherem onde lutar.", relacao("vila", 1), xp(15), combate = "e_ossudos_vila_forte"),
+                    falha = out("Ninguém escuta no meio do pânico. A horda chega à praça.", combate = "e_ossudos_vila_forte"),
                     palavras = listOf("barricada", "aldeões", "organizar", "carroças")),
             ),
             improv = Improv(successEffects = listOf(xp(5))),
@@ -273,13 +306,131 @@ object CoroaAct1 {
                         """, marca("desconfia_rodrigo"), relacao("castelo", 1), xp(15)),
                     falha = out("\"Perguntem à Dona Isolda. Eu só levo recados e corto cabeças.\""),
                     palavras = listOf("capitã", "castelo", "perguntar", "brunilda")),
+                ir("ir_elinor", "Perguntar o que Elinor ouviu na Toca Funda", "c1_elinor",
+                    requer = noFlag("elinor_ouvida"),
+                    dica = "Investigação: o que a menina viu que os adultos não viram? Demora uma noite.", palavras = listOf("elinor", "menina", "ouviu", "testemunha")),
                 opcao("partir", "Descansar e partir para o castelo ao amanhecer (fim do Ato I)", DECIDIR, "Descanso longo. Começa o Ato II.",
                     sucesso = out("""
                         Vocês passam a noite no Javali Dourado. Ao amanhecer, Berta entrega pão e queijo para a viagem. Na subida para o castelo, vocês avistam a fumaça vermelha atrás das torres.
-                        """, se(flag("elinor_resgatada"), ouro(40)), marca("convocados"), marco("ato1"), xp(60), descanso(true),
+                        """, se(flag("elinor_resgatada"), ouro(40)), marca("convocados"), marco("ato1"), xp(60), descanso(true), lua(),
                         missao("q_coroa", 0), next = "c2_encruzilhada"),
                     palavras = listOf("partir", "descansar", "castelo", "amanhecer", "dormir")),
             ),
+        ),
+
+        Scene(
+            "c1_cemiterio", 1, "O cemitério velho", "cemiterio", "cena_vila_noite",
+            """
+            O cemitério velho fica ao norte de Pedravau, entre túmulos tortos e um muro caído. Velas de chama verde ardem em volta de uma pedra plana, embora não haja vento nem ninguém por perto.
+
+            Atrás de um túmulo, um homem da aldeia, de costas, acende as velas que apagaram. As mãos dele tremem tanto que ele erra o pavio duas vezes.
+            """.trimIndent(),
+            revisit = "Vocês voltam ao cemitério velho. As velas verdes continuam acesas em volta da pedra plana.",
+            variants = listOf(
+                item("amuleto_osso") to "O amuleto de osso esquenta no peito de quem o carrega, mais forte perto da pedra plana.",
+                flag("cemiterio_resolvido") to "O homem já não está aqui. Restam as velas, os túmulos e o silêncio.",
+            ),
+            aiBrief = "Cemitério antigo ao norte da aldeia, à noite. Velas de chama verde em volta de uma pedra plana e um aldeão assustado acendendo as que apagam. É daqui que os mortos marcham para Pedravau.",
+            onEnter = listOf(lua(), revela("cemiterio")),
+            choices = listOf(
+                opcao("examinar_circulo", "Examinar as velas e a pedra plana", INVESTIGAR, "Teste de Investigação. O amuleto de osso ajuda a sentir onde a magia aperta.",
+                    requer = noFlag("cemiterio_resolvido"),
+                    teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = any(item("amuleto_osso"), classe("clerigo")), porque = "O amuleto esquenta perto do feitiço / Você reconhece um rito de mortos"),
+                    sucesso = out("""
+                        As velas são de cera verde, da mesma cera que não se vende em lugar nenhum do vale. O homem não está rezando: está sendo obrigado. É um aldeão coagido, e o círculo de cera verde é o que chama os mortos para Pedravau, noite após noite.
+
+                        Quem manda nele sabe do castelo, da cripta e das velas. Isso não é obra de goblin.
+                        """, pista("circulo_cera_verde"), pista("luzes_verdes"), marca("circulo_visto"), xp(20)),
+                    falha = out("Velas verdes, pedra fria e um homem assustado demais para ser o dono do feitiço. Vocês não entendem o rito, mas ele existe — e aponta para o norte.", pista("luzes_verdes"), xp(5)),
+                    palavras = listOf("velas", "examinar", "pedra", "cera", "investigar")),
+                opcao("expor_aldeao", "Confrontar o homem e levá-lo ao regedor", CONVERSAR, "Teste de Persuasão. Fechar a fonte protege a vila — e expõe quem foi obrigado.",
+                    requer = all(clue("circulo_cera_verde"), noFlag("cemiterio_resolvido")),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = rel("vila", 1), porque = "A aldeia já confia em vocês"),
+                    sucesso = out("""
+                        O homem cai de joelhos entre os túmulos. "Ele disse que, se eu parasse, os mortos iam buscar a minha família primeiro." Vocês apagam as velas uma a uma e o levam ao regedor Bento, que ouve tudo de bengala na mão.
+
+                        Sem as velas acesas, o cemitério fica quieto pela primeira vez em semanas. Antes de ir, o homem conta quem recebia o relatório dele: um mensageiro de pena de corvo, na estrada abaixo do castelo.
+                        """, pista("mensageiro_m"), marca("aldeao_exposto"), marca("cemiterio_resolvido"), relacao("vila", 1), xp(25)),
+                    falha = out("O homem grita, derruba duas velas e foge entre os túmulos. Quando vocês voltam à pedra, as chamas verdes já estão acesas de novo, como se nada tivesse acontecido.", marca("aldeao_fugiu"), marca("cemiterio_resolvido"), xp(5)),
+                    palavras = listOf("confrontar", "homem", "regedor", "expor", "aldeão")),
+                opcao("seguir_aldeao", "Seguir o homem sem ser visto quando ele sair", FURTIVO, "Teste de Furtividade. Quem recebe o relatório dele vale mais que o círculo.",
+                    requer = all(clue("circulo_cera_verde"), noFlag("cemiterio_resolvido")),
+                    teste = teste(Skill.FURTIVIDADE, 13, vantagemSe = any(classe("ladino"), origem("andarilho")), porque = "Andar sem ser visto é o seu ofício"),
+                    sucesso = out("""
+                        Vocês seguem o homem pela estrada do norte até uma encruzilhada de pedra. Lá, um vulto de capa espera com uma pena de corvo no chapéu e cera verde nas luvas: é o mensageiro de "M.", o mesmo que leva as cartas ao castelo.
+
+                        Vocês veem o caminho que ele faz. Da próxima vez, dá para esperá-lo.
+                        """, pista("mensageiro_m"), marca("seguiu_mensageiro"), marca("cemiterio_resolvido"), xp(25)),
+                    falha = out("Um galho estala sob o pé de alguém. O homem corre, e um corvo de olhos verdes levanta voo da pedra plana, direto para o norte. Alguém ficou sabendo que vocês estão investigando.", marca("corvos_avisaram"), marca("cemiterio_resolvido"), xp(5)),
+                    palavras = listOf("seguir", "escondido", "rastro", "homem", "furtivo")),
+                opcao("destruir_circulo", "Destruir as velas e a pedra agora, sem esperar entender", DECIDIR, "Fecha o rito à força. Ninguém sabe o que acontece quando um círculo desses quebra.",
+                    requer = noFlag("cemiterio_resolvido"),
+                    sucesso = out("""
+                        Vocês chutam as velas, viram a pedra plana e quebram o desenho no chão. Um clarão verde sobe entre os túmulos, e os sinos de Pedravau começam a tocar sozinhos, ao longe.
+
+                        O homem foge gritando. No cemitério, a terra dos túmulos mais antigos começa a se mexer.
+                        """, marca("circulo_destruido"), marca("cemiterio_resolvido"), relacao("vila", 1), xp(15)),
+                    palavras = listOf("destruir", "quebrar", "velas", "pedra", "apagar")),
+                ir("voltar", "Voltar à praça de Pedravau", "c1_praca", palavras = listOf("voltar", "praça", "aldeia")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5)), note = "O aldeão tem medo de quem o obriga, não do grupo: proteção e palavra firme funcionam melhor que ameaça."),
+        ),
+        Scene(
+            "c1_elinor", 1, "O que Elinor ouviu", "moinho", "cena_moinho",
+            """
+            Elinor tem doze anos, tranças ruivas e uma memória que os adultos subestimam. Na Toca Funda, ela ouviu muita coisa de dentro da jaula — inclusive o que os goblins tinham medo de repetir.
+            """.trimIndent(),
+            revisit = "Elinor continua por perto, de tranças ruivas e olhos atentos.",
+            variants = listOf(
+                flag("elinor_presa") to "Elinor ainda está com os goblins. Quem conta o que ela gritou da jaula é Hugo, o pai, repetindo cada palavra como quem guarda uma oração.",
+                flag("elinor_resgatada") to "Elinor senta perto de vocês com uma caneca nas duas mãos, séria como uma testemunha em julgamento.",
+            ),
+            aiBrief = "Conversa com Elinor, a filha do moleiro, sobre o que ela ouviu enquanto estava presa na Toca Funda — ou, se ela ainda estiver presa, com Hugo contando o que a filha gritou. Uma criança viu o que os adultos não viram.",
+            npcs = listOf("hugo"),
+            onEnter = listOf(lua()),
+            choices = listOf(
+                opcao("ouvir_elinor", "Ouvir Elinor com calma, sem interromper", CONVERSAR, "Teste de Perspicácia. Ela lembra de um nome dito uma única vez.",
+                    requer = all(flag("elinor_resgatada"), noFlag("elinor_ouvida")),
+                    teste = teste(Skill.PERSPICACIA, 11, vantagemSe = rel("vila", 1), porque = "Ela confia em quem a aldeia confia"),
+                    sucesso = out("""
+                        "Ele não gritava com os ossudos", conta Elinor. "Ele contava. Um, dois, três... contando os mortos como quem conta gado. E uma vez, baixinho, um goblin chamou ele pelo nome, e ele mandou calar a boca."
+
+                        Ela olha para vocês. "O nome era Morvan. Eu guardei porque achei bonito. Não é bonito, né?"
+                        """, pista("elinor_testemunha"), pista("nome_morvan"), marca("elinor_ouvida"), xp(25)),
+                    falha = out("Elinor tenta lembrar, mas só vem o medo: ossos batendo, goblins chorando, um homem de manto contando alguma coisa no escuro. O nome, se houve um, ficou na Toca Funda.", marca("elinor_ouvida"), xp(5)),
+                    palavras = listOf("ouvir", "elinor", "nome", "manto", "contar")),
+                opcao("ouvir_hugo", "Ouvir Hugo contar o que Elinor gritou da jaula", CONVERSAR, "Teste de Perspicácia. Um pai guarda cada palavra da filha.",
+                    requer = all(flag("elinor_presa"), noFlag("elinor_ouvida")),
+                    teste = teste(Skill.PERSPICACIA, 12),
+                    sucesso = out("""
+                        Hugo repete o que a filha gritou quando os goblins a arrastaram: um homem de manto contando os mortos como quem conta gado, e um nome dito uma única vez, baixo demais para os adultos ouvirem.
+
+                        "Ela gritou o nome duas vezes, para eu não esquecer", diz Hugo. "Morvan."
+                        """, pista("elinor_testemunha"), pista("nome_morvan"), marca("elinor_ouvida"), xp(25)),
+                    falha = out("Hugo tenta repetir o que a filha gritou, mas a voz quebra no meio. Fica só o medo — e a certeza de que havia um homem de manto entre os mortos.", marca("elinor_ouvida"), xp(5)),
+                    palavras = listOf("hugo", "gritou", "nome", "ouvir", "filha")),
+                opcao("contar_hugo", "Contar a Hugo e pedir que ele guarde a vila em vez de ir atrás do homem de manto", CONVERSAR, "Se Hugo souber do nome, vai querer vingança. Convencê-lo a ficar protege Pedravau.",
+                    requer = all(clue("elinor_testemunha"), noFlag("hugo_contado")),
+                    teste = teste(Skill.PERSUASAO, 12, vantagemSe = rel("vila", 1), porque = "Hugo deve a vocês a filha de volta / a aldeia confia em vocês"),
+                    sucesso = out("""
+                        Hugo ouve tudo com o forcado na mão. Depois, devagar, encosta o forcado na parede do moinho.
+
+                        "Então eu fico. Alguém tem que guardar a praça enquanto vocês vão atrás dele." Naquela noite, Hugo já está de sineta na mão, organizando os vizinhos.
+                        """, marca("hugo_defensor"), marca("hugo_contado"), relacao("vila", 1), xp(20)),
+                    falha = out("""
+                        Hugo ouve o nome e sai pela estrada com o forcado, antes que alguém consiga segurá-lo. Os lenhadores o trazem de volta mancando, horas depois, sem ter achado nada além de pegadas de lobo.
+
+                        Elinor o proíbe de sair do moinho por um mês.
+                        """, marca("hugo_vinganca"), marca("hugo_contado"), xp(5)),
+                    palavras = listOf("hugo", "contar", "ficar", "guardar", "vila")),
+                opcao("guardar_nome", "Guardar o nome por enquanto, sem contar a Hugo", DECIDIR, "Protege Hugo da própria vingança — e deixa a vila sem um defensor a mais.",
+                    requer = all(clue("elinor_testemunha"), noFlag("hugo_contado")),
+                    sucesso = out("Vocês guardam o nome entre vocês. Hugo continua moendo farinha e olhando para a estrada, sem saber o que a filha ouviu. Por enquanto, é mais seguro assim.", marca("hugo_contado"), xp(10)),
+                    palavras = listOf("guardar", "segredo", "nome", "silêncio")),
+                ir("voltar_toca", "Voltar ao salão de Gorgolho", "c1_toca_salao", requer = not(visited("c1_noite")), palavras = listOf("voltar", "salão", "gorgolho")),
+                ir("voltar", "Voltar para junto da capitã Brunilda", "c1_convocacao", requer = visited("c1_noite"), palavras = listOf("voltar", "capitã", "brunilda")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5)), note = "Elinor é uma criança corajosa, não uma pista ambulante: paciência e respeito abrem a memória dela."),
         ),
     )
 }

@@ -38,6 +38,8 @@ data class SimResult(
 ) {
     /** Investigações da Brisaleira I efetivamente abertas nesta partida. */
     val investigations: Int get() = listOf("a1_estivador", "a1_livros", "a1_noite", "a2_nomes").count { it in scenesVisited }
+    /** Investigações da Coroa de Brasa (2.2.0) efetivamente abertas nesta partida. */
+    val coroaInvestigations: Int get() = listOf("c1_cemiterio", "c1_elinor", "c2_mensageiro", "c2_guarda_sul", "c2_promessa").count { it in scenesVisited }
 }
 
 object Simulation {
@@ -141,6 +143,42 @@ object Simulation {
                 val r = results.filter { it.investigations == k }
                 if (r.isNotEmpty()) appendLine("    com $k investigações (${r.size} partidas): conclusão ${r.count { it.endingId != null } * 100 / r.size}%, " +
                     "finais " + content.endings.joinToString { e -> "${e.id}=${r.count { it.endingId == e.id }}" })
+            }
+        }
+        if (content.id == "coroa_de_brasa") {
+            fun pct(n: Int) = if (results.isEmpty()) 0 else n * 100 / results.size
+            appendLine("  investigações (2.2.0): média ${results.sumOf { it.coroaInvestigations } * 10 / results.size / 10.0} por partida; " +
+                (0..5).joinToString { k -> "$k=${pct(results.count { it.coroaInvestigations == k })}%" })
+            for ((cena, nome) in listOf("c1_cemiterio" to "cemiterio", "c1_elinor" to "elinor", "c2_mensageiro" to "mensageiro", "c2_guarda_sul" to "guarda_sul", "c2_promessa" to "promessa"))
+                appendLine("    $nome: aberta em ${pct(results.count { cena in it.scenesVisited })}% das partidas")
+            appendLine("  bifurcações: aldeao_exposto=${pct(results.count { "aldeao_exposto" in it.flags })}% " +
+                "circulo_destruido=${pct(results.count { "circulo_destruido" in it.flags })}% " +
+                "seguiu_mensageiro=${pct(results.count { "seguiu_mensageiro" in it.flags })}% " +
+                "mensageiro_capturado=${pct(results.count { "mensageiro_capturado" in it.flags })}% " +
+                "carta_falsa=${pct(results.count { "carta_falsa" in it.flags })}% " +
+                "blefe_descoberto=${pct(results.count { "blefe_descoberto" in it.flags })}% " +
+                "mensageiro_morto=${pct(results.count { "mensageiro_morto" in it.flags })}% " +
+                "guarda_sul_voltou=${pct(results.count { "guarda_sul_voltou" in it.flags })}% " +
+                "promessa_ratificada=${pct(results.count { "promessa_ratificada" in it.flags })}% " +
+                "promessa_escondida=${pct(results.count { "promessa_escondida" in it.flags })}% " +
+                "promessa_recusada=${pct(results.count { "promessa_recusada" in it.flags })}% " +
+                "hugo_defensor=${pct(results.count { "hugo_defensor" in it.flags })}% " +
+                "acusacao_sem_prova=${pct(results.count { "acusacao_sem_prova" in it.flags })}% " +
+                "cripta_fechada=${pct(results.count { "cripta_fechada" in it.flags })}% " +
+                "nome_morvan_cedo=${pct(results.count { "elinor_testemunha" in it.clues })}%")
+            appendLine("  relógio: pressão final média ${results.sumOf { it.pressure } * 10 / results.size / 10.0}/6; " +
+                (0..7).joinToString { k -> "$k=${pct(results.count { it.pressure == k })}%" } +
+                "; marcos corvos=${pct(results.count { "lua_corvos" in it.flags })}% velas=${pct(results.count { "lua_velas_portao" in it.flags })}% ritual=${pct(results.count { "lua_ritual_pronto" in it.flags })}%")
+            for ((faixa, r) in listOf("pouco (0-1)" to results.filter { it.coroaInvestigations <= 1 },
+                "médio (2-3)" to results.filter { it.coroaInvestigations in 2..3 },
+                "tudo (4-5)" to results.filter { it.coroaInvestigations >= 4 })) {
+                if (r.isNotEmpty()) appendLine("    investiga $faixa (${r.size} partidas): conclusão ${r.count { it.endingId != null } * 100 / r.size}%, " +
+                    "finais " + content.endings.joinToString { e -> "${e.id}=${r.count { it.endingId == e.id } }" })
+            }
+            for (k in 0..5) {
+                val r = results.filter { it.coroaInvestigations == k }
+                if (r.isNotEmpty()) appendLine("    com $k investigações (${r.size} partidas): conclusão ${r.count { it.endingId != null } * 100 / r.size}%, " +
+                    "finais " + content.endings.joinToString { e -> "${e.id}=${r.count { it.endingId == e.id } }" })
             }
         }
         val byClass = results.flatMap { r -> r.classes.map { it to r } }.groupBy({ it.first }, { it.second })
@@ -349,6 +387,27 @@ class SimulationTest {
                 }
                 val relogioCheio = results.count { it.pressure >= 6 }
                 assertTrue("brisaleira: relógio esgotado em $relogioCheio/${results.size} partidas (pressão demais)",
+                    relogioCheio * 100 <= results.size * 80)
+            }
+            if (content.id == "coroa_de_brasa") {
+                // 2.2.0: investigações são descobertas de verdade, não conteúdo morto;
+                // o relógio pressiona sem derrubar a conclusão de quem investiga pouco.
+                val comInvestigacao = results.count { it.coroaInvestigations >= 1 }
+                assertTrue("coroa: só $comInvestigacao/${results.size} partidas abriram alguma investigação",
+                    comInvestigacao * 100 >= results.size * 20)
+                for (cena in listOf("c1_cemiterio", "c1_elinor", "c2_mensageiro", "c2_guarda_sul", "c2_promessa")) {
+                    val n = results.count { cena in it.scenesVisited }
+                    assertTrue("coroa: investigação $cena aberta em só $n/${results.size} partidas",
+                        n * 100 >= results.size * 3)
+                }
+                val poucas = results.filter { it.coroaInvestigations <= 1 }
+                if (poucas.size >= 50) {
+                    val donePoucas = poucas.count { it.endingId != null }
+                    assertTrue("coroa: quem investiga pouco conclui só $donePoucas/${poucas.size}",
+                        donePoucas * 100 >= poucas.size * 60)
+                }
+                val relogioCheio = results.count { it.pressure >= 6 }
+                assertTrue("coroa: relógio esgotado em $relogioCheio/${results.size} partidas (pressão demais)",
                     relogioCheio * 100 <= results.size * 80)
             }
             val purchases = results.count { r -> r.choicesTaken.any { it.contains("/comprar_") } }

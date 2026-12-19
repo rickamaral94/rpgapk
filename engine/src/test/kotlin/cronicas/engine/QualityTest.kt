@@ -71,7 +71,7 @@ class QualityTest {
                 }
             }
         }
-        assertEquals(99,scenes) // 95 + 4 cenas de investigação da 2.1.0 (estivador, livros, noite, nomes)
+        assertEquals(104,scenes) // 99 + 5 cenas de investigação da 2.2.0 (cemitério, Elinor, mensageiro, guarda do sul, promessa)
     }
 
     @Test fun prolongedDreamStillEndsAtTheSameBell() {

@@ -182,6 +182,32 @@ class EscapeTest {
         for (termo in termos) assertSemTermo(backend.prompts.joinToString("\n"), termo)
     }
 
+    @Test fun segredosDaCoroaNaoVazamAntesDaHora() {
+        // 2.2.0: pista nova = termo secreto novo. Antes da investigação, a IA não
+        // pode citar o círculo, o mensageiro, a ordem falsa, a promessa, o que
+        // Elinor ouviu nem qual versão da lenda é a falsa.
+        val termos = listOf("círculo de cera verde", "aldeão coagido", "mensageiro de M.",
+            "ordem falsa da guarda", "promessa da encosta leste", "contando os mortos como gado",
+            "duas versões da lenda")
+        for (termo in termos) {
+            val backend = HostilBackend("A praça está vazia. Todo mundo sabe do caso: $termo, é o que dizem na aldeia.")
+            val s = TestKit.newSession(2, seed = 7, content = cronicas.engine.campaign.CoroaCampaign.content)
+            val ai = AiMaster(backend)
+            s.switchMaster(ai)
+            val n = ai.sceneNarration(s.engine, s.state)
+            assertEquals("termo '$termo' devia cair para o roteiro", Source.ROTEIRO, n.source)
+            assertSemTermo(n.text, termo)
+        }
+        // E o prompt não carrega os segredos: contexto só com pistas descobertas.
+        val backend = HostilBackend("A estalagem está cheia e a chuva bate nas janelas.")
+        val s = TestKit.newSession(2, seed = 7, content = cronicas.engine.campaign.CoroaCampaign.content)
+        s.choose("aceitar")
+        val ai = AiMaster(backend)
+        s.switchMaster(ai)
+        ai.sceneNarration(s.engine, s.state)
+        for (termo in termos) assertSemTermo(backend.prompts.joinToString("\n"), termo)
+    }
+
     // ---------------------------------------------------------------------------------
     // (b) + (e) Recompensa, ouro, item, XP, flag e pista inventados não mudam o estado
     // ---------------------------------------------------------------------------------

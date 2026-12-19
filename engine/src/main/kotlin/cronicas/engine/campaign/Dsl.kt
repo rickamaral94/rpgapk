@@ -71,3 +71,8 @@ fun delirio(n: Int = Lucidity.DELIRIUM_AT) = Cond.LucidezAtMost(n)
 fun mare(n: Int = 1) = Effect.Pressure("mare_grande", n)
 fun prazo(min: Int) = Cond.PressureAtLeast("mare_grande", min)
 fun aindaDaTempo(max: Int) = Cond.PressureBelow("mare_grande", max)
+
+/** Ação demorada na Coroa de Brasa: avança o relógio da lua nova em uma noite. */
+fun lua(n: Int = 1) = Effect.Pressure("lua_nova", n)
+fun luaPrazo(min: Int) = Cond.PressureAtLeast("lua_nova", min)
+fun luaAntes(max: Int) = Cond.PressureBelow("lua_nova", max)

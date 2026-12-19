@@ -11,6 +11,18 @@ decisão do dono.
 > antiga, desinstale, instale a nova e importe o backup. Da 1.7.3 em
 > diante, cada atualização instala por cima da anterior.
 
+## v2.2.0
+
+A Coroa de Brasa ganha investigações com consequência e o relógio da lua
+nova: faltam seis noites, cada investigação demora uma noite e o homem de
+manto negro age enquanto o grupo escolhe o que investigar. Cinco
+investigações novas — o cemitério velho e as luzes verdes, o mensageiro das
+cartas, a guarda mandada para o sul, a promessa feita aos orcs e o que
+Elinor ouviu na Toca Funda — mudam a força do ataque a Pedravau, quem prende
+Rodrigo, quais aliados marcham e o preço político de cada aliança. O bardo
+agora canta duas versões da lenda, uma falsa, e acusar o mordomo sem prova
+custa caro: pode fechar a cripta. Saves antigos carregam normalmente.
+
 ## v2.1.0
 
 A Luz de Brisaleira ganha investigações com consequência e um relógio de

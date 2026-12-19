@@ -17,7 +17,7 @@ object CoroaAct2 {
             """.trimIndent(),
             revisit = "Vocês voltam à Cruz dos Três Caminhos. Ao sul fica o castelo; a oeste, a torre do mago; a leste, o Bosque Velho. Ao norte, a fumaça do Monte Fendido continua subindo.",
             variants = listOf(
-                pronto to "Lá no alto, a fumaça da montanha está mais grossa a cada hora. A lua nova é amanhã à noite.",
+                pronto to "Lá no alto, a fumaça da montanha está mais grossa a cada hora. A lua nova está perto.",
                 flag("orcs_aliados") to "Um batedor orc acompanha vocês de longe, por ordem de Ugra.",
                 flag("aldemar_aliado") to "Bico, o corvo de Aldemar, voa em círculos sobre vocês e reclama do tempo.",
             ),
@@ -49,6 +49,8 @@ object CoroaAct2 {
                 rodrigoLivre to "Dom Rodrigo, o mordomo do castelo, está ao lado de Isolda. Ele gira um anel no dedo.",
                 flag("rodrigo_preso") to "A cadeira ao lado de Isolda está vazia. Dom Rodrigo está acorrentado na torre fria.",
                 flag("rodrigo_fugiu") to "Dom Rodrigo sumiu. Os guardas reviram cada canto do castelo, em vão.",
+                flag("mensageiro_morto") to "Isolda olha para vocês por cima da espada. \"O mensageiro das cartas sumiu. Alguém aqui sabe por quê?\" Ninguém responde.",
+                flag("cripta_fechada") to "A porta da cripta está selada por ordem de Isolda, com dois guardas na frente. Sem prova nova, ninguém desce.",
             ),
             aiBrief = "Salão frio do castelo. Dona Isolda (19 anos, de luto, orgulhosa e insegura) na cadeira do barão; Dom Rodrigo (mordomo cortês e frio, gira o anel quando mente) ao lado dela; a capitã Brunilda (seca e leal) numa coluna. O barão morreu envenenado há um mês, mas oficialmente \"foi o coração\".",
             npcs = listOf("isolda", "rodrigo", "brunilda"),
@@ -73,12 +75,24 @@ object CoroaAct2 {
                     sucesso = out("Quando Isolda fala da cripta, Rodrigo gira o anel três vezes, depressa, e olha para a porta da ala leste, onde ficam os aposentos dele. Ele está com medo de alguma coisa lá dentro.", marca("desconfia_rodrigo", 2), xp(10)),
                     falha = out("Rodrigo parece apenas um criado dedicado, talvez dedicado até demais."),
                     palavras = listOf("observar", "rodrigo", "mordomo", "anel", "desconfiar")),
-                ir("ir_cripta", "Descer à cripta dos barões", "c2_cripta", requer = item("chave_cripta"), dica = "Onde a coroa deveria estar.", palavras = listOf("cripta", "descer", "coroa", "túmulo")),
+                ir("ir_cripta", "Descer à cripta dos barões", "c2_cripta", requer = all(item("chave_cripta"), noFlag("cripta_fechada")), dica = "Onde a coroa deveria estar.", palavras = listOf("cripta", "descer", "coroa", "túmulo")),
+                ir("ir_passagem", "Entrar na cripta pela passagem secreta", "c2_cripta",
+                    requer = all(flag("cripta_fechada"), any(flag("passagem_secreta"), flag("seguiu_mensageiro"), flag("mensageiro_capturado"))),
+                    dica = "O caminho que o mensageiro usava, sem passar pelos guardas.", palavras = listOf("passagem", "secreta", "cripta", "mensageiro")),
+                ir("ir_mensageiro", "Rastrear o mensageiro das cartas de \"M.\"", "c2_mensageiro",
+                    requer = all(any(flag("seguiu_mensageiro"), used("c2_cripta", "rastros"), item("cartas_rodrigo"), flag("cripta_fechada"), clue("mensageiro_m")), noFlag("mensageiro_resolvido")),
+                    dica = "Investigação: como a coroa saiu do castelo? Demora uma noite.", palavras = listOf("mensageiro", "cartas", "rastrear", "cera", "corvo")),
+                ir("ir_guarda_sul", "Perguntar pela guarda que foi patrulhar o sul", "c2_guarda_sul",
+                    requer = all(flag("desconfia_rodrigo", 2), noFlag("guarda_sul_resolvido")),
+                    dica = "Investigação: a guarda obedeceu por lealdade, medo ou pagamento? Demora uma noite.", palavras = listOf("guarda", "sul", "patrulha", "ordem", "soldados")),
+                ir("ir_promessa", "Levar a promessa feita aos orcs a Dona Isolda", "c2_promessa",
+                    requer = all(flag("orcs_aliados"), noFlag("promessa_resolvida")),
+                    dica = "Investigação: quem paga pela aliança com a Horda? Demora uma noite.", palavras = listOf("promessa", "orcs", "encosta", "isolda", "ratificar")),
                 ir("ir_aposentos", "Revistar os aposentos do mordomo, na ala leste", "c2_aposentos",
                     requer = all(any(flag("desconfia_rodrigo", 2), clue("barao_envenenado")), rodrigoLivre), dica = "Se forem pegos, vai dar confusão.", palavras = listOf("aposentos", "quarto", "rodrigo", "revistar", "ala leste")),
-                opcao("expor", "Mostrar as cartas de \"M.\" a Isolda e Brunilda", CONVERSAR, "Teste de Persuasão. Se falhar, Rodrigo reage.",
-                    requer = all(item("cartas_rodrigo"), rodrigoLivre), mostrarBloqueada = true,
-                    teste = teste(Skill.PERSUASAO, 13, vantagemSe = clue("barao_envenenado"), porque = "Vocês também têm a prova do veneno"),
+                opcao("expor", "Mostrar as provas a Isolda e Brunilda", CONVERSAR, "Teste de Persuasão. Se falhar, Rodrigo reage.",
+                    requer = all(any(item("cartas_rodrigo"), flag("mensageiro_capturado")), rodrigoLivre), mostrarBloqueada = true,
+                    teste = teste(Skill.PERSUASAO, 13, vantagemSe = any(clue("barao_envenenado"), flag("mensageiro_capturado")), porque = "Vocês também têm a prova do veneno / O mensageiro capturado confirma tudo"),
                     sucesso = out("""
                         Isolda lê as cartas. Brunilda prende Rodrigo antes que ele consiga fugir.
 
@@ -88,13 +102,26 @@ object CoroaAct2 {
                         """, marca("rodrigo_preso"), pista("rodrigo_traidor"), pista("barao_envenenado"), relacao("castelo", 2), marco("traidor"), missao("q_traidor", 1, QuestStatus.CONCLUIDA), xp(50)),
                     falha = out("Rodrigo ri, nervoso. \"Falsificações!\" E puxa um florete de dentro da bengala.", combate = "e_rodrigo"),
                     palavras = listOf("cartas", "mostrar", "expor", "acusar", "provas")),
-                opcao("acusar", "Acusar Dom Rodrigo de frente, sem provas", LUTAR, "Rodrigo não vai aceitar calado.",
-                    requer = all(any(flag("desconfia_rodrigo", 2), clue("barao_envenenado")), rodrigoLivre, not(item("cartas_rodrigo"))),
-                    combate = "e_rodrigo", sucesso = out("\"O senhor envenenou o barão!\" O salão inteiro prende a respiração."),
+                opcao("acusar", "Acusar Dom Rodrigo de frente, sem provas", LUTAR, "Teste de Persuasão diante de Isolda. Sem prova na mão, a acusação pode custar caro.",
+                    requer = all(clue("barao_envenenado"), rodrigoLivre, not(item("cartas_rodrigo")), noFlag("mensageiro_capturado")),
+                    teste = teste(Skill.PERSUASAO, 14, vantagemSe = clue("barao_envenenado"), porque = "Vocês sabem do veneno, mesmo sem poder provar quem serviu"),
+                    sucesso = out("""
+                        "O senhor envenenou o barão!" O salão inteiro prende a respiração. Rodrigo gira o anel, olha para Isolda — e corre. Ele some por uma porta estreita atrás da tapeçaria, que ninguém ali conhecia.
+
+                        Isolda está de pé, pálida. "Vocês tinham razão. E mesmo assim, acusar sem prova quase custou a cabeça de vocês."
+                        """, marca("rodrigo_fugiu"), marca("passagem_secreta"), marca("acusacao_sem_prova"), relacao("castelo", -1), xp(20)),
+                    falha = out("""
+                        "O senhor envenenou o barão!" Rodrigo leva a mão ao peito, ofendido. Isolda se levanta devagar.
+
+                        "Vocês entram na minha casa, recebem a minha chave e acusam o homem que serviu meu pai por vinte anos — sem uma única prova?" Ela tira a chave da cripta da mão de vocês. "A cripta fica selada até aparecer prova de verdade."
+                        """, marca("acusacao_sem_prova"), marca("cripta_fechada"), relacao("castelo", -2), xp(5)),
                     palavras = listOf("acusar", "rodrigo", "assassino", "confrontar")),
-                opcao("guarda", "Pedir a Brunilda que a guarda do castelo marche com vocês", CONVERSAR, "Com o traidor preso, a capitã confia em vocês.",
-                    requer = flag("rodrigo_preso"),
-                    sucesso = out("Brunilda bate o punho no peito. \"Trinta soldados e duas balistas. Não é um exército, mas é o que temos. Vamos com vocês até a montanha.\"", marca("castelo_aliado"), missao("q_aliados", 0), relacao("castelo", 1), xp(20)),
+                opcao("guarda", "Pedir a Brunilda que a guarda do castelo marche com vocês", CONVERSAR, "Com o traidor preso — ou com a guarda do sul de volta — a capitã confia em vocês.",
+                    requer = all(any(flag("rodrigo_preso"), flag("guarda_sul_voltou")), noFlag("castelo_aliado")),
+                    sucesso = out("Brunilda bate o punho no peito. \"Trinta soldados e duas balistas. Não é um exército, mas é o que temos. Vamos com vocês até a montanha.\"", marca("castelo_aliado"), missao("q_aliados", 0), relacao("castelo", 1), xp(20),
+                        conforme = listOf(
+                            all(flag("guarda_sul_voltou"), noFlag("rodrigo_preso")) to "Os soldados que voltaram do sul ocupam o pátio em silêncio. Rodrigo, da janela, conta as lanças uma a uma.",
+                        )),
                     palavras = listOf("guarda", "soldados", "brunilda", "aliados", "balistas")),
                 ir("voltar", "Voltar à Cruz dos Três Caminhos", "c2_encruzilhada", palavras = listOf("voltar", "sair", "encruzilhada")),
             ),
@@ -216,7 +243,7 @@ object CoroaAct2 {
                 opcao("plano", "Contar que a coroa sumiu", CONVERSAR, "O mago vai entender o que isso significa.",
                     requer = all(clue("nome_morvan"), clue("coroa_sumiu"), not(perguntou("aldemar", "plano"))), mostrarBloqueada = true,
                     sucesso = out("""
-                        "Sumiu?" Aldemar senta pesadamente. "A coroa faz dormir, mas também prende. Se Morvan a pousar na cabeça do dragão no instante em que ele acordar, Vharzul será escravo dele. E há só uma noite em que isso é possível: a lua nova." Ele olha pela janela. "Que é amanhã."
+                        "Sumiu?" Aldemar senta pesadamente. "A coroa faz dormir, mas também prende. Se Morvan a pousar na cabeça do dragão no instante em que ele acordar, Vharzul será escravo dele. E há só uma noite em que isso é possível: a lua nova." Ele olha pela janela. "E ela está perto."
                         """, pista("plano_morvan"), xp(20)),
                     palavras = listOf("coroa", "sumiu", "roubada", "contar", "plano")),
                 opcao("palavra", "Pedir que Aldemar ensine a Palavra de Sono", CONVERSAR, "Teste de Arcanismo para aprender as sílabas de verdade.",
@@ -304,7 +331,7 @@ object CoroaAct2 {
                     teste = teste(Skill.PERSUASAO, 14, vantagemSe = any(flag("batedor_salvo"), flag("salvos_pelos_orcs"), clue("orcs_inocentes")), porque = "Vocês já mostraram que não são inimigos dos orcs"),
                     sucesso = out("""
                         Ugra olha vocês por muito tempo. "Se ajudarmos, os humanos dão terra para a Horda? A encosta leste do vale. Ugra quer palavra de honra." Vocês dão. Ela cospe na mão e a estende. "Então a Horda vai à montanha."
-                        """, marca("orcs_aliados"), relacao("orcs", 2), marco("aliado_orcs"), missao("q_aliados", 0), xp(40)),
+                        """, marca("orcs_aliados"), pista("promessa_encosta"), relacao("orcs", 2), marco("aliado_orcs"), missao("q_aliados", 0), xp(40)),
                     falha = out("\"Humanos falam bonito\", diz Ugra. \"Ugra quer ver aço, não palavras.\""),
                     palavras = listOf("aliança", "propor", "necromante", "juntos", "ajuda")),
                 opcao("caminho", "Perguntar sobre o caminho para o Monte Fendido", CONVERSAR, "Os orcs viram coisas na montanha.",
@@ -318,7 +345,7 @@ object CoroaAct2 {
         Scene(
             "c2_conselho", 2, "O conselho de guerra", "castelo", "cena_conselho_guerra",
             """
-            Isolda abre o mapa do vale na mesa do conselho e aponta para o Monte Fendido. "A lua nova começa amanhã à noite. Temos até lá para chegar à montanha."
+            Isolda abre o mapa do vale na mesa do conselho e aponta para o Monte Fendido. "A lua nova está perto. Temos até lá para chegar à montanha."
 
             Ainda falta decidir por onde entrar e quem vai com vocês.
             """.trimIndent(),
@@ -328,6 +355,10 @@ object CoroaAct2 {
                 flag("aldemar_aliado") to "Aldemar cochila numa cadeira perto da lareira, com Bico no chapéu.",
                 flag("pacto_goblin") to "Pela janela, um goblin de panela na cabeça acena freneticamente do pátio: Gorgolho veio cumprir o trato.",
                 rodrigoLivre to "Dom Rodrigo não está no salão. Ninguém o vê desde a tarde.",
+                flag("promessa_ratificada") to "Ugra mostra o documento da encosta leste para quem quiser ver, com o selo de Isolda bem no meio.",
+                flag("promessa_escondida") to "Ugra olha para Isolda, depois para vocês, e não diz nada. A promessa da encosta continua sem dono.",
+                flag("promessa_recusada") to "Não há orcs no salão. Ugra desfez o trato e voltou para o acampamento, mas deixou o caminho do Portão Velho desenhado num couro.",
+                flag("guarda_sul_voltou") to "Os soldados que voltaram do sul guardam as portas do salão, de tabardo limpo e olhar cansado.",
             ),
             aiBrief = "Conselho de guerra no salão do castelo, na véspera da lua nova. Os aliados que o grupo conquistou estão presentes. Hora de planejar a subida ao Monte Fendido. Fim do Ato II.",
             npcs = listOf("isolda", "brunilda"),
@@ -337,15 +368,156 @@ object CoroaAct2 {
                     sucesso = out("Vocês traçam o caminho: a ponte do troll, o Portão Velho dos anões, o ossário dos mineiros mortos e, lá no fundo, o salão onde o dragão dorme. Cada um sabe o seu lugar.", marca("plano_bom"), xp(20)),
                     falha = out("O mapa é velho, as estradas mudaram, e ninguém concorda com nada. Vão ter que improvisar."),
                     palavras = listOf("planejar", "mapa", "estudar", "plano")),
+                ir("ir_promessa", "Levar a promessa feita aos orcs a Dona Isolda, antes de partir", "c2_promessa",
+                    requer = all(flag("orcs_aliados"), noFlag("promessa_resolvida")),
+                    dica = "Investigação: quem paga pela aliança com a Horda? Demora uma noite.", palavras = listOf("promessa", "orcs", "encosta", "isolda")),
                 opcao("partir", "Partir para o Monte Fendido (fim do Ato II)", DECIDIR, "Descanso longo. Começa o Ato III.",
                     sucesso = out("""
                         Antes do amanhecer, Isolda entrega a cada um de vocês uma fita preta com o corvo de prata do castelo. "Voltem vivos."
 
                         Vocês seguem para o norte. O ar esquenta e começa a cheirar a enxofre.
-                        """, se(rodrigoLivre, marca("rodrigo_fugiu"), marca("morvan_alerta")), marco("ato2"), xp(80), descanso(true),
+                        """, seSenao(all(flag("carta_falsa"), rodrigoLivre),
+                            listOf(marca("blefe_descoberto"), marca("morvan_alerta")),
+                            listOf(se(flag("carta_falsa"), marca("ritual_atrasado")))),
+                        se(rodrigoLivre, marca("rodrigo_fugiu"), marca("morvan_alerta")),
+                        se(all(flag("orcs_aliados"), noFlag("promessa_resolvida")), marca("promessa_escondida"), marca("promessa_resolvida")),
+                        marco("ato2"), xp(80), descanso(true), lua(),
                         missao("q_coroa", 1), next = "c3_sope"),
                     palavras = listOf("partir", "montanha", "ir", "dormir", "descansar")),
             ),
+        ),
+
+        Scene(
+            "c2_mensageiro", 2, "O mensageiro das cartas", "encruzilhada", "cena_encruzilhada_medieval",
+            """
+            Na estrada abaixo do castelo, um vulto de capa espera junto à cruz de pedra, com uma pena de corvo no chapéu e luvas manchadas de cera verde. É ele quem leva e traz as cartas assinadas com uma única letra.
+
+            Ele ainda não viu vocês. O cavalo dele pasta a poucos passos, já selado.
+            """.trimIndent(),
+            revisit = "Vocês voltam à cruz de pedra abaixo do castelo. O mensageiro continua esperando, de pena de corvo no chapéu.",
+            variants = listOf(
+                flag("rodrigo_preso") to "Ele espera uma carta que não vem: o mordomo está acorrentado na torre fria, e o mensageiro começa a desconfiar.",
+                flag("seguiu_mensageiro") to "Vocês conhecem o caminho dele desde o cemitério velho. Ele não faz ideia.",
+            ),
+            aiBrief = "Estrada abaixo do castelo, junto à cruz de pedra. O mensageiro das cartas de \"M.\" espera com pena de corvo no chapéu e cera verde nas luvas. Ele sabe como a coroa saiu da cripta.",
+            onEnter = listOf(lua()),
+            choices = listOf(
+                opcao("capturar", "Capturar o mensageiro antes que ele monte no cavalo", FURTIVO, "Teste de Furtividade. Vivo e falando, ele é uma prova que prende Rodrigo sem combate.",
+                    requer = noFlag("mensageiro_resolvido"),
+                    teste = teste(Skill.FURTIVIDADE, 13, vantagemSe = any(flag("seguiu_mensageiro"), classe("ladino")), porque = "Vocês conhecem o caminho dele / Mãos rápidas são o seu ofício"),
+                    sucesso = out("""
+                        Vocês o derrubam na lama antes que ele alcance o cavalo. Amarrado, ele fala depressa: é o mensageiro de "M.", levava as cartas ao castelo e foi ele quem tirou a coroa da cripta pela passagem secreta, com a chave que Rodrigo emprestou.
+
+                        "Ele espera a coroa no salão da montanha", ele cospe. "Quando o dragão acordar, quer a coroa na mão, não no caminho."
+                        """, pista("mensageiro_m"), marca("mensageiro_capturado"), marca("mensageiro_resolvido"), marca("passagem_secreta"), xp(35)),
+                    falha = out("O mensageiro ouve o passo de vocês, salta no cavalo e some pela estrada do norte, largando uma pena de corvo na lama. Alguém vai ficar sabendo que o grupo está no encalço das cartas.", marca("mensageiro_fugiu"), marca("mensageiro_resolvido"), marca("morvan_alerta"), xp(5)),
+                    palavras = listOf("capturar", "prender", "mensageiro", "cavalo", "amarrar")),
+                opcao("carta_falsa", "Deixá-lo ir com uma carta falsa para o homem de manto negro", CONVERSAR, "Teste de Enganação. Uma carta falsa atrasa o ritual — se ninguém desmentir o blefe.",
+                    requer = all(noFlag("mensageiro_resolvido"), luaAntes(6)),
+                    teste = teste(Skill.ENGANACAO, 13, vantagemSe = item("cartas_rodrigo"), porque = "Vocês conhecem a caligrafia das cartas verdadeiras"),
+                    sucesso = out("""
+                        Vocês trocam a carta na bolsa dele por outra, com a mesma letra e o mesmo selo de cera verde: a coroa atrasou, o castelo desconfia, é melhor esperar mais uma noite antes de começar.
+
+                        O mensageiro monta e parte para o norte, levando a mentira com ele.
+                        """, pista("mensageiro_m"), marca("carta_falsa"), marca("mensageiro_resolvido"), xp(30)),
+                    falha = out("O mensageiro lê a primeira linha, franze a testa e rasga a carta falsa em quatro. Depois monta e parte a galope, direto para o norte. O blefe foi descoberto antes de sair da estrada.", marca("blefe_descoberto"), marca("mensageiro_resolvido"), marca("morvan_alerta"), xp(5)),
+                    palavras = listOf("carta", "falsa", "enganar", "blefe", "trocar")),
+                opcao("matar", "Matar o mensageiro e fechar a fonte das cartas", DECIDIR, "Sem mensageiro, não há cartas. Isolda vai querer saber o que aconteceu com ele.",
+                    requer = noFlag("mensageiro_resolvido"),
+                    sucesso = out("""
+                        É rápido e feio, como essas coisas costumam ser. As cartas param de chegar ao castelo naquela noite.
+
+                        Quando Isolda perguntar pelo mensageiro, ninguém no salão vai olhar para vocês — e é exatamente assim que ela vai saber.
+                        """, marca("mensageiro_morto"), marca("mensageiro_resolvido"), relacao("castelo", -1), xp(10)),
+                    palavras = listOf("matar", "mensageiro", "fechar", "fonte")),
+                opcao("seguir_passagem", "Seguir o mensageiro até a passagem secreta da cripta", FURTIVO, "Teste de Furtividade. Com a cripta selada, é a única entrada que resta.",
+                    requer = all(flag("cripta_fechada"), noFlag("passagem_secreta")),
+                    teste = teste(Skill.FURTIVIDADE, 12, vantagemSe = any(flag("seguiu_mensageiro"), classe("ladino")), porque = "Vocês conhecem o caminho dele / Andar sem ser visto é o seu ofício"),
+                    sucesso = out("Vocês o seguem até a base da muralha, onde uma porta estreita se esconde atrás da hera: a passagem secreta que liga a estrada à cripta dos barões. Ele entra; vocês esperam, e entram atrás.", marca("passagem_secreta"), xp(20), next = "c2_cripta"),
+                    falha = out("O mensageiro some entre as pedras da muralha. A passagem existe — vocês viram a hera se mexer — mas não acham a porta no escuro.", xp(5)),
+                    palavras = listOf("passagem", "secreta", "cripta", "seguir", "muralha")),
+                ir("voltar", "Voltar ao salão do castelo", "c2_castelo", palavras = listOf("voltar", "castelo", "salão")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5)), note = "O mensageiro é um profissional pago, não um fanático: medo, ouro e uma saída honrosa pesam mais que lealdade."),
+        ),
+        Scene(
+            "c2_guarda_sul", 2, "A guarda que foi para o sul", "castelo", "cena_castelo",
+            """
+            Uma semana antes da morte do barão, metade da guarda de Corvalto foi mandada patrulhar o sul, para longe da montanha. A ordem escrita ainda está no arquivo da capitã, com o selo do barão.
+
+            Brunilda cruza os braços. "Sempre achei essa ordem estranha. Mas ordem com selo é ordem."
+            """.trimIndent(),
+            revisit = "Vocês voltam ao arquivo da capitã. A ordem que mandou a guarda para o sul continua sobre a mesa.",
+            aiBrief = "Arquivo da capitã Brunilda no castelo. A ordem escrita que afastou metade da guarda para o sul, uma semana antes da morte do barão, está sobre a mesa com o selo dele.",
+            npcs = listOf("brunilda"),
+            onEnter = listOf(lua()),
+            choices = listOf(
+                opcao("buscar_ordem", "Examinar a ordem escrita e o selo do barão", INVESTIGAR, "Teste de Investigação. Papel e cera contam histórias.",
+                    requer = noFlag("guarda_sul_resolvido"),
+                    teste = teste(Skill.INVESTIGACAO, 12, vantagemSe = flag("desconfia_rodrigo", 2), porque = "Vocês já desconfiam de quem manda no castelo"),
+                    sucesso = out("""
+                        O selo foi raspado e refeito: por baixo da cera nova aparece a marca da lâmina, e a letra da ordem não é a do escrivão do barão. É a ordem falsa da guarda — alguém afastou os soldados do castelo uma semana antes do veneno, com um papel que o barão nunca assinou.
+                        """, pista("ordem_falsa_sul"), marca("ordem_vista"), xp(25)),
+                    falha = out("O selo parece verdadeiro e a letra, comum. Se há algo errado nessa ordem, não é o papel que vai contar.", xp(5)),
+                    palavras = listOf("ordem", "examinar", "selo", "papel", "arquivo")),
+                opcao("falar_soldados", "Cavalgar até os soldados do sul e mostrar o que descobriram", CONVERSAR, "Teste de Persuasão. Com a prova da ordem falsa, a guarda volta — e o sul fica sem ninguém.",
+                    requer = all(clue("ordem_falsa_sul"), noFlag("guarda_sul_resolvido")),
+                    teste = teste(Skill.PERSUASAO, 13, vantagemSe = rel("castelo", 1), porque = "O castelo já confia em vocês"),
+                    sucesso = out("""
+                        O sargento lê a ordem duas vezes, cospe no chão e manda selar os cavalos. "Obedecemos a um papel falso enquanto o barão morria. Isso não fica assim."
+
+                        A guarda volta para Corvalto naquela noite. A estrada do sul, atrás deles, fica vazia — sem patrulha nenhuma.
+                        """, marca("guarda_sul_voltou"), marca("sul_desprotegido"), marca("guarda_sul_resolvido"), relacao("castelo", 1), missao("q_aliados", 0), xp(35)),
+                    falha = out("O sargento ouve, balança a cabeça e mostra a ordem com o selo. \"Sem uma ordem nova da Dona Isolda, a gente não sai daqui.\" Os soldados ficam no sul.", marca("guarda_sul_resolvido"), xp(5)),
+                    palavras = listOf("soldados", "sul", "cavalgar", "mostrar", "guarda")),
+                opcao("levar_isolda", "Levar a ordem falsa a Isolda e pedir uma ordem verdadeira", CONVERSAR, "A herdeira pode chamar a guarda de volta com a própria assinatura.",
+                    requer = all(clue("ordem_falsa_sul"), noFlag("guarda_sul_resolvido"), rel("castelo", 1)),
+                    sucesso = out("""
+                        Isolda lê a ordem, passa o dedo no selo raspado e fica em silêncio um longo tempo. Depois pega a pena e escreve, com a própria letra: a guarda do sul volta para Corvalto hoje.
+
+                        "E quem assinou a outra", ela diz, "vai me explicar pessoalmente."
+                        """, marca("guarda_sul_voltou"), marca("sul_desprotegido"), marca("guarda_sul_resolvido"), relacao("castelo", 1), missao("q_aliados", 0), xp(30)),
+                    palavras = listOf("isolda", "ordem", "assinatura", "chamar", "guarda")),
+                ir("voltar", "Voltar ao salão do castelo", "c2_castelo", palavras = listOf("voltar", "castelo", "salão")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5)), note = "Brunilda respeita prova e franqueza; os soldados do sul obedecem a papel assinado, não a boato."),
+        ),
+        Scene(
+            "c2_promessa", 2, "A promessa aos orcs", "castelo", "cena_conselho_guerra",
+            """
+            Ugra pediu a encosta leste do vale para a Horda, e o grupo deu a palavra de honra — sem Dona Isolda presente, sem documento, sem os fazendeiros que pastam o gado naquela encosta saberem de nada.
+
+            Isolda espera na mesa do conselho. Ugra espera na porta. Alguém tem que contar a verdade para uma das duas.
+            """.trimIndent(),
+            revisit = "A mesa do conselho continua posta, e a promessa feita aos orcs continua esperando uma decisão.",
+            aiBrief = "Conselho no castelo: a promessa da encosta leste feita à Horda orc sem Isolda presente precisa ser ratificada, escondida ou desfeita diante dela e de Ugra.",
+            npcs = listOf("isolda", "ugra"),
+            onEnter = listOf(lua()),
+            choices = listOf(
+                opcao("ratificar", "Contar tudo a Isolda e pedir que ela ratifique a promessa", DECIDIR, "Orcs firmes e castelo do lado de vocês — mas os fazendeiros da encosta viram oposição.",
+                    requer = all(flag("orcs_aliados"), noFlag("promessa_resolvida")),
+                    sucesso = out("""
+                        Isolda ouve, olha para Ugra, olha para o mapa. "A encosta leste é do vale, e o vale precisa da Horda. Que seja." Ela assina o documento diante de todos.
+
+                        Ugra bate no peito, satisfeita. Na aldeia, os fazendeiros da encosta recebem a notícia como um soco: pasto prometido a orcs, sem ninguém perguntar a eles.
+                        """, marca("promessa_ratificada"), marca("promessa_resolvida"), marca("orcs_firmes"), relacao("castelo", 1), relacao("vila", -1), xp(30)),
+                    palavras = listOf("ratificar", "contar", "isolda", "assinar", "promessa")),
+                opcao("esconder", "Não contar nada a Isolda por enquanto", DECIDIR, "Tudo fica como está — até a promessa ser cobrada.",
+                    requer = all(flag("orcs_aliados"), noFlag("promessa_resolvida")),
+                    sucesso = out("Vocês falam do mapa, da montanha e do troll da ponte. Da encosta leste, ninguém fala nada. Ugra percebe, e não diz uma palavra — o que, vindo dela, é pior que um grito.", marca("promessa_escondida"), marca("promessa_resolvida"), xp(10)),
+                    palavras = listOf("esconder", "silêncio", "depois", "nada")),
+                opcao("recusar", "Desfazer a promessa olhando Ugra nos olhos", CONVERSAR, "Perde os orcs. Ugra respeita quem fala a verdade de frente.",
+                    requer = all(flag("orcs_aliados"), noFlag("promessa_resolvida")),
+                    sucesso = out("""
+                        "A encosta não é nossa para dar", vocês dizem. O salão inteiro prende a respiração.
+
+                        Ugra olha vocês por muito tempo. Depois cospe no chão, sem raiva. "Humano que desfaz promessa olhando nos olhos vale mais que humano que promete bonito. A Horda não vai à montanha. Mas escuta: o Portão Velho dos anões fica na encosta leste da montanha, e o troll da ponte cobra pedágio. Não morre lá, humano honesto."
+                        """, marca("promessa_recusada"), marca("promessa_resolvida"), marca("orcs_aliados", 0), marca("portao_velho_indicado"), revela("ponte"), revela("monte"), xp(20)),
+                    palavras = listOf("recusar", "desfazer", "ugra", "verdade", "promessa")),
+                ir("voltar_castelo", "Voltar ao salão do castelo", "c2_castelo", requer = not(visited("c2_conselho")), palavras = listOf("voltar", "castelo", "salão")),
+                ir("voltar_conselho", "Voltar ao conselho de guerra", "c2_conselho", requer = visited("c2_conselho"), palavras = listOf("voltar", "conselho", "guerra")),
+            ),
+            improv = Improv(successEffects = listOf(xp(5)), note = "Isolda quer governar de verdade; Ugra despreza mentira e respeita palavra dada ou desfeita de frente."),
         ),
     )
 }

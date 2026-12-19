@@ -3,6 +3,8 @@ package cronicas.engine.campaign
 import cronicas.engine.ClassPortraits
 import cronicas.engine.CampaignContent
 import cronicas.engine.Pregen
+import cronicas.engine.PressureClockDef
+import cronicas.engine.PressureMark
 
 object CoroaCampaign {
     const val ID = "coroa_de_brasa"
@@ -73,16 +75,37 @@ object CoroaCampaign {
                 "plano_morvan" to listOf("dominar o dragão", "escravizar o dragão", "escravo do dragão"),
                 "verdade_coroa" to listOf("brasa do peito", "peito do dragão", "pedaço do dragão"),
                 "passagem_minas" to listOf("túnel secreto"),
+                // Investigações da 2.2.0: pista nova = termo secreto novo.
+                "circulo_cera_verde" to listOf("círculo de cera verde", "circulo de cera verde", "aldeão coagido", "acende as velas do cemitério"),
+                "mensageiro_m" to listOf("mensageiro de m.", "carta falsa para morvan", "pena de corvo do mensageiro"),
+                "ordem_falsa_sul" to listOf("ordem falsa da guarda", "guarda mandada para o sul", "selo raspado da ordem"),
+                "promessa_encosta" to listOf("promessa da encosta leste", "encosta leste para os orcs", "fazendeiros da encosta"),
+                "elinor_testemunha" to listOf("contando os mortos como gado", "elinor ouviu o nome"),
+                "lenda_duas_versoes" to listOf("duas versões da lenda", "versão falsa da lenda"),
             ),
             currency = "coroas de prata",
             locationMusic = mapOf(
                 "pedravau" to "vila", "moinho" to "vila", "estrada" to "floresta", "toca_funda" to "caverna", "castelo" to "castelo",
-                "encruzilhada" to "vila", "torre" to "castelo", "bosque" to "tensao", "acampamento" to "tensao", "ponte" to "tensao",
+                "encruzilhada" to "vila", "torre" to "castelo", "bosque" to "tensao", "acampamento" to "tensao", "ponte" to "tensao", "cemiterio" to "tensao",
                 "monte" to "caverna", "covil" to "chefe",
             ),
             sceneMusic = mapOf(
                 "c1_javali" to "taverna", "c1_noite" to "tensao", "c1_convocacao" to "castelo", "c2_cripta" to "caverna",
                 "c2_conselho" to "castelo", "c3_sope" to "tensao",
+            ),
+            // Relógio de pressão (2.2.0): 6 noites até a lua nova. Cada investigação
+            // custa 1; a espinha custa 2 (fim do Ato I e conselho de guerra). Fazer
+            // as cinco investigações chega à lua nova com o ritual já começado —
+            // fecha a opção perfeita, não o final bom. Ver docs/investigacoes-coroa-2.2.0.md.
+            pressureClocks = listOf(
+                PressureClockDef(
+                    id = "lua_nova", title = "Lua nova", unit = "noite", total = 6,
+                    marks = listOf(
+                        PressureMark(3, "lua_corvos", "Corvos de olhos verdes pousaram nas torres do castelo: alguém está vigiando o vale para o homem de manto negro."),
+                        PressureMark(5, "lua_velas_portao", "Luzes verdes acenderam no Portão Velho: o ritual da montanha já está sendo preparado."),
+                        PressureMark(6, "lua_ritual_pronto", "A lua nova chegou. No Monte Fendido, o ritual já começou sem vocês."),
+                    ),
+                ),
             ),
             encounterMusic = mapOf(
                 "e_dragao" to "chefe", "e_dragao_aliados" to "chefe", "e_morvan" to "chefe", "e_morvan_aliados" to "chefe",

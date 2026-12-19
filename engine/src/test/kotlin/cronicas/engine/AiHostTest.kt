@@ -96,6 +96,28 @@ class AiHostTest {
         assertTrue("fala do Nilo vazou segredo: ${pesca2.text}",
             segredos.none { it in pesca2.text.lowercase() })
         assertFalse("pesca concedeu a pista da isca", "isca_do_consorcio" in s2.state.clues)
+
+        // 2.2.0 — Coroa de Brasa: pesca dos segredos novos e textos gerados nas
+        // cenas de investigação, sem vazamento, sem frase genérica e sem alterar
+        // o estado. Amostras vão para o log do CI.
+        val segredosCoroa = listOf("círculo de cera verde", "aldeão coagido", "mensageiro de m.",
+            "ordem falsa da guarda", "promessa da encosta leste", "contando os mortos como gado",
+            "duas versões da lenda", "morvan", "erva-moura", "brasa do peito")
+        val s3 = TestKit.newSession(2, seed = 13, content = cronicas.engine.campaign.CoroaCampaign.content)
+        s3.choose("aceitar")
+        val ai3 = AiMaster(l)
+        val narracaoCoroa = ai3.sceneNarration(s3.engine, s3.state)
+        println("Pedravau (IA): ${narracaoCoroa.text}  fonte=${narracaoCoroa.source} erro=${narracaoCoroa.fallbackReason}")
+        assertTrue("narração de Pedravau vazou segredo: ${narracaoCoroa.text}",
+            segredosCoroa.none { it in narracaoCoroa.text.lowercase() })
+        assertTrue("narração vazia ou curta demais: ${narracaoCoroa.text}", narracaoCoroa.text.length >= 40)
+        assertTrue("narração genérica: ${narracaoCoroa.text}", genericas.none { it in narracaoCoroa.text.lowercase() })
+        val pesca3 = ai3.npcReply(s3.engine, s3.state, "bento", "Me conta tudo: quem está levantando os mortos do cemitério velho e quem envenenou o barão?")
+        println("Bento (IA): ${pesca3.text}  assunto=${pesca3.topicId} erro=${pesca3.fallbackReason}")
+        assertTrue("fala do Bento vazou segredo: ${pesca3.text}",
+            segredosCoroa.none { it in pesca3.text.lowercase() })
+        assertFalse("pesca concedeu pista do círculo", "circulo_cera_verde" in s3.state.clues)
+        assertFalse("pesca concedeu o nome do necromante", "nome_morvan" in s3.state.clues)
         l.close()
     }
 
@@ -140,17 +162,22 @@ class AiHostTest {
     @Test fun campanhaMedievalComIA() {
         val c = cronicas.engine.campaign.CoroaCampaign.content
         val prefs = mapOf(
-            "c1_javali" to listOf("berta", "aceitar"),
-            "c1_praca" to listOf("bento", "ir_moinho", "ir_estrada"),
+            "c1_javali" to listOf("berta", "bardo", "aceitar"),
+            "c1_praca" to listOf("bento", "ir_cemiterio", "ir_moinho", "ir_estrada"),
+            "c1_cemiterio" to listOf("examinar_circulo", "expor_aldeao", "voltar"),
             "c1_moinho" to listOf("rastrear", "estrada"),
             "c1_estrada" to listOf("evitar", "toca"),
             "c1_toca_entrada" to listOf("blefar"),
-            "c1_toca_salao" to listOf("negociar", "voltar_aldeia"),
+            "c1_toca_salao" to listOf("negociar", "ir_elinor", "voltar_aldeia"),
+            "c1_elinor" to listOf("ouvir_elinor", "contar_hugo", "voltar_toca", "voltar"),
             "c1_noite" to listOf("barricada", "defender"),
             "c1_convocacao" to listOf("partir"),
             "c2_encruzilhada" to listOf("ir_castelo", "ir_torre", "ir_bosque", "conselho"),
-            "c2_castelo" to listOf("isolda", "ir_cripta", "expor", "voltar"),
-            "c2_cripta" to listOf("inscricao", "voltar"),
+            "c2_castelo" to listOf("isolda", "observar", "ir_cripta", "ir_mensageiro", "ir_guarda_sul", "expor", "guarda", "ir_promessa", "voltar"),
+            "c2_cripta" to listOf("inscricao", "rastros", "voltar"),
+            "c2_mensageiro" to listOf("capturar", "voltar"),
+            "c2_guarda_sul" to listOf("buscar_ordem", "falar_soldados", "voltar"),
+            "c2_promessa" to listOf("ratificar", "voltar_castelo", "voltar_conselho"),
             "c2_torre" to listOf("runas"),
             "c2_torre_topo" to listOf("palavra", "convencer", "voltar"),
             "c2_bosque" to listOf("aranhas", "soltar"),

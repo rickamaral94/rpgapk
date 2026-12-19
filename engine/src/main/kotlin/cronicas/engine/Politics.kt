@@ -33,7 +33,7 @@ private val coast = listOf(
         "Marcar passagens seguras no recife", "Transmitir o aviso das marés", setOf("gruta_conchas","gruta_eco","leito","estrela"))
 )
 private val valley = listOf(
-    Region("vila","Pedravau","✿","Garantir alimento ao vale","goblins","Reparar as carroças do moinho","Levar sementes aos povoados", setOf("pedravau","moinho","estrada")),
+    Region("vila","Pedravau","✿","Garantir alimento ao vale","goblins","Reparar as carroças do moinho","Levar sementes aos povoados", setOf("pedravau","moinho","estrada","cemiterio")),
     Region("goblins","Toca Funda","◆","Proteger as galerias","vila","Sinalizar galerias instáveis","Transportar o mapa das galerias", setOf("toca_funda","monte")),
     Region("castelo","Corvalto","♜","Manter abertas as estradas","orcs","Acompanhar os mensageiros do castelo","Levar o salvo-conduto da Casa",setOf("castelo","torre","encruzilhada","ponte","covil")),
     Region("orcs","Bosque Velho","☾","Assegurar a passagem da Horda","castelo","Reconstruir as marcas de trilha","Entregar a proposta da Horda",setOf("bosque","acampamento"))
