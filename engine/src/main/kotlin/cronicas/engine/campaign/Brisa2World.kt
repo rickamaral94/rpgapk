@@ -245,6 +245,12 @@ object Brisa2World {
         ClueDef("carta_sal", "A Carta do Sal", "Um documento do rei de cento e vinte anos atrás dava as salinas da Costa de Ondral ao povo do Recife. Viajava na Estrela quando ela afundou."),
         ClueDef("livro_fundadores", "O livro de contas dos fundadores", "Os fundadores de Brisaleira guardaram as contas da vila num livro, no arquivo do templo."),
         ClueDef("pagamento", "O pagamento da Casa Sal Branco", "O livro dos fundadores registra três mil moedas da Casa Sal Branco \"pelo serviço das lanternas\" e, um ano depois, a venda das salinas à mesma casa. Da Casa Sal Branco nasceu o Consórcio."),
+        ClueDef("mergulhadores_sem_seguranca", "Mergulho sem segurança", "Otília mandou os mergulhadores entrarem no casco sem corda de segurança e com a bomba de ar pela metade. A ordem assinada dizia: não atrasar por equipamento."),
+        ClueDef("mortos_atacaram", "Os mortos atacaram", "Mãos de lama seguraram as cordas dos mergulhadores no casco da Estrela. A vila agora tem medo dos mortos — e vender a Carta parece um jeito de fazê-los dormir."),
+        ClueDef("nome_mergulhador", "O nome de um morto", "Um dos mergulhadores mortos tinha nome, irmã em Porto Aurífero e três canecas de dívida na Âncora Torta. Usar o nome dele como disfarce pode ser reconhecido."),
+        ClueDef("engenharia_sino", "A engenharia do sino", "Soltando os contrapesos da corrente na ordem certa, o sino perde o canto devagar e o mar volta em duas marés, sem onda — mas cobre o casco da Estrela e o que estiver dentro dele."),
+        ClueDef("ossos_estrela", "Os ossos da Estrela", "Os ossos da tripulação da Estrela estavam juntados em redes no casco: a promessa que Otília fez a Ainá e nunca quis cumprir."),
+        ClueDef("divida_sal", "A dívida e o sal", "Três famílias devem tanto ao Consórcio que não podem dizer não; duas lucram com o preço do sal. As salgadeiras só precisam de um plano de sal sem o Consórcio no meio."),
         ClueDef("plano_otilia", "O plano de Otília", "Otília quer queimar a Carta do Sal antes que o rei assine a carta régia do sal. Ela quer que a Grande Onda venha: a água enterra o casco da Estrela, o arquivo do templo e as testemunhas. Depois ela zarpa."),
     )
 
@@ -356,6 +362,14 @@ object Brisa2World {
         EpilogueFragment(flag("estrela_em_paz"), "Os tripulantes da Estrela de Ondral não voltaram a sair da lama. O Capitão da Estrela fez as pazes com a vila que o afundou."),
         EpilogueFragment(all(clue("pagamento"), noFlag("copias_enviadas"), noFlag("vila_sabe"), nao(final("fim2_carta"))), "O livro de contas dos fundadores voltou para a prateleira mais alta do arquivo. Quem sabe ler, sabe onde está."),
         EpilogueFragment(all(flag("copias_enviadas"), nao(final("fim2_carta"))), "As cópias do livro dos fundadores chegaram a Porto Aurífero. Os magistrados abriram um processo que, dizem, vai durar mais do que todos vocês."),
+        EpilogueFragment(flag("prova_mergulhadores"), "A ordem de mergulho assinada por Otília chegou aos magistrados junto com as cópias. Os mergulhadores do Consórcio passaram a usar corda de segurança em toda a costa — e a contar, nos portos, quem mandou não atrasar por equipamento."),
+        EpilogueFragment(flag("medo_do_casco"), "Durante anos, nenhum pescador de Brisaleira ancorou perto do recife. Os mortos da Estrela viraram o conto que as avós usam para tirar criança da água."),
+        EpilogueFragment(flag("ossos_devolvidos"), "Os ossos da tripulação da Estrela foram enterrados na Gruta das Conchas, com os nomes que ainda se sabia. O coro do Recife canta por eles uma vez por ano."),
+        EpilogueFragment(flag("recife_rompeu"), "O Recife não esqueceu a troca dos ossos. Ainá voltou para casa, mas nenhum Filho do Recife voltou a sentar à mesa de Brisaleira."),
+        EpilogueFragment(flag("oficial_chega"), "O oficial dos magistrados ficou um mês na vila, ouvindo todo mundo. Tomé, que o trouxe pela estrada, virou o rapaz que salvou Brisaleira duas vezes — e nunca mais deixou ninguém chamá-lo de criança."),
+        EpilogueFragment(all(flag("tome_estrada"), noFlag("oficial_chega")), "Tomé voltou pela estrada três dias depois da maré grande, com as cópias entregues e os pés em carne viva. Estava seguro longe da onda; a vila sentiu a falta dele no farol."),
+        EpilogueFragment(flag("salgadeiras_aliadas"), "As salgadeiras de Brisaleira passaram a comprar sal do Recife, sem livro do Consórcio no meio. O preço do peixe, pela primeira vez em gerações, é dito por quem pesca."),
+        EpilogueFragment(flag("carta_perdida_mar"), "A Carta do Sal desceu com o casco quando o mar voltou devagar. A vila se salvou; as salinas continuaram do Consórcio, e todo mundo sabe o preço da escolha."),
         EpilogueFragment(all(item("carta_sal"), final("fim2_onda")), "A Carta do Sal sobreviveu à onda, embrulhada em oleado. Um mês depois, chegou aos magistrados de Porto Aurífero, e o rei não assinou a carta régia."),
     )
 
@@ -364,6 +378,10 @@ object Brisa2World {
         "vila_sabe" to "a vila sabe a verdade sobre as salinas", "quina_virou" to "Quina do lado de vocês", "copias_enviadas" to "cópias enviadas a Porto Aurífero",
         "disfarce" to "disfarce de mergulhador", "estrela_em_paz" to "a paz com os mortos da Estrela", "garca_tomada" to "porão da Garça tomado",
         "otilia_presa" to "Otília presa", "otilia_recuou" to "Otília recuou",
+        "prova_mergulhadores" to "a prova da negligência de Otília", "corrente_lenta" to "saber soltar a corrente aos poucos",
+        "ossos_devolvidos" to "os ossos devolvidos ao Recife", "ossos_moeda" to "os ossos guardados como moeda",
+        "tome_estrada" to "Tomé na estrada com as cópias", "oficial_chega" to "o oficial dos magistrados na vila",
+        "salgadeiras_aliadas" to "as salgadeiras do lado da vila", "aceitou_otilia" to "o dinheiro de Otília aceito",
         "antes_fim_luz" to "o farol aceso com a Pedra-Aurora", "antes_fim_passagem" to "a passagem dos afogados", "antes_fim_vendida" to "a venda da Pedra-Aurora",
         "antes_fim_pacto" to "o Pacto das Duas Marés", "antes_fim_bruma" to "a bruma ter vencido", "antes_rosa_aliada" to "Rosa Vidal como aliada",
         "antes_recife_inimigo" to "inimizade com o Recife", "antes_ilda_resgatada" to "Ilda resgatada no ano passado",

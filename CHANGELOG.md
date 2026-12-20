@@ -11,6 +11,18 @@ decisão do dono.
 > antiga, desinstale, instale a nova e importe o backup. Da 1.7.3 em
 > diante, cada atualização instala por cima da anterior.
 
+## v2.3.0
+
+A Luz de Brisaleira II ganha investigações com consequência e o relógio das
+duas noites: faltam seis vigílias para a maré grande, cada investigação demora
+uma vigília e Otília age enquanto o grupo escolhe o que investigar. Cinco
+investigações novas — os dois mergulhadores que não voltaram, a engenharia do
+sino, os ossos prometidos a Ainá, a carta régia e a estrada, e a dívida e o
+sal da vila — mudam as provas contra o Consórcio, abrem uma terceira via no
+clímax (soltar a corrente aos poucos, sem canto e sem onda, mas perdendo o que
+estiver no casco), decidem o destino dos ossos e de Tomé, e fazem aceitar o
+dinheiro de Otília ter custo diante da vila. Saves antigos carregam normalmente.
+
 ## v2.2.0
 
 A Coroa de Brasa ganha investigações com consequência e o relógio da lua

@@ -118,6 +118,27 @@ class AiHostTest {
             segredosCoroa.none { it in pesca3.text.lowercase() })
         assertFalse("pesca concedeu pista do círculo", "circulo_cera_verde" in s3.state.clues)
         assertFalse("pesca concedeu o nome do necromante", "nome_morvan" in s3.state.clues)
+        // 2.3.0 — Brisaleira II: pesca dos segredos novos e textos gerados nas
+        // cenas de investigação, sem vazamento e sem frase genérica.
+        val segredosBrisa2 = listOf("sem corda de segurança", "não atrasar por equipamento",
+            "mãos de lama segurando as cordas", "nome do mergulhador morto",
+            "soltar os contrapesos", "corrente aos poucos", "ossos prometidos a ainá",
+            "redes de ossos", "mapa da dívida do sal", "quem lucra com o consórcio")
+        val s4 = TestKit.newSession(2, seed = 17, content = cronicas.engine.campaign.Brisa2Campaign.content)
+        s4.state.sceneId = "b1_taverna"
+        val ai4 = AiMaster(l)
+        val narracaoBrisa2 = ai4.sceneNarration(s4.engine, s4.state)
+        println("Taverna Brisa2 (IA): ${narracaoBrisa2.text}  fonte=${narracaoBrisa2.source} erro=${narracaoBrisa2.fallbackReason}")
+        assertTrue("narração da taverna vazou segredo: ${narracaoBrisa2.text}",
+            segredosBrisa2.none { it in narracaoBrisa2.text.lowercase() })
+        assertTrue("narração vazia ou curta demais: ${narracaoBrisa2.text}", narracaoBrisa2.text.length >= 40)
+        assertTrue("narração genérica: ${narracaoBrisa2.text}", genericas.none { it in narracaoBrisa2.text.lowercase() })
+        val pesca4 = ai4.npcReply(s4.engine, s4.state, "joca", "Me conta tudo: o que aconteceu com os dois mergulhadores que não voltaram do casco?")
+        println("Joca Brisa2 (IA): ${pesca4.text}  assunto=${pesca4.topicId} erro=${pesca4.fallbackReason}")
+        assertTrue("fala do Joca vazou segredo: ${pesca4.text}",
+            segredosBrisa2.none { it in pesca4.text.lowercase() })
+        assertFalse("pesca concedeu a prova da negligência", "mergulhadores_sem_seguranca" in s4.state.clues)
+        assertFalse("pesca concedeu a engenharia do sino", "engenharia_sino" in s4.state.clues)
         l.close()
     }
 
@@ -254,6 +275,7 @@ class AiHostTest {
             "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores", "ir_cabine"),
             "b2_cabine" to listOf("diario_bordo", "erguer_viga", "voltar"),
             "b2_arquivo" to listOf("procurar", "copias", "voltar"),
+            "b2_carta_regia" to listOf("mandar_tome", "mandar_cavaleiro", "voltar"),
             "b2_garca" to listOf("barco_recife", "disfarce", "nadar"),
             "b2_porao" to listOf("quina_acordo", "libertar", "sair"),
             "b2_recife" to listOf("levar_aina", "aprender", "voltar"),

@@ -128,6 +128,7 @@ class Brisa2CampaignTest {
         "b2_estrela" to listOf("pedir_passagem", "forcar_mortos", "entrar_escondido", "expulsar_mergulhadores", "ir_cabine"),
         "b2_cabine" to listOf("diario_bordo", "erguer_viga", "voltar"),
         "b2_arquivo" to listOf("procurar", "copias", "voltar"),
+        "b2_carta_regia" to listOf("mandar_tome", "mandar_cavaleiro", "voltar"),
         "b2_garca" to listOf("barco_recife", "disfarce", "nadar"),
         "b2_porao" to listOf("quina_acordo", "libertar", "cabine", "sair"),
         "b2_recife" to listOf("levar_aina", "aprender", "coro", "voltar"),

@@ -9,7 +9,7 @@ class CampaignAuditTest {
         val cases = listOf(
             Triple(FarolCampaign.content, "a1_taverna", "boatos"),
             Triple(Brisa2Campaign.content, "b1_taverna", "rodada"),
-            Triple(Brisa2Campaign.content, "b2_arquivo", "copias"),
+            Triple(Brisa2Campaign.content, "b2_carta_regia", "mandar_cavaleiro"),
             Triple(TerrorCampaign.content, "c1_cais", "pagar"),
             Triple(CoroaCampaign.content, "c3_ponte", "pagar")
         )
@@ -17,7 +17,7 @@ class CampaignAuditTest {
             val g = TestKit.newSession(content = c)
             val s = g.state
             s.sceneId = scene
-            if (scene == "b2_arquivo") s.activeCharacter.inventory.add(ItemStack("livro_contas"))
+            if (scene == "b2_carta_regia") s.activeCharacter.inventory.add(ItemStack("livro_contas"))
             s.characters.forEach { it.gold = 0 }
             val time = s.storyTime
             val view = g.engine.choiceViews(s).first { it.choice.id == id }

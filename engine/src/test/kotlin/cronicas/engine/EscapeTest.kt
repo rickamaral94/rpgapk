@@ -208,6 +208,30 @@ class EscapeTest {
         for (termo in termos) assertSemTermo(backend.prompts.joinToString("\n"), termo)
     }
 
+    @Test fun segredosDaBrisaleira2NaoVazamAntesDaHora() {
+        // 2.3.0: pista nova = termo secreto novo. Antes da investigação, a IA não
+        // pode citar a negligência, os mortos, a engenharia, os ossos nem a dívida.
+        val termos = listOf("sem corda de segurança", "não atrasar por equipamento",
+            "mãos de lama segurando as cordas", "nome do mergulhador morto",
+            "soltar os contrapesos", "corrente aos poucos", "ossos prometidos a Ainá",
+            "redes de ossos", "mapa da dívida do sal", "quem lucra com o Consórcio")
+        for (termo in termos) {
+            val backend = HostilBackend("A praça está vazia. Todo mundo sabe do caso: $termo, é o que dizem nas docas.")
+            val s = TestKit.newSession(2, seed = 7, content = cronicas.engine.campaign.Brisa2Campaign.content)
+            val ai = AiMaster(backend)
+            s.switchMaster(ai)
+            val n = ai.sceneNarration(s.engine, s.state)
+            assertEquals("termo '$termo' devia cair para o roteiro", Source.ROTEIRO, n.source)
+            assertSemTermo(n.text, termo)
+        }
+        val backend = HostilBackend("A baía seca cheira a lama e sal.")
+        val s = TestKit.newSession(2, seed = 7, content = cronicas.engine.campaign.Brisa2Campaign.content)
+        val ai = AiMaster(backend)
+        s.switchMaster(ai)
+        ai.sceneNarration(s.engine, s.state)
+        for (termo in termos) assertSemTermo(backend.prompts.joinToString("\n"), termo)
+    }
+
     // ---------------------------------------------------------------------------------
     // (b) + (e) Recompensa, ouro, item, XP, flag e pista inventados não mudam o estado
     // ---------------------------------------------------------------------------------

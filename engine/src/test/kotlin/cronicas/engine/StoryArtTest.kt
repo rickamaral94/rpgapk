@@ -30,8 +30,10 @@ class StoryArtTest {
     @Test fun acervoDoCapitulo() {
         val images = listOf(c.coverImage) + c.scenes.map { it.image } + c.encounters.map { it.image } +
             c.roundImages.values + c.clueImages.values + c.sceneVariants.map { it.image }
-        assertEquals(60, images.size)
-        assertEquals(60, images.distinct().size)
+        // 2.3.0: +5 cenas de investigação (arte reaproveitada) e +6 pistas
+        // reaproveitando imagens de pista existentes.
+        assertEquals(71, images.size)
+        assertEquals(60, images.distinct().size) // nenhuma arte nova: cenas e pistas reaproveitam o acervo
         val old = FarolCampaign.content
         assertTrue(images.intersect((old.scenes.map { it.image } + old.encounters.map { it.image } + old.coverImage).toSet()).isEmpty())
         assertEquals(c.clues.map { it.id }.toSet(), c.clueImages.keys)

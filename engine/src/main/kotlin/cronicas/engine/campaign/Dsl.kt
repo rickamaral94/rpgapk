@@ -76,3 +76,6 @@ fun aindaDaTempo(max: Int) = Cond.PressureBelow("mare_grande", max)
 fun lua(n: Int = 1) = Effect.Pressure("lua_nova", n)
 fun luaPrazo(min: Int) = Cond.PressureAtLeast("lua_nova", min)
 fun luaAntes(max: Int) = Cond.PressureBelow("lua_nova", max)
+
+/** Ação demorada na Brisaleira II: avança o relógio das duas noites em uma vigília. */
+fun vazante(n: Int = 1) = Effect.Pressure("duas_noites", n)

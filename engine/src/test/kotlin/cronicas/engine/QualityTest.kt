@@ -71,7 +71,7 @@ class QualityTest {
                 }
             }
         }
-        assertEquals(104,scenes) // 99 + 5 cenas de investigação da 2.2.0 (cemitério, Elinor, mensageiro, guarda do sul, promessa)
+        assertEquals(109,scenes) // 104 + 5 cenas de investigação da 2.3.0 (mergulhadores, engenharia, ossos, carta régia, dívida e sal)
     }
 
     @Test fun prolongedDreamStillEndsAtTheSameBell() {

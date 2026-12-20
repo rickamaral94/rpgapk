@@ -1,6 +1,8 @@
 package cronicas.engine.campaign
 
 import cronicas.engine.CampaignContent
+import cronicas.engine.PressureClockDef
+import cronicas.engine.PressureMark
 import cronicas.engine.SceneArt
 
 /** "A Luz de Brisaleira II: O Mar que Recua" — continua a história de "A Luz de Brisaleira", um ano depois. */
@@ -18,7 +20,7 @@ object Brisa2Campaign {
                 "Descubram quem mandou o mar embora, o que o fundo da baía escondia e como trazer a água de volta antes da Grande Onda.",
             worldBrief = Brisa2World.WORLD_BRIEF,
             startScene = "b1_chegada",
-            scenes = Brisa2Act1.scenes + Brisa2Act2.scenes + Brisa2Act3.scenes,
+            scenes = Brisa2Act1.scenes + Brisa2Act2.scenes + Brisa2Act3.scenes + Brisa2Investigacoes.scenes,
             encounters = Brisa2World.encounters,
             enemies = Brisa2World.enemies,
             npcs = Brisa2World.npcs,
@@ -69,6 +71,13 @@ object Brisa2Campaign {
                 "livro_fundadores" to "cena_pista_livro_fundadores",
                 "pagamento" to "cena_pista_pagamento",
                 "plano_otilia" to "cena_pista_plano_otilia",
+                // 2.3.0: pistas das investigações reaproveitam a arte existente.
+                "mergulhadores_sem_seguranca" to "cena_pista_mergulhadores",
+                "mortos_atacaram" to "cena_pista_estrela_exposta",
+                "nome_mergulhador" to "cena_pista_mergulhadores",
+                "engenharia_sino" to "cena_pista_sino_canto",
+                "ossos_estrela" to "cena_pista_aina_sumida",
+                "divida_sal" to "cena_pista_pagamento",
             ),
             sceneVariants = listOf(
                 SceneArt("b1_chegada", "antes_fim_luz", "cena_evento_antes_fim_luz"),
@@ -94,6 +103,12 @@ object Brisa2Campaign {
                 "carta_sal" to listOf("carta do sal", "salinas do recife"),
                 "pagamento" to listOf("serviço das lanternas", "três mil moedas"),
                 "plano_otilia" to listOf("danos aceitáveis"),
+                "mergulhadores_sem_seguranca" to listOf("sem corda de segurança", "não atrasar por equipamento"),
+                "mortos_atacaram" to listOf("mãos de lama segurando as cordas"),
+                "nome_mergulhador" to listOf("nome do mergulhador morto"),
+                "engenharia_sino" to listOf("soltar os contrapesos", "corrente aos poucos"),
+                "ossos_estrela" to listOf("ossos prometidos a ainá", "redes de ossos"),
+                "divida_sal" to listOf("mapa da dívida do sal", "quem lucra com o consórcio"),
                 "sino_canto" to listOf("o bronze guarda"),
             ),
             currency = "moedas de sal",
@@ -108,6 +123,19 @@ object Brisa2Campaign {
             maxLevel = 7,
             startingXp = 1000,
             priorEndings = Brisa2World.priorEndings,
+            // Relógio de pressão (2.3.0): 6 vigílias até a maré grande. Cada
+            // investigação demora 1; a espinha demora 2 (a oferta de Otília e
+            // a noite da maré grande). Fazer as cinco + espinha = 7 > 6.
+            pressureClocks = listOf(
+                PressureClockDef(
+                    id = "duas_noites", title = "Maré grande", unit = "vigília", total = 6,
+                    marks = listOf(
+                        PressureMark(3, "casco_reforcado", "Homens do Consórcio reforçaram o casco da Estrela com vigas novas: Otília não quer ninguém perto da popa."),
+                        PressureMark(5, "guarda_dobrada", "Lanternas novas acenderam no rochedo do sino: a guarda de Otília dobrou."),
+                        PressureMark(6, "queima_preparada", "A maré grande chegou. No rochedo, Otília já espera com a lanterna de vidro acesa."),
+                    ),
+                ),
+            ),
         )
     }
 }
